@@ -1,0 +1,246 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useWall, WallProvider } from "@/lib/store";
+import { useT } from "@/lib/settings";
+import {
+  buildSharePayload,
+  buildShareURL,
+  decodeShare,
+  encodeShare,
+  readShareFromHash,
+} from "@/lib/share";
+import Sidebar from "./Sidebar";
+import PropertiesPanel from "./PropertiesPanel";
+import CanvasWall from "./CanvasWall";
+import SiteHeader from "./SiteHeader";
+import Footer from "./Footer";
+
+export default function App() {
+  return (
+    <WallProvider>
+      <AppShell />
+    </WallProvider>
+  );
+}
+
+function AppShell() {
+  const t = useT();
+  const { loadShared, viewOnly, setViewOnly, clearAll, setWallColor } = useWall();
+  const [shareOpen, setShareOpen] = useState(false);
+  const [importToast, setImportToast] = useState(false);
+
+  const startNewDesign = () => {
+    clearAll();
+    setWallColor("#FFFFFF");
+    setViewOnly(false);
+  };
+
+  useEffect(() => {
+    const encoded = readShareFromHash();
+    if (!encoded) return;
+    const payload = decodeShare(encoded);
+    if (!payload) return;
+    loadShared({
+      wall: payload.wall,
+      wallColor: payload.wallColor,
+      items: payload.items.map((it) => ({
+        src: it.src,
+        name: it.name,
+        x: it.x,
+        y: it.y,
+        width: it.width,
+        height: it.height,
+        rotation: it.rotation,
+        frameColor: it.frameColor,
+        frameWidth: it.frameWidth,
+        matColor: it.matColor,
+        matWidth: it.matWidth,
+      })),
+    });
+    // Clear hash so the URL doesn't grow on subsequent shares.
+    history.replaceState(null, "", window.location.pathname);
+    setImportToast(true);
+    const id = setTimeout(() => setImportToast(false), 3500);
+    return () => clearTimeout(id);
+  }, [loadShared]);
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-bg overflow-hidden">
+      <SiteHeader />
+      {/* Sub-row only renders when the user is looking at a shared design.
+          The upload→place→frame progress chips live inside CanvasWall now. */}
+      {viewOnly && (
+        <div className="hidden md:flex items-center justify-center px-4 md:px-7 py-2 shrink-0">
+          <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent text-[12px] font-semibold">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>{t("viewingShared")}</span>
+            <button
+              onClick={startNewDesign}
+              className="px-3 py-1 text-[11px] font-bold bg-accent text-white rounded-full hover:bg-accent-hover transition-colors"
+            >
+              {t("startNewDesign")}
+            </button>
+          </div>
+        </div>
+      )}
+      {shareOpen && <ShareModal onClose={() => setShareOpen(false)} />}
+      {importToast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-text text-bg text-sm font-semibold px-5 py-3 rounded-full shadow-lg">
+          {t("shareImported")}
+        </div>
+      )}
+      <main className="flex-1 min-h-0 px-3 pb-3 md:px-6 md:pb-3 flex flex-col md:flex-row gap-3 md:gap-4">
+        <Sidebar />
+        <CanvasWall onShareOpen={() => setShareOpen(true)} />
+        <PropertiesPanel />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+
+
+function ShareModal({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const { wall, wallColor, items } = useWall();
+  const [link, setLink] = useState<string>("");
+  const [preparing, setPreparing] = useState(true);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (items.length === 0) {
+      setPreparing(false);
+      return;
+    }
+    setPreparing(true);
+    (async () => {
+      const payload = await buildSharePayload(wall, wallColor, items);
+      if (cancelled) return;
+      const encoded = encodeShare(payload);
+      setLink(buildShareURL(encoded));
+      setPreparing(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [wall, wallColor, items]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  const onNativeShare = async () => {
+    if (typeof navigator === "undefined" || !navigator.share) return;
+    try {
+      await navigator.share({ title: t("appTitle"), url: link });
+    } catch {}
+  };
+
+  const linkKB = link ? Math.round(link.length / 1024) : 0;
+  const tooLong = link.length > 80_000; // ~80 KB warning threshold
+  const canNativeShare =
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    !!link;
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-text/40 backdrop-blur-sm p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface rounded-2xl border border-border max-w-lg w-full shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="flex items-center justify-between px-6 py-4 border-b border-border">
+          <h2 className="text-base font-bold text-text">{t("shareTitle")}</h2>
+          <button
+            onClick={onClose}
+            className="h-7 w-7 grid place-items-center rounded-full text-text-muted hover:text-text hover:bg-bg transition-colors"
+          >
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div className="px-6 py-5 flex flex-col gap-4">
+          {items.length === 0 ? (
+            <p className="text-sm text-text-muted leading-relaxed">{t("shareEmpty")}</p>
+          ) : preparing ? (
+            <p className="text-sm text-text-muted leading-relaxed">{t("sharePreparing")}</p>
+          ) : (
+            <>
+              <p className="text-sm text-text-muted leading-relaxed">{t("shareDesc")}</p>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={link}
+                  onClick={(e) => (e.target as HTMLInputElement).select()}
+                  className="flex-1 min-w-0 bg-bg border border-border rounded-lg px-3 py-2 text-xs font-mono text-text truncate focus:outline-none focus:border-text"
+                />
+                <button
+                  onClick={onCopy}
+                  className="shrink-0 px-4 py-2 text-xs font-bold bg-text text-bg hover:bg-text/85 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  {copied ? t("shareCopied") : t("shareCopy")}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-text-muted">
+                <span>
+                  {t("shareLinkLength")}:{" "}
+                  <span className="font-mono font-semibold text-text">
+                    {linkKB} KB
+                  </span>
+                </span>
+                {canNativeShare && (
+                  <button
+                    onClick={onNativeShare}
+                    className="text-text font-semibold hover:underline"
+                  >
+                    {t("shareNative")} →
+                  </button>
+                )}
+              </div>
+
+              {tooLong && (
+                <p className="text-[11px] text-amber-600 leading-snug">
+                  {t("shareSizeWarning")}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
