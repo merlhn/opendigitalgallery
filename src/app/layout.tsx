@@ -11,8 +11,21 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://opendigitalgallery.com"),
   title: "opendigitalgallery",
-  description: "opendigitalgallery — design your wall with framed posters and photos.",
+  description: "A visual playground for your wall",
+  openGraph: {
+    title: "opendigitalgallery",
+    description: "A visual playground for your wall",
+    url: "https://opendigitalgallery.com",
+    siteName: "opendigitalgallery",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "opendigitalgallery",
+    description: "A visual playground for your wall",
+  },
 };
 
 export default function RootLayout({
