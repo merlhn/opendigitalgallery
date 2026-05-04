@@ -23,7 +23,7 @@ export default function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 bg-bg pt-5">
+    <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5">
       <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-4">
         <Link
           href="/"

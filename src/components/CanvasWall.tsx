@@ -19,7 +19,7 @@ const PX_PER_CM_REF = 96 / 2.54;
 // the layout stays symmetrical — change once, all sides update.
 const DIM_LABEL_OFFSET = 10;
 
-export type ScaleInfo = { barLabel: string; ratioDenom: number };
+export type ScaleInfo = { barLabel: string; ratioDenom: number; barPx: number };
 
 type CanvasWallProps = {
   // When true, the bottom toolbar row (scale pill + explanation) collapses
@@ -66,94 +66,11 @@ export default function CanvasWall({
   } = useWall();
 
   const wallRef = useRef<HTMLDivElement | null>(null);
-  const cardRef = useRef<HTMLDivElement | null>(null);
   // Used ONLY by the toolbar's "1:N" ratio text. Wall layout is unaffected.
   const [wallPxWidth, setWallPxWidth] = useState<number | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [spacingLabels, setSpacingLabels] = useState<SpacingLabel[]>([]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [panX, setPanX] = useState(0);
-  const [panY, setPanY] = useState(0);
-
-  const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
-  const zoomIn = () => {
-    const next = ZOOM_LEVELS.find((z) => z > zoom + 0.001);
-    if (next) setZoom(next);
-  };
-  const zoomOut = () => {
-    const next = [...ZOOM_LEVELS].reverse().find((z) => z < zoom - 0.001);
-    if (next) setZoom(next);
-  };
-  const zoomReset = () => {
-    setZoom(1);
-    setPanX(0);
-    setPanY(0);
-  };
-
-  // Reset / clamp pan when zoom changes
-  useEffect(() => {
-    if (zoom <= 1) {
-      setPanX(0);
-      setPanY(0);
-      return;
-    }
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const maxX = (rect.width * (zoom - 1)) / 2;
-    const maxY = (rect.height * (zoom - 1)) / 2;
-    setPanX((px) => Math.max(-maxX, Math.min(maxX, px)));
-    setPanY((py) => Math.max(-maxY, Math.min(maxY, py)));
-  }, [zoom]);
-
-  // Wheel / trackpad pan when zoomed in
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    const onWheel = (e: WheelEvent) => {
-      if (zoom <= 1) return;
-      e.preventDefault();
-      const rect = card.getBoundingClientRect();
-      const maxX = (rect.width * (zoom - 1)) / 2;
-      const maxY = (rect.height * (zoom - 1)) / 2;
-      setPanX((px) => Math.max(-maxX, Math.min(maxX, px - e.deltaX)));
-      setPanY((py) => Math.max(-maxY, Math.min(maxY, py - e.deltaY)));
-    };
-    card.addEventListener("wheel", onWheel, { passive: false });
-    return () => card.removeEventListener("wheel", onWheel);
-  }, [zoom]);
-
-  // Drag-pan on empty card area when zoomed (cursor: grab)
-  const panStart = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
-  const onCardPointerDown = (e: React.PointerEvent) => {
-    // Only start pan if the click is on the card itself, not items / buttons.
-    if (e.target !== e.currentTarget) return;
-    if (zoom <= 1) return;
-    e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    panStart.current = { x: e.clientX, y: e.clientY, px: panX, py: panY };
-  };
-  const onCardPointerMove = (e: React.PointerEvent) => {
-    const s = panStart.current;
-    if (!s) return;
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const maxX = (rect.width * (zoom - 1)) / 2;
-    const maxY = (rect.height * (zoom - 1)) / 2;
-    setPanX(
-      Math.max(-maxX, Math.min(maxX, s.px + (e.clientX - s.x)))
-    );
-    setPanY(
-      Math.max(-maxY, Math.min(maxY, s.py + (e.clientY - s.y)))
-    );
-  };
-  const onCardPointerUp = (e: React.PointerEvent) => {
-    const el = e.currentTarget as HTMLElement;
-    if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-    panStart.current = null;
-  };
 
   // Re-derive wall.width from the card's actual pixel aspect on every resize.
   // wall.height is the fixed reference (cm); wall.width = (cardW / cardH) ×
@@ -202,7 +119,7 @@ export default function CanvasWall({
     const cb = onScaleChangeRef.current;
     if (!cb) return;
     if (barPx != null && ratioDenom != null) {
-      cb({ barLabel, ratioDenom });
+      cb({ barLabel, ratioDenom, barPx });
     } else {
       cb(null);
     }
@@ -290,12 +207,7 @@ export default function CanvasWall({
         style={{ containerType: "size" }}
       >
       <div
-        ref={cardRef}
-        onPointerDown={onCardPointerDown}
-        onPointerMove={onCardPointerMove}
-        onPointerUp={onCardPointerUp}
-        onPointerCancel={onCardPointerUp}
-        className="rounded-3xl border border-border relative overflow-hidden flex items-center justify-center"
+        className="@container/card rounded-3xl border border-border relative overflow-hidden flex items-center justify-center"
         style={{
           // Card fills the container's full width; height = container height
           // minus the toolbar reserve (52 px in default mode, 0 in embed mode
@@ -312,7 +224,6 @@ export default function CanvasWall({
           backgroundRepeat: "no-repeat, repeat",
           boxShadow:
             "0 18px 48px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 0 0 0.5px rgba(0,0,0,0.05)",
-          cursor: zoom > 1 ? (panStart.current ? "grabbing" : "grab") : "default",
         }}
       >
         <div
@@ -322,9 +233,6 @@ export default function CanvasWall({
             position: "relative",
             width: "100%",
             height: "100%",
-            transform: `translate(${panX}px, ${panY}px) scale(${zoom})`,
-            transformOrigin: "center center",
-            transition: panStart.current ? "none" : "transform 160ms ease-out",
           }}
         >
           {items.map((item) => (
@@ -424,77 +332,68 @@ export default function CanvasWall({
           </div>
         </div>
 
-        {/* Bottom-left controls: measurements toggle + zoom */}
-        <div className="absolute bottom-3 left-3 flex items-center gap-2 z-10 pointer-events-auto">
-        <button
-          onClick={toggleMeasurements}
-          className={`flex items-center gap-2 backdrop-blur border rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-            showMeasurements
-              ? "bg-text text-bg border-text"
-              : "bg-surface/90 border-border text-text-muted hover:text-text"
+        {/* Bottom toolbar.
+            - Full-screen /app: spans the canvas width with three evenly spaced
+              groups (measurements toggle / progress / share) via
+              justify-between.
+            - Embed: just the measurements toggle on the bottom-left; the scale
+              visualisation now lives BELOW the canvas (rendered by the
+              embedder) and the Open Full Screen CTA sits in the bottom-right
+              corner of the canvas. */}
+        <div
+          className={`absolute bottom-3 left-3 z-10 pointer-events-auto flex items-center ${
+            embed ? "" : "right-3 justify-between"
           }`}
         >
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>
-            <path d="M3 7l18 0M3 7l0 10M21 7l0 10M3 17l18 0M7 7l0 4M11 7l0 6M15 7l0 4M19 7l0 6" strokeLinecap="round" />
-          </svg>
-          <span>{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
-        </button>
+          <button
+            onClick={toggleMeasurements}
+            className={`h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+              showMeasurements
+                ? "bg-text text-bg"
+                : "bg-surface text-text-muted hover:text-text"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path d="M3 7l18 0M3 7l0 10M21 7l0 10M3 17l18 0M7 7l0 4M11 7l0 6M15 7l0 4M19 7l0 6" strokeLinecap="round" />
+            </svg>
+            <span className="hidden @[640px]/card:inline">{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
+          </button>
 
-        {/* Zoom controls */}
-        <div className="flex items-center bg-surface/90 backdrop-blur border border-border rounded-full overflow-hidden text-[11px] font-semibold text-text-muted">
-          <button
-            onClick={zoomOut}
-            disabled={zoom <= ZOOM_LEVELS[0] + 0.001}
-            className="h-7 w-7 grid place-items-center hover:bg-bg hover:text-text transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Uzaklaştır"
-          >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-              <path d="M3 8h10" />
-            </svg>
-          </button>
-          <button
-            onClick={zoomReset}
-            className="px-2 h-7 hover:bg-bg hover:text-text transition-colors tabular-nums min-w-[42px]"
-            title="Sıfırla"
-          >
-            {Math.round(zoom * 100)}%
-          </button>
-          <button
-            onClick={zoomIn}
-            disabled={zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1] - 0.001}
-            className="h-7 w-7 grid place-items-center hover:bg-bg hover:text-text transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Yakınlaştır"
-          >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-              <path d="M3 8h10M8 3v10" />
-            </svg>
-          </button>
+          {/* Progress steps — middle slot in the full-screen toolbar. */}
+          {!embed && !viewOnly && <ProgressSteps />}
+
+          {/* Share — right slot in the full-screen toolbar. */}
+          {onShareOpen && !embed && !viewOnly && (
+            <button
+              onClick={onShareOpen}
+              className="h-7 px-3 flex items-center gap-1.5 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-bold transition-colors"
+              title={t("share")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+              </svg>
+              <span className="hidden @[640px]/card:inline">{t("share")}</span>
+            </button>
+          )}
         </div>
 
-        {/* Embed-only: scale pill sits inline with the measurements + zoom
-            controls so the bottom-left toolbar is one continuous group with
-            uniform gap-2 spacing across every pill. */}
-        {embed && barPx != null && ratioDenom != null && (
-          <div className="flex items-center gap-3 bg-surface/90 backdrop-blur border border-border rounded-full px-3 py-1.5 text-[11px] font-semibold text-text-muted whitespace-nowrap">
-            <div className="flex items-center gap-1.5">
-              <div className="relative" style={{ width: barPx, height: 7 }}>
-                <span className="absolute left-0 top-0 bottom-0 w-px bg-current" />
-                <span className="absolute right-0 top-0 bottom-0 w-px bg-current" />
-                <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px bg-current" />
-              </div>
-              <span>{barLabel}</span>
-            </div>
-            <span className="opacity-40">·</span>
-            <span>1:{ratioDenom}</span>
-          </div>
-        )}
-
-        {/* Embed-only: Open Full Screen sits in the same flex row so the gap
-            between every pill is uniform (gap-2). */}
+        {/* Embed-only: Open Full Screen CTA pinned to the bottom-right corner
+            of the canvas. */}
         {embed && (
           <Link
             href="/app"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-semibold transition-colors"
+            className="absolute bottom-3 right-3 z-10 pointer-events-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-semibold transition-colors"
           >
             {t("landingHeaderCta")}
             <svg
@@ -511,68 +410,29 @@ export default function CanvasWall({
           </Link>
         )}
 
-        </div>
-
-        {/* Top-right action group — Share (full-screen /app only) and Add
-            (whenever the canvas has items). Bundled in a flex row so they
-            never overlap. */}
-        {((onShareOpen && !embed && !viewOnly) ||
-          (items.length > 0 && !viewOnly)) && (
-          <div className="absolute top-3 right-3 flex items-center gap-2 z-10 pointer-events-auto">
-            {onShareOpen && !embed && !viewOnly && (
-              <button
-                onClick={onShareOpen}
-                className="h-9 px-3.5 flex items-center gap-1.5 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-bold transition-colors"
-                title={t("share")}
+        {/* Top-right Add button (whenever the canvas has items). */}
+        {items.length > 0 && !viewOnly && (
+          <div className="absolute top-3 right-3 z-10 pointer-events-auto">
+            <button
+              onClick={() => setUploadMenuOpen(true)}
+              className="h-10 w-10 grid place-items-center rounded-full bg-text hover:bg-text/85 text-bg shadow-lg transition-colors"
+              title={t("addImage")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="18" cy="5" r="3" />
-                  <circle cx="6" cy="12" r="3" />
-                  <circle cx="18" cy="19" r="3" />
-                  <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-                </svg>
-                <span>{t("share")}</span>
-              </button>
-            )}
-            {items.length > 0 && !viewOnly && (
-              <button
-                onClick={() => setUploadMenuOpen(true)}
-                className="h-10 w-10 grid place-items-center rounded-full bg-text hover:bg-text/85 text-bg shadow-lg transition-colors"
-                title={t("addImage")}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
-            )}
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
           </div>
         )}
 
-        {/* Progress steps — canvas bottom-centre, in /app full-screen only.
-            Sits on the same vertical line as the bottom-left toolbar (zoom +
-            measurements toggle) at `bottom-3`. */}
-        {!embed && !viewOnly && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 pointer-events-auto">
-            <ProgressSteps />
-          </div>
-        )}
-
-        {/* "Duvarı temizle" — canvas top-left (only when items exist) */}
+{/* "Duvarı temizle" — canvas top-left (only when items exist) */}
         {items.length > 0 && !viewOnly && (
           <button
             onClick={() => setConfirmClearOpen(true)}
@@ -624,9 +484,9 @@ export default function CanvasWall({
           mode the scale pill is rendered inside the card instead, and this
           external row is skipped entirely so nothing pushes the card up. */}
       {!embed && (
-        <div className="w-full shrink-0 flex items-center justify-between gap-4 px-1 min-h-[36px]">
+        <div className="w-full shrink-0 flex items-center justify-between gap-4 px-1 min-h-7">
           {barPx != null && ratioDenom != null ? (
-            <div className="shrink-0 flex items-center gap-3 bg-surface/90 backdrop-blur border border-border rounded-full px-3 py-1.5 text-[11px] font-semibold text-text-muted whitespace-nowrap">
+            <div className="h-7 shrink-0 flex items-center gap-3 bg-surface/90 backdrop-blur border border-border rounded-full px-3 text-[11px] font-semibold text-text-muted whitespace-nowrap">
               <div className="flex items-center gap-1.5">
                 <div className="relative" style={{ width: barPx, height: 7 }}>
                   <span className="absolute left-0 top-0 bottom-0 w-px bg-current" />
@@ -642,11 +502,17 @@ export default function CanvasWall({
             <span />
           )}
           {barPx != null && ratioDenom != null ? (
-            <p className="min-w-0 flex-1 text-[10px] text-text-muted/80 leading-snug text-right">
-              {t("scaleExplanation1")} <strong className="font-semibold">{barLabel}</strong>{t("scaleExplanation2")}
-              {" "}
-              <span className="opacity-70">·</span>{" "}
-              1:{ratioDenom}{t("scaleExplanation3")} <strong className="font-semibold">{ratioDenom} {t("scaleExplanation4")}</strong>
+            <p className="min-w-0 text-[10px] text-text-muted/80 leading-snug">
+              <span className="block">
+                {t("scaleExplanation1")}{" "}
+                <strong className="font-semibold">{barLabel}</strong>
+                {t("scaleExplanation2")}
+              </span>
+              <span className="block">
+                1:{ratioDenom}
+                {t("scaleExplanation3")}{" "}
+                <strong className="font-semibold">{ratioDenom} {t("scaleExplanation4")}</strong>
+              </span>
             </p>
           ) : (
             <span />

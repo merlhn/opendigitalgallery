@@ -226,7 +226,6 @@ const translations = {
   // Footer — secondary banner with legal/info links.
   footerPrivacyPolicy: { tr: "Gizlilik Politikası", en: "Privacy Policy" },
   footerTermsOfUse: { tr: "Kullanım Koşulları", en: "Terms of Use" },
-  footerChangeLog: { tr: "Değişiklik Günlüğü", en: "Change Log" },
   footerContact: { tr: "İletişim", en: "Contact" },
   footerShareFeedback: { tr: "Geri Bildirim", en: "Share Feedback" },
 } as const;

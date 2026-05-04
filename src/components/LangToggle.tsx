@@ -28,7 +28,7 @@ export default function LangToggle() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="h-9 pl-3 pr-2.5 flex items-center gap-2 rounded-full border border-border bg-surface text-[11px] font-bold text-text hover:bg-bg transition-colors"
+        className="h-7 pl-3 pr-2.5 flex items-center gap-2 rounded-full border border-border bg-surface text-[11px] font-bold text-text hover:bg-bg transition-colors"
       >
         {/* Globe icon — signals this is the language switcher at a glance */}
         <svg

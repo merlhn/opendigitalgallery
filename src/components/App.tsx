@@ -101,7 +101,7 @@ function AppShell() {
           {t("shareImported")}
         </div>
       )}
-      <main className="flex-1 min-h-0 px-3 pb-3 md:px-6 md:pb-3 flex flex-col md:flex-row gap-3 md:gap-4">
+      <main className="flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex flex-col md:flex-row gap-3 md:gap-4">
         <Sidebar />
         <CanvasWall onShareOpen={() => setShareOpen(true)} />
         <PropertiesPanel />

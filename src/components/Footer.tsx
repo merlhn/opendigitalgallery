@@ -10,7 +10,6 @@ const LEFT_LINKS: { href: string; key: TranslationKey }[] = [
   { href: "#", key: "footerTermsOfUse" },
   { href: "#", key: "footerContact" },
   { href: "#", key: "footerShareFeedback" },
-  { href: "#", key: "footerChangeLog" },
 ];
 
 export default function Footer() {
@@ -34,13 +33,12 @@ export default function Footer() {
 
   return (
     <footer className="text-[12px] bg-text text-bg/70">
-      {/* 3-column grid on md+: left links, centred brand line, right CTA group.
-          On mobile we stack into a column so nothing overflows. The grid 1fr
-          columns guarantee the centre group stays truly centred regardless of
-          how wide the side groups are. */}
-      <div className="px-4 md:px-7 py-3 flex flex-col md:grid md:grid-cols-3 items-center gap-3 md:gap-x-4">
+      {/* Single-row footer at every viewport. The centre brand line is hidden
+          below `lg` so legal links + language switcher always fit without
+          wrapping; nothing is allowed to break onto a second line. */}
+      <div className="px-4 md:px-7 py-3 flex items-center justify-between gap-4">
         {/* LEFT: legal / info links separated by " - " */}
-        <nav className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1">
+        <nav className="flex items-center gap-2 whitespace-nowrap">
           {LEFT_LINKS.map((link, i) => (
             <Fragment key={link.key}>
               {i > 0 && <span className="text-bg/30">-</span>}
@@ -51,8 +49,8 @@ export default function Footer() {
           ))}
         </nav>
 
-        {/* CENTRE: brand line */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        {/* CENTRE: brand line — hidden below lg so the row never wraps. */}
+        <div className="hidden lg:flex items-center gap-3 whitespace-nowrap">
           <span className="font-medium text-bg">opendigitalgallery</span>
           <span className="text-bg/30">|</span>
           <span>A visual playground for your wall</span>
@@ -61,7 +59,7 @@ export default function Footer() {
         </div>
 
         {/* RIGHT: language switcher */}
-        <div className="flex items-center justify-center md:justify-end">
+        <div className="shrink-0 flex items-center">
           <LangToggle />
         </div>
       </div>
