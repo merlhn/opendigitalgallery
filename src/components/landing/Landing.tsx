@@ -15,7 +15,7 @@ export default function Landing() {
   return (
     <>
       <ShareHashRedirect />
-      <div className="min-h-screen w-full bg-bg text-text overflow-x-hidden">
+      <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
         <SiteHeader />
         <main className="pt-2.5">
           <MarketingHero />
@@ -97,7 +97,7 @@ function MarketingHero() {
         <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/app"
-            className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
+            className="inline-flex items-center gap-2 h-[34px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
           >
             {t("landingPreHeroPrimary")}
             <svg
@@ -120,7 +120,7 @@ function MarketingHero() {
                 .getElementById("tool")
                 ?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
-            className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-border-strong hover:border-text bg-transparent hover:bg-surface text-text text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 h-[34px] px-6 rounded-full border border-border-strong hover:border-text bg-transparent hover:bg-surface text-text text-sm font-semibold transition-colors"
           >
             {t("landingPreHeroSecondary")}
           </a>
@@ -150,7 +150,7 @@ function Hero() {
           padding). The whole row stays on a single line at every breakpoint:
           font-size and gaps scale with the viewport via clamp/responsive
           utilities so the row never wraps. */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <div className="hidden md:block max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center gap-3 md:gap-5 lg:gap-7 whitespace-nowrap">
           <h1
             className="font-bold tracking-tight text-text leading-none"
@@ -216,7 +216,31 @@ function EmbeddedApp() {
 
   return (
     <div className="mt-0 md:mt-[9px] max-w-7xl mx-auto px-4 md:px-6">
-      <div className="rounded-3xl bg-surface border border-border p-3 md:p-4 shadow-sm">
+      {/* Mobile fallback — Wall Designer only makes sense at real-wall scale,
+          so phone viewports get a redirect card instead of the embedded tool. */}
+      <div className="md:hidden rounded-3xl bg-surface border border-border p-8 shadow-sm flex flex-col items-center text-center gap-5">
+        <div className="h-14 w-14 rounded-2xl border border-border grid place-items-center text-text-muted">
+          <svg
+            viewBox="0 0 24 24"
+            className="h-7 w-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </svg>
+        </div>
+        <h2 className="text-lg font-bold text-text leading-snug max-w-xs">
+          {t("mobileBlockTitle")}
+        </h2>
+        <p className="text-sm text-text-muted leading-relaxed max-w-sm">
+          {t("mobileBlockBody")}
+        </p>
+      </div>
+      <div className="hidden md:block rounded-3xl bg-surface border border-border p-3 md:p-4 shadow-sm">
         <WallProvider>
           <div
             className="w-full flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:min-h-0"
@@ -296,12 +320,14 @@ function HowItWorks() {
               key={s.n}
               className="rounded-2xl border border-border bg-bg p-7 flex flex-col gap-4"
             >
-              <span className="font-mono text-[11px] font-bold tracking-wider text-text-muted">
-                {s.n}
-              </span>
-              <h3 className="text-xl font-bold text-text tracking-tight">
-                {t(s.titleKey)}
-              </h3>
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-xl font-bold tracking-wider text-text-muted">
+                  {s.n}
+                </span>
+                <h3 className="text-xl font-bold text-text tracking-tight">
+                  {t(s.titleKey)}
+                </h3>
+              </div>
               <p className="text-sm text-text-muted leading-relaxed">{t(s.descKey)}</p>
             </li>
           ))}
@@ -356,7 +382,7 @@ function Features() {
   return (
     <section id="features" className="py-[38px] md:py-[58px] border-t border-border">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
-        <h2 className="text-center text-3xl md:text-4xl font-bold tracking-tight text-text leading-tight whitespace-nowrap">
+        <h2 className="text-center text-3xl md:text-4xl font-bold tracking-tight text-text leading-tight whitespace-normal md:whitespace-nowrap">
           {t("landingFeaturesTitle")}
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -365,12 +391,14 @@ function Features() {
               key={f.titleKey}
               className="rounded-2xl border border-border bg-surface p-6 flex flex-col gap-3"
             >
-              <span className="h-10 w-10 grid place-items-center rounded-xl bg-bg text-text">
-                <span className="h-5 w-5 block">{f.icon}</span>
-              </span>
-              <h3 className="text-base font-bold text-text tracking-tight">
-                {t(f.titleKey)}
-              </h3>
+              <div className="flex items-center gap-3">
+                <span className="h-10 w-10 shrink-0 grid place-items-center rounded-xl bg-bg text-text">
+                  <span className="h-5 w-5 block">{f.icon}</span>
+                </span>
+                <h3 className="text-base font-bold text-text tracking-tight">
+                  {t(f.titleKey)}
+                </h3>
+              </div>
               <p className="text-[13px] text-text-muted leading-relaxed">{t(f.descKey)}</p>
             </div>
           ))}
@@ -469,7 +497,7 @@ function FooterCta() {
         <p className="mt-4 text-base text-text-muted">{t("landingCtaSubtitle")}</p>
         <Link
           href="/app"
-          className="mt-8 inline-flex items-center gap-2 h-12 px-7 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
+          className="mt-8 inline-flex items-center gap-2 h-[34px] px-7 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
         >
           {t("landingCtaButton")}
           <svg

@@ -32,17 +32,17 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="text-[12px] bg-text text-bg/70">
+    <footer className="hidden md:block text-[12px] bg-text text-bg/70">
       {/* Single-row footer at every viewport. The centre brand line is hidden
           below `lg` so legal links + language switcher always fit without
           wrapping; nothing is allowed to break onto a second line. */}
       <div className="px-4 md:px-7 py-3 flex items-center justify-between gap-4">
         {/* LEFT: legal / info links separated by " - " */}
-        <nav className="flex items-center gap-2 whitespace-nowrap">
+        <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
           {LEFT_LINKS.map((link, i) => (
             <Fragment key={link.key}>
               {i > 0 && <span className="text-bg/30">-</span>}
-              <a href={link.href} className="hover:text-bg transition-colors">
+              <a href={link.href} className="whitespace-nowrap hover:text-bg transition-colors">
                 {t(link.key)}
               </a>
             </Fragment>

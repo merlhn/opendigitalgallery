@@ -10,6 +10,7 @@ import {
   encodeShare,
   readShareFromHash,
 } from "@/lib/share";
+import Link from "next/link";
 import Sidebar from "./Sidebar";
 import PropertiesPanel from "./PropertiesPanel";
 import CanvasWall from "./CanvasWall";
@@ -101,12 +102,50 @@ function AppShell() {
           {t("shareImported")}
         </div>
       )}
-      <main className="flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex flex-col md:flex-row gap-3 md:gap-4">
+      <MobileBlock />
+      <main className="hidden md:flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
         <Sidebar />
         <CanvasWall onShareOpen={() => setShareOpen(true)} />
         <PropertiesPanel />
       </main>
       <Footer />
+    </div>
+  );
+}
+
+// Wall Designer needs real-scale canvas + multi-panel layout, neither of
+// which works on a phone. Render a friendly redirect instead of cramming
+// the editor into <md viewports.
+function MobileBlock() {
+  const t = useT();
+  return (
+    <div className="md:hidden flex-1 min-h-0 px-6 py-10 flex flex-col items-center justify-center text-center gap-5">
+      <div className="h-14 w-14 rounded-2xl border border-border grid place-items-center text-text-muted">
+        <svg
+          viewBox="0 0 24 24"
+          className="h-7 w-7"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" />
+        </svg>
+      </div>
+      <h1 className="text-lg font-bold text-text leading-snug max-w-xs">
+        {t("mobileBlockTitle")}
+      </h1>
+      <p className="text-sm text-text-muted leading-relaxed max-w-sm">
+        {t("mobileBlockBody")}
+      </p>
+      <Link
+        href="/"
+        className="inline-flex h-11 px-5 items-center rounded-full bg-text text-bg text-[13px] font-bold hover:bg-text/85 transition-colors"
+      >
+        {t("mobileBlockBack")}
+      </Link>
     </div>
   );
 }

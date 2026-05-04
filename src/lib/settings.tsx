@@ -223,6 +223,19 @@ const translations = {
   },
   landingCtaButton: { tr: "Tasarlamaya başla", en: "Start designing" },
 
+  // Mobile gate — Wall Designer needs a desktop browser to be useful at
+  // real-wall scale, so /app redirects small screens to this notice instead
+  // of trying to cram the editor into a phone viewport.
+  mobileBlockTitle: {
+    tr: "Wall Designer masaüstü için tasarlandı",
+    en: "Wall Designer is built for desktop",
+  },
+  mobileBlockBody: {
+    tr: "Duvarını gerçek ölçekte tasarlayabilmen için Wall Designer'ı bilgisayarından açman gerekiyor. Mobilde keyifli bir deneyim sunmuyor.",
+    en: "To design your wall at real scale, please open Wall Designer from a desktop or laptop browser. Mobile isn't a good fit yet.",
+  },
+  mobileBlockBack: { tr: "Ana sayfaya dön", en: "Back to home" },
+
   // Footer — secondary banner with legal/info links.
   footerPrivacyPolicy: { tr: "Gizlilik Politikası", en: "Privacy Policy" },
   footerTermsOfUse: { tr: "Kullanım Koşulları", en: "Terms of Use" },

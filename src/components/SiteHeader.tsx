@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/settings";
@@ -11,6 +12,7 @@ import Logo from "@/components/Logo";
 export default function SiteHeader() {
   const t = useT();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Nav links carry their own pathname (or null for placeholders). The active
   // route gets pure-white text; inactive links use a softer 70% white so the
@@ -22,20 +24,53 @@ export default function SiteHeader() {
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 
+  // Esc closes the mobile menu; route changes auto-close it via the effect
+  // below since pathname is in the dep list.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   return (
     <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-2 md:gap-4">
+        {/* Mobile-only hamburger — sits to the left of the logo and toggles
+            the dropdown nav defined further down in this header. */}
+        <button
+          type="button"
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+          className="md:hidden h-[28px] w-[28px] grid place-items-center rounded-full text-text hover:bg-text/5 transition-colors -ml-1"
+        >
+          <svg viewBox="0 0 20 20" className="h-[28px] w-[28px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
+            {menuOpen ? (
+              <path d="M5 5l10 10M15 5L5 15" />
+            ) : (
+              <path d="M3 6h14M3 10h14M3 14h14" />
+            )}
+          </svg>
+        </button>
+
         <Link
           href="/"
-          className="flex h-[33px] items-center gap-2.5 shrink-0 min-w-0"
+          className="flex h-[28px] md:h-[33px] items-center gap-1.5 md:gap-2.5 min-w-0"
         >
-          <Logo size={33} />
-          <span className="font-bold text-text text-[15px] leading-tight tracking-tight truncate">
+          <Logo size={28} />
+          <span className="font-bold text-text text-[12.5px] md:text-[15px] leading-tight tracking-tight whitespace-nowrap">
             opendigitalgallery
           </span>
         </Link>
 
-        <div className="flex-1" />
+        <div className="hidden md:block flex-1" />
 
         {/* Centred nav pill — same h-11 as Sign in / Sign up so the three
             groups sit on the exact same visual baseline. */}
@@ -57,21 +92,56 @@ export default function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex-1" />
+        <div className="hidden md:block flex-1" />
 
         <a
           href="#"
-          className="hidden sm:inline-flex h-[33px] px-4 items-center rounded-full border border-border-strong bg-transparent hover:bg-bg hover:border-text text-text text-[13px] font-bold transition-colors"
+          className="ml-auto md:ml-0 inline-flex h-[20px] px-2 md:px-3 items-center rounded-full shrink-0 border border-border-strong bg-transparent hover:bg-bg hover:border-text text-text text-[9px] md:text-[11px] font-bold transition-colors whitespace-nowrap"
         >
           {t("landingNavSignIn")}
         </a>
         <a
           href="#"
-          className="hidden sm:inline-flex h-[33px] px-4 items-center rounded-full bg-text hover:bg-text/85 text-bg text-[13px] font-bold transition-colors"
+          className="inline-flex h-[20px] px-2 md:px-3 items-center rounded-full shrink-0 bg-text hover:bg-text/85 text-bg text-[9px] md:text-[11px] font-bold transition-colors whitespace-nowrap"
         >
           {t("landingNavSignUp")}
         </a>
       </div>
+
+      {/* Mobile dropdown — opens under the header bar with the same nav
+          links plus the auth CTAs that are otherwise hidden on small
+          viewports. Closes on link click via the pathname effect above. */}
+      {menuOpen && (
+        <div className="md:hidden border-t border-border bg-bg">
+          <nav className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
+            {navLinks.map((link, i) => {
+              const isActive = link.match !== null && pathname === link.match;
+              const className = `px-3 py-2.5 rounded-lg text-[14px] font-semibold transition-colors ${
+                isActive ? "bg-text text-bg" : "text-text hover:bg-text/5"
+              }`;
+              return link.href.startsWith("#") ? (
+                <a
+                  key={i}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={className}
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={i}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={className}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
