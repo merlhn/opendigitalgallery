@@ -27,7 +27,14 @@ export default function App() {
 
 function AppShell() {
   const t = useT();
-  const { loadShared, viewOnly, setViewOnly, clearAll, setWallColor } = useWall();
+  const {
+    loadShared,
+    loadDesign,
+    viewOnly,
+    setViewOnly,
+    clearAll,
+    setWallColor,
+  } = useWall();
   const [shareOpen, setShareOpen] = useState(false);
   const [importToast, setImportToast] = useState(false);
 
@@ -38,6 +45,29 @@ function AppShell() {
   };
 
   useEffect(() => {
+    // 1) Transfer from landing → /app via sessionStorage. Set by the
+    //    "Open Full Screen" CTA inside the embedded canvas and by the
+    //    top-nav "Wall Designer" link, so the in-progress design carries
+    //    over editable instead of restarting blank.
+    try {
+      const raw = sessionStorage.getItem("design-wall:transfer");
+      if (raw) {
+        sessionStorage.removeItem("design-wall:transfer");
+        const data = JSON.parse(raw);
+        if (data && data.wall && Array.isArray(data.items)) {
+          loadDesign({
+            wall: data.wall,
+            wallColor: data.wallColor || "#FFFFFF",
+            items: data.items,
+            uploads: Array.isArray(data.uploads) ? data.uploads : undefined,
+          });
+          return;
+        }
+      }
+    } catch {}
+
+    // 2) Fall back to share-hash loading (read-only "viewing shared"
+    //    design import).
     const encoded = readShareFromHash();
     if (!encoded) return;
     const payload = decodeShare(encoded);
@@ -64,7 +94,7 @@ function AppShell() {
     setImportToast(true);
     const id = setTimeout(() => setImportToast(false), 3500);
     return () => clearTimeout(id);
-  }, [loadShared]);
+  }, [loadShared, loadDesign]);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-bg overflow-hidden">

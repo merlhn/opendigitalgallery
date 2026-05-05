@@ -501,10 +501,19 @@ export default function CanvasWall({
         </div>
 
         {/* Embed-only: Open Full Screen CTA pinned to the bottom-right corner
-            of the canvas. */}
+            of the canvas. Snapshots the in-progress design into
+            sessionStorage so /app picks it up editable on mount. */}
         {embed && (
           <Link
             href="/app"
+            onClick={() => {
+              try {
+                sessionStorage.setItem(
+                  "design-wall:transfer",
+                  JSON.stringify({ wall, wallColor, items, uploads })
+                );
+              } catch {}
+            }}
             className="absolute bottom-3 right-3 z-10 pointer-events-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-semibold transition-colors"
           >
             {t("landingHeaderCta")}

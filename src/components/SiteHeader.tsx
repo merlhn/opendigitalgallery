@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/settings";
+import { useWall } from "@/lib/store";
 import Logo from "@/components/Logo";
 
 // Sticky page header used by both / (landing) and /app. Always dark — the
@@ -13,6 +14,7 @@ export default function SiteHeader() {
   const t = useT();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { wall, wallColor, items, uploads } = useWall();
 
   // Nav links carry their own pathname (or null for placeholders). The active
   // route gets pure-white text; inactive links use a softer 70% white so the
@@ -23,6 +25,19 @@ export default function SiteHeader() {
     { href: "#", match: null, label: t("landingNavCurations") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
+
+  // When the user clicks "Wall Designer" from landing, snapshot the
+  // in-progress wall state into sessionStorage so /app can resume editing
+  // it on mount. No-op when already on /app to avoid double-loading.
+  const onNavLinkClick = (href: string) => {
+    if (href !== "/app" || pathname === "/app") return;
+    try {
+      sessionStorage.setItem(
+        "design-wall:transfer",
+        JSON.stringify({ wall, wallColor, items, uploads })
+      );
+    } catch {}
+  };
 
   // Esc closes the mobile menu; route changes auto-close it via the effect
   // below since pathname is in the dep list.
@@ -85,7 +100,12 @@ export default function SiteHeader() {
                 {link.label}
               </a>
             ) : (
-              <Link key={i} href={link.href} className={className}>
+              <Link
+                key={i}
+                href={link.href}
+                onClick={() => onNavLinkClick(link.href)}
+                className={className}
+              >
                 {link.label}
               </Link>
             );
@@ -132,7 +152,10 @@ export default function SiteHeader() {
                 <Link
                   key={i}
                   href={link.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => {
+                    onNavLinkClick(link.href);
+                    setMenuOpen(false);
+                  }}
                   className={className}
                 >
                   {link.label}

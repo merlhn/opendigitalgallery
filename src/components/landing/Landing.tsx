@@ -12,21 +12,27 @@ import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 
 export default function Landing() {
+  // WallProvider is hoisted above SiteHeader so the top-nav "Wall Designer"
+  // link can read the in-progress wall state and serialize it into
+  // sessionStorage before navigating to /app. The same provider feeds the
+  // EmbeddedApp tool below — both share state on this page now.
   return (
     <>
       <ShareHashRedirect />
-      <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-        <SiteHeader />
-        <main className="pt-2.5">
-          <MarketingHero />
-          <Hero />
-          <HowItWorks />
-          <Features />
-          <Audiences />
-          <FooterCta />
-        </main>
-        <Footer />
-      </div>
+      <WallProvider>
+        <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
+          <SiteHeader />
+          <main className="pt-2.5">
+            <MarketingHero />
+            <Hero />
+            <HowItWorks />
+            <Features />
+            <Audiences />
+            <FooterCta />
+          </main>
+          <Footer />
+        </div>
+      </WallProvider>
     </>
   );
 }
@@ -172,8 +178,9 @@ function Hero() {
         </div>
       </div>
 
-      {/* Embedded app — the actual Sidebar + CanvasWall + PropertiesPanel,
-          isolated in its own WallProvider so state stays separate from /app. */}
+      {/* Embedded app — the actual Sidebar + CanvasWall + PropertiesPanel.
+          Reads from Landing's WallProvider so the user's design is visible
+          to the top-nav too (for the state-transfer-to-/app handler). */}
       <EmbeddedApp />
     </section>
   );
@@ -241,7 +248,6 @@ function EmbeddedApp() {
         </p>
       </div>
       <div className="hidden md:block rounded-3xl bg-surface border border-border p-3 md:p-4 shadow-sm">
-        <WallProvider>
           <div
             className="w-full flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:min-h-0"
             style={rowHeight ? { height: rowHeight } : undefined}
@@ -293,7 +299,6 @@ function EmbeddedApp() {
               <div className="hidden md:block md:w-60 shrink-0" aria-hidden />
             </div>
           )}
-        </WallProvider>
       </div>
     </div>
   );

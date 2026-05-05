@@ -73,6 +73,15 @@ type WallStore = {
     wallColor: string;
     items: Array<Omit<WallItem, "id">>;
   }) => void;
+  // Same as loadShared but stays editable. Used to transfer the in-progress
+  // landing-page design over to /app so the user keeps their work without
+  // hitting the read-only "viewing shared design" mode.
+  loadDesign: (params: {
+    wall: WallSize;
+    wallColor: string;
+    items: Array<Omit<WallItem, "id">>;
+    uploads?: Array<Omit<Upload, "id">>;
+  }) => void;
 };
 
 const WallContext = createContext<WallStore | null>(null);
@@ -311,6 +320,22 @@ export function WallProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const loadDesign = useCallback<WallStore["loadDesign"]>(
+    ({ wall: w, wallColor: wc, items: incoming, uploads: incomingUploads }) => {
+      setWall(w);
+      setWallColor(wc);
+      setItems(incoming.map((it) => ({ ...it, id: uid() })) as WallItem[]);
+      if (incomingUploads) {
+        setUploads(
+          incomingUploads.map((u) => ({ ...u, id: uid() })) as Upload[]
+        );
+      }
+      setSelectedId(null);
+      setViewOnly(false);
+    },
+    []
+  );
+
   const value = useMemo<WallStore>(
     () => ({
       wall,
@@ -342,6 +367,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       setUploadMenuOpen,
       setViewOnly,
       loadShared,
+      loadDesign,
     }),
     [
       wall,
@@ -367,6 +393,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       renameUpload,
       toggleMeasurements,
       loadShared,
+      loadDesign,
     ]
   );
 
