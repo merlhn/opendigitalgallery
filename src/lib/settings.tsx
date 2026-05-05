@@ -28,13 +28,21 @@ const translations = {
     en: "Upload images, place them at real wall scale, pick the best size before printing.",
   },
 
-  // Progress steps
-  stepUpload: { tr: "Görsel yükle", en: "Upload image" },
-  stepPlace: { tr: "Yerleştir & boyutlandır", en: "Place & resize" },
-  stepFrame: { tr: "Çerçevele", en: "Frame" },
-
   // Sidebar
-  uploadsHeading: { tr: "Yüklenenler", en: "Uploads" },
+  uploadsHeading: { tr: "Görseller", en: "Images" },
+  dragImageHint: {
+    tr: "Görseli duvara sürükle bırak",
+    en: "Drag and drop image to canvas",
+  },
+  panelDropTitle: {
+    tr: "Duvarını tasarlamaya başla",
+    en: "Start designing your wall",
+  },
+  panelDropSubtitle: {
+    tr: "Buraya görsel ekle ya da bilgisayardan sürükle bırak",
+    en: "Add an image here or drag and drop one from your computer",
+  },
+  dragHintLabel: { tr: "Sürükle", en: "Drag" },
   uploadButton: { tr: "Yeni görsel yükle", en: "Upload new image" },
   emptyUploads: { tr: "Görsel yükle", en: "Upload image" },
   removeFromUploads: { tr: "Yüklemelerden kaldır", en: "Remove from uploads" },
@@ -94,6 +102,31 @@ const translations = {
   matWhite: { tr: "Beyaz", en: "White" },
   matNone: { tr: "Yok", en: "None" },
   matWidth: { tr: "Paspartu genişliği", en: "Mat width" },
+
+  // Print quality — moved from the old upload-details modal so the user
+  // can see effective DPI live as they resize the placed item.
+  printQualityHeading: { tr: "Baskı kalitesi", en: "Print quality" },
+  effectiveDpi: { tr: "Etkin DPI", en: "Effective DPI" },
+  dpiQualityGood: {
+    tr: "Yakından bakılsa bile net (≤50 cm)",
+    en: "Sharp even up close (≤50 cm)",
+  },
+  dpiQualityWall: {
+    tr: "Duvar mesafesinde net (1–2 m)",
+    en: "Sharp at wall distance (1–2 m)",
+  },
+  dpiQualityWarn: {
+    tr: "Sadece uzaktan kabul edilebilir (3+ m)",
+    en: "Acceptable only from far away (3+ m)",
+  },
+  dpiQualityBad: {
+    tr: "Yetersiz · pikseller fark edilir",
+    en: "Insufficient · pixels visible",
+  },
+  dpiUnknown: {
+    tr: "Görsel bilgisi olmadığı için DPI hesaplanamıyor",
+    en: "DPI unavailable — image source size not known",
+  },
 
   // Lang labels
   langTurkish: { tr: "Türkçe", en: "Turkish" },

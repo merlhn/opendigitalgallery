@@ -36,11 +36,22 @@ type WallStore = {
     src: string,
     width: number,
     height: number,
-    name?: string
+    name?: string,
+    naturalWidth?: number,
+    naturalHeight?: number,
+    // Optional drop position in cm (top-left). If provided, skips the
+    // center+overlap-avoidance auto-placement so drag-drop lands exactly
+    // where the user dropped.
+    x?: number,
+    y?: number
   ) => void;
   updateItem: (id: string, patch: Partial<WallItem>) => void;
   removeItem: (id: string) => void;
   duplicateItem: (id: string) => void;
+  // Insert a full WallItem snapshot (frame, mat, rotation, size, position).
+  // Used by Cmd+C / Cmd+D to paste an exact copy of a previously selected
+  // item, which placeOnWall can't do because it strips frame/mat properties.
+  pasteItem: (item: Omit<WallItem, "id">) => void;
   selectItem: (id: string | null) => void;
   bringForward: (id: string) => void;
   sendBackward: (id: string) => void;
@@ -152,7 +163,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
   );
 
   const placeOnWall = useCallback<WallStore["placeOnWall"]>(
-    (src, width, height, name) => {
+    (src, width, height, name, naturalWidth, naturalHeight, x, y) => {
       const id = uid();
       setItems((prev) => {
         const wallW = wall.width;
@@ -171,7 +182,12 @@ export function WallProvider({ children }: { children: ReactNode }) {
 
         let px = cx;
         let py = cy;
-        if (overlaps(cx, cy)) {
+        // Explicit drop position (drag-drop): clamp to wall and skip the
+        // overlap-avoidance loop since the user picked the spot themselves.
+        if (typeof x === "number" && typeof y === "number") {
+          px = Math.max(0, Math.min(wallW - width, x));
+          py = Math.max(0, Math.min(wallH - height, y));
+        } else if (overlaps(cx, cy)) {
           const step = 15;
           outer: for (
             let r = step;
@@ -215,6 +231,8 @@ export function WallProvider({ children }: { children: ReactNode }) {
             frameWidth: 0,
             matColor: "#FFFFFF",
             matWidth: 0,
+            naturalWidth,
+            naturalHeight,
           },
         ];
       });
@@ -232,6 +250,12 @@ export function WallProvider({ children }: { children: ReactNode }) {
   const removeItem = useCallback<WallStore["removeItem"]>((id) => {
     setItems((prev) => prev.filter((it) => it.id !== id));
     setSelectedId((cur) => (cur === id ? null : cur));
+  }, []);
+
+  const pasteItem = useCallback<WallStore["pasteItem"]>((item) => {
+    const id = uid();
+    setItems((prev) => [...prev, { ...item, id }]);
+    setSelectedId(id);
   }, []);
 
   const duplicateItem = useCallback<WallStore["duplicateItem"]>((id) => {
@@ -305,6 +329,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       updateItem,
       removeItem,
       duplicateItem,
+      pasteItem,
       selectItem: setSelectedId,
       bringForward,
       sendBackward,
@@ -333,6 +358,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       updateItem,
       removeItem,
       duplicateItem,
+      pasteItem,
       bringForward,
       sendBackward,
       clearAll,

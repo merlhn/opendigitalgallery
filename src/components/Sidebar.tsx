@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useWall, type Upload } from "@/lib/store";
 import { useT } from "@/lib/settings";
-import UploadDetailsModal from "./UploadDetailsModal";
 import UploadNameModal from "./UploadNameModal";
 
 type PendingUpload = {
@@ -12,6 +11,11 @@ type PendingUpload = {
   naturalWidth?: number;
   naturalHeight?: number;
 };
+
+// Default placement width when an upload is dropped onto the wall. The
+// height is derived from the image's natural aspect ratio. Final sizing
+// (and DPI feedback) lives in the right-hand PropertiesPanel.
+const DEFAULT_PLACE_WIDTH_CM = 50;
 
 export default function Sidebar() {
   const {
@@ -26,7 +30,6 @@ export default function Sidebar() {
   } = useWall();
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useT();
-  const [activeUpload, setActiveUpload] = useState<Upload | null>(null);
   const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<Upload | null>(null);
   const [renameTarget, setRenameTarget] = useState<Upload | null>(null);
@@ -45,9 +48,11 @@ export default function Sidebar() {
     fileRef.current?.click();
   };
 
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Read a single image File into the pending-upload state. Used both by
+  // the hidden <input type="file"> and by the OS-file drop handler on the
+  // panel itself.
+  const handleFile = (file: File) => {
+    if (!file.type.startsWith("image/")) return;
     const defaultName = file.name.replace(/\.[^.]+$/, "");
     const reader = new FileReader();
     reader.onload = () => {
@@ -63,7 +68,36 @@ export default function Sidebar() {
       img.src = dataUrl;
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleFile(file);
     e.target.value = "";
+  };
+
+  // OS-file drag onto the panel. We only highlight + accept when the drag
+  // payload is actually a file (kind=file), so dragging an upload thumbnail
+  // back onto the panel doesn't trigger a false positive.
+  const [panelDragOver, setPanelDragOver] = useState(false);
+  const isFileDrag = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer.items).some((it) => it.kind === "file");
+
+  const onPanelDragOver = (e: React.DragEvent) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    if (!panelDragOver) setPanelDragOver(true);
+  };
+  const onPanelDragLeave = (e: React.DragEvent) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setPanelDragOver(false);
+  };
+  const onPanelDrop = (e: React.DragEvent) => {
+    if (e.dataTransfer.files.length === 0) return;
+    e.preventDefault();
+    setPanelDragOver(false);
+    handleFile(e.dataTransfer.files[0]);
   };
 
   const confirmUpload = (name: string) => {
@@ -81,32 +115,36 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="w-full md:w-60 shrink-0 bg-surface border border-border rounded-2xl md:rounded-3xl p-3 md:p-4 flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden"
+      onDragOver={onPanelDragOver}
+      onDragLeave={onPanelDragLeave}
+      onDrop={onPanelDrop}
+      className={`w-full md:w-60 shrink-0 bg-surface border rounded-2xl md:rounded-3xl p-3 md:p-4 flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-colors ${
+        panelDragOver ? "border-text bg-bg/40" : "border-border"
+      }`}
     >
-      {/* Sticky header — heading + upload button never scrolls. Uploads list
-          below has its own scroll so the sidebar's outer height stays bound to
-          its parent row (driven by the canvas column), independent of how many
-          images are uploaded. */}
-      <div className="flex flex-col gap-3 shrink-0">
-        <h3 className="text-xs font-bold tracking-wider uppercase text-text-muted">
-          {t("uploadsHeading")}
-        </h3>
-        <button
-          onClick={() => setUploadMenuOpen(true)}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-text hover:bg-text/85 text-bg text-xs font-semibold transition-colors"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            className="h-3.5 w-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <h3 className="text-xs font-bold tracking-wider uppercase text-text-muted truncate leading-none">
+            {t("uploadsHeading")}
+          </h3>
+          <button
+            onClick={() => setUploadMenuOpen(true)}
+            className="h-5 w-5 grid place-items-center rounded-full bg-text hover:bg-text/85 text-bg transition-colors shrink-0"
+            title={t("uploadButton")}
+            aria-label={t("uploadButton")}
           >
-            <path d="M8 3v10M3 8h10" />
-          </svg>
-          <span>{t("uploadButton")}</span>
-        </button>
+            <svg
+              viewBox="0 0 16 16"
+              className="h-2.5 w-2.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            >
+              <path d="M8 3v10M3 8h10" />
+            </svg>
+          </button>
+        </div>
         <input
           ref={fileRef}
           type="file"
@@ -116,67 +154,103 @@ export default function Sidebar() {
         />
       </div>
 
-      {/* Scrolling list — bounded by flex-1 min-h-0; scroll bar is the only
-          thing that grows when there are many uploads. */}
-      <div className="flex-1 min-h-0 overflow-y-auto thin-scroll">
+      {/* Empty state: full-panel drop zone with prompt. Once any uploads
+          exist, switch to the 2-col thumbnail grid; the "+ Upload" tile
+          stays as the last cell so the upload affordance never disappears.
+          Grid column count is bound to `collapsed` state directly (not a
+          container query) so the snap happens the instant the user clicks
+          the toggle, not mid-width-animation — that keeps the actual
+          width tween perfectly smooth. */}
+      <div className="flex-1 min-h-0 overflow-y-auto thin-scroll pr-1.5">
         {uploads.length === 0 ? (
           <button
             onClick={() => setUploadMenuOpen(true)}
-            className="w-full aspect-[3/2] rounded-lg border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg flex flex-col items-center justify-center gap-1 text-text-muted hover:text-text transition-colors"
+            className="w-full h-full min-h-[200px] rounded-xl border-2 border-dashed border-border-strong hover:border-text bg-bg/30 hover:bg-bg/60 flex flex-col items-center justify-center gap-2 px-4 text-text-muted hover:text-text transition-colors"
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-5 w-5"
+              className="h-7 w-7"
               fill="none"
               stroke="currentColor"
-              strokeWidth={1.6}
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+              <path d="M12 16V4" />
+              <path d="M7 9l5-5 5 5" />
+              <path d="M5 20h14" />
             </svg>
-            <span className="text-[11px] font-semibold">{t("emptyUploads")}</span>
+            <p className="text-xs font-bold text-text">{t("panelDropTitle")}</p>
+            <p className="text-[11px] leading-snug text-center">
+              {t("panelDropSubtitle")}
+            </p>
           </button>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {uploads.map((u) => {
-              const aspectRatio =
-                u.naturalWidth && u.naturalHeight
-                  ? `${u.naturalWidth} / ${u.naturalHeight}`
-                  : "1 / 1";
+              const placeUpload = () => {
+                const ratio =
+                  u.naturalWidth && u.naturalHeight
+                    ? u.naturalWidth / u.naturalHeight
+                    : 1;
+                const w = DEFAULT_PLACE_WIDTH_CM;
+                const h = Math.max(10, Math.round(w / ratio));
+                placeOnWall(u.src, w, h, u.name, u.naturalWidth, u.naturalHeight);
+              };
               return (
                 <div key={u.id} className="group relative">
                   <button
-                    onClick={() => setActiveUpload(u)}
-                    className="relative block w-full rounded-lg overflow-hidden border border-border hover:border-text transition-colors bg-bg"
-                    style={{ aspectRatio }}
+                    onClick={placeUpload}
+                    draggable
+                    onDragStart={(e) => {
+                      // Standard text/plain so the drop handler (CanvasWall)
+                      // can find this upload by id without coupling to a
+                      // custom MIME. effectAllowed=copy disables the
+                      // forbidden-cursor on hover over the canvas.
+                      e.dataTransfer.setData("text/plain", `upload:${u.id}`);
+                      e.dataTransfer.effectAllowed = "copy";
+                    }}
+                    className="relative block w-full aspect-square rounded-lg overflow-hidden border border-border hover:border-text transition-colors bg-bg cursor-grab active:cursor-grabbing"
                     title={u.name}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={u.src}
                       alt={u.name}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none"
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-text/0 group-hover:bg-text/10 transition-colors" />
+                    {/* Drag affordance — only shows on hover so it doesn't
+                        clutter the resting state. Tells new users the card
+                        is draggable in addition to clickable. */}
+                    <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-text/85 text-bg text-[9px] font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity">
+                      {t("dragHintLabel")}
+                    </span>
                   </button>
                   <p
-                    className="text-xs font-medium text-text truncate mt-1.5 px-0.5"
+                    className="text-[11px] font-medium text-text truncate mt-1.5 px-0.5"
                     title={u.name}
                   >
                     {u.name}
                   </p>
-                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {u.naturalWidth && u.naturalHeight && (
+                    <p className="text-[10px] text-text-muted/80 px-0.5 truncate">
+                      {u.naturalWidth}×{u.naturalHeight} px
+                    </p>
+                  )}
+                  <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setRenameTarget(u);
                       }}
-                      className="h-7 w-7 grid place-items-center rounded-full bg-text/80 text-bg hover:bg-text"
+                      className="h-6 w-6 grid place-items-center rounded-full bg-text/80 text-bg hover:bg-text"
                       title={t("renameUpload")}
                     >
                       <svg
                         viewBox="0 0 16 16"
-                        className="h-3.5 w-3.5"
+                        className="h-3 w-3"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={1.6}
@@ -192,12 +266,12 @@ export default function Sidebar() {
                         e.stopPropagation();
                         setConfirmRemove(u);
                       }}
-                      className="h-7 w-7 grid place-items-center rounded-full bg-text/80 text-bg hover:bg-red-500"
+                      className="h-6 w-6 grid place-items-center rounded-full bg-text/80 text-bg hover:bg-red-500"
                       title={t("removeFromUploads")}
                     >
                       <svg
                         viewBox="0 0 16 16"
-                        className="h-3.5 w-3.5"
+                        className="h-3 w-3"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={1.6}
@@ -214,15 +288,26 @@ export default function Sidebar() {
                 </div>
               );
             })}
+            <button
+              onClick={() => setUploadMenuOpen(true)}
+              className="w-full aspect-square rounded-lg border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg flex flex-col items-center justify-center gap-1 text-text-muted hover:text-text transition-colors"
+              title={t("uploadButton")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span className="text-[11px] font-semibold">{t("emptyUploads")}</span>
+            </button>
           </div>
         )}
       </div>
-
-      <UploadDetailsModal
-        upload={activeUpload}
-        onClose={() => setActiveUpload(null)}
-        onAdd={(src, w, h, name) => placeOnWall(src, w, h, name)}
-      />
 
       <UploadNameModal
         upload={pendingUpload}

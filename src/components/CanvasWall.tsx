@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useWall } from "@/lib/store";
 import { useT } from "@/lib/settings";
 import { computeSnap, type Guide, type SpacingLabel } from "@/lib/snap";
+import type { WallItem } from "@/lib/types";
 import FramedItem from "./FramedItem";
-import ProgressSteps from "./ProgressSteps";
 
 const WALL_NOISE = `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`
@@ -63,7 +63,15 @@ export default function CanvasWall({
     setUploadMenuOpen,
     clearAll,
     setWallSize,
+    uploads,
+    placeOnWall,
+    pasteItem,
   } = useWall();
+
+  // In-app clipboard for Cmd+C / Cmd+D. Holds a snapshot (no id) of the
+  // copied item, with x/y already offset so the next paste lands offset
+  // from the original; subsequent pastes cascade by another +24 cm.
+  const clipboardRef = useRef<Omit<WallItem, "id"> | null>(null);
 
   const wallRef = useRef<HTMLDivElement | null>(null);
   // Used ONLY by the toolbar's "1:N" ratio text. Wall layout is unaffected.
@@ -127,9 +135,46 @@ export default function CanvasWall({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!selectedId) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      const inField =
+        !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA");
+
+      const mod = e.metaKey || e.ctrlKey;
+
+      // Cmd/Ctrl+C — snapshot the selected item into the in-app clipboard.
+      // We let the browser keep its native copy when nothing is selected
+      // (so the user can copy text outside the canvas as usual).
+      if (mod && !e.shiftKey && !e.altKey && e.key === "c") {
+        if (inField) return;
+        if (!selectedId) return;
+        const item = items.find((it) => it.id === selectedId);
+        if (!item) return;
+        e.preventDefault();
+        // Stripping id; offset so the first paste isn't on top of original.
+        const { id: _omit, ...snap } = item;
+        void _omit;
+        clipboardRef.current = { ...snap, x: snap.x + 24, y: snap.y + 24 };
+        return;
+      }
+
+      // Cmd/Ctrl+V — paste the clipboard. We hijack only when we have
+      // something to paste so a stray Cmd+V over the canvas without a
+      // prior Cmd+C still falls through to native (e.g. into an input).
+      if (mod && !e.shiftKey && !e.altKey && e.key === "v") {
+        if (inField) return;
+        const snap = clipboardRef.current;
+        if (!snap) return;
+        e.preventDefault();
+        const x = Math.max(0, Math.min(wall.width - snap.width, snap.x));
+        const y = Math.max(0, Math.min(wall.height - snap.height, snap.y));
+        pasteItem({ ...snap, x, y });
+        // Cascade subsequent pastes by another +24 so they don't stack.
+        clipboardRef.current = { ...snap, x: snap.x + 24, y: snap.y + 24 };
+        return;
+      }
+
+      if (!selectedId) return;
+      if (inField) return;
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
         removeItem(selectedId);
@@ -168,10 +213,52 @@ export default function CanvasWall({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedId, removeItem, selectItem, items, updateItem, wall.width, wall.height]);
+  }, [selectedId, removeItem, selectItem, items, updateItem, wall.width, wall.height, pasteItem]);
 
   const onWallPointerDown = (e: React.PointerEvent) => {
     if (e.target === e.currentTarget) selectItem(null);
+  };
+
+  // Drag-drop from the Sidebar uploads grid. Sidebar sets dataTransfer to
+  // "upload:<id>"; we resolve that to an Upload, convert the drop's clientX/Y
+  // to wall cm coordinates, and place the item centred on the cursor.
+  const onWallDragOver = (e: React.DragEvent) => {
+    if (viewOnly) return;
+    if (!e.dataTransfer.types.includes("text/plain")) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
+
+  const onWallDrop = (e: React.DragEvent) => {
+    if (viewOnly) return;
+    const data = e.dataTransfer.getData("text/plain");
+    if (!data.startsWith("upload:")) return;
+    const id = data.slice("upload:".length);
+    const upload = uploads.find((u) => u.id === id);
+    const el = wallRef.current;
+    if (!upload || !el) return;
+    e.preventDefault();
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pxPerCm = rect.width / wall.width;
+    const cmX = (e.clientX - rect.left) / pxPerCm;
+    const cmY = (e.clientY - rect.top) / pxPerCm;
+    const ratio =
+      upload.naturalWidth && upload.naturalHeight
+        ? upload.naturalWidth / upload.naturalHeight
+        : 1;
+    const w = 50;
+    const h = Math.max(10, Math.round(w / ratio));
+    placeOnWall(
+      upload.src,
+      w,
+      h,
+      upload.name,
+      upload.naturalWidth,
+      upload.naturalHeight,
+      Math.round(cmX - w / 2),
+      Math.round(cmY - h / 2)
+    );
   };
 
   const onItemDragMove = (
@@ -229,6 +316,8 @@ export default function CanvasWall({
         <div
           ref={wallRef}
           onPointerDown={onWallPointerDown}
+          onDragOver={onWallDragOver}
+          onDrop={onWallDrop}
           style={{
             position: "relative",
             width: "100%",
@@ -359,32 +448,55 @@ export default function CanvasWall({
             <span className="hidden @[640px]/card:inline">{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
           </button>
 
-          {/* Progress steps — middle slot in the full-screen toolbar. */}
-          {!embed && !viewOnly && <ProgressSteps />}
-
-          {/* Share — right slot in the full-screen toolbar. */}
-          {onShareOpen && !embed && !viewOnly && (
-            <button
-              onClick={onShareOpen}
-              className="h-7 px-3 flex items-center gap-1.5 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-bold transition-colors"
-              title={t("share")}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-              </svg>
-              <span className="hidden @[640px]/card:inline">{t("share")}</span>
-            </button>
+          {/* Right cluster — Clear wall (B&W) + Share (filled) sit together
+              at the bottom-right with matching pill geometry so they read
+              as a paired action group. */}
+          {!embed && !viewOnly && (
+            <div className="flex items-center gap-2">
+              {items.length > 0 && (
+                <button
+                  onClick={() => setConfirmClearOpen(true)}
+                  className="h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface text-text-muted hover:text-text transition-colors"
+                  title={t("clearWall")}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 6h16M9 6V4h6v2M7 6l1 14h8l1-14M10 10v6M14 10v6" />
+                  </svg>
+                  <span className="hidden @[640px]/card:inline">{t("clearWall")}</span>
+                </button>
+              )}
+              {onShareOpen && (
+                <button
+                  onClick={onShareOpen}
+                  className="h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-text hover:bg-text/85 text-bg transition-colors"
+                  title={t("share")}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+                  </svg>
+                  <span className="hidden @[640px]/card:inline">{t("share")}</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
 
@@ -410,61 +522,28 @@ export default function CanvasWall({
           </Link>
         )}
 
-        {/* Top-right Add button (whenever the canvas has items). */}
-        {items.length > 0 && !viewOnly && (
-          <div className="absolute top-3 right-3 z-10 pointer-events-auto">
-            <button
-              onClick={() => setUploadMenuOpen(true)}
-              className="h-10 w-10 grid place-items-center rounded-full bg-text hover:bg-text/85 text-bg shadow-lg transition-colors"
-              title={t("addImage")}
-            >
+        {/* Drag-drop hint — appears when the user has uploads but no items
+            yet, nudging them to drag a thumbnail onto the wall. Decorative
+            only (pointer-events-none) so the wall stays a valid drop zone. */}
+        {items.length === 0 && uploads.length > 0 && !viewOnly && (
+          <div className="absolute inset-0 grid place-items-center pointer-events-none">
+            <div className="flex flex-col items-center gap-2 text-text-muted/70">
               <svg
                 viewBox="0 0 24 24"
-                className="h-5 w-5"
+                className="h-8 w-8"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={2}
+                strokeWidth={1.4}
                 strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <path d="M12 5v14M5 12h14" />
+                <rect x="3" y="3" width="18" height="14" rx="2" />
+                <path d="M3 14l5-5 5 5 3-3 5 5" />
+                <circle cx="9" cy="8" r="1.5" />
+                <path d="M12 19v3M9 21h6" />
               </svg>
-            </button>
-          </div>
-        )}
-
-{/* "Duvarı temizle" — canvas top-left (only when items exist) */}
-        {items.length > 0 && !viewOnly && (
-          <button
-            onClick={() => setConfirmClearOpen(true)}
-            className="absolute top-3 left-3 px-3 py-1.5 text-[11px] font-semibold text-text-muted hover:text-text bg-surface/90 backdrop-blur border border-border rounded-full transition-colors pointer-events-auto z-10"
-          >
-            {t("clearWall")}
-          </button>
-        )}
-
-
-        {items.length === 0 && !viewOnly && (
-          <div className="absolute inset-0 grid place-items-center pointer-events-none">
-            <button
-              onClick={() => setUploadMenuOpen(true)}
-              className="flex flex-col items-center gap-1.5 pointer-events-auto group"
-            >
-              <span className="grid place-items-center h-8 w-8 rounded-full bg-text text-bg shadow-lg group-hover:bg-text/85 transition-colors">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </span>
-              <span className="text-xs font-semibold text-text-muted group-hover:text-text transition-colors">
-                {t("newUpload")}
-              </span>
-            </button>
+              <p className="text-xs font-semibold">{t("dragImageHint")}</p>
+            </div>
           </div>
         )}
 

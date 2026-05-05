@@ -1,7 +1,8 @@
 "use client";
 
 import { useWall } from "@/lib/store";
-import { useT } from "@/lib/settings";
+import { useT, type TranslationKey } from "@/lib/settings";
+import type { WallItem } from "@/lib/types";
 
 const FRAME_COLORS = ["#1A1A1A"];
 
@@ -127,6 +128,9 @@ export default function PropertiesPanel() {
           />
         </label>
       </div>
+
+      <PrintQualityRow item={item} />
+
       <div className="pt-2 border-t border-border">
         {item.frameWidth === 0 && item.matWidth === 0 ? (
           <button
@@ -262,6 +266,41 @@ export default function PropertiesPanel() {
       </div>
 
     </aside>
+  );
+}
+
+// Effective print DPI = source-image pixels ÷ printed width × 2.54 (cm→in).
+// We surface this live in the panel so the user can shrink an item until the
+// DPI clears the "wall distance" threshold without leaving the editor.
+function dpiQualityKey(dpi: number): TranslationKey {
+  if (dpi >= 250) return "dpiQualityGood";
+  if (dpi >= 150) return "dpiQualityWall";
+  if (dpi >= 100) return "dpiQualityWarn";
+  return "dpiQualityBad";
+}
+
+function PrintQualityRow({ item }: { item: WallItem }) {
+  const t = useT();
+  const natW = item.naturalWidth ?? 0;
+  const dpi = natW > 0 && item.width > 0 ? Math.round((natW / item.width) * 2.54) : 0;
+  const known = dpi > 0;
+  const tone =
+    dpi >= 150 ? "text-text-muted" : dpi >= 100 ? "text-amber-600" : "text-red-600";
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] text-text-muted">{t("effectiveDpi")}</span>
+        {known && (
+          <span className="text-sm font-bold font-mono text-text leading-none">
+            {dpi}
+          </span>
+        )}
+      </div>
+      <p className={`text-[11px] leading-snug ${known ? tone : "text-text-muted"}`}>
+        {known ? t(dpiQualityKey(dpi)) : t("dpiUnknown")}
+      </p>
+    </div>
   );
 }
 
