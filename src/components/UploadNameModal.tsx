@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/lib/settings";
 
 type Pending = {
@@ -19,6 +19,9 @@ type Props = {
 export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) {
   const t = useT();
   const [name, setName] = useState("");
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (upload) setName(upload.defaultName);
@@ -32,6 +35,33 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [upload, onCancel]);
+
+  useEffect(() => {
+    if (!upload) return;
+    previousFocusRef.current = document.activeElement as HTMLElement;
+    const focusables = modalRef.current?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previousFocusRef.current?.focus();
+    };
+  }, [upload]);
 
   if (!upload) return null;
 
@@ -49,11 +79,15 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
       onClick={onCancel}
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className="bg-surface rounded-2xl border border-border max-w-md w-full shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="px-6 py-4 border-b border-border">
-          <h2 className="text-base font-bold text-text">{t("uploadNameModalTitle")}</h2>
+          <h2 id={titleId} className="text-base font-bold text-text">{t("uploadNameModalTitle")}</h2>
         </header>
 
         <div className="p-6 flex gap-4 items-start">
