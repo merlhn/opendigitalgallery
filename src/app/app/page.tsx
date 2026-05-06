@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Open the full-screen gallery wall designer. Upload prints, drag frames into place, and share the layout.",
   robots: { index: false, follow: true },
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/app" },
 };
 
 export default function AppPage() {
