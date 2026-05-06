@@ -158,12 +158,12 @@ function Hero() {
           utilities so the row never wraps. */}
       <div className="hidden md:block max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center gap-3 md:gap-5 lg:gap-7 whitespace-nowrap">
-          <h1
+          <h2
             className="font-bold tracking-tight text-text leading-none"
             style={{ fontSize: "clamp(0.95rem, 2vw, 1.75rem)" }}
           >
             {t("landingHeroTitle")}
-          </h1>
+          </h2>
           <span
             aria-hidden
             className="w-px shrink-0 bg-border-strong"

@@ -99,18 +99,18 @@ const translations = {
   landingNavWallDesigner: "Wall Designer",
 
   // Landing — hero headline
-  landingHeroTitle: "Design Your Wall",
+  landingHeroTitle: "Gallery wall designer",
 
   // Landing — marketing hero
-  landingPreHeroEyebrow: "A visual playground for your wall",
-  landingPreHeroTitle1: "Curate here first.",
-  landingPreHeroTitle2: "Hang it later.",
-  landingPreHeroSubtitle: "Upload image, place images at real wall scale, frame them, and create your wall composition.",
+  landingPreHeroEyebrow: "Free gallery wall designer · runs in your browser",
+  landingPreHeroTitle1: "Design your gallery wall.",
+  landingPreHeroTitle2: "Curate here. Hang it later.",
+  landingPreHeroSubtitle: "Plan a gallery wall at real scale. Upload prints, drag frames into place, and see the full layout before you hang anything.",
   landingPreHeroPrimary: "Start designing",
   landingPreHeroSecondary: "Try it below",
 
   // Landing — one-line tagline
-  landingHeroTagline: "Upload your image, place and resize it, then frame it — and see the full composition on your wall.",
+  landingHeroTagline: "Upload your prints, place them at real scale, then frame them — preview the gallery wall before you commit.",
 
   // Landing — how it works
   landingHowTitle: "Always try it before you print.",
@@ -123,7 +123,7 @@ const translations = {
 
   // Landing — features
   landingFeaturesEyebrow: "Why",
-  landingFeaturesTitle: "The fast, simple way to design your walls.",
+  landingFeaturesTitle: "The fast, simple way to design a gallery wall.",
   landingFeatureScaleTitle: "Real scale",
   landingFeatureScaleDesc: "1 cm on screen always corresponds to a known number of cm on your wall — the scale bar shows you live.",
   landingFeatureFrameTitle: "Fully custom framing",
@@ -138,8 +138,8 @@ const translations = {
   landingAudienceProDesc: "Stop saying ‘something like this’ and send the link instead. Plan an exhibition layout, portfolio wall or product lookbook in minutes — then share it.",
 
   // Landing — footer CTA
-  landingCtaTitle: "Let's design your wall.",
-  landingCtaSubtitle: "No sign up, design your wall in seconds before print.",
+  landingCtaTitle: "Let's design your gallery wall.",
+  landingCtaSubtitle: "No sign up — design a gallery wall online in seconds, before you print.",
   landingCtaButton: "Start designing",
 
   // Mobile gate
