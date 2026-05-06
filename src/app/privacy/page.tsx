@@ -5,7 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — opendigitalgallery",
+  title: "Privacy Policy",
   description:
     "How opendigitalgallery handles your data. Short version: your images and designs stay in your browser; we only collect anonymous usage analytics.",
   alternates: { canonical: "/privacy" },

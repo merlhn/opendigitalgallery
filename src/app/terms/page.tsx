@@ -5,7 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Terms of Use — opendigitalgallery",
+  title: "Terms of Use",
   description:
     "The terms that apply when you use opendigitalgallery. Free, no account, provided as is.",
   alternates: { canonical: "/terms" },

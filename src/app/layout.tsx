@@ -9,21 +9,41 @@ const inter = Inter({
   display: "swap",
 });
 
+const SITE_URL = "https://opendigitalgallery.com";
+const SITE_NAME = "opendigitalgallery";
+const DEFAULT_TITLE = "Free Gallery Wall Designer — Plan Your Wall Online";
+const DEFAULT_DESCRIPTION =
+  "Free gallery wall designer. Upload prints, set room scale, drag frames into place, and share — runs entirely in your browser, no signup.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://opendigitalgallery.com"),
-  title: "opendigitalgallery",
-  description: "A visual playground for your wall",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: DEFAULT_TITLE,
+    template: "%s — opendigitalgallery",
+  },
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "gallery wall designer",
+    "gallery wall planner",
+    "design a gallery wall online",
+    "plan gallery wall layout",
+    "picture wall designer",
+    "wall art planner",
+  ],
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "opendigitalgallery",
-    description: "A visual playground for your wall",
-    url: "https://opendigitalgallery.com",
-    siteName: "opendigitalgallery",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: "website",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "opendigitalgallery",
-    description: "A visual playground for your wall",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
 };
 
