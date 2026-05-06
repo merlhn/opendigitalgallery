@@ -4,6 +4,18 @@ Open items deferred from Phase 2 work. Each item targets a specific SEO surface 
 
 ---
 
+## Pending GSC Request Indexing (quota carry-over)
+
+Daily Request Indexing quota (~10–12/property) was hit on 2026-05-07. Three URLs still need to be submitted manually after the UTC 00:00 reset (next attempt earliest 2026-05-08):
+
+- `https://opendigitalgallery.com/styles/mirror-gallery-wall`
+- `https://opendigitalgallery.com/guides/gallery-wall-frames`
+- `https://opendigitalgallery.com/templates/gallery-wall-layouts`
+
+GSC → URL Inspection → paste URL → Test live URL → Request Indexing. Sitemap-driven discovery still picks these up over time, but manual indexing collapses the lag from days to hours.
+
+---
+
 ## Phase 2d — Hero images for Phase 2b spokes
 
 Six new spokes deployed in Phase 2b ship text-only. Hero image integration follows the Phase 2a pattern (1600×900 article hero JPG + 1200×630 OG variant cropped from same source) once images are sourced.
