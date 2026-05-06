@@ -4,6 +4,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
@@ -54,6 +55,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Ideas", href: "/ideas/gallery-wall-above-bed" },
   { name: "Wall art above the bed" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "Is it safe to hang art above your bed?",
+    answer:
+      "Under normal conditions a properly hung framed print does not fall off a wall. Under abnormal conditions — minor earthquakes, building shake from heavy traffic, an aggressive headboard bump — anything hung with a single drywall anchor at marginal weight rating can come loose. Mitigate the risk by using acrylic glazing or canvas, hanging on studs (not drywall anchors) for any frame over 30×40 cm, and capping single-piece sizes at 50×70 cm.",
+  },
+  {
+    question: "What's the safest material for over-bed art?",
+    answer:
+      "Canvas is the safest — no glazing, low weight, even a worst-case fall is bruise-level not cut-level. Second-best: framed prints with acrylic glazing (Plexiglas, museum acrylic, polystyrene). One-third the weight of glass, shatters into large dull pieces rather than shards. Most online framers offer acrylic as a $10–30 upgrade per piece.",
+  },
+  {
+    question: "How wide should art be above a queen bed?",
+    answer:
+      "For multi-piece compositions: 130–160 cm wide, matching a typical 165 cm queen headboard or sitting slightly inside it. For a single statement piece: aim for two-thirds of headboard width, around 100–110 cm wide. The remaining negative space frames the piece. Never overhang the headboard.",
+  },
+  {
+    question: "How wide should art be above a king bed?",
+    answer:
+      "For multi-piece compositions: 160–195 cm wide, matching a typical 200 cm king headboard. For a single statement piece: 130–150 cm wide. King headboards can carry larger statement pieces than queens — a 100×150 cm canvas works well centered above a king.",
+  },
+  {
+    question: "How high above the headboard should art hang?",
+    answer:
+      "The bottom edge of the lowest frame sits 15–20 cm above the top of the headboard. Tighter visually merges art and headboard; wider visually separates them. The 15–20 cm window is the sweet spot. Standard gallery eye-level rules don't apply above a bed because viewing happens lying down or sitting up against the headboard, not standing.",
+  },
+  {
+    question: "What size frames are safe above a bed?",
+    answer:
+      "Cap single-piece sizes at 50×70 cm. Larger pieces belong on the wall opposite the bed, not above it. For multi-piece compositions, stay within 30×40 to 50×70 cm — large enough to read, small enough that a fall won't cause real damage. Use heavy-duty hardware rated for at least 2× the frame weight, and prefer studs over drywall anchors.",
+  },
 ];
 
 export default function AboveBedPage() {
@@ -276,6 +310,8 @@ export default function AboveBedPage() {
                 before nails. Faster than tape templates, easier to iterate.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

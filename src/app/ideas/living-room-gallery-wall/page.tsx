@@ -4,6 +4,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
@@ -54,6 +55,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Ideas", href: "/ideas/living-room-gallery-wall" },
   { name: "Living room gallery wall" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "Which living room wall is best for a gallery?",
+    answer:
+      "The wall above the main sofa wins ~70% of the time because the sofa defines the room and the wall above it is the eye's natural anchor when seated. Other workable options: the wall opposite the sofa (when uninterrupted), the walls flanking a fireplace, or the TV wall (only if the TV is recessed or flush). Pick exactly one — a second living-room gallery halves the impact of the first.",
+  },
+  {
+    question: "How big should a living room gallery wall be?",
+    answer:
+      "Size to the dominant furniture, not the wall. Above a sofa, the gallery spans roughly two-thirds of the sofa width. Above a console table or credenza, it should match the furniture width and never exceed it. On a standalone wall, occupy half to two-thirds of the wall, centered. Going edge-to-edge on a standalone wall reads as wallpaper, not as a composition.",
+  },
+  {
+    question: "Can I put a gallery wall above the TV?",
+    answer:
+      "Only if the TV is recessed into the wall or mounted flush, with the gallery composed around it. Otherwise the TV reads as a black void in the middle of a busy composition. A safer alternative: hang a single large statement piece above the TV instead of a multi-frame gallery.",
+  },
+  {
+    question: "What's the best gallery wall layout for a living room?",
+    answer:
+      "Five layouts solve most living rooms: tight grid (3×2) for safe modern, asymmetric anchor for dynamic compositions, salon-style cluster for maximalist rooms, horizontal triptych for calm architectural reads, and spotlight (single oversized piece) when one strong piece is enough. The tight grid is the safest first choice.",
+  },
+  {
+    question: "How do I avoid glare on living room gallery art?",
+    answer:
+      "Direct sunlight on glass causes glare for part of the day. Either accept it and pick lower-glare glazing (acrylic museum glass — expensive but solves it), or move the gallery to a perpendicular wall. The simplest fix is to plan around natural light: place the gallery on a wall that doesn't directly face the largest window during high-use hours.",
+  },
+  {
+    question: "Should living room gallery wall frames match the room's furniture?",
+    answer:
+      "Match the largest fabric tone, not contrast it. Cream upholstery wants warm gold or natural-wood frames; gray upholstery wants matte-black or dark-wood frames. Hold to two frame finishes maximum across the gallery — three or more reads as noise in a living room because the room already has many other textures (rug, throws, cushions).",
+  },
 ];
 
 export default function LivingRoomPage() {
@@ -307,6 +341,8 @@ export default function LivingRoomPage() {
                 in seconds rather than untaping templates and starting over.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

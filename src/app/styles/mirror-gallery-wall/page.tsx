@@ -4,6 +4,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
@@ -54,6 +55,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Styles", href: "/styles/mirror-gallery-wall" },
   { name: "Mirror gallery wall" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "How many mirrors should be on a gallery wall?",
+    answer:
+      "The mirror-to-frame ratio should sit at roughly 1:4 or sparser. One mirror in a six-piece composition reads as an accent. Two mirrors read as a deliberate pair. Three or more mirrors on the same wall read as a fitting room or hotel lobby. The mirror should be one of the two largest pieces in the composition.",
+  },
+  {
+    question: "What rooms work best for a mirror gallery wall?",
+    answer:
+      "Entryways are highest-impact (the mirror doubles as a useful object). Dining rooms benefit from mirrors opposite windows that reflect candlelight or pendant fixtures. Long narrow hallways gain perceived width from spaced mirrors. Living rooms work cautiously when the mirror sits opposite a window. Bedrooms work on side walls but not above the bed (a mirror reflecting your face during sleep is a personal-preference call).",
+  },
+  {
+    question: "Should mirror frames match the picture frames?",
+    answer:
+      "They need to belong to the same finish family. Three approaches work: match exactly (mirror frame and at least one art frame share an identical finish), echo within a family (mirror in antique gold, frames in burnished brass or aged wood), or use a frameless mirror that disappears into the wall. Avoid contrasting finishes across mirror and frames — matte black mirror + gold frames pulls the eye to the mirror as a separate element.",
+  },
+  {
+    question: "Where should I place a mirror in a gallery wall?",
+    answer:
+      "The mirror should be one of the two largest pieces in the composition, anchored at adult eye height (155–165 cm from floor) when the wall is for entryways or dining rooms. In asymmetric compositions, offset the mirror to one side and let smaller frames balance against it. Walk in front of the wall before hanging — whatever the mirror reflects becomes a permanent visible part of the composition.",
+  },
+  {
+    question: "Can I have only mirrors on a gallery wall?",
+    answer:
+      "Technically yes — three to five mirrors of varying shapes and sizes can compose a deliberate mirror-only wall. But that's a different design exercise from a mirror gallery wall, which by definition mixes mirrors with framed art. Mirror-only walls work best in entryways and powder rooms; mixed-mirror compositions are more flexible across rooms.",
+  },
+  {
+    question: "Does a mirror gallery wall make a room look bigger?",
+    answer:
+      "Yes, when placed correctly. A mirror across from a window doubles the apparent brightness of a room. A mirror cluster on the long wall of a narrow room makes the room read as wider. The reflection extends visual depth perpendicular to the wall. Mirrors angled at a window or doorway can pull a view from another part of the room into the composition.",
+  },
 ];
 
 export default function MirrorPage() {
@@ -344,6 +378,8 @@ export default function MirrorPage() {
                 heavy-mirror layouts.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

@@ -4,6 +4,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
@@ -54,6 +55,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Guides", href: "/guides/gallery-wall-frames" },
   { name: "Gallery wall frames" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "What are the standard frame sizes for a gallery wall?",
+    answer:
+      "Five sizes compose well together across almost every layout: 8×10 in (20×25 cm), 11×14 in (28×36 cm), 16×20 in (41×51 cm), 18×24 in (46×61 cm), and 24×36 in (61×91 cm). Stick to two or three sizes from this ladder per composition. Mixing five or six sizes reads as noise; using only one size reads as a furniture-store print pack.",
+  },
+  {
+    question: "How wide should the mat be on gallery wall frames?",
+    answer:
+      "Thin (2–3 cm) is the safe default — neat, doesn't draw attention. Medium (4–5 cm) reads gallery-like and gives small prints presence. Deep (6–8 cm) reads vintage, museum, expensive — best for vintage gallery walls and salon clusters. No mat at all reads modern and graphic, best for photography. Pick one mat color and one mat depth across the entire wall.",
+  },
+  {
+    question: "Can I mix frame finishes on a gallery wall?",
+    answer:
+      "Yes, with a hard limit: three finishes maximum across the entire wall, with one dominant. A workable trio: dominant finish (~50% of frames, typically matte black or antique gold) on the largest pieces, supporting finish (~30%) on medium pieces, accent finish (~20%) on the smallest. Within each finish, mix profiles freely.",
+  },
+  {
+    question: "Should I buy a gallery wall frame set or piece by piece?",
+    answer:
+      "Sets win for first gallery walls, when speed matters, and when you don't want to make finish decisions — they're guaranteed-to-work compositions and usually cheaper per piece. Piece-by-piece wins when you want vintage or distressed finishes, unusual sizes, or a wall that evolves over time. A reasonable middle path: buy a set as the foundation, add 1–3 piece-by-piece accents.",
+  },
+  {
+    question: "Where can I buy quality gallery wall frames?",
+    answer:
+      "IKEA's Knoppäng and Ribba lines are the cheapest workable option — quality is acceptable for the price. Estate sales and thrift stores yield $5–25 vintage frames if you have patience. Online framers (Framebridge, Artifact Uprising, Mixtiles) ship at $30–80 per frame with your prints already framed. Antique malls run $25–80 per frame for curated vintage. Custom framing shops cost $80–250 per frame and are the right call for heirloom pieces.",
+  },
+  {
+    question: "Do gallery wall frames need to match the room's wood?",
+    answer:
+      "Match the largest fabric or wood tone in the room, don't contrast it. A room with natural-oak floors and warm upholstery wants natural-oak or warm-wood frames. A room with dark-walnut furniture wants matte-black or dark-wood frames. Direct match reads cohesive; contrast reads as the gallery fighting the room's existing palette.",
+  },
 ];
 
 export default function FramesGuidePage() {
@@ -433,6 +467,8 @@ export default function FramesGuidePage() {
                 the order.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

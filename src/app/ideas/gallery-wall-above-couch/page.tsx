@@ -5,6 +5,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title: "Gallery wall above the couch — sizing, spacing, 5 layouts that work",
@@ -62,6 +63,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Ideas", href: "/ideas/gallery-wall-above-couch" },
   { name: "Gallery wall above the couch" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "How wide should a gallery wall be above a couch?",
+    answer:
+      "Aim for two-thirds to three-quarters of the couch width. A 220 cm couch wants a gallery roughly 145–165 cm wide. Going wider reads cluttered; going narrower than two-thirds reads timid, like the wall is wearing a too-small hat. The exception is the spotlight layout — a single oversized piece centered with deliberate negative space on both sides.",
+  },
+  {
+    question: "How high should I hang art above a couch?",
+    answer:
+      "The bottom edge of the lowest frame should sit 20–25 cm above the top of the couch back. Closer than 20 cm and the gallery looks like it's resting on the couch; higher than 25 cm and the gallery and couch feel visually disconnected. Measure from the top of the couch back, not the cushions.",
+  },
+  {
+    question: "What's the best frame size combination above a couch?",
+    answer:
+      "Pull two or three sizes from a single ladder — either metric (20×25, 30×40, 40×50, 50×70, 60×80 cm) or imperial (8×10, 11×14, 16×20, 18×24, 24×36 in). Mix portrait and landscape orientations within the same layout to break up the rhythm. A wall of only portraits feels like a corridor; only landscapes feels like a panoramic billboard.",
+  },
+  {
+    question: "Can a gallery wall be wider than the couch?",
+    answer:
+      "Generally no. A gallery wider than the couch reads as visual overflow — the eye finds the gallery edge before it finds the composition. The exception is sectionals or banquettes where the seating extends beyond a typical couch footprint, in which case match the gallery to the seating's full width.",
+  },
+  {
+    question: "Should I center the gallery on the couch or on the wall?",
+    answer:
+      "Center on the couch, not the wall. The couch is the visual anchor of the room; the wall is just the surface behind it. If your couch sits off-center against the wall (because of a window or door constraint), the gallery follows the couch.",
+  },
+  {
+    question: "How much spacing should I leave between frames above a couch?",
+    answer:
+      "5 cm (2 in) gaps between every pair of frames is the default sweet spot. Tighter (3 cm) reads as one composition — good for salon-style. Wider (8 cm or more) reads as separate pieces sharing a wall — fine for spotlight, wrong for a grid. Whatever you pick, hold it across every gap. Inconsistency is what readers notice.",
+  },
 ];
 
 export default function AboveCouchPage() {
@@ -262,6 +296,8 @@ export default function AboveCouchPage() {
                 than paper for any composition with more than three frames.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

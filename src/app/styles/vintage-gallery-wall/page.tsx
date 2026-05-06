@@ -5,6 +5,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
@@ -64,6 +65,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Styles", href: "/styles/vintage-gallery-wall" },
   { name: "Vintage gallery wall" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "What frames make a gallery wall look vintage?",
+    answer:
+      "Three frame finishes carry the vintage signal: warm metallics (antique gold, burnished brass, aged brown), distressed wood, and chipped paint. Modern matte-black or chrome frames break the spell instantly. Mat treatment matters too — off-white, cream, or warm beige mats with generous depth (5–8 cm) signal craft and age the way bright white mats can't.",
+  },
+  {
+    question: "How do I mix vintage frame finishes without it looking chaotic?",
+    answer:
+      "Hold to three finishes maximum across the entire wall: a dominant finish on roughly 50% of pieces (typically antique gold), a supporting finish on 30% (distressed dark wood), and an accent finish on 20% (off-white painted, often chipped). Within each finish, mix profiles freely — ornate carved gilt next to flat gilt, plain dark wood next to deeply molded dark wood. Variety inside one finish reads as a collection; variety across finishes reads as chaos.",
+  },
+  {
+    question: "What mat color should I use for a vintage gallery wall?",
+    answer:
+      "Off-white, cream, or warm beige — never bright white. The same color across every framed piece. Mat depth should be generous (5–8 cm), which signals craft and age. The continuous off-white border the eye sees around every piece is what unifies a wall of mismatched frames into one composition.",
+  },
+  {
+    question: "Where can I source authentic vintage frames?",
+    answer:
+      "Estate sales are the cheapest source — you buy frames as a lot and walk away with most of what you need at one stop. Thrift stores require patience but yield $5–20 ornate gilt frames. Antique malls are curated and marked up ($25–80 per frame). Etsy and eBay are slowest but most predictable. If the hunt isn't your hobby, IKEA's Knoppäng line in dark wood plus a few thrift-store gilt frames will pass for vintage at half the cost.",
+  },
+  {
+    question: "How many vintage frames make a gallery wall?",
+    answer:
+      "Six is the sweet spot for a starter vintage cluster. One large anchor (40×50 cm), two medium secondaries (30×40), and three small fillers (15–25 cm) give enough variety to feel composed without overwhelming the wall. Anything over ten pieces requires confidence and a deliberate salon-style approach.",
+  },
+  {
+    question: "Can I mix vintage and modern art in a vintage gallery wall?",
+    answer:
+      "Yes, as long as the color palette stays warm and faded. The frames carry the vintage signal; the art inside them can be modern. The constraint is palette: warm neutrals, muted golds, dusty greens, faded sepia, soft burgundy. Saturated primaries and electric blues read contemporary and break the vintage mood, regardless of what frame they sit in.",
+  },
 ];
 
 export default function VintagePage() {
@@ -370,6 +404,8 @@ export default function VintagePage() {
                 takes a full afternoon.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

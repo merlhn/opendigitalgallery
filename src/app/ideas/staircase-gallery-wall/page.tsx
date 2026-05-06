@@ -5,6 +5,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title: "Staircase gallery wall — slope math, spacing, and ascending layouts",
@@ -63,6 +64,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Ideas", href: "/ideas/staircase-gallery-wall" },
   { name: "Staircase gallery wall" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "How do I hang frames on a sloped staircase wall?",
+    answer:
+      "Frame centers should follow the slope of the stairs, not horizontal lines. Measure the rise and run of three steps, divide rise by run to get your slope ratio (commonly around 0.64), and use that ratio to plot every frame center on a single diagonal line. Don't try to hang frames horizontally up a staircase — they fight the architecture.",
+  },
+  {
+    question: "What spacing should I use between staircase gallery frames?",
+    answer:
+      "Measure the horizontal distance between frame centers — not edges — and keep it constant. A common workable spacing is 35–40 cm horizontal between adjacent frame centers. The vertical offset takes care of itself because each adjacent frame center sits on the same slope line.",
+  },
+  {
+    question: "Should staircase gallery frames be the same size?",
+    answer:
+      "Either works. Identical sizes (a single repeated frame size like 28×36 cm) read calm and architectural. Mixed sizes (alternating between 30×40 and 40×50 cm) read more dynamic. The shared slope line keeps mixed sizes ordered. Place larger sizes at the climb and descent ends; smaller ones in the middle.",
+  },
+  {
+    question: "How high should each frame sit on a staircase?",
+    answer:
+      "Each frame center sits roughly 145 cm above the tread directly below it. The 145–155 cm-from-floor rule that governs flat-wall hanging breaks down on a staircase because there's no single floor. Per-step eye level keeps the composition reading correctly from inside the staircase.",
+  },
+  {
+    question: "What's the stair-stepped frame anti-pattern?",
+    answer:
+      "Frames hung in literal stair-step shapes — each frame sitting at a fixed vertical and horizontal offset from the next, mimicking the steps below. It looks intentional in a sketch and clumsy on a wall. Follow the slope of the stairs, not the steps. Frame centers should sit on a smooth diagonal line, continuous, not stepped.",
+  },
+  {
+    question: "Can I mix frame sizes on a staircase wall?",
+    answer:
+      "Yes — and it often reads more dynamic than identical sizes. The rule is to keep all frame centers on the same slope line. Two safe approaches: alternate between two sizes (30×40 and 40×50 cm) at consistent spacing, or place a salon-style cluster on the landing wall and a single ascending line on the climb.",
+  },
 ];
 
 export default function StaircasePage() {
@@ -266,6 +300,8 @@ export default function StaircasePage() {
                 looks wrong will reveal itself before drywall is involved.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">

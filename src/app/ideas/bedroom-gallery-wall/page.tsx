@@ -4,6 +4,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
@@ -54,6 +55,39 @@ const breadcrumbItems = [
   { name: "Home", href: "/" },
   { name: "Ideas", href: "/ideas/bedroom-gallery-wall" },
   { name: "Bedroom gallery wall" },
+];
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "What's the best gallery wall layout for a bedroom?",
+    answer:
+      "Calmer layouts win in bedrooms. Five workable options: horizontal triptych (three identical landscape prints), two-piece pair (two matched frames side by side), single statement piece (one large piece centered), tight 2×2 grid (four identical frames), and asymmetric pair (one anchor + one satellite). Skip salon-style clusters — too much visual complexity for a sleep environment.",
+  },
+  {
+    question: "Is it safe to hang art with glass above a bed?",
+    answer:
+      "It's the rare gallery-wall failure mode that turns into real injury during minor earthquakes or building shake. Replace glass glazing with acrylic (Plexiglas, museum acrylic) — one-third the weight, shatters into dull pieces rather than shards. Most online framers offer it as a $10–30 upgrade per piece. Or use canvas or unframed prints, which sidestep the question entirely.",
+  },
+  {
+    question: "How wide should a bedroom gallery wall be?",
+    answer:
+      "Match the headboard width or sit slightly inside it. Never overhang the headboard — a gallery wider than the headboard reads as visual overflow. Queen headboard (typically 165 cm): gallery 130–160 cm wide. King headboard (typically 200 cm): 160–195 cm. Without a headboard, treat the mattress width as the headboard width.",
+  },
+  {
+    question: "What colors work best in a bedroom gallery?",
+    answer:
+      "Lower-saturation art across the board: faded photographs, muted watercolors, ink drawings, line art. Bias warm and earthy — warm neutrals, terracotta, dusty greens, soft browns. Skip electric-blue abstracts, high-contrast graphics, and saturated primaries. The brain reads color even at low conscious attention; calm colors support sleep, busy colors compete with it.",
+  },
+  {
+    question: "Should I avoid faces in bedroom art?",
+    answer:
+      "Direct eye contact in portraits pulls the brain into social-attention mode. For above-bed art, skip portraits with direct eye contact. Profile portraits, figures looking away, and non-figurative work (landscapes, abstracts, botanicals) all work. Wedding photos and family portraits belong on a dresser, not in a gallery above the bed.",
+  },
+  {
+    question: "How high above the headboard should art hang?",
+    answer:
+      "The bottom edge of the lowest frame sits 15–20 cm above the top of the headboard. Tighter than 15 cm and the gallery visually collides with the headboard; wider than 20 cm and the headboard and gallery feel disconnected. Measure from the headboard top, not the mattress.",
+  },
 ];
 
 export default function BedroomPage() {
@@ -285,6 +319,8 @@ export default function BedroomPage() {
                 before you commit. No signup, runs in your browser.
               </p>
             </Section>
+
+            <FaqSection items={FAQ_ITEMS} />
 
             <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
