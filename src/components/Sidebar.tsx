@@ -195,7 +195,14 @@ export default function Sidebar() {
                     : 1;
                 const w = DEFAULT_PLACE_WIDTH_CM;
                 const h = Math.max(10, Math.round(w / ratio));
-                placeOnWall(u.src, w, h, u.name, u.naturalWidth, u.naturalHeight);
+                placeOnWall({
+                  src: u.src,
+                  width: w,
+                  height: h,
+                  name: u.name,
+                  naturalWidth: u.naturalWidth,
+                  naturalHeight: u.naturalHeight,
+                });
               };
               return (
                 <div key={u.id} className="group relative">

@@ -32,19 +32,19 @@ type WallStore = {
   setWallSize: (size: WallSize) => void;
   setWallColor: (color: string) => void;
   addItem: (src: string, naturalWidth?: number, naturalHeight?: number) => void;
-  placeOnWall: (
-    src: string,
-    width: number,
-    height: number,
-    name?: string,
-    naturalWidth?: number,
-    naturalHeight?: number,
-    // Optional drop position in cm (top-left). If provided, skips the
-    // center+overlap-avoidance auto-placement so drag-drop lands exactly
-    // where the user dropped.
-    x?: number,
-    y?: number
-  ) => void;
+  // Optional x/y in cm (top-left). When provided, skips the
+  // center+overlap-avoidance auto-placement so drag-drop lands exactly
+  // where the user dropped.
+  placeOnWall: (params: {
+    src: string;
+    width: number;
+    height: number;
+    name?: string;
+    naturalWidth?: number;
+    naturalHeight?: number;
+    x?: number;
+    y?: number;
+  }) => void;
   updateItem: (id: string, patch: Partial<WallItem>) => void;
   removeItem: (id: string) => void;
   duplicateItem: (id: string) => void;
@@ -172,7 +172,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
   );
 
   const placeOnWall = useCallback<WallStore["placeOnWall"]>(
-    (src, width, height, name, naturalWidth, naturalHeight, x, y) => {
+    ({ src, width, height, name, naturalWidth, naturalHeight, x, y }) => {
       const id = uid();
       setItems((prev) => {
         const wallW = wall.width;
@@ -180,13 +180,13 @@ export function WallProvider({ children }: { children: ReactNode }) {
         const cx = Math.max(0, wallW / 2 - width / 2);
         const cy = Math.max(0, wallH / 2 - height / 2);
 
-        const overlaps = (x: number, y: number) =>
+        const overlaps = (ox: number, oy: number) =>
           prev.some((it) => {
-            const ax2 = x + width;
-            const ay2 = y + height;
+            const ax2 = ox + width;
+            const ay2 = oy + height;
             const bx2 = it.x + it.width;
             const by2 = it.y + it.height;
-            return !(ax2 < it.x || x > bx2 || ay2 < it.y || y > by2);
+            return !(ax2 < it.x || ox > bx2 || ay2 < it.y || oy > by2);
           });
 
         let px = cx;

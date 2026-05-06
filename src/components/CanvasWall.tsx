@@ -249,16 +249,16 @@ export default function CanvasWall({
         : 1;
     const w = 50;
     const h = Math.max(10, Math.round(w / ratio));
-    placeOnWall(
-      upload.src,
-      w,
-      h,
-      upload.name,
-      upload.naturalWidth,
-      upload.naturalHeight,
-      Math.round(cmX - w / 2),
-      Math.round(cmY - h / 2)
-    );
+    placeOnWall({
+      src: upload.src,
+      width: w,
+      height: h,
+      name: upload.name,
+      naturalWidth: upload.naturalWidth,
+      naturalHeight: upload.naturalHeight,
+      x: Math.round(cmX - w / 2),
+      y: Math.round(cmY - h / 2),
+    });
   };
 
   const onItemDragMove = (
