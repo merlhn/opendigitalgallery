@@ -39,14 +39,15 @@ export default function Landing() {
 
 /* --------------------------------- helpers --------------------------------- */
 
-// If the user lands on `/#share=...` (an old share link from when the app
-// lived at `/`), bounce them to `/app#share=...` so the design loads.
+// If the user lands on `/#s=...` (current share format) or `/#share=...`
+// (legacy share links from when the app lived at `/`), bounce them to
+// `/app` with the same hash so the design loads.
 function ShareHashRedirect() {
   const router = useRouter();
   useEffect(() => {
     if (typeof window === "undefined") return;
     const hash = window.location.hash;
-    if (!hash || !hash.startsWith("#share=")) return;
+    if (!hash || (!hash.startsWith("#s=") && !hash.startsWith("#share="))) return;
     router.replace(`/app${hash}`);
   }, [router]);
   return null;
