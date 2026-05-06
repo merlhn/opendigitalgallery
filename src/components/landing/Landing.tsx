@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useT, type TranslationKey } from "@/lib/settings";
-import { WallProvider } from "@/lib/store";
+import { WallProvider, useWall } from "@/lib/store";
 import Sidebar from "@/components/Sidebar";
 import CanvasWall, { type ScaleInfo } from "@/components/CanvasWall";
 import PropertiesPanel from "@/components/PropertiesPanel";
@@ -57,6 +57,19 @@ function ShareHashRedirect() {
 
 function MarketingHero() {
   const t = useT();
+  const { wall, wallColor, items, uploads } = useWall();
+  // Mirror SiteHeader's "Wall Designer" handoff: snapshot the in-progress
+  // wall state into sessionStorage before navigating to /app so the
+  // designer can resume editing it on mount. Kept inline (not extracted)
+  // per the codebase's no-shared-helpers rule.
+  const onPrimaryCtaClick = () => {
+    try {
+      sessionStorage.setItem(
+        "design-wall:transfer",
+        JSON.stringify({ wall, wallColor, items, uploads })
+      );
+    } catch {}
+  };
   return (
     <section className="relative pt-16 md:pt-24 pb-12 md:pb-16 overflow-hidden">
       {/* Stacked-gradient backdrop. The three logo colours (blue / yellow /
@@ -104,6 +117,7 @@ function MarketingHero() {
         <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/app"
+            onClick={onPrimaryCtaClick}
             className="inline-flex items-center gap-2 h-[34px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
           >
             {t("landingPreHeroPrimary")}
