@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# claude code — keep shared config and agent definitions, ignore local-only
+.claude/settings.local.json
+
+# raw seo research data (google ads keyword planner exports)
+Keyword Stats *.csv
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
