@@ -4,7 +4,7 @@ import { useWall } from "@/lib/store";
 import { useT, type TranslationKey } from "@/lib/settings";
 import type { WallItem } from "@/lib/types";
 
-const FRAME_COLORS = ["#1A1A1A"];
+const FRAME_DEFAULT_COLOR = "#1A1A1A";
 
 export default function PropertiesPanel() {
   const {
@@ -172,14 +172,13 @@ export default function PropertiesPanel() {
             <div>
               <p className="text-[11px] text-text-muted mb-2">{t("frameColor")}</p>
               <div className="flex gap-2 flex-wrap">
-                {FRAME_COLORS.map((c) => (
-                  <ColorSwatch
-                    key={c}
-                    color={c}
-                    selected={item.frameColor === c}
-                    onClick={() => updateItem(item.id, { frameColor: c })}
-                  />
-                ))}
+                <ColorSwatch
+                  color={FRAME_DEFAULT_COLOR}
+                  selected={item.frameColor === FRAME_DEFAULT_COLOR}
+                  onClick={() =>
+                    updateItem(item.id, { frameColor: FRAME_DEFAULT_COLOR })
+                  }
+                />
                 <ColorPickerSwatch
                   color={item.frameColor}
                   onChange={(c) => updateItem(item.id, { frameColor: c })}
