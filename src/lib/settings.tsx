@@ -16,6 +16,9 @@ const translations = {
   renameUploadTitle: "Rename image",
   renameUploadLabel: "Name",
   save: "Save",
+  uploadNameModalTitle: "Name your image",
+  uploadNameModalPlaceholder: "Image name",
+  uploadNameModalConfirm: "Upload",
 
   // Upload source modal
   uploadModalTitle: "Upload image",

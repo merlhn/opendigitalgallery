@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/settings";
 
 type Pending = {
   src: string;
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) {
+  const t = useT();
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
         onClick={(e) => e.stopPropagation()}
       >
         <header className="px-6 py-4 border-b border-border">
-          <h2 className="text-base font-bold text-text">Görsele isim ver</h2>
+          <h2 className="text-base font-bold text-text">{t("uploadNameModalTitle")}</h2>
         </header>
 
         <div className="p-6 flex gap-4 items-start">
@@ -66,7 +68,7 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
 
           <label className="flex-1 flex flex-col gap-1.5 min-w-0">
             <span className="text-[11px] text-text-muted font-semibold">
-              İsim
+              {t("renameUploadLabel")}
             </span>
             <input
               type="text"
@@ -76,7 +78,7 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
                 if (e.key === "Enter") submit();
               }}
               autoFocus
-              placeholder="Görsel adı"
+              placeholder={t("uploadNameModalPlaceholder")}
               className="bg-bg border border-border rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
             />
             {upload.naturalWidth && upload.naturalHeight && (
@@ -92,14 +94,14 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
             onClick={onCancel}
             className="px-4 py-2 text-sm font-semibold text-text-muted hover:text-text rounded-full hover:bg-bg transition-colors"
           >
-            İptal
+            {t("cancel")}
           </button>
           <button
             onClick={submit}
             disabled={!canConfirm}
             className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Yükle
+            {t("uploadNameModalConfirm")}
           </button>
         </footer>
       </div>
