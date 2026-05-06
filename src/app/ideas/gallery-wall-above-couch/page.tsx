@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -19,6 +20,14 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-06T00:00:00.000Z",
     modifiedTime: "2026-05-06T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+    images: [
+      {
+        url: "/seo/gallery-wall-above-couch-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "A modern gallery wall above a cream bouclé sofa: nine framed pieces in mixed black and natural-wood frames, blending black-and-white photography with minimalist line art",
+      },
+    ],
   },
 };
 
@@ -46,6 +55,7 @@ const articleJsonLd = {
     "@type": "WebPage",
     "@id": "https://opendigitalgallery.com/ideas/gallery-wall-above-couch",
   },
+  image: "https://opendigitalgallery.com/seo/gallery-wall-above-couch.jpg",
 };
 
 const breadcrumbItems = [
@@ -80,7 +90,19 @@ export default function AboveCouchPage() {
               By Ömer İlhan · Updated May 6, 2026 · 9 min read
             </p>
 
-            <p className="mt-8 text-[16px] md:text-[17px] leading-relaxed text-text/90">
+            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-2xl overflow-hidden bg-surface">
+              <Image
+                src="/seo/gallery-wall-above-couch.jpg"
+                alt="A modern gallery wall above a cream bouclé sofa: nine framed pieces in mixed black and natural-wood frames, blending black-and-white photography with minimalist line art"
+                width={1600}
+                height={900}
+                priority
+                sizes="(max-width: 1024px) 100vw, 768px"
+                className="w-full h-auto"
+              />
+            </figure>
+
+            <p className="mt-10 text-[16px] md:text-[17px] leading-relaxed text-text/90">
               The wall above a couch is the highest-stakes wall in most living
               rooms. It&apos;s the first thing a guest sees, the backdrop of
               every couch photo, and — because it sits at exactly the height

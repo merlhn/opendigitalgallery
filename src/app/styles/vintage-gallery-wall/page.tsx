@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -21,6 +22,14 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-06T00:00:00.000Z",
     modifiedTime: "2026-05-06T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+    images: [
+      {
+        url: "/seo/vintage-gallery-wall-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "A vintage gallery wall above a leather chesterfield sofa, packed with gilt-framed botanical prints, oil portraits, antique maps, and a small oval mirror",
+      },
+    ],
   },
 };
 
@@ -48,6 +57,7 @@ const articleJsonLd = {
     "@type": "WebPage",
     "@id": "https://opendigitalgallery.com/styles/vintage-gallery-wall",
   },
+  image: "https://opendigitalgallery.com/seo/vintage-gallery-wall.jpg",
 };
 
 const breadcrumbItems = [
@@ -82,7 +92,19 @@ export default function VintagePage() {
               By Ömer İlhan · Updated May 6, 2026 · 9 min read
             </p>
 
-            <p className="mt-8 text-[16px] md:text-[17px] leading-relaxed text-text/90">
+            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-2xl overflow-hidden bg-surface">
+              <Image
+                src="/seo/vintage-gallery-wall.jpg"
+                alt="A vintage gallery wall above a leather chesterfield sofa, packed with gilt-framed botanical prints, oil portraits, antique maps, and a small oval mirror"
+                width={1600}
+                height={900}
+                priority
+                sizes="(max-width: 1024px) 100vw, 768px"
+                className="w-full h-auto"
+              />
+            </figure>
+
+            <p className="mt-10 text-[16px] md:text-[17px] leading-relaxed text-text/90">
               A vintage gallery wall is the easiest style to want and the
               hardest style to execute. The reference photos on Pinterest
               all show clusters of mismatched gilded frames, faded

@@ -22,18 +22,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
+      images: [`${SITE_URL}/seo/gallery-wall-above-couch.jpg`],
     },
     {
       url: `${SITE_URL}/ideas/staircase-gallery-wall`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
+      images: [`${SITE_URL}/seo/staircase-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/styles/vintage-gallery-wall`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
+      images: [`${SITE_URL}/seo/vintage-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/privacy`,

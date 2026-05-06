@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -20,6 +21,14 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-06T00:00:00.000Z",
     modifiedTime: "2026-05-06T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+    images: [
+      {
+        url: "/seo/staircase-gallery-wall-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "A staircase gallery wall with a dense salon-style cluster on the landing wall transitioning into a single ascending line of smaller frames",
+      },
+    ],
   },
 };
 
@@ -47,6 +56,7 @@ const articleJsonLd = {
     "@type": "WebPage",
     "@id": "https://opendigitalgallery.com/ideas/staircase-gallery-wall",
   },
+  image: "https://opendigitalgallery.com/seo/staircase-gallery-wall.jpg",
 };
 
 const breadcrumbItems = [
@@ -81,7 +91,19 @@ export default function StaircasePage() {
               By Ömer İlhan · Updated May 6, 2026 · 10 min read
             </p>
 
-            <p className="mt-8 text-[16px] md:text-[17px] leading-relaxed text-text/90">
+            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-2xl overflow-hidden bg-surface">
+              <Image
+                src="/seo/staircase-gallery-wall.jpg"
+                alt="A staircase gallery wall with a dense salon-style cluster on the landing wall transitioning into a single ascending line of smaller frames along the climb"
+                width={1600}
+                height={900}
+                priority
+                sizes="(max-width: 1024px) 100vw, 768px"
+                className="w-full h-auto"
+              />
+            </figure>
+
+            <p className="mt-10 text-[16px] md:text-[17px] leading-relaxed text-text/90">
               A staircase gallery wall fights every rule the rest of the
               house follows. There is no flat floor below it, the eye level
               changes with every step, and the wall itself is usually long,
