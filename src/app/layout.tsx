@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
-import Providers from "@/components/Providers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -33,9 +32,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} min-h-full`}>
-      <body className="min-h-full">
-        <Providers>{children}</Providers>
-      </body>
+      <body className="min-h-full">{children}</body>
       <GoogleAnalytics gaId="G-Y5N639T7N8" />
     </html>
   );

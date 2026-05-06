@@ -21,8 +21,6 @@ export default function SiteHeader() {
   // active item stands out without an underline or pill chip.
   const navLinks: { href: string; match: string | null; label: string }[] = [
     { href: "/", match: "/", label: t("landingNavHome") },
-    { href: "#", match: null, label: t("landingNavPosters") },
-    { href: "#", match: null, label: t("landingNavCurations") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 
@@ -56,7 +54,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-2 md:gap-4">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-2 md:gap-4">
         {/* Mobile-only hamburger — sits to the left of the logo and toggles
             the dropdown nav defined further down in this header. */}
         <button
@@ -85,11 +83,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <div className="hidden md:block flex-1" />
-
-        {/* Centred nav pill — same h-11 as Sign in / Sign up so the three
-            groups sit on the exact same visual baseline. */}
-        <nav className="hidden md:flex h-[33px] items-center gap-1 rounded-full bg-text px-1.5 text-[13px]">
+        <nav className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[33px] items-center gap-1 rounded-full bg-text px-1.5 text-[13px]">
           {navLinks.map((link, i) => {
             const isActive = link.match !== null && pathname === link.match;
             const className = `px-3 py-1 rounded-full font-normal transition-colors ${
@@ -111,21 +105,6 @@ export default function SiteHeader() {
             );
           })}
         </nav>
-
-        <div className="hidden md:block flex-1" />
-
-        <a
-          href="#"
-          className="ml-auto md:ml-0 inline-flex h-[20px] px-2 md:px-3 items-center rounded-full shrink-0 border border-border-strong bg-transparent hover:bg-bg hover:border-text text-text text-[9px] md:text-[11px] font-bold transition-colors whitespace-nowrap"
-        >
-          {t("landingNavSignIn")}
-        </a>
-        <a
-          href="#"
-          className="inline-flex h-[20px] px-2 md:px-3 items-center rounded-full shrink-0 bg-text hover:bg-text/85 text-bg text-[9px] md:text-[11px] font-bold transition-colors whitespace-nowrap"
-        >
-          {t("landingNavSignUp")}
-        </a>
       </div>
 
       {/* Mobile dropdown — opens under the header bar with the same nav
