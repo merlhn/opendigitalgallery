@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useWall, type Upload } from "@/lib/store";
 import { useT } from "@/lib/settings";
 import UploadNameModal from "./UploadNameModal";
@@ -366,6 +366,9 @@ function RenameUploadModal({
   const t = useT();
   const [value, setValue] = useState(upload.name);
   const inputRef = useRef<HTMLInputElement>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -379,6 +382,32 @@ function RenameUploadModal({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onCancel]);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement;
+    const focusables = modalRef.current?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previousFocusRef.current?.focus();
+    };
+  }, []);
 
   const submit = () => {
     const trimmed = value.trim();
@@ -394,11 +423,15 @@ function RenameUploadModal({
       onClick={onCancel}
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className="bg-surface rounded-2xl border border-border max-w-md w-full shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="px-6 py-4 border-b border-border">
-          <h2 className="text-base font-bold text-text">{t("renameUploadTitle")}</h2>
+          <h2 id={titleId} className="text-base font-bold text-text">{t("renameUploadTitle")}</h2>
         </header>
         <div className="px-6 py-5 flex flex-col gap-2">
           <label className="text-[11px] text-text-muted font-medium">
