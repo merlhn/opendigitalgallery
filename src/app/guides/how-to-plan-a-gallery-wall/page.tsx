@@ -320,9 +320,48 @@ export default function HowToPlanAGalleryWallPage() {
                     Above a bed:
                   </strong>{" "}
                   stay 15–20 cm above the headboard. Width matches the bed,
-                  never overhangs. Use lighter frames or canvas, not heavy
+                  never overhangs. Use canvas or acrylic glazing, not heavy
                   glass — earthquakes and headboards have an unfortunate
-                  history.
+                  history.{" "}
+                  <Link
+                    href="/ideas/gallery-wall-above-bed"
+                    className="font-semibold underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
+                  >
+                    Full above-the-bed guide
+                  </Link>
+                  .
+                </li>
+                <li>
+                  <strong className="font-semibold text-text">
+                    In a bedroom (side walls):
+                  </strong>{" "}
+                  hang lower than the standard gallery rule because viewing
+                  happens from sitting up in bed. Bias the palette warm and
+                  low-saturation — the brain reads bright color even at low
+                  attention.{" "}
+                  <Link
+                    href="/ideas/bedroom-gallery-wall"
+                    className="font-semibold underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
+                  >
+                    Full bedroom guide
+                  </Link>
+                  .
+                </li>
+                <li>
+                  <strong className="font-semibold text-text">
+                    In a living room:
+                  </strong>{" "}
+                  pick exactly one focal wall (above-sofa is the default
+                  ~70% of the time), size to the dominant furniture rather
+                  than the wall, and plan around the room&apos;s lighting
+                  shifts.{" "}
+                  <Link
+                    href="/ideas/living-room-gallery-wall"
+                    className="font-semibold underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
+                  >
+                    Full living-room guide
+                  </Link>
+                  .
                 </li>
                 <li>
                   <strong className="font-semibold text-text">

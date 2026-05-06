@@ -160,10 +160,17 @@ const translations = {
   footerNavGuidesHeading: "Guides",
   footerNavIdeasHeading: "Ideas",
   footerNavStylesHeading: "Styles",
+  footerNavTemplatesHeading: "Templates",
   footerNavGuidePlanGalleryWall: "How to plan a gallery wall",
+  footerNavGuideFrames: "Gallery wall frames",
   footerNavIdeaAboveCouch: "Gallery wall above the couch",
   footerNavIdeaStaircase: "Staircase gallery wall",
+  footerNavIdeaLivingRoom: "Living room gallery wall",
+  footerNavIdeaBedroom: "Bedroom gallery wall",
+  footerNavIdeaAboveBed: "Wall art above the bed",
   footerNavStyleVintage: "Vintage gallery wall",
+  footerNavStyleMirror: "Mirror gallery wall",
+  footerNavTemplateLayouts: "8 gallery wall layouts",
 } as const;
 
 export type TranslationKey = keyof typeof translations;

@@ -8,15 +8,24 @@ type ColumnLink = { href: string; key: TranslationKey };
 
 const COL_GUIDES: ColumnLink[] = [
   { href: "/guides/how-to-plan-a-gallery-wall", key: "footerNavGuidePlanGalleryWall" },
+  { href: "/guides/gallery-wall-frames", key: "footerNavGuideFrames" },
 ];
 
 const COL_IDEAS: ColumnLink[] = [
   { href: "/ideas/gallery-wall-above-couch", key: "footerNavIdeaAboveCouch" },
+  { href: "/ideas/gallery-wall-above-bed", key: "footerNavIdeaAboveBed" },
+  { href: "/ideas/living-room-gallery-wall", key: "footerNavIdeaLivingRoom" },
+  { href: "/ideas/bedroom-gallery-wall", key: "footerNavIdeaBedroom" },
   { href: "/ideas/staircase-gallery-wall", key: "footerNavIdeaStaircase" },
 ];
 
 const COL_STYLES: ColumnLink[] = [
   { href: "/styles/vintage-gallery-wall", key: "footerNavStyleVintage" },
+  { href: "/styles/mirror-gallery-wall", key: "footerNavStyleMirror" },
+];
+
+const COL_TEMPLATES: ColumnLink[] = [
+  { href: "/templates/gallery-wall-layouts", key: "footerNavTemplateLayouts" },
 ];
 
 const LEGAL_LINKS: { href: string; key: TranslationKey }[] = [
@@ -47,7 +56,7 @@ export default function Footer() {
   return (
     <footer className="hidden md:block">
       <div className="border-t border-border bg-bg">
-        <div className="max-w-7xl mx-auto px-4 md:px-7 py-10 grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 md:px-7 py-10 grid grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7">
@@ -90,6 +99,10 @@ export default function Footer() {
           <FooterColumn
             heading={t("footerNavStylesHeading")}
             links={COL_STYLES.map((l) => ({ href: l.href, label: t(l.key) }))}
+          />
+          <FooterColumn
+            heading={t("footerNavTemplatesHeading")}
+            links={COL_TEMPLATES.map((l) => ({ href: l.href, label: t(l.key) }))}
           />
         </div>
       </div>
