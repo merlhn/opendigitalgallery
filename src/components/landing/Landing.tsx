@@ -508,6 +508,15 @@ function Audiences() {
 
 function FooterCta() {
   const t = useT();
+  const { wall, wallColor, items, uploads } = useWall();
+  const onCtaClick = () => {
+    try {
+      sessionStorage.setItem(
+        "design-wall:transfer",
+        JSON.stringify({ wall, wallColor, items, uploads })
+      );
+    } catch {}
+  };
   return (
     <section className="pt-[48px] md:pt-[77px] pb-[8px] md:pb-[37px] border-t border-border">
       <div className="max-w-3xl mx-auto px-4 md:px-6 text-center">
@@ -517,6 +526,7 @@ function FooterCta() {
         <p className="mt-4 text-base text-text-muted">{t("landingCtaSubtitle")}</p>
         <Link
           href="/app"
+          onClick={onCtaClick}
           className="mt-8 inline-flex items-center gap-2 h-[34px] px-7 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
         >
           {t("landingCtaButton")}
