@@ -154,6 +154,16 @@ const translations = {
   footerPrivacyPolicy: "Privacy Policy",
   footerTermsOfUse: "Terms of Use",
   footerContact: "Contact",
+
+  // Footer — top multi-column nav
+  footerBrandTagline: "Free gallery wall designer for your real wall.",
+  footerNavGuidesHeading: "Guides",
+  footerNavIdeasHeading: "Ideas",
+  footerNavStylesHeading: "Styles",
+  footerNavGuidePlanGalleryWall: "How to plan a gallery wall",
+  footerNavIdeaAboveCouch: "Gallery wall above the couch",
+  footerNavIdeaStaircase: "Staircase gallery wall",
+  footerNavStyleVintage: "Vintage gallery wall",
 } as const;
 
 export type TranslationKey = keyof typeof translations;
