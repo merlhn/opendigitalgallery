@@ -57,6 +57,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [`${SITE_URL}/seo/vintage-gallery-wall.jpg`],
     },
     {
+      url: `${SITE_URL}/styles/mirror-gallery-wall`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/privacy`,
       lastModified,
       changeFrequency: "yearly",
