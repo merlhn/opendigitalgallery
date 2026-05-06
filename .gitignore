@@ -42,6 +42,10 @@ yarn-error.log*
 # raw seo research data (google ads keyword planner exports)
 Keyword Stats *.csv
 
+# seo planning docs — kept local, not deployed
+seo_backlog.md
+seo-roadmap.md
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
