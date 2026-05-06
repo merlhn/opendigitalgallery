@@ -25,6 +25,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [`${SITE_URL}/seo/gallery-wall-above-couch.jpg`],
     },
     {
+      url: `${SITE_URL}/ideas/living-room-gallery-wall`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/ideas/staircase-gallery-wall`,
       lastModified,
       changeFrequency: "monthly",
