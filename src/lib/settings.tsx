@@ -156,7 +156,7 @@ const translations = {
   footerContact: "Contact",
 
   // Footer — top multi-column nav
-  footerBrandTagline: "Free gallery wall designer for your real wall.",
+  footerBrandTagline: "A visual playground for your wall.",
   footerNavGuidesHeading: "Guides",
   footerNavIdeasHeading: "Ideas",
   footerNavStylesHeading: "Styles",

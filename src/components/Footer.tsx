@@ -124,7 +124,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-bg/10">
-        <div className="max-w-7xl mx-auto px-4 md:px-7 py-3 flex items-center justify-between gap-4 text-[12px] text-bg/70">
+        <div className="relative max-w-7xl mx-auto px-4 md:px-7 py-3 flex items-center gap-4 text-[12px] text-bg/70">
           <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
             {LEGAL_LINKS.map((link, i) => (
               <Fragment key={link.key}>
@@ -139,7 +139,7 @@ export default function Footer() {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3 whitespace-nowrap">
+          <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-3 whitespace-nowrap">
             <span className="font-medium text-bg">opendigitalgallery</span>
             <span className="text-bg/30">|</span>
             <span>{t("footerBrandTagline")}</span>
@@ -162,7 +162,7 @@ function FooterColumn({
   return (
     <div>
       <h3 className="text-[13px] font-semibold text-bg">{heading}</h3>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-[9px] space-y-[6px]">
         {links.map((link) => (
           <li key={link.href}>
             <Link
