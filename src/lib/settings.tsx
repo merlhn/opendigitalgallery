@@ -105,7 +105,7 @@ const translations = {
   landingHeroTitle: "Gallery wall designer",
 
   // Landing — marketing hero
-  landingPreHeroEyebrow: "A visual playground for your wall · runs in your browser",
+  landingPreHeroEyebrow: "A visual playground for your wall",
   landingPreHeroTitle1: "Design your gallery wall.",
   landingPreHeroTitle2: "Curate here. Hang it later.",
   landingPreHeroSubtitle: "Plan a gallery wall at real scale. Upload prints, drag frames into place, and see the full layout before you hang anything.",
