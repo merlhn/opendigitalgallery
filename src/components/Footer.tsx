@@ -54,10 +54,10 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="hidden md:block">
-      <div className="border-t border-border bg-bg">
-        <div className="max-w-7xl mx-auto px-4 md:px-7 py-10 grid grid-cols-2 lg:grid-cols-5 gap-8">
-          <div className="col-span-2 lg:col-span-1">
+    <footer className="hidden md:block bg-text text-bg">
+      <div className="max-w-7xl mx-auto px-4 md:px-7 pt-14 pb-10">
+        <div className="grid grid-cols-12 gap-8">
+          <div className="col-span-12 lg:col-span-4">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7">
                 <svg
@@ -80,34 +80,51 @@ export default function Footer() {
                   />
                 </svg>
               </div>
-              <span className="font-bold text-text text-[15px] tracking-tight">
+              <span className="font-bold text-bg text-[15px] tracking-tight">
                 opendigitalgallery
               </span>
             </div>
-            <p className="mt-3 text-[12px] text-text-muted leading-relaxed max-w-[200px]">
+            <p className="mt-4 text-[13px] text-bg/60 leading-relaxed max-w-[260px]">
               {t("footerBrandTagline")}
             </p>
+            <div className="mt-8">
+              <h3 className="text-[12px] text-bg/50">Email</h3>
+              <a
+                href="mailto:opendigitalgallery@gmail.com"
+                className="mt-2 block text-[14px] text-bg hover:text-bg/80 transition-colors"
+              >
+                opendigitalgallery@gmail.com
+              </a>
+            </div>
           </div>
-          <FooterColumn
-            heading={t("footerNavGuidesHeading")}
-            links={COL_GUIDES.map((l) => ({ href: l.href, label: t(l.key) }))}
-          />
-          <FooterColumn
-            heading={t("footerNavIdeasHeading")}
-            links={COL_IDEAS.map((l) => ({ href: l.href, label: t(l.key) }))}
-          />
-          <FooterColumn
-            heading={t("footerNavStylesHeading")}
-            links={COL_STYLES.map((l) => ({ href: l.href, label: t(l.key) }))}
-          />
-          <FooterColumn
-            heading={t("footerNavTemplatesHeading")}
-            links={COL_TEMPLATES.map((l) => ({ href: l.href, label: t(l.key) }))}
-          />
+          <div className="col-span-6 lg:col-span-2">
+            <FooterColumn
+              heading={t("footerNavGuidesHeading")}
+              links={COL_GUIDES.map((l) => ({ href: l.href, label: t(l.key) }))}
+            />
+          </div>
+          <div className="col-span-6 lg:col-span-2">
+            <FooterColumn
+              heading={t("footerNavIdeasHeading")}
+              links={COL_IDEAS.map((l) => ({ href: l.href, label: t(l.key) }))}
+            />
+          </div>
+          <div className="col-span-6 lg:col-span-2">
+            <FooterColumn
+              heading={t("footerNavStylesHeading")}
+              links={COL_STYLES.map((l) => ({ href: l.href, label: t(l.key) }))}
+            />
+          </div>
+          <div className="col-span-6 lg:col-span-2">
+            <FooterColumn
+              heading={t("footerNavTemplatesHeading")}
+              links={COL_TEMPLATES.map((l) => ({ href: l.href, label: t(l.key) }))}
+            />
+          </div>
         </div>
       </div>
-      <div className="text-[12px] bg-text text-bg/70">
-        <div className="px-4 md:px-7 py-3 flex items-center justify-between gap-4">
+      <div className="border-t border-bg/10">
+        <div className="max-w-7xl mx-auto px-4 md:px-7 py-3 flex items-center justify-between gap-4 text-[12px] text-bg/70">
           <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
             {LEGAL_LINKS.map((link, i) => (
               <Fragment key={link.key}>
@@ -144,15 +161,13 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h3 className="text-[11px] uppercase tracking-[0.18em] font-bold text-text-muted">
-        {heading}
-      </h3>
-      <ul className="mt-4 space-y-2.5">
+      <h3 className="text-[13px] font-semibold text-bg">{heading}</h3>
+      <ul className="mt-4 space-y-3">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="text-[13px] text-text hover:text-text/70 transition-colors"
+              className="text-[13px] text-bg/60 hover:text-bg transition-colors"
             >
               {link.label}
             </Link>

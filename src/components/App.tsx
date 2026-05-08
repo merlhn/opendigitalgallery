@@ -97,47 +97,52 @@ function AppShell() {
   }, [loadShared, loadDesign]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-bg overflow-hidden">
-      <SiteHeader />
-      {/* Sub-row only renders when the user is looking at a shared design.
-          The upload→place→frame progress chips live inside CanvasWall now. */}
-      {viewOnly && (
-        <div className="hidden md:flex items-center justify-center px-4 md:px-7 py-2 shrink-0">
-          <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent text-[12px] font-semibold">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span>{t("viewingShared")}</span>
-            <button
-              onClick={startNewDesign}
-              className="px-3 py-1 text-[11px] font-bold bg-accent text-white rounded-full hover:bg-accent-hover transition-colors"
-            >
-              {t("startNewDesign")}
-            </button>
+    <div className="min-h-screen w-screen flex flex-col bg-bg">
+      {/* Editor pane: locked to the full viewport so the wall designer keeps
+          its size regardless of footer presence. Footer flows below in the
+          document so it's reachable via scroll without squeezing the canvas. */}
+      <div className="h-screen flex flex-col overflow-hidden">
+        <SiteHeader />
+        {/* Sub-row only renders when the user is looking at a shared design.
+            The upload→place→frame progress chips live inside CanvasWall now. */}
+        {viewOnly && (
+          <div className="hidden md:flex items-center justify-center px-4 md:px-7 py-2 shrink-0">
+            <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent text-[12px] font-semibold">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>{t("viewingShared")}</span>
+              <button
+                onClick={startNewDesign}
+                className="px-3 py-1 text-[11px] font-bold bg-accent text-white rounded-full hover:bg-accent-hover transition-colors"
+              >
+                {t("startNewDesign")}
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+        <MobileBlock />
+        <main className="hidden md:flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
+          <Sidebar />
+          <CanvasWall onShareOpen={() => setShareOpen(true)} />
+          <PropertiesPanel />
+        </main>
+      </div>
       {shareOpen && <ShareModal onClose={() => setShareOpen(false)} />}
       {importToast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-text text-bg text-sm font-semibold px-5 py-3 rounded-full shadow-lg">
           {t("shareImported")}
         </div>
       )}
-      <MobileBlock />
-      <main className="hidden md:flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
-        <Sidebar />
-        <CanvasWall onShareOpen={() => setShareOpen(true)} />
-        <PropertiesPanel />
-      </main>
       <Footer />
     </div>
   );
