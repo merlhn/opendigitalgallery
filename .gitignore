@@ -45,6 +45,7 @@ Keyword Stats *.csv
 # seo planning docs — kept local, not deployed
 seo_backlog.md
 seo-roadmap.md
+seo-90day-plan-*.md
 
 # typescript
 *.tsbuildinfo
