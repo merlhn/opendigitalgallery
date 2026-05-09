@@ -287,9 +287,8 @@ export default function Sidebar({
             >
               <div className="h-10 w-10 shrink-0 rounded bg-bg/60 grid place-items-center text-text-muted">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 16V4" />
-                  <path d="M7 9l5-5 5 5" />
-                  <path d="M5 20h14" />
+                  <path d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H12M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125" />
+                  <path d="M17.5 21L17.5 15M17.5 15L20 17.5M17.5 15L15 17.5" />
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
@@ -457,12 +456,11 @@ export default function Sidebar({
             ) : panelDragOver ? (
               // Drag-over — accent dashed border + accent surface +
               // centered "Drop to upload" title.
-              <div className="w-full h-[166px] rounded-md border-[1.5px] border-text bg-text/5 flex flex-col items-center justify-center gap-1 px-4 transition-colors">
-                <div className="flex items-center gap-2 text-text">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 16V4" />
-                    <path d="M7 9l5-5 5 5" />
-                    <path d="M5 20h14" />
+              <div className="w-full h-[166px] rounded-md border-[1.5px] border-text bg-text/5 flex flex-col items-center justify-center gap-2 px-4 transition-colors">
+                <div className="flex flex-col items-center gap-2 text-text">
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H12M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125" />
+                    <path d="M17.5 21L17.5 15M17.5 15L20 17.5M17.5 15L15 17.5" />
                   </svg>
                   <span className="text-sm font-semibold">
                     {t("libraryDropzoneDragOver")}
@@ -497,24 +495,23 @@ export default function Sidebar({
                   </>
                 ) : (
                   <>
-                    <div className="flex items-center gap-2 text-text">
+                    <div className="flex flex-col items-center gap-2 text-text">
                       <svg
                         viewBox="0 0 24 24"
-                        className="h-4 w-4 shrink-0"
+                        className="h-6 w-6 shrink-0"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={1.6}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       >
-                        <path d="M12 16V4" />
-                        <path d="M7 9l5-5 5 5" />
-                        <path d="M5 20h14" />
+                        <path d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H12M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125" />
+                        <path d="M17.5 21L17.5 15M17.5 15L20 17.5M17.5 15L15 17.5" />
                       </svg>
                       {/* Two stacked lines so the longer "click here to
                           upload" call-to-action sits cleanly under the
                           first sentence instead of wrapping mid-word. */}
-                      <span className="flex flex-col items-center text-sm font-semibold leading-tight">
+                      <span className="flex flex-col items-center text-sm font-semibold leading-tight text-center">
                         <span>
                           {t("libraryDropzoneDropImages")}{" "}
                           {t("libraryDropzoneOr")}
@@ -532,33 +529,10 @@ export default function Sidebar({
               </button>
             )}
 
-            {/* Spacer pushes the service card to the panel bottom. */}
+            {/* Bottom spacer — keeps the dropzone vertically centered
+                in the empty-state column now that there's no longer a
+                connect-a-service card pinned below. */}
             <div className="flex-1" />
-
-            {/* Connect-a-service card — pinned to the bottom across all
-                three empty states. Title/subtitle stack on top so they
-                get the full card width; avatars + SOON pill sit on a
-                second row below. Non-interactive. */}
-            <div className="rounded border border-border bg-bg/40 p-3 flex flex-col gap-2 shrink-0">
-              <div>
-                <p className="text-[13px] font-semibold text-text leading-tight">
-                  {t("libraryConnectServiceTitle")}
-                </p>
-                <p className="text-[11px] text-text-muted truncate mt-0.5">
-                  {t("libraryConnectServiceSubtitle")}
-                </p>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex -space-x-1.5">
-                  <ServiceAvatar src="/logos/instagram.png" />
-                  <ServiceAvatar src="/logos/google-photos.png" />
-                  <ServiceAvatar src="/logos/pinterest.png" />
-                </div>
-                <span className="text-[9px] font-semibold uppercase tracking-wider text-text-muted">
-                  {t("soonBadge")}
-                </span>
-              </div>
-            </div>
           </div>
         )}
       </div>
@@ -1039,9 +1013,8 @@ function UploadSourceModal({
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M12 16V4" />
-              <path d="M7 9l5-5 5 5" />
-              <path d="M5 20h14" />
+              <path d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H12M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125" />
+              <path d="M17.5 21L17.5 15M17.5 15L20 17.5M17.5 15L15 17.5" />
             </svg>
             <span>{t("fromComputer")}</span>
           </button>
@@ -1093,22 +1066,6 @@ function UploadSourceModal({
 // PresetCard pattern in PropertiesPanel: light icon area on top, bold
 // sentence-case label below, hover/disabled states match Wall Editor's
 // design tokens so the two panels feel like part of one system.
-// Tiny circular avatar used inside the "Connect a service" card stack
-// at the bottom of the empty-state Library panel. Stacked with negative
-// horizontal margin so they overlap slightly.
-function ServiceAvatar({ src }: { src: string }) {
-  return (
-    <div className="h-5 w-5 rounded-full bg-surface border border-border overflow-hidden grid place-items-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt=""
-        className="max-w-full max-h-full object-contain"
-      />
-    </div>
-  );
-}
-
 function LibraryCard({
   label,
   icon,

@@ -52,5 +52,5 @@ body {
 }
 
 input[type="range"] {
-  accent-color: var(--accent);
+  accent-color: var(--text);
 }

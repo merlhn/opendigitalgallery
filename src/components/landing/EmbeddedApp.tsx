@@ -69,14 +69,14 @@ export default function EmbeddedApp() {
       wall: { width: 400, height: 250 },
       wallColor: "#FFFFFF",
       items: [
-        // F1 — left floor-to-ceiling portrait anchor
-        { ...baseStyle, x: 70, y: 29, width: 56, height: 186 },
-        // F2/F3 — middle column, portrait + square stack
-        { ...baseStyle, x: 170, y: 45, width: 51, height: 96 },
-        { ...baseStyle, x: 170, y: 165, width: 51, height: 50 },
-        // F4/F5 — right column, portrait + landscape stack
-        { ...baseStyle, x: 265, y: 35, width: 64, height: 128 },
-        { ...baseStyle, x: 265, y: 187, width: 64, height: 28 },
+        // F1 — left floor-anchored tall portrait
+        { ...baseStyle, x: 57, y: 30, width: 66, height: 170 },
+        // F2/F3 — middle column: portrait + square stack
+        { ...baseStyle, x: 167, y: 30, width: 66, height: 96 },
+        { ...baseStyle, x: 167, y: 150, width: 66, height: 50 },
+        // F4/F5 — right column: same portrait + square stack
+        { ...baseStyle, x: 277, y: 30, width: 66, height: 96 },
+        { ...baseStyle, x: 277, y: 150, width: 66, height: 50 },
       ],
     });
   }, [items.length, loadDesign]);

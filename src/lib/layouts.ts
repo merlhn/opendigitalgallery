@@ -107,20 +107,21 @@ export const PRESETS: Record<
   LayoutItem[]
 > = {
   single: [
-    // "Curated" — 5-frame gallery wall: a single floor-to-ceiling
-    // portrait anchor on the left, balanced by two stacked columns
-    // on the right. Outer column widths 70 / 65 / 78 cm, gutters
-    // 30 cm, side margins 63-64 cm — centred on the 400 cm wall.
-    // All three column footings (col 1 tall, col 2 lower, col 3
-    // lower) sit on a single rail at outer-bottom y = 222 so the
-    // composition has one solid baseline; col 2/3 internal gap is
-    // 10 cm. The col 1 anchor's height (200 cm outer) is what
-    // gives the layout its presence.
-    f(63, 22, 70, 200),    // F1 left: tall portrait anchor
-    f(163, 38, 65, 110),   // F2 mid-top: portrait
-    f(163, 158, 65, 64),   // F3 mid-bottom: square
-    f(258, 28, 78, 142),   // F4 right-top: portrait
-    f(258, 180, 78, 42),   // F5 right-bottom: landscape
+    // "Curated" — 5-frame gallery wall, perfectly symmetric: a
+    // floor-anchored tall portrait on the left, plus two identical
+    // stacked columns (portrait above, square below) on the right.
+    // All three columns share an 80 cm outer width, a common outer
+    // top at y=38 and a common outer bottom at y=222 — top and
+    // bottom rails the eye locks onto. 30 cm gutters, 50 cm side
+    // margins, all centred on the 400 cm wall. The col 2/3 stacks
+    // pair an outer 80×110 portrait with an outer 80×64 square,
+    // 10 cm internal gap, which together rise to the same 184 cm
+    // height the col 1 anchor occupies as a single piece.
+    f(50, 23, 80, 184),    // F1 left: tall portrait anchor
+    f(160, 23, 80, 110),   // F2 mid-top: portrait
+    f(160, 143, 80, 64),   // F3 mid-bottom: square
+    f(270, 23, 80, 110),   // F4 right-top: portrait
+    f(270, 143, 80, 64),   // F5 right-bottom: square
   ],
   sideBySide: (() => {
     const fw = 70;

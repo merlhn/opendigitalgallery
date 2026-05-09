@@ -69,7 +69,18 @@ export default function CanvasWall({
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [wallEditOpen, setWallEditOpen] = useState(false);
   const [zoom, setZoom] = useState(100);
+  // Pan offset (screen pixels) applied to the zoom-scaled content layer
+  // so the user can drag the wall around when zoomed in past 100 % to
+  // reach areas the clip layer is hiding. Reset to (0, 0) whenever zoom
+  // drops back to 100 % via the effect below.
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [panning, setPanning] = useState(false);
+  const panStartRef = useRef<{ panX: number; panY: number; mx: number; my: number } | null>(null);
   const t = useT();
+
+  useEffect(() => {
+    if (zoom <= 100) setPan({ x: 0, y: 0 });
+  }, [zoom]);
 
   const {
     wall,
@@ -499,13 +510,49 @@ export default function CanvasWall({
           <div
             ref={wallContentRef}
             onPointerDown={(e) => {
-              if (e.target === e.currentTarget) selectItem(null);
+              if (e.target !== e.currentTarget) return;
+              selectItem(null);
+              if (zoom <= 100) return;
+              // Begin a pan gesture — only meaningful when zoomed in
+              // past 100 % since the wall otherwise fits the viewport.
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              panStartRef.current = {
+                panX: pan.x,
+                panY: pan.y,
+                mx: e.clientX,
+                my: e.clientY,
+              };
+              setPanning(true);
+            }}
+            onPointerMove={(e) => {
+              const s = panStartRef.current;
+              if (!s) return;
+              if (!(e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) return;
+              setPan({
+                x: s.panX + (e.clientX - s.mx),
+                y: s.panY + (e.clientY - s.my),
+              });
+            }}
+            onPointerUp={(e) => {
+              if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) {
+                (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+              }
+              panStartRef.current = null;
+              setPanning(false);
+            }}
+            onPointerCancel={(e) => {
+              if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) {
+                (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+              }
+              panStartRef.current = null;
+              setPanning(false);
             }}
             style={{
               position: "absolute",
               inset: 0,
-              transform: `scale(${zoom / 100})`,
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100})`,
               transformOrigin: "center center",
+              cursor: zoom > 100 ? (panning ? "grabbing" : "grab") : "default",
             }}
           >
             {items.map((item) => (
@@ -615,7 +662,7 @@ export default function CanvasWall({
             className="absolute bottom-3 left-3 z-10 flex items-center gap-2"
             style={{ transform: "scale(0.86)", transformOrigin: "bottom left" }}
           >
-            <div className="flex items-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1 py-1">
+            <div className="h-8 w-44 flex items-center justify-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1">
               <button
                 type="button"
                 onClick={(e) => {
@@ -678,13 +725,13 @@ export default function CanvasWall({
                 </svg>
               </button>
             </div>
-            {!embed && !viewOnly && (
+            {!viewOnly && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   setWallEditOpen(true);
                 }}
-                className="h-8 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
+                className="h-8 w-44 flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
                 title={t("editWall")}
               >
                 <svg
@@ -704,39 +751,6 @@ export default function CanvasWall({
             )}
           </div>
 
-          {/* Bottom-center legend — explains the two pill styles used
-              by the per-item measurement marks. Filled dark dot = the
-              IMAGE (print) dimension; outlined dot = the FRAMED total
-              (frame + mat included). Only shown while the user has
-              measurements visible, since the legend is meaningless
-              otherwise. Sized down (0.72) to match the zoom / Show
-              measurements widgets so the bottom toolbar reads as one
-              row. */}
-          {showMeasurements && (
-            <div
-              className="absolute bottom-3 left-1/2 z-10 pointer-events-none"
-              style={{ transform: "translateX(-50%) scale(0.86)", transformOrigin: "bottom center" }}
-            >
-              <div className="h-8 flex items-center gap-3 rounded-full bg-surface border border-border shadow-sm px-3 text-[11px] font-semibold text-text-muted whitespace-nowrap">
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ background: "var(--text)" }}
-                  />
-                  {t("legendImageSize")}
-                </span>
-                <span className="opacity-40">·</span>
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ background: "var(--bg)", border: "1px solid var(--text)" }}
-                  />
-                  {t("legendFramedSize")}
-                </span>
-              </div>
-            </div>
-          )}
-
           {/* Bottom-right overlay — Show measurements toggle, mirrored
               against the wall's bottom-right corner. Same scale (0.72)
               and transformOrigin so the visual height matches the
@@ -750,10 +764,10 @@ export default function CanvasWall({
                 e.stopPropagation();
                 toggleMeasurements();
               }}
-              className={`h-8 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+              className={`h-8 w-44 flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
                 showMeasurements
                   ? "bg-text text-bg"
-                  : "bg-surface border border-border shadow-sm text-text-muted hover:text-text"
+                  : "bg-surface border border-border shadow-sm text-text hover:bg-bg"
               }`}
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>

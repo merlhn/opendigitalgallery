@@ -491,7 +491,7 @@ function FramedItem({
               left: `${innerPctLeft + innerPctWidth / 2}%`,
               top: `${innerPctTop}%`,
               marginTop: -24,
-              transform: `translate(-50%, -100%) rotate(${-item.rotation}deg)`,
+              transform: `translate(-50%, -100%) rotate(${-item.rotation}deg) scale(0.8)`,
               transformOrigin: "bottom center",
               padding: "3px 8px",
               background: "var(--text)",
@@ -506,17 +506,18 @@ function FramedItem({
             {Math.round(item.width)} cm
           </div>
 
-          {/* Height dashed line — marks the IMAGE right edge. Shifted
-              10 px RIGHT of the image right so the cluster keeps
-              breathing room against the print and stays clear of the
-              OUTER cluster on the left edge. */}
+          {/* Height dashed line — marks the IMAGE left edge, shifted
+              10 px LEFT of the image so the cluster has breathing
+              room against the print. Width markings sit on TOP, height
+              markings sit on the LEFT — perpendicular axes that don't
+              compete with each other. */}
           <div
             className="absolute pointer-events-none"
             style={{
               top: `${innerPctTop}%`,
               height: `${innerPctHeight}%`,
-              left: `${innerPctLeft + innerPctWidth}%`,
-              marginLeft: 16,
+              left: `${innerPctLeft}%`,
+              marginLeft: -16,
               width: 0,
               borderLeft: "1.25px dashed var(--text)",
               opacity: 0.5,
@@ -527,8 +528,8 @@ function FramedItem({
             className="absolute pointer-events-none bg-text/50"
             style={{
               top: `${innerPctTop}%`,
-              left: `${innerPctLeft + innerPctWidth}%`,
-              marginLeft: 12,
+              left: `${innerPctLeft}%`,
+              marginLeft: -20,
               width: 8,
               height: 1.25,
             }}
@@ -537,21 +538,21 @@ function FramedItem({
             className="absolute pointer-events-none bg-text/50"
             style={{
               top: `${innerPctTop + innerPctHeight}%`,
-              left: `${innerPctLeft + innerPctWidth}%`,
-              marginLeft: 12,
+              left: `${innerPctLeft}%`,
+              marginLeft: -20,
               width: 8,
               height: 1.25,
             }}
           />
-          {/* Height label — centred to the right of image right edge */}
+          {/* Height label — centred to the LEFT of image left edge */}
           <div
             className="absolute pointer-events-none"
             style={{
               top: `${innerPctTop + innerPctHeight / 2}%`,
-              left: `${innerPctLeft + innerPctWidth}%`,
-              marginLeft: 24,
-              transform: `translateY(-50%) rotate(${-item.rotation}deg)`,
-              transformOrigin: "left center",
+              left: `${innerPctLeft}%`,
+              marginLeft: -24,
+              transform: `translate(-100%, -50%) rotate(${-item.rotation}deg) scale(0.8)`,
+              transformOrigin: "right center",
               padding: "3px 8px",
               background: "var(--text)",
               color: "var(--bg)",
@@ -564,107 +565,6 @@ function FramedItem({
           >
             {Math.round(item.height)} cm
           </div>
-
-          {/* OUTER CLUSTER — frame + mat dimensions, mirrored to the
-              opposite sides of the print measurements: width markings
-              run along the BOTTOM edge, height markings along the LEFT
-              edge. Splitting the two sets across opposite axes prevents
-              overlap when the chrome is thin and lets the user read
-              both at a glance. Outlined light-pill treatment so the
-              print measurement (top + right, filled dark pill) stays
-              visually primary. */}
-          {off > 0 && (
-            <>
-              {/* Outer width dashed line at outer BOTTOM edge */}
-              <div
-                className="absolute pointer-events-none"
-                style={{
-                  left: 0,
-                  right: 0,
-                  top: "100%",
-                  marginTop: 6,
-                  height: 0,
-                  borderTop: "1.25px dashed var(--text)",
-                  opacity: 0.3,
-                }}
-              />
-              <div
-                className="absolute pointer-events-none bg-text/30"
-                style={{ left: 0, top: "100%", marginTop: 2, width: 1.25, height: 8 }}
-              />
-              <div
-                className="absolute pointer-events-none bg-text/30"
-                style={{ right: 0, top: "100%", marginTop: 2, width: 1.25, height: 8 }}
-              />
-              {/* Outer width label — outlined pill, sits below outer bottom */}
-              <div
-                className="absolute pointer-events-none"
-                style={{
-                  left: "50%",
-                  top: "100%",
-                  marginTop: 14,
-                  transform: `translate(-50%, 0) rotate(${-item.rotation}deg)`,
-                  transformOrigin: "top center",
-                  padding: "3px 8px",
-                  background: "var(--bg)",
-                  color: "var(--text)",
-                  fontSize: 10,
-                  fontWeight: 600,
-                  borderRadius: 999,
-                  whiteSpace: "nowrap",
-                  letterSpacing: "0.01em",
-                  border: "1px solid var(--text)",
-                }}
-              >
-                {Math.round(item.width + 2 * off)} cm
-              </div>
-
-              {/* Outer height dashed line at outer LEFT edge */}
-              <div
-                className="absolute pointer-events-none"
-                style={{
-                  top: 0,
-                  bottom: 0,
-                  left: 0,
-                  marginLeft: -6,
-                  width: 0,
-                  borderLeft: "1.25px dashed var(--text)",
-                  opacity: 0.3,
-                }}
-              />
-              <div
-                className="absolute pointer-events-none bg-text/30"
-                style={{ top: 0, left: 0, marginLeft: -10, width: 8, height: 1.25 }}
-              />
-              <div
-                className="absolute pointer-events-none bg-text/30"
-                style={{ bottom: 0, left: 0, marginLeft: -10, width: 8, height: 1.25 }}
-              />
-              {/* Outer height label — outlined pill, sits to the LEFT
-                  of outer left edge */}
-              <div
-                className="absolute pointer-events-none"
-                style={{
-                  top: "50%",
-                  left: 0,
-                  marginLeft: -14,
-                  transform: `translate(-100%, -50%) rotate(${-item.rotation}deg)`,
-                  transformOrigin: "right center",
-                  padding: "3px 8px",
-                  background: "var(--bg)",
-                  color: "var(--text)",
-                  fontSize: 10,
-                  fontWeight: 600,
-                  borderRadius: 999,
-                  whiteSpace: "nowrap",
-                  letterSpacing: "0.01em",
-                  border: "1px solid var(--text)",
-                }}
-              >
-                {Math.round(item.height + 2 * off)} cm
-              </div>
-            </>
-          )}
         </>
       )}
 

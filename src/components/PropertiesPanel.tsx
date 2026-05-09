@@ -48,9 +48,11 @@ export default function PropertiesPanel() {
   if (!item) {
     return (
       <aside className="hidden md:flex w-60 shrink-0 bg-surface border border-border rounded-xl p-4 flex-col gap-4 border-l-[0.5px] border-l-[var(--color-border-tertiary)]">
-        <h3 className="text-xs font-medium text-text truncate leading-none shrink-0">
-          {t("imageEditorHeading")}
-        </h3>
+        <div className="flex items-center justify-between gap-2 shrink-0 h-6">
+          <h3 className="text-base font-bold text-text truncate leading-none">
+            {t("imageEditorHeading")}
+          </h3>
+        </div>
         <div className="flex flex-col gap-4">
           <div>
             <p className="text-sm font-semibold text-text">
@@ -615,11 +617,11 @@ function PreviewSingle() {
   // Source values live in layouts.ts → PRESETS.single.
   return (
     <div className="relative w-full h-full">
-      <div className={`${previewBlock()} absolute`} style={{ left: "15.75%", top: "8.8%", width: "17.5%", height: "80%" }} />
-      <div className={`${previewBlock()} absolute`} style={{ left: "40.75%", top: "15.2%", width: "16.25%", height: "44%" }} />
-      <div className={`${previewBlock()} absolute`} style={{ left: "40.75%", top: "63.2%", width: "16.25%", height: "25.6%" }} />
-      <div className={`${previewBlock()} absolute`} style={{ left: "64.5%", top: "11.2%", width: "19.5%", height: "56.8%" }} />
-      <div className={`${previewBlock()} absolute`} style={{ left: "64.5%", top: "72%", width: "19.5%", height: "16.8%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "12.5%", top: "9.2%", width: "20%", height: "73.6%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "40%", top: "9.2%", width: "20%", height: "44%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "40%", top: "57.2%", width: "20%", height: "25.6%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "67.5%", top: "9.2%", width: "20%", height: "44%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "67.5%", top: "57.2%", width: "20%", height: "25.6%" }} />
     </div>
   );
 }
