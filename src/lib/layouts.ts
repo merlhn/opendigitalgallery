@@ -1,0 +1,220 @@
+import type { WallItem, WallSize } from "./types";
+
+// Each layout is a wall + items snapshot the user can seed into the
+// designer with one click ("Try in designer" on the templates page).
+// All items are EMPTY FRAMES (no src) — the user supplies the content
+// later by drag-dropping uploads into each frame.
+
+export type LayoutItem = Omit<WallItem, "id">;
+
+export type LayoutSeed = {
+  wall: WallSize;
+  wallColor: string;
+  items: LayoutItem[];
+};
+
+const WALL: WallSize = { width: 400, height: 250 };
+const COLOR = "#FFFFFF";
+
+// Three frame "weights" used across the templates. The slim profile
+// reads as a tight architectural grid; the base profile is the default
+// for most layouts; the thick profile gives the spotlight / anchor a
+// physical heft so the lone piece earns the wall.
+const slim = { rotation: 0, frameColor: "#1A1A1A", frameWidth: 2, matColor: "#FFFFFF", matWidth: 2 };
+const base = { rotation: 0, frameColor: "#1A1A1A", frameWidth: 3, matColor: "#FFFFFF", matWidth: 4 };
+const thick = { rotation: 0, frameColor: "#1A1A1A", frameWidth: 4, matColor: "#FFFFFF", matWidth: 5 };
+
+// `x, y, w, h` describe the OUTER (frame + mat + image) rectangle —
+// i.e. the visible footprint on the wall. WallItem stores the IMAGE
+// (print) dimensions internally, with the chrome added OUTSIDE, so we
+// inset by `off = frameWidth + matWidth` here to convert. Layouts can
+// keep using outer numbers (which is how they were tuned visually)
+// without each call site needing to know about the print-vs-outer
+// split.
+function f(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  style: typeof base = base
+): LayoutItem {
+  const off = style.frameWidth + style.matWidth;
+  return {
+    ...style,
+    x: x + off,
+    y: y + off,
+    width: Math.max(10, w - 2 * off),
+    height: Math.max(10, h - 2 * off),
+  };
+}
+
+function tightGrid(
+  cols: number,
+  rows: number,
+  fw: number,
+  fh: number,
+  gap: number
+): LayoutItem[] {
+  const items: LayoutItem[] = [];
+  const totalW = cols * fw + (cols - 1) * gap;
+  const totalH = rows * fh + (rows - 1) * gap;
+  const startX = (WALL.width - totalW) / 2;
+  const startY = (WALL.height - totalH) / 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      items.push(f(startX + c * (fw + gap), startY + r * (fh + gap), fw, fh, slim));
+    }
+  }
+  return items;
+}
+
+// Two-line stagger (staircase) — primary 40×50 line ascending L→R, with
+// a parallel 25×35 secondary line 30 cm above each primary frame's top.
+function twoLineStagger(): LayoutItem[] {
+  const items: LayoutItem[] = [];
+  const primaryX = [30, 110, 190, 270];
+  const primaryY = [170, 140, 110, 80];
+  for (let i = 0; i < 4; i++) {
+    items.push(f(primaryX[i], primaryY[i], 40, 50));
+  }
+  for (let i = 0; i < 4; i++) {
+    const sx = primaryX[i] + (40 - 25) / 2; // centered above primary
+    const sy = primaryY[i] - 30 - 35;
+    items.push(f(sx, sy, 25, 35, slim));
+  }
+  return items;
+}
+
+// Single-line ascending (staircase) — 6 identical 28×36 frames at 35 cm
+// centre-to-centre horizontal spacing, climbing the slope.
+function singleLineAscending(): LayoutItem[] {
+  const items: LayoutItem[] = [];
+  const fw = 28;
+  const fh = 36;
+  const total = 5 * 35 + fw; // 203
+  const startX = (WALL.width - total) / 2;
+  const xs = Array.from({ length: 6 }, (_, i) => startX + i * 35);
+  const ys = [200, 175, 150, 125, 100, 75];
+  for (let i = 0; i < 6; i++) items.push(f(xs[i], ys[i], fw, fh));
+  return items;
+}
+
+// Quick presets surfaced inside the Editor panel's empty state. Smaller
+// + simpler than the templates page set — designed to give the user a
+// frictionless first move (one click → a few centred frames).
+export const PRESETS: Record<
+  "single" | "sideBySide" | "stack" | "grid" | "triptych" | "asymmetric",
+  LayoutItem[]
+> = {
+  single: [
+    // "Curated" — 5-frame gallery wall: a single floor-to-ceiling
+    // portrait anchor on the left, balanced by two stacked columns
+    // on the right. Outer column widths 70 / 65 / 78 cm, gutters
+    // 30 cm, side margins 63-64 cm — centred on the 400 cm wall.
+    // All three column footings (col 1 tall, col 2 lower, col 3
+    // lower) sit on a single rail at outer-bottom y = 222 so the
+    // composition has one solid baseline; col 2/3 internal gap is
+    // 10 cm. The col 1 anchor's height (200 cm outer) is what
+    // gives the layout its presence.
+    f(63, 22, 70, 200),    // F1 left: tall portrait anchor
+    f(163, 38, 65, 110),   // F2 mid-top: portrait
+    f(163, 158, 65, 64),   // F3 mid-bottom: square
+    f(258, 28, 78, 142),   // F4 right-top: portrait
+    f(258, 180, 78, 42),   // F5 right-bottom: landscape
+  ],
+  sideBySide: (() => {
+    const fw = 70;
+    const fh = 90;
+    const gap = 10;
+    const totalW = 2 * fw + gap;
+    const startX = (WALL.width - totalW) / 2;
+    const y = (WALL.height - fh) / 2;
+    return [f(startX, y, fw, fh), f(startX + fw + gap, y, fw, fh)];
+  })(),
+  stack: (() => {
+    const fw = 90;
+    const fh = 70;
+    const gap = 10;
+    const totalH = 2 * fh + gap;
+    const startY = (WALL.height - totalH) / 2;
+    const x = (WALL.width - fw) / 2;
+    return [f(x, startY, fw, fh), f(x, startY + fh + gap, fw, fh)];
+  })(),
+  grid: tightGrid(2, 2, 60, 70, 8),
+  // Triptych — 3 frames in a line, centered. Maps to the website's
+  // Horizontal triptych template but slightly enlarged so it reads well
+  // in the editor preview grid.
+  triptych: (() => {
+    const fw = 50;
+    const fh = 40;
+    const gap = 8;
+    const totalW = 3 * fw + 2 * gap;
+    const startX = (WALL.width - totalW) / 2;
+    const y = (WALL.height - fh) / 2;
+    return [0, 1, 2].map((i) => f(startX + i * (fw + gap), y, fw, fh));
+  })(),
+  // Asymmetric anchor — large piece offset left + 3 satellites stacked
+  // to its right. Maps to the website's Asymmetric anchor template.
+  asymmetric: [
+    f(110, 75, 60, 80), // anchor
+    f(180, 50, 30, 40),
+    f(180, 95, 30, 40),
+    f(180, 140, 30, 40),
+  ],
+};
+
+export const LAYOUTS: Record<string, LayoutSeed> = {
+  "tight-grid-2x3": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: tightGrid(3, 2, 30, 40, 5),
+  },
+  "tight-grid-3x3": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: tightGrid(3, 3, 28, 36, 4),
+  },
+  "salon-style": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: [
+      f(140, 90, 50, 70), // anchor
+      f(80, 20, 30, 40), // top-left medium
+      f(200, 15, 30, 40), // top-right medium
+      f(255, 70, 30, 40), // right medium
+      f(80, 165, 25, 25, slim), // bottom-left small
+      f(160, 165, 25, 25, slim), // bottom-mid small
+      f(220, 165, 30, 40), // bottom-right medium
+    ],
+  },
+  "asymmetric-anchor": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: [
+      f(110, 75, 60, 80), // anchor offset to the left
+      f(180, 50, 30, 40), // satellite — top
+      f(180, 95, 30, 40), // satellite — mid
+      f(180, 140, 30, 40), // satellite — bottom
+    ],
+  },
+  spotlight: {
+    wall: WALL,
+    wallColor: COLOR,
+    items: [f(150, 55, 100, 140, thick)],
+  },
+  "horizontal-triptych": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: [f(135, 110, 40, 30), f(180, 110, 40, 30), f(225, 110, 40, 30)],
+  },
+  "two-line-stagger": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: twoLineStagger(),
+  },
+  "single-line-ascending": {
+    wall: WALL,
+    wallColor: COLOR,
+    items: singleLineAscending(),
+  },
+};

@@ -13,33 +13,30 @@ const PX_PER_CM_REF = 96 / 2.54;
 
 const ZOOM_MIN = 25;
 const ZOOM_MAX = 300;
-const ZOOM_STEP = 25;
+const ZOOM_STEP = 10;
 
 // Distance (in px) between every wall-edge dimension label and its corresponding
 // edge. Top, right, (and any future bottom/left) dimension labels share this so
 // the layout stays symmetrical — change once, all sides update.
 const DIM_LABEL_OFFSET = 10;
 
-// Resize a frame's outer dimensions so its INNER opening (after frame +
-// mat) matches the given image's aspect ratio — i.e. the image fills the
-// opening exactly without `object-fit: cover` cropping. Width is held
-// constant; height is derived. When matWidth = 0 the inner opening sits
-// at the frame edges; when matWidth > 0 it sits inside the mat — both
-// cases are handled by `frameWidth + matWidth` together.
-function fitFrameOuter(
-  item: Pick<WallItem, "width" | "frameWidth" | "matWidth">,
+// Resize a frame so the IMAGE (print) inside matches the given source
+// image's aspect ratio — i.e. the photo fills its slot without
+// `object-fit: cover` cropping. Width is held constant; height is
+// derived. With image-first sizing, item.width / item.height are the
+// print dimensions directly, so we just match aspect on those values
+// — frame and mat thickness sit OUTSIDE and don't affect the math.
+function fitImageAspect(
+  item: Pick<WallItem, "width">,
   naturalWidth: number | undefined,
   naturalHeight: number | undefined
 ): { width: number; height: number } | null {
   if (!naturalWidth || !naturalHeight) return null;
   const imgAspect = naturalWidth / naturalHeight;
-  const innerOff = item.frameWidth + item.matWidth;
-  const innerW = item.width - 2 * innerOff;
-  if (innerW <= 0) return null;
-  const innerH = innerW / imgAspect;
+  if (item.width <= 0) return null;
   return {
     width: item.width,
-    height: Math.max(10, Math.round(innerH + 2 * innerOff)),
+    height: Math.max(10, Math.round(item.width / imgAspect)),
   };
 }
 
@@ -294,7 +291,7 @@ export default function CanvasWall({
           cmY <= it.y + it.height
       );
     if (targetFrame) {
-      const fit = fitFrameOuter(
+      const fit = fitImageAspect(
         targetFrame,
         upload.naturalWidth,
         upload.naturalHeight
@@ -383,7 +380,7 @@ export default function CanvasWall({
       // Empty target → move the image in and remove the source item.
       // Resize the target's outer dimensions so its inner opening matches
       // the image's aspect (mat is honoured if present, frame edge if not).
-      const fit = fitFrameOuter(
+      const fit = fitImageAspect(
         target,
         dragged.naturalWidth,
         dragged.naturalHeight
@@ -421,9 +418,11 @@ export default function CanvasWall({
     selectItem(target.id);
   };
 
-  // In embed mode the toolbar lives inside the canvas as an overlay, so we
-  // don't reserve any vertical space for it under the card.
-  const toolbarReserve = embed ? "0px" : "52px";
+  // The scale pill now lives INSIDE the card (anchored to the bottom-left
+  // gutter), so neither mode reserves vertical space below for an external
+  // toolbar row. Kept as a named constant so the wall's aspect-fit math
+  // below stays readable.
+  const toolbarReserve = "0px";
 
   return (
     <div className="flex-1 min-w-0 flex flex-col min-h-0">
@@ -437,11 +436,14 @@ export default function CanvasWall({
         className="@container/card rounded-xl border border-border relative overflow-hidden flex items-center justify-center bg-bg"
         style={{
           // Card = canvas/studio. Always fills the full container regardless
-          // of the wall's dimensions; styled neutrally (page bg + thin
-          // border) so the user reads it as design surface, not as the wall
-          // itself.
+          // of the wall's dimensions; carries a subtle dot-grid texture so
+          // the studio surface is visually distinct from the (flat-white)
+          // wall it surrounds.
           width: "100cqw",
           height: `calc(100cqh - ${toolbarReserve})`,
+          backgroundImage:
+            "radial-gradient(circle, rgba(0,0,0,0.09) 1.1px, transparent 1.5px)",
+          backgroundSize: "28px 28px",
         }}
       >
         <div
@@ -467,11 +469,29 @@ export default function CanvasWall({
             height: `min(calc(100cqh - ${toolbarReserve} - 96px), calc((100cqw - 96px) / ${wall.width / wall.height}))`,
             backgroundColor: wallColor,
             borderRadius: 16,
-            overflow: "hidden",
+            // overflow:hidden lives on wallContentRef instead so dim
+            // labels positioned with NEGATIVE offsets (above / right of
+            // the wall) can render in the gutter without being clipped.
             boxShadow:
               "0 18px 48px rgba(0,0,0,0.1), inset 0 0 0 0.5px rgba(0,0,0,0.05)",
           }}
         >
+          {/* Clip layer — un-transformed wrapper that holds the zoom-scaled
+              content. overflow:hidden lives HERE rather than on the scaled
+              layer because CSS clips at the element's pre-transform box;
+              putting overflow on the scaled element would clip in its
+              local (already-scaled) coordinate space and let visuals bleed
+              past the wall edges in screen space. The dim labels remain
+              siblings of this layer so their negative offsets still render
+              in the gutter outside the clip. */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              overflow: "hidden",
+              borderRadius: "inherit",
+            }}
+          >
           {/* Inner content layer — receives the zoom transform. Items,
               guides and spacing labels live here so they scale together
               when the user zooms; the wall, dim labels and zoom widget
@@ -549,117 +569,122 @@ export default function CanvasWall({
               />
             ))}
           </div>
-
-          {/* Width dimension along the top edge of the wall.
-              Visual top edge sits DIM_LABEL_OFFSET px inside wall_top. */}
-          <div
-            className="absolute pointer-events-none flex items-center gap-2 text-[10px] font-semibold text-text-muted"
-            style={{
-              top: DIM_LABEL_OFFSET,
-              left: "50%",
-              transform: "translateX(-50%)",
-            }}
-          >
-            <span style={{ width: 22, height: 1, background: "currentColor", opacity: 0.35 }} />
-            <span>{wall.width} cm</span>
-            <span style={{ width: 22, height: 1, background: "currentColor", opacity: 0.35 }} />
           </div>
 
-          {/* Height dimension along the right edge of the wall.
-              Uses writing-mode:vertical-rl so the bbox is naturally vertical —
-              that way `right: DIM_LABEL_OFFSET` puts the visual right edge
-              exactly DIM_LABEL_OFFSET px inside wall_right, mirroring the top
-              label. (A rotate(90deg) would offset the visual edge by half the
-              text length and break the symmetry.) */}
+          {/* Width dimension — sits in the gutter ABOVE the wall, with
+              guide lines extending the full wall width on either side
+              of the cm label. */}
           <div
             className="absolute pointer-events-none flex items-center gap-2 text-[10px] font-semibold text-text-muted"
             style={{
-              right: DIM_LABEL_OFFSET,
-              top: "50%",
-              transform: "translateY(-50%)",
+              top: -22,
+              left: 0,
+              right: 0,
+            }}
+          >
+            <span className="flex-1" style={{ height: 1, background: "currentColor", opacity: 0.35 }} />
+            <span>{wall.width} cm</span>
+            <span className="flex-1" style={{ height: 1, background: "currentColor", opacity: 0.35 }} />
+          </div>
+
+          {/* Height dimension — sits in the gutter to the RIGHT of the
+              wall, vertical-rl writing mode so the bbox is naturally
+              vertical and the guide lines extend the full wall height.
+              `right: -22` parks it in the wall's right gutter (the
+              48 px safe area around the wall keeps this clear of the
+              card edge). */}
+          <div
+            className="absolute pointer-events-none flex items-center gap-2 text-[10px] font-semibold text-text-muted"
+            style={{
+              right: -22,
+              top: 0,
+              bottom: 0,
               writingMode: "vertical-rl",
             }}
           >
-            <span style={{ width: 1, height: 22, background: "currentColor", opacity: 0.35 }} />
+            <span className="flex-1" style={{ width: 1, background: "currentColor", opacity: 0.35 }} />
             <span>{wall.height} cm</span>
-            <span style={{ width: 1, height: 22, background: "currentColor", opacity: 0.35 }} />
+            <span className="flex-1" style={{ width: 1, background: "currentColor", opacity: 0.35 }} />
           </div>
 
-          {/* Zoom widget — overlay on the wall, anchored to its bottom-left
-              corner. Stays a constant pixel size at every zoom level (it's a
-              direct child of wallRef, sized via plain CSS rather than the
-              wall's sizing multiplier). The whole widget is scaled to 72 %
-              via transform with origin bottom-left so the corner anchor
-              doesn't shift. */}
+          {/* Bottom-left overlay — zoom widget + Edit wall, anchored to the
+              wall's bottom-left corner. Both share one scale-0.72 wrapper
+              so they stay visually balanced regardless of zoom level (the
+              widgets themselves don't scale with the content layer). */}
           <div
-            className="absolute bottom-3 left-3 z-10 flex items-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1 py-1"
-            style={{ transform: "scale(0.72)", transformOrigin: "bottom left" }}
+            className="absolute bottom-3 left-3 z-10 flex items-center gap-2"
+            style={{ transform: "scale(0.86)", transformOrigin: "bottom left" }}
           >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP));
-              }}
-              disabled={zoom <= ZOOM_MIN}
-              className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-              aria-label="Zoom out"
-            >
-              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-                <path d="M3.5 8h9" />
-              </svg>
-            </button>
-            <span className="text-[11px] font-semibold tabular-nums px-1.5 min-w-[3rem] text-center text-text">
-              %{zoom}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP));
-              }}
-              disabled={zoom >= ZOOM_MAX}
-              className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-              aria-label="Zoom in"
-            >
-              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-                <path d="M8 3.5v9M3.5 8h9" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Bottom toolbar.
-            - Full-screen /app: spans the canvas width with three evenly spaced
-              groups (measurements toggle / progress / share) via
-              justify-between.
-            - Embed: just the measurements toggle on the bottom-left; the scale
-              visualisation now lives BELOW the canvas (rendered by the
-              embedder) and the Open Full Screen CTA sits in the bottom-right
-              corner of the canvas. */}
-        <div
-          className={`absolute bottom-3 left-3 z-10 pointer-events-auto flex items-center ${
-            embed ? "" : "right-3 justify-between"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <button
-              onClick={toggleMeasurements}
-              className={`h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
-                showMeasurements
-                  ? "bg-text text-bg"
-                  : "bg-surface text-text-muted hover:text-text"
-              }`}
-            >
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>
-                <path d="M3 7l18 0M3 7l0 10M21 7l0 10M3 17l18 0M7 7l0 4M11 7l0 6M15 7l0 4M19 7l0 6" strokeLinecap="round" />
-              </svg>
-              <span className="hidden @[640px]/card:inline">{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
-            </button>
+            <div className="flex items-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1 py-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP));
+                }}
+                disabled={zoom <= ZOOM_MIN}
+                className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Zoom out"
+              >
+                <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                  <path d="M3.5 8h9" />
+                </svg>
+              </button>
+              <span className="text-[11px] font-semibold tabular-nums px-1.5 min-w-[3rem] text-center text-text">
+                %{zoom}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP));
+                }}
+                disabled={zoom >= ZOOM_MAX}
+                className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Zoom in"
+              >
+                <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                  <path d="M8 3.5v9M3.5 8h9" />
+                </svg>
+              </button>
+              {/* Vertical separator + reset-to-100 % button. Direct
+                  click snaps zoom back to 100; affordance is the four
+                  corner brackets suggesting "fit / reset frame". */}
+              <span className="h-3.5 w-px bg-border mx-0.5" />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoom(100);
+                }}
+                disabled={zoom === 100}
+                className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Reset zoom to 100 %"
+                title="Reset zoom"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-3 w-3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 6V3h3" />
+                  <path d="M13 6V3h-3" />
+                  <path d="M3 10v3h3" />
+                  <path d="M13 10v3h-3" />
+                </svg>
+              </button>
+            </div>
             {!embed && !viewOnly && (
               <button
-                onClick={() => setWallEditOpen(true)}
-                className="h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface text-text-muted hover:text-text transition-colors"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setWallEditOpen(true);
+                }}
+                className="h-8 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
                 title={t("editWall")}
               >
                 <svg
@@ -674,62 +699,104 @@ export default function CanvasWall({
                   <rect x="3" y="4" width="18" height="14" rx="2" />
                   <path d="M3 9h18M8 4v5" />
                 </svg>
-                <span className="hidden @[640px]/card:inline">{t("editWall")}</span>
+                <span>{t("editWall")}</span>
               </button>
             )}
           </div>
 
-          {/* Right cluster — Clear wall (B&W) + Share (filled) sit together
-              at the bottom-right with matching pill geometry so they read
-              as a paired action group. */}
-          {!embed && !viewOnly && (
-            <div className="flex items-center gap-2">
-              {items.length > 0 && (
-                <button
-                  onClick={() => setConfirmClearOpen(true)}
-                  className="h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface text-text-muted hover:text-text transition-colors"
-                  title={t("clearWall")}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M4 6h16M9 6V4h6v2M7 6l1 14h8l1-14M10 10v6M14 10v6" />
-                  </svg>
-                  <span className="hidden @[640px]/card:inline">{t("clearWall")}</span>
-                </button>
-              )}
-              {onShareOpen && (
-                <button
-                  onClick={onShareOpen}
-                  className="h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-text hover:bg-text/85 text-bg transition-colors"
-                  title={t("share")}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="18" cy="5" r="3" />
-                    <circle cx="6" cy="12" r="3" />
-                    <circle cx="18" cy="19" r="3" />
-                    <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-                  </svg>
-                  <span className="hidden @[640px]/card:inline">{t("share")}</span>
-                </button>
-              )}
+          {/* Bottom-center legend — explains the two pill styles used
+              by the per-item measurement marks. Filled dark dot = the
+              IMAGE (print) dimension; outlined dot = the FRAMED total
+              (frame + mat included). Only shown while the user has
+              measurements visible, since the legend is meaningless
+              otherwise. Sized down (0.72) to match the zoom / Show
+              measurements widgets so the bottom toolbar reads as one
+              row. */}
+          {showMeasurements && (
+            <div
+              className="absolute bottom-3 left-1/2 z-10 pointer-events-none"
+              style={{ transform: "translateX(-50%) scale(0.86)", transformOrigin: "bottom center" }}
+            >
+              <div className="h-8 flex items-center gap-3 rounded-full bg-surface border border-border shadow-sm px-3 text-[11px] font-semibold text-text-muted whitespace-nowrap">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full"
+                    style={{ background: "var(--text)" }}
+                  />
+                  {t("legendImageSize")}
+                </span>
+                <span className="opacity-40">·</span>
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full"
+                    style={{ background: "var(--bg)", border: "1px solid var(--text)" }}
+                  />
+                  {t("legendFramedSize")}
+                </span>
+              </div>
             </div>
           )}
+
+          {/* Bottom-right overlay — Show measurements toggle, mirrored
+              against the wall's bottom-right corner. Same scale (0.72)
+              and transformOrigin so the visual height matches the
+              bottom-left cluster. */}
+          <div
+            className="absolute bottom-3 right-3 z-10"
+            style={{ transform: "scale(0.86)", transformOrigin: "bottom right" }}
+          >
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleMeasurements();
+              }}
+              className={`h-8 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                showMeasurements
+                  ? "bg-text text-bg"
+                  : "bg-surface border border-border shadow-sm text-text-muted hover:text-text"
+              }`}
+            >
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                <path d="M3 7l18 0M3 7l0 10M21 7l0 10M3 17l18 0M7 7l0 4M11 7l0 6M15 7l0 4M19 7l0 6" strokeLinecap="round" />
+              </svg>
+              <span>{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
+            </button>
+          </div>
         </div>
+
+
+        {/* Scale pill — anchored to the bottom-CENTER of the CARD (in
+            the gutter below the wall, not the wall itself). Lives
+            inside the card so we don't have to reserve a separate
+            toolbar row underneath; the explanation text from the old
+            external row appears as a hover tooltip on this pill. */}
+        {barPx != null && ratioDenom != null && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 group">
+            <div className="h-7 flex items-center gap-2 bg-surface/90 backdrop-blur border border-border rounded-full px-3 text-[11px] font-semibold text-text whitespace-nowrap cursor-help shadow-sm">
+              <span
+                style={{ width: barPx, height: 3, background: "currentColor", borderRadius: 1 }}
+              />
+              <span>{barLabel}</span>
+              <span className="text-text-muted opacity-50">·</span>
+              <span>scale 1 : {ratioDenom}</span>
+            </div>
+            <div
+              role="tooltip"
+              className="absolute bottom-full left-0 mb-2 z-50 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 bg-text text-bg text-[10px] leading-snug rounded-md shadow-lg w-[260px] px-3 py-2"
+            >
+              <p>
+                {t("scaleExplanation1")}{" "}
+                <strong className="font-semibold">{barLabel}</strong>
+                {t("scaleExplanation2")}
+              </p>
+              <p className="mt-1">
+                1:{ratioDenom}
+                {t("scaleExplanation3")}{" "}
+                <strong className="font-semibold">{ratioDenom} {t("scaleExplanation4")}</strong>
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Embed-only: Open Full Screen CTA pinned to the bottom-right corner
             of the canvas. Snapshots the in-progress design into
@@ -812,45 +879,6 @@ export default function CanvasWall({
         />
       </div>
 
-      {/* Default-mode scale toolbar row — sits flush under the card. In embed
-          mode the scale pill is rendered inside the card instead, and this
-          external row is skipped entirely so nothing pushes the card up. */}
-      {!embed && (
-        <div className="w-full shrink-0 flex items-center justify-between gap-4 px-1 min-h-7">
-          {barPx != null && ratioDenom != null ? (
-            <div className="h-7 shrink-0 flex items-center gap-3 bg-surface/90 backdrop-blur border border-border rounded-full px-3 text-[11px] font-semibold text-text-muted whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <div className="relative" style={{ width: barPx, height: 7 }}>
-                  <span className="absolute left-0 top-0 bottom-0 w-px bg-current" />
-                  <span className="absolute right-0 top-0 bottom-0 w-px bg-current" />
-                  <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px bg-current" />
-                </div>
-                <span>{barLabel}</span>
-              </div>
-              <span className="opacity-40">·</span>
-              <span>1:{ratioDenom}</span>
-            </div>
-          ) : (
-            <span />
-          )}
-          {barPx != null && ratioDenom != null ? (
-            <p className="min-w-0 text-[10px] text-text-muted/80 leading-snug">
-              <span className="block">
-                {t("scaleExplanation1")}{" "}
-                <strong className="font-semibold">{barLabel}</strong>
-                {t("scaleExplanation2")}
-              </span>
-              <span className="block">
-                1:{ratioDenom}
-                {t("scaleExplanation3")}{" "}
-                <strong className="font-semibold">{ratioDenom} {t("scaleExplanation4")}</strong>
-              </span>
-            </p>
-          ) : (
-            <span />
-          )}
-        </div>
-      )}
       </div>
     </div>
   );

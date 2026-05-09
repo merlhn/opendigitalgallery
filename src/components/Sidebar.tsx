@@ -10,6 +10,11 @@ import Logo from "./Logo";
 // (and DPI feedback) lives in the right-hand PropertiesPanel.
 const DEFAULT_PLACE_WIDTH_CM = 50;
 
+// Library upload constraints — the dropzone copy + per-file validation
+// stay in sync via these constants.
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_SIZE_BYTES = 25 * 1024 * 1024;
+
 type SidebarProps = {
   // Optional collapse toggle. When `collapsed` is true the aside
   // animates its width to 0 (Figma-style full panel collapse). The
@@ -42,6 +47,19 @@ export default function Sidebar({
   const t = useT();
   const [confirmRemove, setConfirmRemove] = useState<Upload | null>(null);
   const [renameTarget, setRenameTarget] = useState<Upload | null>(null);
+  const [activeTab, setActiveTab] = useState<"images" | "sources">("images");
+  // Multi-file upload progress for the empty-state dropzone — null
+  // when idle, { total, completed } during a batch. Briefly retained
+  // after completion so the user catches the 100 % bar before the
+  // panel switches to the populated view.
+  const [uploadProgress, setUploadProgress] = useState<{
+    total: number;
+    completed: number;
+  } | null>(null);
+  // Inline rejection message under the dropzone — auto-clears after
+  // 3 s so it doesn't block follow-up uploads.
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Expose the file picker via the parent's ref so the collapsed-state
   // strip can trigger it without duplicating the input + naming flow.
@@ -72,28 +90,72 @@ export default function Sidebar({
   // default name; the rename pencil on each thumbnail lets the user
   // retitle later. Naming modal is intentionally skipped for both
   // single- and multi-file paths to keep the flow uniform and frictionless.
-  const addFileToLibrary = (file: File) => {
-    if (!file.type.startsWith("image/")) return;
+  const addFileToLibrary = (file: File, onDone: () => void) => {
+    // Caller validates type + size before reaching here.
     const defaultName = file.name.replace(/\.[^.]+$/, "");
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
       const img = new window.Image();
-      img.onload = () =>
+      img.onload = () => {
         addUpload({
           src: dataUrl,
           name: defaultName,
           naturalWidth: img.naturalWidth,
           naturalHeight: img.naturalHeight,
         });
+        onDone();
+      };
+      img.onerror = onDone;
       img.src = dataUrl;
     };
+    reader.onerror = onDone;
     reader.readAsDataURL(file);
   };
 
+  const showError = (message: string) => {
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+    setUploadError(message);
+    errorTimerRef.current = setTimeout(() => {
+      setUploadError(null);
+      errorTimerRef.current = null;
+    }, 3000);
+  };
+
   const acceptFiles = (files: FileList) => {
-    if (files.length === 0) return;
-    Array.from(files).forEach(addFileToLibrary);
+    const all = Array.from(files);
+    if (all.length === 0) return;
+    // Validate first — rejected files don't enter the progress count
+    // but DO surface an error pill (last reason wins). Successful
+    // uploads continue to flow through; no batch is blocked by a
+    // single bad file.
+    const valid: File[] = [];
+    for (const file of all) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        showError(t("libraryFileTypeError"));
+        continue;
+      }
+      if (file.size > MAX_SIZE_BYTES) {
+        showError(t("libraryFileSizeError"));
+        continue;
+      }
+      valid.push(file);
+    }
+    if (valid.length === 0) return;
+    setUploadProgress({ total: valid.length, completed: 0 });
+    let done = 0;
+    valid.forEach((file) => {
+      addFileToLibrary(file, () => {
+        done++;
+        setUploadProgress((prev) =>
+          prev ? { ...prev, completed: done } : prev
+        );
+        if (done === valid.length) {
+          // Brief pause so the bar visibly hits 100 % before clearing.
+          setTimeout(() => setUploadProgress(null), 250);
+        }
+      });
+    });
   };
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -132,14 +194,14 @@ export default function Sidebar({
       onDragOver={onPanelDragOver}
       onDragLeave={onPanelDragLeave}
       onDrop={onPanelDrop}
-      className={`w-full shrink-0 bg-surface border rounded-lg md:rounded-xl flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-[width,padding,border-color,background-color,margin] duration-200 ${
+      className={`w-full shrink-0 bg-surface border rounded-lg md:rounded-xl flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-[width,padding,border-color,background-color,margin] duration-200 border-r-[0.5px] border-r-[var(--color-border-tertiary)] ${
         collapsed
           ? "md:w-0 md:p-0 md:border-transparent md:-mr-3"
-          : "md:w-[215px] p-3 md:p-4"
+          : "md:w-60 p-3 md:p-4"
       } ${panelDragOver ? "border-text bg-bg/40" : "border-border"}`}
     >
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <h3 className="text-xs font-medium text-text truncate leading-none">
+        <h3 className="text-base font-bold text-text truncate leading-none">
           {t("uploadsHeading")}
         </h3>
         {onToggleCollapsed && (
@@ -166,26 +228,135 @@ export default function Sidebar({
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept={ALLOWED_TYPES.join(",")}
           multiple
           className="hidden"
           onChange={handleUpload}
         />
       </div>
 
-      {/* Empty state: full-panel drop zone with prompt. Once any uploads
-          exist, switch to the 2-col thumbnail grid; the "+ Upload" tile
-          stays as the last cell so the upload affordance never disappears.
-          Grid column count is bound to `collapsed` state directly (not a
-          container query) so the snap happens the instant the user clicks
-          the toggle, not mid-width-animation — that keeps the actual
-          width tween perfectly smooth. */}
-      <div
-        className={`flex-1 min-h-0 overflow-y-auto thin-scroll pr-1.5 flex flex-col gap-3 ${
-          uploads.length === 0 ? "justify-center" : ""
-        }`}
-      >
-        {uploads.length > 0 ? (
+      {/* Tab nav — segmented pill: rounded neutral container, active tab
+          gets a white surface chip with a soft shadow so it reads as
+          "selected". Inactive tab is plain muted text. */}
+      <div className="flex items-center gap-1 shrink-0 -mt-2 bg-bg p-0.5 rounded-full self-start">
+        <button
+          onClick={() => setActiveTab("images")}
+          className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
+            activeTab === "images"
+              ? "bg-surface text-text shadow-sm"
+              : "text-text-muted hover:text-text"
+          }`}
+        >
+          {t("libraryTabImages")}
+        </button>
+        <button
+          onClick={() => setActiveTab("sources")}
+          className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
+            activeTab === "sources"
+              ? "bg-surface text-text shadow-sm"
+              : "text-text-muted hover:text-text"
+          }`}
+        >
+          {t("libraryTabSource")}
+        </button>
+      </div>
+
+      {/* Tab content. Images: uploaded thumbnails grid + upload tile (or
+          centered empty-state CTA). Source: input options that bring new
+          images into the library. */}
+      <div className="flex-1 min-h-0 overflow-y-auto thin-scroll pr-1.5 flex flex-col gap-3">
+        {activeTab === "sources" ? (
+          <div className="flex flex-col gap-5">
+            <div>
+              <p className="text-base font-bold text-text">
+                {t("libraryAddImagesTitle")}
+              </p>
+              <p className="text-xs text-text-muted mt-1">
+                {t("libraryAddImagesSubtitle")}
+              </p>
+            </div>
+            {/* Primary action — horizontal card with icon-square + title +
+                hint + chevron, sized for prominence over the secondary
+                Coming soon grid below. */}
+            <button
+              onClick={() => {
+                setActiveTab("images");
+                pickFromComputer();
+              }}
+              className="w-full flex items-center gap-3 p-3 rounded border border-border hover:border-text bg-bg/40 hover:bg-bg transition-colors text-left"
+            >
+              <div className="h-10 w-10 shrink-0 rounded bg-bg/60 grid place-items-center text-text-muted">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 16V4" />
+                  <path d="M7 9l5-5 5 5" />
+                  <path d="M5 20h14" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-text leading-tight">
+                  {t("librarySourceUpload")}
+                </p>
+                <p className="text-xs text-text-muted leading-tight mt-0.5">
+                  {t("librarySourceUploadHint")}
+                </p>
+              </div>
+              <svg
+                viewBox="0 0 16 16"
+                className="h-3.5 w-3.5 text-text-muted shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M6 4l4 4-4 4" />
+              </svg>
+            </button>
+            {/* Coming soon — section heading with horizontal divider line
+                extending to the right, then the disabled card grid. No
+                per-card "SOON" badges since the section heading already
+                conveys that. */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <p className="text-xs font-semibold text-text whitespace-nowrap">
+                  {t("libraryComingSoon")}
+                </p>
+                <div className="flex-1 border-t border-border" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <LibraryCard
+                  label={t("librarySourceOdg")}
+                  disabled
+                  icon={<Logo className="w-full h-full" />}
+                />
+                <LibraryCard
+                  label={t("librarySourceInstagram")}
+                  disabled
+                  icon={
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src="/logos/instagram.png" alt="" className="max-w-full max-h-full object-contain" />
+                  }
+                />
+                <LibraryCard
+                  label={t("librarySourceGooglePhotos")}
+                  disabled
+                  icon={
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src="/logos/google-photos.png" alt="" className="max-w-full max-h-full object-contain" />
+                  }
+                />
+                <LibraryCard
+                  label={t("librarySourcePinterest")}
+                  disabled
+                  icon={
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src="/logos/pinterest.png" alt="" className="max-w-full max-h-full object-contain" />
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        ) : uploads.length > 0 ? (
           // Once any uploads exist, the upload affordance becomes a
           // square dashed tile at the end of the thumbnail grid (so it
           // visually matches the cards) instead of the centered empty-
@@ -235,31 +406,159 @@ export default function Sidebar({
             </button>
           </div>
         ) : (
-          // Empty state — same square dashed tile that appears at the
-          // end of the grid once uploads exist, so the upload affordance
-          // is visually consistent across both states. Centered hint
-          // below mentions the drag-and-drop alternative.
-          <div className="flex flex-col gap-2">
-            <button
-              onClick={pickFromComputer}
-              className="w-full aspect-square rounded border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg flex flex-col items-center justify-center gap-1 text-text-muted hover:text-text transition-colors"
-              title={t("fromComputer")}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.6}
-                strokeLinecap="round"
+          // Empty / drag-over / uploading — three connected states for a
+          // library with no images yet. Identical layout (dropzone +
+          // centered empty message + pinned service card); only the
+          // dropzone region swaps appearance per state.
+          <div className="flex-1 flex flex-col">
+            {/* Top spacer — pairs with the bottom spacer below the
+                dropzone to vertically centre the dropzone in the
+                space between the panel top (tab nav) and the pinned
+                connect-a-service card. */}
+            <div className="flex-1" />
+            {uploadProgress ? (
+              // Uploading — solid accent surface, no border, spinner +
+              // count + linear progress bar.
+              <div className="w-full h-[166px] rounded-md bg-text/5 flex flex-col items-center justify-center gap-2 px-4 transition-colors">
+                <div className="flex items-center gap-2 text-text">
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeOpacity="0.2"
+                      strokeWidth="3"
+                      fill="none"
+                    />
+                    <path
+                      d="M12 2a10 10 0 0 1 10 10"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span className="text-sm font-semibold">
+                    {t("libraryUploadingLabel")}{" "}
+                    {Math.min(uploadProgress.completed + 1, uploadProgress.total)}{" "}
+                    {t("libraryOf")} {uploadProgress.total}...
+                  </span>
+                </div>
+                <div className="w-full h-1 rounded-full bg-text/10 overflow-hidden">
+                  <div
+                    className="h-full bg-text transition-all duration-200"
+                    style={{
+                      width: `${(uploadProgress.completed / uploadProgress.total) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ) : panelDragOver ? (
+              // Drag-over — accent dashed border + accent surface +
+              // centered "Drop to upload" title.
+              <div className="w-full h-[166px] rounded-md border-[1.5px] border-text bg-text/5 flex flex-col items-center justify-center gap-1 px-4 transition-colors">
+                <div className="flex items-center gap-2 text-text">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 16V4" />
+                    <path d="M7 9l5-5 5 5" />
+                    <path d="M5 20h14" />
+                  </svg>
+                  <span className="text-sm font-semibold">
+                    {t("libraryDropzoneDragOver")}
+                  </span>
+                </div>
+                <span className="text-[10px] text-text-muted">
+                  {t("libraryDropzoneFormats")}
+                </span>
+              </div>
+            ) : (
+              // Empty — dashed border, default style. Click anywhere
+              // (including the "browse" word) opens the file picker.
+              // Inline error swaps the title text + flips border red,
+              // auto-clearing via the showError timer.
+              <button
+                type="button"
+                onClick={pickFromComputer}
+                className={`w-full h-[166px] rounded-md border-[1.5px] flex flex-col items-center justify-center gap-1 px-4 transition-colors ${
+                  uploadError
+                    ? "border-red-500 bg-red-50"
+                    : "border-border-strong hover:border-text"
+                }`}
               >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span className="text-[11px] font-medium">{t("fromComputer")}</span>
-            </button>
-            <p className="text-[10px] text-text-muted/80 leading-snug text-center px-1">
-              {t("dragDropHint")}
-            </p>
+                {uploadError ? (
+                  <>
+                    <span className="text-sm font-semibold text-red-600">
+                      {uploadError}
+                    </span>
+                    <span className="text-[10px] text-text-muted">
+                      {t("libraryDropzoneFormats")}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 text-text">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12 16V4" />
+                        <path d="M7 9l5-5 5 5" />
+                        <path d="M5 20h14" />
+                      </svg>
+                      {/* Two stacked lines so the longer "click here to
+                          upload" call-to-action sits cleanly under the
+                          first sentence instead of wrapping mid-word. */}
+                      <span className="flex flex-col items-center text-sm font-semibold leading-tight">
+                        <span>
+                          {t("libraryDropzoneDropImages")}{" "}
+                          {t("libraryDropzoneOr")}
+                        </span>
+                        <span className="underline">
+                          {t("libraryDropzoneBrowse")}
+                        </span>
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-text-muted">
+                      {t("libraryDropzoneFormats")}
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {/* Spacer pushes the service card to the panel bottom. */}
+            <div className="flex-1" />
+
+            {/* Connect-a-service card — pinned to the bottom across all
+                three empty states. Title/subtitle stack on top so they
+                get the full card width; avatars + SOON pill sit on a
+                second row below. Non-interactive. */}
+            <div className="rounded border border-border bg-bg/40 p-3 flex flex-col gap-2 shrink-0">
+              <div>
+                <p className="text-[13px] font-semibold text-text leading-tight">
+                  {t("libraryConnectServiceTitle")}
+                </p>
+                <p className="text-[11px] text-text-muted truncate mt-0.5">
+                  {t("libraryConnectServiceSubtitle")}
+                </p>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex -space-x-1.5">
+                  <ServiceAvatar src="/logos/instagram.png" />
+                  <ServiceAvatar src="/logos/google-photos.png" />
+                  <ServiceAvatar src="/logos/pinterest.png" />
+                </div>
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-text-muted">
+                  {t("soonBadge")}
+                </span>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -787,5 +1086,64 @@ function UploadSourceModal({
         </div>
       </div>
     </div>
+  );
+}
+
+// One source-input card in the Library's empty state. Mirrors the
+// PresetCard pattern in PropertiesPanel: light icon area on top, bold
+// sentence-case label below, hover/disabled states match Wall Editor's
+// design tokens so the two panels feel like part of one system.
+// Tiny circular avatar used inside the "Connect a service" card stack
+// at the bottom of the empty-state Library panel. Stacked with negative
+// horizontal margin so they overlap slightly.
+function ServiceAvatar({ src }: { src: string }) {
+  return (
+    <div className="h-5 w-5 rounded-full bg-surface border border-border overflow-hidden grid place-items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        className="max-w-full max-h-full object-contain"
+      />
+    </div>
+  );
+}
+
+function LibraryCard({
+  label,
+  icon,
+  onClick,
+  disabled = false,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex flex-col items-center justify-center gap-3 p-4 rounded border transition-colors ${
+        disabled
+          ? "border-border bg-bg/20 cursor-not-allowed"
+          : "border-border hover:border-text bg-bg/40 hover:bg-bg"
+      }`}
+    >
+      <div
+        className={`h-7 w-7 grid place-items-center ${
+          disabled ? "text-text-muted/60" : "text-text-muted"
+        }`}
+      >
+        {icon}
+      </div>
+      <span
+        className={`text-[11px] font-semibold text-center leading-tight ${
+          disabled ? "text-text-muted/70" : "text-text"
+        }`}
+      >
+        {label}
+      </span>
+    </button>
   );
 }

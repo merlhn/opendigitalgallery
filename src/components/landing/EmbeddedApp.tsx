@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useT } from "@/lib/settings";
+import { useWall } from "@/lib/store";
 import Sidebar from "@/components/Sidebar";
-import CanvasWall, { type ScaleInfo } from "@/components/CanvasWall";
+import CanvasWall from "@/components/CanvasWall";
 import PropertiesPanel from "@/components/PropertiesPanel";
 
 // Row height = canvas_col_width × this ratio. Sidebar / CanvasWall /
@@ -13,12 +13,12 @@ import PropertiesPanel from "@/components/PropertiesPanel";
 // controls how tall the embed FRAME feels — the wall itself self-sizes.
 const EMBED_ROW_HEIGHT_RATIO = 0.957;
 
-// Holds the scale-info state pushed up from CanvasWall (since wallPxWidth is a
-// DOM measurement that lives inside the component) and renders the scale
-// explanation as a caption underneath the surface card.
+// Sidebar + CanvasWall + PropertiesPanel — three columns at a shared height
+// derived from the canvas column's width. The scale pill / tooltip renders
+// inside the canvas card itself (CanvasWall handles it), so this wrapper has
+// no toolbar row of its own anymore.
 export default function EmbeddedApp() {
-  const t = useT();
-  const [scaleInfo, setScaleInfo] = useState<ScaleInfo | null>(null);
+  const { items, loadDesign } = useWall();
   const canvasColRef = useRef<HTMLDivElement | null>(null);
   const [rowHeight, setRowHeight] = useState<number | null>(null);
   useEffect(() => {
@@ -34,6 +34,53 @@ export default function EmbeddedApp() {
     return () => ro.disconnect();
   }, []);
 
+  // Default seed for the landing-page tool — when the embed first mounts
+  // and the wall is still empty, drop three pre-placed empty portrait
+  // frames in a row so the visitor lands on a populated wall they can
+  // immediately see in action (drag, fill via Sidebar drops, frame
+  // properties) rather than a blank surface. Frames are mat-less so the
+  // print fills the opening edge-to-edge — keeps the seed visually
+  // minimal until the user starts customising. Guarded on items.length
+  // so it doesn't overwrite anything already placed.
+  const seededRef = useRef(false);
+  useEffect(() => {
+    if (seededRef.current) return;
+    if (items.length > 0) {
+      seededRef.current = true;
+      return;
+    }
+    seededRef.current = true;
+    // Mirrors the "Curated" preset in src/lib/layouts.ts so the
+    // landing-page tool opens with the same 6-frame salon-style
+    // composition the user gets via the layout picker. Coords are
+    // stored as IMAGE positions (item.x / item.y = print top-left;
+    // item.width / item.height = print size). Frame + mat (off = 7)
+    // extend OUTWARD from these on every side, so each item.x = the
+    // matching outer x in the preset + 7 (and width = outer width −
+    // 14). See layouts.ts → PRESETS.single for the design rationale.
+    const baseStyle = {
+      rotation: 0,
+      frameColor: "#1A1A1A",
+      frameWidth: 3,
+      matColor: "#FFFFFF",
+      matWidth: 4,
+    } as const;
+    loadDesign({
+      wall: { width: 400, height: 250 },
+      wallColor: "#FFFFFF",
+      items: [
+        // F1 — left floor-to-ceiling portrait anchor
+        { ...baseStyle, x: 70, y: 29, width: 56, height: 186 },
+        // F2/F3 — middle column, portrait + square stack
+        { ...baseStyle, x: 170, y: 45, width: 51, height: 96 },
+        { ...baseStyle, x: 170, y: 165, width: 51, height: 50 },
+        // F4/F5 — right column, portrait + landscape stack
+        { ...baseStyle, x: 265, y: 35, width: 64, height: 128 },
+        { ...baseStyle, x: 265, y: 187, width: 64, height: 28 },
+      ],
+    });
+  }, [items.length, loadDesign]);
+
   return (
     <div className="rounded-xl bg-surface border border-border p-3 md:p-4 shadow-sm">
       <div
@@ -42,53 +89,10 @@ export default function EmbeddedApp() {
       >
         <Sidebar />
         <div ref={canvasColRef} className="flex md:flex-1 md:min-w-0">
-          <CanvasWall embed onScaleChange={setScaleInfo} />
+          <CanvasWall embed />
         </div>
         <PropertiesPanel />
       </div>
-      {/* Scale row — sits inside the same outer card as the canvas, with
-          md spacers that mirror Sidebar/PropertiesPanel widths so the pill
-          snaps to the canvas column's LEFT edge and the explanation prose
-          snaps to its RIGHT edge. */}
-      {scaleInfo && (
-        <div className="flex w-full gap-3 md:gap-4 mt-3">
-          {/* Left spacer mirrors Sidebar width (215px) so the scale pill
-              snaps to the canvas column's left edge. */}
-          <div className="hidden md:block md:w-[215px] shrink-0" aria-hidden />
-          <div className="flex-1 min-w-0 flex flex-col md:flex-row items-center md:justify-between gap-3 text-[10px] md:text-[11px] text-text-muted/80">
-            <div className="shrink-0 flex items-center gap-3 bg-surface border border-border rounded-full px-3 py-1.5 text-[11px] font-semibold text-text-muted whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <div
-                  className="relative"
-                  style={{ width: scaleInfo.barPx, height: 7 }}
-                >
-                  <span className="absolute left-0 top-0 bottom-0 w-px bg-current" />
-                  <span className="absolute right-0 top-0 bottom-0 w-px bg-current" />
-                  <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px bg-current" />
-                </div>
-                <span>{scaleInfo.barLabel}</span>
-              </div>
-              <span className="opacity-40">·</span>
-              <span>1:{scaleInfo.ratioDenom}</span>
-            </div>
-            <p className="leading-snug">
-              <span className="block">
-                {t("scaleExplanation1")}{" "}
-                <strong className="font-semibold">{scaleInfo.barLabel}</strong>
-                {t("scaleExplanation2")}
-              </span>
-              <span className="block">
-                1:{scaleInfo.ratioDenom}
-                {t("scaleExplanation3")}{" "}
-                <strong className="font-semibold">
-                  {scaleInfo.ratioDenom} {t("scaleExplanation4")}
-                </strong>
-              </span>
-            </p>
-          </div>
-          <div className="hidden md:block md:w-60 shrink-0" aria-hidden />
-        </div>
-      )}
     </div>
   );
 }

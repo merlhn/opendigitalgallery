@@ -4,6 +4,8 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import LayoutSeedButton from "@/components/LayoutSeedButton";
+import { LAYOUTS } from "@/lib/layouts";
 
 export const metadata: Metadata = {
   title: "Gallery wall layouts — 8 templates you can copy",
@@ -339,8 +341,8 @@ function TemplateCard({
           <dd className="text-text/80">{template.bestFor}</dd>
         </div>
       </dl>
-      <Link
-        href="/"
+      <LayoutSeedButton
+        seed={LAYOUTS[template.slug]}
         className="mt-5 inline-flex items-center gap-2 h-[32px] px-5 rounded-full bg-text hover:bg-text/85 text-bg text-[12px] font-bold transition-colors self-start"
       >
         Try this layout in the designer
@@ -355,7 +357,7 @@ function TemplateCard({
         >
           <path d="M3 8h10M9 4l4 4-4 4" />
         </svg>
-      </Link>
+      </LayoutSeedButton>
     </article>
   );
 }

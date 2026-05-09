@@ -56,6 +56,11 @@ type WallStore = {
   // Used by the "Add Frame" CTA in PropertiesPanel; the user can later
   // drag an upload onto the frame to fill it.
   addFrame: () => void;
+  // Append a batch of items at their exact positions (no overlap
+  // avoidance). Used by editor-preset cards in PropertiesPanel that
+  // seed a small layout (single / side-by-side / stack / grid) in
+  // one click. All inserts collapse into a single undo entry.
+  addItems: (items: Array<Omit<WallItem, "id">>) => void;
   // Undo / gesture API. Atomic mutations snapshot state before mutating;
   // continuous interactions (item drag, future slider sweeps) wrap the
   // run in beginGesture/endGesture so a single Cmd+Z undoes the whole
@@ -365,6 +370,14 @@ export function WallProvider({ children }: { children: ReactNode }) {
     setSelectedId(id);
   }, [snapshotForMutation]);
 
+  const addItems = useCallback<WallStore["addItems"]>((newItems) => {
+    if (newItems.length === 0) return;
+    snapshotForMutation();
+    const withIds: WallItem[] = newItems.map((it) => ({ ...it, id: uid() }));
+    setItems((prev) => [...prev, ...withIds]);
+    setSelectedId(withIds[0].id);
+  }, [snapshotForMutation]);
+
   const addFrame = useCallback<WallStore["addFrame"]>(() => {
     snapshotForMutation();
     const width = 50;
@@ -541,6 +554,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       duplicateItem,
       pasteItem,
       addFrame,
+      addItems,
       undo,
       canUndo: history.length > 0,
       beginGesture,
@@ -582,6 +596,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       duplicateItem,
       pasteItem,
       addFrame,
+      addItems,
       bringForward,
       sendBackward,
       clearAll,

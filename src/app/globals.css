@@ -7,6 +7,7 @@
   --text-muted: #71717A;
   --border: #E7E5E4;
   --border-strong: #D4D4D8;
+  --border-tertiary: #EFEEEC;
   --accent: #5B5FE9;
   --accent-hover: #4A4FD8;
 }
@@ -18,6 +19,7 @@
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-tertiary: var(--border-tertiary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --font-sans: var(--font-inter);

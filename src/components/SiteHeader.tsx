@@ -16,13 +16,21 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { wall, wallColor, items, uploads } = useWall();
 
-  // Nav links carry their own pathname (or null for placeholders). The active
-  // route gets pure-white text; inactive links use a softer 70% white so the
-  // active item stands out without an underline or pill chip.
+  // Nav links — Wall Designer maps to /app, the rest are content
+  // routes (or placeholders for future pages). Active match uses the
+  // FIRST matching segment so /guides/* highlights "Guides" etc.
   const navLinks: { href: string; match: string | null; label: string }[] = [
-    { href: "/", match: "/", label: t("landingNavHome") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
+    { href: "/", match: "/", label: t("landingNavHome") },
   ];
+
+  const isActiveLink = (match: string | null) => {
+    if (!match) return false;
+    // "/" and "/app" need exact match — otherwise pathname.startsWith("/")
+    // matches every route and "Home" always reads as active.
+    if (match === "/" || match === "/app") return pathname === match;
+    return pathname.startsWith(match);
+  };
 
   // When the user clicks "Wall Designer" from landing, snapshot the
   // in-progress wall state into sessionStorage so /app can resume editing
@@ -53,7 +61,7 @@ export default function SiteHeader() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5">
+    <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5 border-b-[0.5px] border-b-[var(--color-border-tertiary)]">
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-2 md:gap-4">
         {/* Mobile-only hamburger — sits to the left of the logo and toggles
             the dropdown nav defined further down in this header. */}
@@ -83,11 +91,13 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[33px] items-center gap-1 rounded-full bg-text px-1.5 text-[13px]">
+        <nav className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[33px] items-center gap-0.5 rounded-full bg-text px-1 text-[13px]">
           {navLinks.map((link, i) => {
-            const isActive = link.match !== null && pathname === link.match;
-            const className = `px-3 py-1 rounded-full font-normal transition-colors ${
-              isActive ? "text-bg" : "text-bg/70 hover:text-bg"
+            const isActive = isActiveLink(link.match);
+            const className = `px-3 py-1 rounded-full font-medium transition-colors ${
+              isActive
+                ? "bg-bg/15 text-bg"
+                : "text-bg/70 hover:text-bg"
             }`;
             return link.href.startsWith("#") ? (
               <a key={i} href={link.href} className={className}>
@@ -105,6 +115,62 @@ export default function SiteHeader() {
             );
           })}
         </nav>
+
+        {/* Right-side cluster — share + "Save design" only show on the
+            Wall Designer route (/app); the profile avatar stays visible
+            everywhere. All are visual placeholders for now. Hidden on
+            mobile (the dropdown nav covers parity). */}
+        <div className="hidden md:flex items-center gap-2 ml-auto">
+          {pathname === "/app" && (
+            <>
+              <button
+                type="button"
+                aria-label={t("navShare")}
+                title={t("navShare")}
+                className="h-8 w-8 grid place-items-center rounded-md border border-border text-text-muted hover:text-text hover:bg-bg transition-colors"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 4v12" />
+                  <path d="M7 9l5-5 5 5" />
+                  <path d="M5 20h14" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="h-8 inline-flex items-center px-4 rounded-md bg-text text-bg text-[13px] font-semibold hover:bg-text/85 transition-colors"
+              >
+                {t("navSaveDesign")}
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            aria-label={t("navProfile")}
+            title={t("navProfile")}
+            className="h-8 w-8 grid place-items-center rounded-full border border-border text-text-muted hover:text-text hover:bg-bg transition-colors"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 20c0-3.5 3.13-6 7-6s7 2.5 7 6" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Mobile dropdown — opens under the header bar with the same nav
@@ -114,7 +180,7 @@ export default function SiteHeader() {
         <div className="md:hidden border-t border-border bg-bg">
           <nav className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
             {navLinks.map((link, i) => {
-              const isActive = link.match !== null && pathname === link.match;
+              const isActive = isActiveLink(link.match);
               const className = `px-3 py-2.5 rounded text-[14px] font-semibold transition-colors ${
                 isActive ? "bg-text text-bg" : "text-text hover:bg-text/5"
               }`;

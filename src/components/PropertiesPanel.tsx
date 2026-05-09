@@ -3,6 +3,7 @@
 import { useWall } from "@/lib/store";
 import { useT, type TranslationKey } from "@/lib/settings";
 import type { WallItem } from "@/lib/types";
+import { PRESETS } from "@/lib/layouts";
 
 const FRAME_DEFAULT_COLOR = "#1A1A1A";
 
@@ -13,9 +14,10 @@ export default function PropertiesPanel() {
     aspectLocked,
     viewOnly,
     updateItem,
-    removeItem,
     setAspectLocked,
     addFrame,
+    addItems,
+    removeItem,
   } = useWall();
   const t = useT();
   const item = items.find((i) => i.id === selectedId) ?? null;
@@ -45,15 +47,60 @@ export default function PropertiesPanel() {
 
   if (!item) {
     return (
-      <aside className="hidden md:flex w-60 shrink-0 bg-surface border border-border rounded-xl p-4 flex-col gap-4">
+      <aside className="hidden md:flex w-60 shrink-0 bg-surface border border-border rounded-xl p-4 flex-col gap-4 border-l-[0.5px] border-l-[var(--color-border-tertiary)]">
         <h3 className="text-xs font-medium text-text truncate leading-none shrink-0">
           {t("imageEditorHeading")}
         </h3>
-        <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-xs text-text-muted">
-            {t("noSelectionDesc")}
-          </p>
-          <div className="w-full flex flex-col items-stretch gap-1.5 mt-2">
+        <div className="flex flex-col gap-4">
+          <div>
+            <p className="text-sm font-semibold text-text">
+              {t("editorPresetTitle")}
+            </p>
+            <p className="text-xs text-text-muted mt-1">
+              {t("editorPresetSubtitle")}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <PresetCard
+              label={t("presetSingle")}
+              onClick={() => addItems(PRESETS.single)}
+              preview={<PreviewSingle />}
+            />
+            <PresetCard
+              label={t("presetSideBySide")}
+              onClick={() => addItems(PRESETS.sideBySide)}
+              preview={<PreviewSideBySide />}
+            />
+            <PresetCard
+              label={t("presetStack")}
+              onClick={() => addItems(PRESETS.stack)}
+              preview={<PreviewStack />}
+            />
+            <PresetCard
+              label={t("presetGrid")}
+              onClick={() => addItems(PRESETS.grid)}
+              preview={<PreviewGrid />}
+            />
+            <PresetCard
+              label={t("presetTriptych")}
+              onClick={() => addItems(PRESETS.triptych)}
+              preview={<PreviewTriptych />}
+            />
+            <PresetCard
+              label={t("presetAsymmetric")}
+              onClick={() => addItems(PRESETS.asymmetric)}
+              preview={<PreviewAsymmetric />}
+            />
+          </div>
+          <div className="flex flex-col gap-3 pt-2">
+            <div>
+              <p className="text-sm font-semibold text-text">
+                {t("editorDesignTitle")}
+              </p>
+              <p className="text-xs text-text-muted mt-1">
+                {t("editorDesignSubtitle")}
+              </p>
+            </div>
             <button
               onClick={addFrame}
               className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-text text-bg text-[13px] font-bold hover:bg-text/85 transition-colors"
@@ -69,239 +116,350 @@ export default function PropertiesPanel() {
                 <rect x="3" y="3" width="14" height="14" rx="1.5" />
                 <rect x="6.5" y="6.5" width="7" height="7" rx="0.5" />
               </svg>
-              <span>{t("noSelectionAddFrame")}</span>
+              <span>{t("orAddEmptyFrame")}</span>
             </button>
-            <p className="text-[11px] text-text-muted/80 leading-snug">
-              {t("noSelectionAddFrameHint")}
-            </p>
           </div>
         </div>
       </aside>
     );
   }
 
+  const onRotate = (e: React.MouseEvent) => {
+    const delta = e.shiftKey ? -90 : 90;
+    updateItem(item.id, {
+      rotation: ((item.rotation + delta) % 360 + 360) % 360,
+    });
+  };
+
+  const onFlip = () => {
+    updateItem(item.id, { flipH: !item.flipH });
+  };
+
+  const nudge = (axis: "x" | "y", direction: 1 | -1, step: 1 | 10) => {
+    updateItem(item.id, { [axis]: item[axis] + direction * step });
+  };
+
   return (
-    <aside className="w-full md:w-60 shrink-0 bg-surface border border-border rounded-lg md:rounded-xl p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh]">
+    <aside className="w-full md:w-60 shrink-0 bg-surface border border-border rounded-lg md:rounded-xl p-3 md:p-4 flex flex-col gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh] border-l-[0.5px] border-l-[var(--color-border-tertiary)]">
       <div className="flex items-center justify-between gap-2 shrink-0 h-6">
-        <h3 className="text-xs font-medium text-text truncate leading-none">
+        <h3 className="text-base font-bold text-text truncate leading-none">
           {t("imageEditorHeading")}
         </h3>
       </div>
-      <div className="flex items-start justify-between">
-        <div>
-          <h3 className="text-xs font-bold tracking-wider uppercase text-text-muted">
-            {t("imageHeading")}
-          </h3>
-          <p
-            className="text-sm font-semibold text-text mt-0.5 truncate max-w-[150px]"
-            title={item.name || (item.src ? t("imageFallback") : t("emptyFrameLabel"))}
-          >
-            {item.name || (item.src ? t("imageFallback") : t("emptyFrameLabel"))}
-          </p>
-        </div>
-        <div className="flex gap-1">
-          <IconBtn label={t("delete")} onClick={() => removeItem(item.id)}>
-            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6}>
-              <path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11" />
-            </svg>
-          </IconBtn>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] gap-2 items-end">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[11px] text-text-muted">{t("widthCm")}</span>
-          <input
-            type="number"
-            value={Math.round(item.width)}
-            onChange={(e) => updateSize("width", Number(e.target.value) || 0)}
-            className="w-full bg-bg border border-border rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-text"
-          />
-        </label>
-        <button
-          onClick={() => setAspectLocked(!aspectLocked)}
-          title={aspectLocked ? t("aspectLockedTitle") : t("aspectUnlockedTitle")}
-          className={`mb-0.5 grid place-items-center h-9 w-9 rounded border transition-colors ${
-            aspectLocked
-              ? "border-accent bg-accent/10 text-accent hover:bg-accent/15"
-              : "border-border text-text-muted hover:text-text hover:bg-bg"
-          }`}
-        >
-          <svg
-            viewBox="0 0 16 16"
-            className="h-3.5 w-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-          >
-            {aspectLocked ? (
-              <>
-                <path d="M7 5H5a3 3 0 0 0 0 6h2" />
-                <path d="M9 11h2a3 3 0 0 0 0-6H9" />
-                <line x1="6" y1="8" x2="10" y2="8" />
-              </>
-            ) : (
-              <>
-                <path d="M7 5H5a3 3 0 0 0 0 6h1.5" />
-                <path d="M9.5 11H11a3 3 0 0 0 0-6H9" />
-              </>
-            )}
-          </svg>
-        </button>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[11px] text-text-muted">{t("heightCm")}</span>
-          <input
-            type="number"
-            value={Math.round(item.height)}
-            onChange={(e) => updateSize("height", Number(e.target.value) || 0)}
-            className="w-full bg-bg border border-border rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-text"
-          />
-        </label>
-      </div>
+      <p
+        className="text-xs font-semibold text-text truncate"
+        title={item.name || (item.src ? t("imageFallback") : t("emptyFrameLabel"))}
+      >
+        {item.name || (item.src ? t("imageFallback") : t("emptyFrameLabel"))}
+      </p>
 
-      {item.src ? (
-        <PrintQualityRow item={item} />
-      ) : (
-        <p className="text-[11px] text-text-muted/80 leading-snug bg-bg border border-border rounded px-3 py-2">
-          {t("emptyFrameHint")}
-        </p>
+      {/* PRINT QUALITY — Effective DPI + resolution warning, wrapped
+          in a labeled section so the readout reads as a discrete
+          quality check (alongside SIZE / FRAME) rather than a stray
+          stat under the filename. */}
+      {item.src && (
+        <div className="flex flex-col gap-2">
+          <SectionLabel>{t("propsPrintQualityLabel")}</SectionLabel>
+          <PrintQualityRow item={item} />
+        </div>
       )}
 
-      <div className="pt-2 border-t border-border">
-        {item.frameWidth === 0 && item.matWidth === 0 ? (
+      {/* SIZE — W [link] H */}
+      <div className="flex flex-col gap-2">
+        <SectionLabel>{t("propsSizeLabel")}</SectionLabel>
+        <div className="flex items-center gap-2">
+          <PrefixedNumberInput
+            prefix="W"
+            value={Math.round(item.width)}
+            onChange={(v) => updateSize("width", v)}
+          />
           <button
-            onClick={() =>
-              updateItem(item.id, { frameWidth: 2, matWidth: 2 })
-            }
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg text-sm font-semibold text-text-muted hover:text-text transition-colors"
+            onClick={() => setAspectLocked(!aspectLocked)}
+            title={t("propsAspectLink")}
+            className={`shrink-0 grid place-items-center h-8 w-8 rounded border transition-colors ${
+              aspectLocked
+                ? "border-accent bg-accent/10 text-accent"
+                : "border-border text-text-muted hover:text-text hover:bg-bg"
+            }`}
           >
             <svg
-              viewBox="0 0 20 20"
-              className="h-4 w-4"
+              viewBox="0 0 16 16"
+              className="h-3.5 w-3.5"
               fill="none"
               stroke="currentColor"
               strokeWidth={1.6}
               strokeLinecap="round"
             >
-              <rect x="3" y="3" width="14" height="14" rx="1.5" />
-              <rect x="6.5" y="6.5" width="7" height="7" rx="0.5" />
+              {aspectLocked ? (
+                <>
+                  <path d="M7 5H5a3 3 0 0 0 0 6h2" />
+                  <path d="M9 11h2a3 3 0 0 0 0-6H9" />
+                  <line x1="6" y1="8" x2="10" y2="8" />
+                </>
+              ) : (
+                <>
+                  <path d="M7 5H5a3 3 0 0 0 0 6h1.5" />
+                  <path d="M9.5 11H11a3 3 0 0 0 0-6H9" />
+                </>
+              )}
             </svg>
-            <span>{t("addFrame")}</span>
           </button>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold tracking-wider uppercase text-text-muted">
-                {t("frameHeading")}
-              </h4>
-              <button
-                onClick={() =>
-                  updateItem(item.id, { frameWidth: 0, matWidth: 0 })
-                }
-                className="text-[11px] font-semibold text-text-muted hover:text-text transition-colors"
-                title={t("removeFrame")}
-              >
-                {t("remove")}
-              </button>
-            </div>
-
-            <div>
-              <p className="text-[11px] text-text-muted mb-2">{t("frameColor")}</p>
-              <div className="flex gap-2 flex-wrap">
-                <ColorSwatch
-                  color={FRAME_DEFAULT_COLOR}
-                  selected={item.frameColor === FRAME_DEFAULT_COLOR}
-                  onClick={() =>
-                    updateItem(item.id, { frameColor: FRAME_DEFAULT_COLOR })
-                  }
-                />
-                <ColorPickerSwatch
-                  color={item.frameColor}
-                  onChange={(c) => updateItem(item.id, { frameColor: c })}
-                />
-              </div>
-            </div>
-
-            <div>
-              <p className="text-[11px] text-text-muted mb-2">{t("frameMaterial")}</p>
-              <button className="w-full flex items-center px-3 py-2 rounded border border-text bg-bg text-left cursor-default">
-                <span className="text-xs font-medium text-text">{t("wood")}</span>
-              </button>
-            </div>
-
-            <Row label={`${t("frameWidth")}: ${item.frameWidth} cm`}>
-              <input
-                type="range"
-                min={0}
-                max={10}
-                step={0.5}
-                value={item.frameWidth}
-                onChange={(e) =>
-                  updateItem(item.id, { frameWidth: Number(e.target.value) })
-                }
-                className="w-full"
-              />
-            </Row>
-
-            <div>
-              <p className="text-[11px] text-text-muted mb-2">{t("matting")}</p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => {
-                    if (item.matWidth === 0)
-                      updateItem(item.id, { matWidth: 2, matColor: "#FFFFFF" });
-                    else
-                      updateItem(item.id, { matColor: "#FFFFFF" });
-                  }}
-                  className={`flex items-center gap-2 px-3 py-2 rounded border text-left transition-colors ${
-                    item.matWidth > 0
-                      ? "border-text bg-bg"
-                      : "border-border hover:border-border-strong"
-                  }`}
-                >
-                  <span className="h-5 w-5 rounded-full bg-white border border-border-strong shrink-0" />
-                  <span className="text-xs font-medium text-text">{t("matWhite")}</span>
-                </button>
-                <button
-                  onClick={() => updateItem(item.id, { matWidth: 0 })}
-                  className={`flex items-center gap-2 px-3 py-2 rounded border text-left transition-colors ${
-                    item.matWidth === 0
-                      ? "border-text bg-bg"
-                      : "border-border hover:border-border-strong"
-                  }`}
-                >
-                  <span className="h-5 w-5 rounded-full border border-border-strong shrink-0 relative overflow-hidden">
-                    <span
-                      className="absolute top-1/2 left-0 right-0 h-px bg-border-strong"
-                      style={{ transform: "translateY(-0.5px) rotate(-45deg)" }}
-                    />
-                  </span>
-                  <span className="text-xs font-medium text-text">{t("matNone")}</span>
-                </button>
-              </div>
-            </div>
-
-            {item.matWidth > 0 && (
-              <Row label={`${t("matWidth")}: ${item.matWidth} cm`}>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={10}
-                  step={0.5}
-                  value={item.matWidth}
-                  onChange={(e) =>
-                    updateItem(item.id, { matWidth: Number(e.target.value) })
-                  }
-                  className="w-full"
-                />
-              </Row>
-            )}
-          </div>
+          <PrefixedNumberInput
+            prefix="H"
+            value={Math.round(item.height)}
+            onChange={(v) => updateSize("height", v)}
+          />
+        </div>
+        {/* Outer total readout — only relevant when there's chrome
+            around the print. Shows the actual wall footprint so the
+            user can visualise what they'll hang, separate from the
+            print size they're paying for. */}
+        {(item.frameWidth > 0 || item.matWidth > 0) && (
+          <p className="text-[11px] text-text-muted leading-tight">
+            <span className="font-medium">{t("propsOuterTotal")}:</span>{" "}
+            <span className="tabular-nums">
+              {Math.round(
+                item.width + 2 * (item.frameWidth + item.matWidth)
+              )}
+              {" × "}
+              {Math.round(
+                item.height + 2 * (item.frameWidth + item.matWidth)
+              )}
+              {" cm"}
+            </span>
+          </p>
         )}
       </div>
 
+      {/* POSITION — X Y */}
+      <div className="flex flex-col gap-2">
+        <SectionLabel>{t("propsPositionLabel")}</SectionLabel>
+        <div className="grid grid-cols-2 gap-2">
+          <PrefixedNumberInput
+            prefix="X"
+            value={Math.round(item.x)}
+            onChange={(v) => updateItem(item.id, { x: v })}
+            onArrow={(dir, big) => nudge("x", dir, big ? 10 : 1)}
+          />
+          <PrefixedNumberInput
+            prefix="Y"
+            value={Math.round(item.y)}
+            onChange={(v) => updateItem(item.id, { y: v })}
+            onArrow={(dir, big) => nudge("y", dir, big ? 10 : 1)}
+          />
+        </div>
+      </div>
+
+      {/* Rotate / Flip — equal-width outlined action buttons */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          onClick={onRotate}
+          title={t("propsRotateTooltip")}
+          className="h-8 inline-flex items-center justify-center gap-1.5 rounded border border-border hover:border-text bg-bg/40 hover:bg-bg text-xs font-medium text-text transition-colors"
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11.5 5.5a4.5 4.5 0 1 0 1 4.5" />
+            <path d="M12.5 2.5v3h-3" />
+          </svg>
+          <span>{t("propsRotate")}</span>
+        </button>
+        <button
+          onClick={onFlip}
+          title={t("propsFlipTooltip")}
+          className={`h-8 inline-flex items-center justify-center gap-1.5 rounded border text-xs font-medium transition-colors ${
+            item.flipH
+              ? "border-accent bg-accent/10 text-accent"
+              : "border-border hover:border-text bg-bg/40 hover:bg-bg text-text"
+          }`}
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 2v12" />
+            <path d="M3 5l3-2v10l-3-2z" />
+            <path d="M13 5l-3-2v10l3-2z" />
+          </svg>
+          <span>{t("propsFlip")}</span>
+        </button>
+      </div>
+
+      {/* FRAME — palette + width slider */}
+      <div className="flex flex-col gap-2 pt-2 border-t border-border">
+        <SectionLabel>{t("propsFrameLabel")}</SectionLabel>
+        <div className="grid grid-cols-8 gap-1">
+          {FRAME_PALETTE.map((color) => (
+            <Swatch
+              key={color}
+              color={color}
+              selected={item.frameColor.toUpperCase() === color.toUpperCase()}
+              onClick={() => updateItem(item.id, { frameColor: color })}
+            />
+          ))}
+        </div>
+        <SliderRow
+          label={t("propsFrameWidth")}
+          value={item.frameWidth}
+          min={0}
+          max={10}
+          step={0.5}
+          onChange={(v) => updateItem(item.id, { frameWidth: v })}
+        />
+      </div>
+
+      {/* MAT — palette + width slider (0 = no mat) */}
+      <div className="flex flex-col gap-2">
+        <SectionLabel>{t("propsMatLabel")}</SectionLabel>
+        <div className="grid grid-cols-6 gap-1">
+          {MAT_PALETTE.map((color) => (
+            <Swatch
+              key={color}
+              color={color}
+              selected={item.matColor.toUpperCase() === color.toUpperCase()}
+              onClick={() => updateItem(item.id, { matColor: color })}
+            />
+          ))}
+        </div>
+        <SliderRow
+          label={t("propsMatWidth")}
+          value={item.matWidth}
+          min={0}
+          max={10}
+          step={0.5}
+          onChange={(v) => updateItem(item.id, { matWidth: v })}
+        />
+      </div>
     </aside>
+  );
+}
+
+// Frame chrome palette — 8 colors per spec: black, white, dark espresso,
+// medium brown, tan, beige, light gray, dark gray. Material variants
+// are encoded by the chosen tone (wood vs neutral) — there's no
+// separate "material" control in this iteration.
+const FRAME_PALETTE = [
+  "#1A1A1A",
+  "#FFFFFF",
+  "#3B2A1F",
+  "#8B5A3C",
+  "#C9A179",
+  "#D9C7AB",
+  "#C4C4C4",
+  "#4A4A4A",
+];
+
+// Mat palette — 6 neutrals from white to black for pairing with the
+// frame chrome. "No mat" is achieved via Mat width = 0 (no separate
+// toggle).
+const MAT_PALETTE = [
+  "#FFFFFF",
+  "#F5EDDB",
+  "#E8DBC5",
+  "#C9BFAF",
+  "#4A5560",
+  "#1A1A1A",
+];
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      className="text-[10px] font-semibold uppercase text-text-muted"
+      style={{ letterSpacing: "0.05em" }}
+    >
+      {children}
+    </p>
+  );
+}
+
+// Compact prefixed number input — single-line h-8 box with an inline
+// W / H / X / Y prefix. Custom keydown handler to wire the spec's
+// arrow / shift-arrow nudge contract for X/Y inputs.
+function PrefixedNumberInput({
+  prefix,
+  value,
+  onChange,
+  onArrow,
+}: {
+  prefix: string;
+  value: number;
+  onChange: (v: number) => void;
+  onArrow?: (direction: 1 | -1, big: boolean) => void;
+}) {
+  return (
+    <label className="flex-1 min-w-0 h-8 flex items-center px-2 rounded border border-border bg-bg gap-1.5 focus-within:border-text transition-colors">
+      <span className="text-[11px] font-semibold text-text-muted">{prefix}</span>
+      <input
+        type="number"
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value) || 0)}
+        onKeyDown={(e) => {
+          if (!onArrow) return;
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            onArrow(e.key === "ArrowUp" ? 1 : -1, e.shiftKey);
+          }
+        }}
+        className="w-full min-w-0 bg-transparent outline-none text-sm font-medium tabular-nums"
+      />
+    </label>
+  );
+}
+
+function Swatch({
+  color,
+  selected,
+  onClick,
+}: {
+  color: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      style={{ background: color }}
+      className={`aspect-square w-full rounded transition-all ${
+        selected
+          ? "ring-2 ring-accent ring-inset"
+          : "ring-[0.5px] ring-border-strong hover:ring-text"
+      }`}
+      aria-pressed={selected}
+      title={color}
+    />
+  );
+}
+
+function SliderRow({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs text-text-muted">{label}</span>
+      <div className="flex items-center gap-2">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="flex-1 min-w-0"
+        />
+        <div className="h-7 w-[52px] shrink-0 rounded border border-border bg-bg grid place-items-center text-[11px] font-medium tabular-nums text-text">
+          {value} cm
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -318,24 +476,44 @@ function dpiQualityKey(dpi: number): TranslationKey {
 function PrintQualityRow({ item }: { item: WallItem }) {
   const t = useT();
   const natW = item.naturalWidth ?? 0;
-  const dpi = natW > 0 && item.width > 0 ? Math.round((natW / item.width) * 2.54) : 0;
+  const dpi =
+    natW > 0 && item.width > 0 ? Math.round((natW / item.width) * 2.54) : 0;
+  // Score on a 0–100 scale where 300 DPI is the reference (= 100). Higher
+  // resolutions cap at 100 — the goal is "good enough for a sharp print",
+  // not a chase for unbounded detail.
+  const score = dpi > 0 ? Math.min(100, Math.round((dpi / 300) * 100)) : 0;
   const known = dpi > 0;
   const tone =
-    dpi >= 150 ? "text-text-muted" : dpi >= 100 ? "text-amber-600" : "text-red-600";
+    dpi >= 150
+      ? "text-text-muted"
+      : dpi >= 100
+        ? "text-amber-600"
+        : "text-red-600";
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] text-text-muted">{t("effectiveDpi")}</span>
-        {known && (
-          <span className="text-sm font-bold font-mono text-text leading-none">
-            {dpi}
-          </span>
-        )}
-      </div>
-      <p className={`text-[11px] leading-snug ${known ? tone : "text-text-muted"}`}>
-        {known ? t(dpiQualityKey(dpi)) : t("dpiUnknown")}
-      </p>
+      {known ? (
+        <>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold font-mono text-text leading-none tabular-nums">
+                {score}
+              </span>
+              <span className="text-xs text-text-muted">/ 100</span>
+            </div>
+            <span className="text-[11px] text-text-muted tabular-nums">
+              {dpi} DPI
+            </span>
+          </div>
+          <p className={`text-[11px] leading-snug ${tone}`}>
+            {t(dpiQualityKey(dpi))}
+          </p>
+        </>
+      ) : (
+        <p className="text-[11px] leading-snug text-text-muted">
+          {t("dpiUnknown")}
+        </p>
+      )}
     </div>
   );
 }
@@ -346,26 +524,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <span className="text-[11px] text-text-muted">{label}</span>
       {children}
     </label>
-  );
-}
-
-function IconBtn({
-  children,
-  onClick,
-  label,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={label}
-      className="h-8 w-8 grid place-items-center text-text-muted hover:text-text hover:bg-bg rounded transition-colors"
-    >
-      {children}
-    </button>
   );
 }
 
@@ -418,5 +576,97 @@ function ColorPickerSwatch({
         className="absolute inset-0 opacity-0 cursor-pointer"
       />
     </label>
+  );
+}
+
+// One layout-preset tile in the editor's empty state. The preview slot
+// is a tiny abstract diagram of the layout shape, label sits below.
+function PresetCard({
+  label,
+  onClick,
+  preview,
+}: {
+  label: string;
+  onClick: () => void;
+  preview: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex flex-col gap-2 p-3 rounded border border-border hover:border-text bg-bg/40 hover:bg-bg transition-colors group"
+    >
+      <div className="aspect-[4/3] w-full bg-bg/60 rounded grid place-items-center p-2">
+        {preview}
+      </div>
+      <span className="text-[11px] font-semibold text-text">{label}</span>
+    </button>
+  );
+}
+
+// Tiny SVG-ish previews for the four presets. Built with plain divs so
+// they pick up the theme colours and stay crisp at any zoom.
+function previewBlock(extra?: string) {
+  return `bg-text-muted/30 rounded-[1px] ${extra ?? ""}`;
+}
+function PreviewSingle() {
+  // Mini diagram for the "Curated" 5-frame gallery wall preset.
+  // Outer-rect coordinates expressed as percentages of the 400 × 250
+  // cm wall so the mini and the full-size layout stay proportional.
+  // Source values live in layouts.ts → PRESETS.single.
+  return (
+    <div className="relative w-full h-full">
+      <div className={`${previewBlock()} absolute`} style={{ left: "15.75%", top: "8.8%", width: "17.5%", height: "80%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "40.75%", top: "15.2%", width: "16.25%", height: "44%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "40.75%", top: "63.2%", width: "16.25%", height: "25.6%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "64.5%", top: "11.2%", width: "19.5%", height: "56.8%" }} />
+      <div className={`${previewBlock()} absolute`} style={{ left: "64.5%", top: "72%", width: "19.5%", height: "16.8%" }} />
+    </div>
+  );
+}
+function PreviewSideBySide() {
+  return (
+    <div className="w-full h-full flex items-center justify-center gap-1.5">
+      <div className={`${previewBlock()} h-3/4 w-2/5`} />
+      <div className={`${previewBlock()} h-3/4 w-2/5`} />
+    </div>
+  );
+}
+function PreviewStack() {
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center gap-1">
+      <div className={`${previewBlock()} h-2/5 w-3/4`} />
+      <div className={`${previewBlock()} h-2/5 w-3/4`} />
+    </div>
+  );
+}
+function PreviewGrid() {
+  return (
+    <div className="w-3/4 h-3/4 grid grid-cols-2 grid-rows-2 gap-1">
+      <div className={previewBlock()} />
+      <div className={previewBlock()} />
+      <div className={previewBlock()} />
+      <div className={previewBlock()} />
+    </div>
+  );
+}
+function PreviewTriptych() {
+  return (
+    <div className="w-full h-full flex items-center justify-center gap-1">
+      <div className={`${previewBlock()} h-1/2 w-1/4`} />
+      <div className={`${previewBlock()} h-1/2 w-1/4`} />
+      <div className={`${previewBlock()} h-1/2 w-1/4`} />
+    </div>
+  );
+}
+function PreviewAsymmetric() {
+  return (
+    <div className="w-full h-full flex items-center justify-center gap-1.5">
+      <div className={`${previewBlock()} w-2/5 h-3/4`} />
+      <div className="flex flex-col gap-1 w-1/4 h-3/4">
+        <div className={`${previewBlock()} flex-1`} />
+        <div className={`${previewBlock()} flex-1`} />
+        <div className={`${previewBlock()} flex-1`} />
+      </div>
+    </div>
   );
 }

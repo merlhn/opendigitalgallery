@@ -5,11 +5,23 @@ export type WallItem = {
   // filled. Used by the "Add Frame" workflow in PropertiesPanel.
   src?: string;
   name?: string;
+  // x, y are the IMAGE (print) top-left position on the wall in cm. The
+  // frame + mat chrome extends OUTWARD from the image by `frameWidth +
+  // matWidth` on every side, so the rendered outer rect lives at
+  // (x - off, y - off) sized (width + 2·off) × (height + 2·off).
   x: number;
   y: number;
+  // Width / height of the IMAGE (print) in cm — what the user actually
+  // pays to print. Frame and mat are added OUTSIDE this rect; they never
+  // crop into it. The rendered outer rect on the wall is therefore
+  // larger than width × height by 2·(frameWidth + matWidth).
   width: number;
   height: number;
   rotation: number;
+  // Optional horizontal flip applied via `scaleX(-1)` on the rendered
+  // frame. Mirrors content (and the frame chrome) without changing
+  // logical dimensions or position.
+  flipH?: boolean;
   frameColor: string;
   frameWidth: number;
   matColor: string;

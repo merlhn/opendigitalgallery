@@ -100,11 +100,18 @@ function FramedItem({
   const { beginGesture, endGesture } = useWall();
   const fw = item.frameWidth;
   const mw = item.matWidth;
-  const innerOff = fw + mw;
-  const innerW = Math.max(1, item.width - 2 * innerOff);
-  const innerH = Math.max(1, item.height - 2 * innerOff);
-  const matW = Math.max(1, item.width - 2 * fw);
-  const matH = Math.max(1, item.height - 2 * fw);
+  // off = total frame chrome thickness on a single side (frame + mat).
+  // The image (print) is item.width × item.height; the rendered outer
+  // rect grows by 2·off in each dimension because the chrome is added
+  // OUTSIDE the print, never cropping into it.
+  const off = fw + mw;
+  const imageW = item.width;
+  const imageH = item.height;
+  const outerW = imageW + 2 * off;
+  const outerH = imageH + 2 * off;
+  // Mat outer = image + 2·mw (frame edge → mat outer = fw inset).
+  const matW = imageW + 2 * mw;
+  const matH = imageH + 2 * mw;
 
   const startRef = useRef<Start | null>(null);
   // requestAnimationFrame throttling for pointermove. Modern devices fire
@@ -122,22 +129,27 @@ function FramedItem({
   const [hovered, setHovered] = useState(false);
   const lifted = hovered || isSelected;
 
-  // Position and size as % of wall — wall fills its container, so percentages
-  // map directly to pixels on screen. No JS measurement needed for layout.
-  const itemPctLeft = (item.x / wallWidth) * 100;
-  const itemPctTop = (item.y / wallHeight) * 100;
-  const itemPctWidth = (item.width / wallWidth) * 100;
-  const itemPctHeight = (item.height / wallHeight) * 100;
+  // Position and size of the rendered outer rect (frame + mat + image)
+  // as % of wall. item.x / item.y mark the IMAGE top-left, so the outer
+  // rect starts `off` cm above-and-left of that and is 2·off larger in
+  // each dimension. wall fills its container, so percentages map
+  // directly to pixels on screen.
+  const itemPctLeft = ((item.x - off) / wallWidth) * 100;
+  const itemPctTop = ((item.y - off) / wallHeight) * 100;
+  const itemPctWidth = (outerW / wallWidth) * 100;
+  const itemPctHeight = (outerH / wallHeight) * 100;
 
-  // Internal layers (mat / image) sized as % of item.
-  const matPctLeft = (fw / item.width) * 100;
-  const matPctTop = (fw / item.height) * 100;
-  const matPctWidth = (matW / item.width) * 100;
-  const matPctHeight = (matH / item.height) * 100;
-  const innerPctLeft = (innerOff / item.width) * 100;
-  const innerPctTop = (innerOff / item.height) * 100;
-  const innerPctWidth = (innerW / item.width) * 100;
-  const innerPctHeight = (innerH / item.height) * 100;
+  // Internal layers (mat / image) sized as % of OUTER. Mat sits inset
+  // by fw (frame thickness); the image fills the mat opening, inset by
+  // off (= fw + mw) from the outer edges.
+  const matPctLeft = (fw / outerW) * 100;
+  const matPctTop = (fw / outerH) * 100;
+  const matPctWidth = (matW / outerW) * 100;
+  const matPctHeight = (matH / outerH) * 100;
+  const innerPctLeft = (off / outerW) * 100;
+  const innerPctTop = (off / outerH) * 100;
+  const innerPctWidth = (imageW / outerW) * 100;
+  const innerPctHeight = (imageH / outerH) * 100;
 
   // Frame profile (bevel) — gradient simulating top-left highlight, bottom-right shadow.
   const frameLight = shiftColor(item.frameColor, 26);
@@ -340,7 +352,7 @@ function FramedItem({
         top: `${itemPctTop}%`,
         width: `${itemPctWidth}%`,
         height: `${itemPctHeight}%`,
-        transform: `rotate(${item.rotation}deg)`,
+        transform: `rotate(${item.rotation}deg)${item.flipH ? " scaleX(-1)" : ""}`,
         transformOrigin: "center center",
         transition: "box-shadow 160ms ease",
         background: frameBg,
@@ -433,35 +445,52 @@ function FramedItem({
 
       {showMeasurements && (
         <>
-          {/* Width dashed line — sits above item top edge */}
+          {/* Width dashed line — marks the IMAGE top edge (frame chrome
+              extends OUTSIDE the print, so the measurement reads the
+              print's width, not the outer rect's). Shifted 10 px UP
+              from the image top so the cluster doesn't crowd the
+              print, and so it stays clear of the OUTER cluster which
+              now lives along the bottom edge. */}
           <div
             className="absolute pointer-events-none"
             style={{
-              left: 0,
-              right: 0,
-              top: 0,
-              marginTop: -6,
+              left: `${innerPctLeft}%`,
+              width: `${innerPctWidth}%`,
+              top: `${innerPctTop}%`,
+              marginTop: -16,
               height: 0,
               borderTop: "1.25px dashed var(--text)",
               opacity: 0.5,
             }}
           />
-          {/* Width left/right ticks */}
+          {/* Width left/right ticks — at the image left/right edges */}
           <div
             className="absolute pointer-events-none bg-text/50"
-            style={{ left: 0, top: 0, marginTop: -10, width: 1.25, height: 8 }}
+            style={{
+              left: `${innerPctLeft}%`,
+              top: `${innerPctTop}%`,
+              marginTop: -20,
+              width: 1.25,
+              height: 8,
+            }}
           />
           <div
             className="absolute pointer-events-none bg-text/50"
-            style={{ right: 0, top: 0, marginTop: -10, width: 1.25, height: 8 }}
+            style={{
+              left: `${innerPctLeft + innerPctWidth}%`,
+              top: `${innerPctTop}%`,
+              marginTop: -20,
+              width: 1.25,
+              height: 8,
+            }}
           />
-          {/* Width label */}
+          {/* Width label — centred above image top edge */}
           <div
             className="absolute pointer-events-none"
             style={{
-              left: "50%",
-              top: 0,
-              marginTop: -14,
+              left: `${innerPctLeft + innerPctWidth / 2}%`,
+              top: `${innerPctTop}%`,
+              marginTop: -24,
               transform: `translate(-50%, -100%) rotate(${-item.rotation}deg)`,
               transformOrigin: "bottom center",
               padding: "3px 8px",
@@ -477,35 +506,50 @@ function FramedItem({
             {Math.round(item.width)} cm
           </div>
 
-          {/* Height dashed line — sits to the right of item right edge */}
+          {/* Height dashed line — marks the IMAGE right edge. Shifted
+              10 px RIGHT of the image right so the cluster keeps
+              breathing room against the print and stays clear of the
+              OUTER cluster on the left edge. */}
           <div
             className="absolute pointer-events-none"
             style={{
-              top: 0,
-              bottom: 0,
-              left: "100%",
-              marginLeft: 6,
+              top: `${innerPctTop}%`,
+              height: `${innerPctHeight}%`,
+              left: `${innerPctLeft + innerPctWidth}%`,
+              marginLeft: 16,
               width: 0,
               borderLeft: "1.25px dashed var(--text)",
               opacity: 0.5,
             }}
           />
-          {/* Height top/bottom ticks */}
+          {/* Height top/bottom ticks — at the image top/bottom edges */}
           <div
             className="absolute pointer-events-none bg-text/50"
-            style={{ top: 0, left: "100%", marginLeft: 2, width: 8, height: 1.25 }}
+            style={{
+              top: `${innerPctTop}%`,
+              left: `${innerPctLeft + innerPctWidth}%`,
+              marginLeft: 12,
+              width: 8,
+              height: 1.25,
+            }}
           />
           <div
             className="absolute pointer-events-none bg-text/50"
-            style={{ bottom: 0, left: "100%", marginLeft: 2, width: 8, height: 1.25 }}
+            style={{
+              top: `${innerPctTop + innerPctHeight}%`,
+              left: `${innerPctLeft + innerPctWidth}%`,
+              marginLeft: 12,
+              width: 8,
+              height: 1.25,
+            }}
           />
-          {/* Height label */}
+          {/* Height label — centred to the right of image right edge */}
           <div
             className="absolute pointer-events-none"
             style={{
-              top: "50%",
-              left: "100%",
-              marginLeft: 14,
+              top: `${innerPctTop + innerPctHeight / 2}%`,
+              left: `${innerPctLeft + innerPctWidth}%`,
+              marginLeft: 24,
               transform: `translateY(-50%) rotate(${-item.rotation}deg)`,
               transformOrigin: "left center",
               padding: "3px 8px",
@@ -520,6 +564,107 @@ function FramedItem({
           >
             {Math.round(item.height)} cm
           </div>
+
+          {/* OUTER CLUSTER — frame + mat dimensions, mirrored to the
+              opposite sides of the print measurements: width markings
+              run along the BOTTOM edge, height markings along the LEFT
+              edge. Splitting the two sets across opposite axes prevents
+              overlap when the chrome is thin and lets the user read
+              both at a glance. Outlined light-pill treatment so the
+              print measurement (top + right, filled dark pill) stays
+              visually primary. */}
+          {off > 0 && (
+            <>
+              {/* Outer width dashed line at outer BOTTOM edge */}
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  left: 0,
+                  right: 0,
+                  top: "100%",
+                  marginTop: 6,
+                  height: 0,
+                  borderTop: "1.25px dashed var(--text)",
+                  opacity: 0.3,
+                }}
+              />
+              <div
+                className="absolute pointer-events-none bg-text/30"
+                style={{ left: 0, top: "100%", marginTop: 2, width: 1.25, height: 8 }}
+              />
+              <div
+                className="absolute pointer-events-none bg-text/30"
+                style={{ right: 0, top: "100%", marginTop: 2, width: 1.25, height: 8 }}
+              />
+              {/* Outer width label — outlined pill, sits below outer bottom */}
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  left: "50%",
+                  top: "100%",
+                  marginTop: 14,
+                  transform: `translate(-50%, 0) rotate(${-item.rotation}deg)`,
+                  transformOrigin: "top center",
+                  padding: "3px 8px",
+                  background: "var(--bg)",
+                  color: "var(--text)",
+                  fontSize: 10,
+                  fontWeight: 600,
+                  borderRadius: 999,
+                  whiteSpace: "nowrap",
+                  letterSpacing: "0.01em",
+                  border: "1px solid var(--text)",
+                }}
+              >
+                {Math.round(item.width + 2 * off)} cm
+              </div>
+
+              {/* Outer height dashed line at outer LEFT edge */}
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  marginLeft: -6,
+                  width: 0,
+                  borderLeft: "1.25px dashed var(--text)",
+                  opacity: 0.3,
+                }}
+              />
+              <div
+                className="absolute pointer-events-none bg-text/30"
+                style={{ top: 0, left: 0, marginLeft: -10, width: 8, height: 1.25 }}
+              />
+              <div
+                className="absolute pointer-events-none bg-text/30"
+                style={{ bottom: 0, left: 0, marginLeft: -10, width: 8, height: 1.25 }}
+              />
+              {/* Outer height label — outlined pill, sits to the LEFT
+                  of outer left edge */}
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  top: "50%",
+                  left: 0,
+                  marginLeft: -14,
+                  transform: `translate(-100%, -50%) rotate(${-item.rotation}deg)`,
+                  transformOrigin: "right center",
+                  padding: "3px 8px",
+                  background: "var(--bg)",
+                  color: "var(--text)",
+                  fontSize: 10,
+                  fontWeight: 600,
+                  borderRadius: 999,
+                  whiteSpace: "nowrap",
+                  letterSpacing: "0.01em",
+                  border: "1px solid var(--text)",
+                }}
+              >
+                {Math.round(item.height + 2 * off)} cm
+              </div>
+            </>
+          )}
         </>
       )}
 
