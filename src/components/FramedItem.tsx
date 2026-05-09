@@ -56,6 +56,12 @@ type Props = {
   wallHeight: number;
   wallElementRef: RefObject<HTMLDivElement | null>;
   showMeasurements?: boolean;
+  // Which side the measurement labels should sit on. Computed in
+  // CanvasWall by inspecting each frame's clearance against neighbors
+  // and the wall edges so labels avoid colliding when frames are
+  // packed tightly.
+  widthSide?: "top" | "bottom";
+  heightSide?: "left" | "right";
   aspectLocked?: boolean;
   readOnly?: boolean;
   onSelect: () => void;
@@ -87,6 +93,8 @@ function FramedItem({
   wallHeight,
   wallElementRef,
   showMeasurements = false,
+  widthSide = "top",
+  heightSide = "left",
   aspectLocked = true,
   readOnly = false,
   onSelect,
@@ -443,130 +451,152 @@ function FramedItem({
         />
       )}
 
-      {showMeasurements && (
-        <>
-          {/* Width dashed line — marks the IMAGE top edge (frame chrome
-              extends OUTSIDE the print, so the measurement reads the
-              print's width, not the outer rect's). Shifted 10 px UP
-              from the image top so the cluster doesn't crowd the
-              print, and so it stays clear of the OUTER cluster which
-              now lives along the bottom edge. */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              left: `${innerPctLeft}%`,
-              width: `${innerPctWidth}%`,
-              top: `${innerPctTop}%`,
-              marginTop: -16,
-              height: 0,
-              borderTop: "1.25px dashed var(--text)",
-              opacity: 0.5,
-            }}
-          />
-          {/* Width left/right ticks — at the image left/right edges */}
-          <div
-            className="absolute pointer-events-none bg-text/50"
-            style={{
-              left: `${innerPctLeft}%`,
-              top: `${innerPctTop}%`,
-              marginTop: -20,
-              width: 1.25,
-              height: 8,
-            }}
-          />
-          <div
-            className="absolute pointer-events-none bg-text/50"
-            style={{
-              left: `${innerPctLeft + innerPctWidth}%`,
-              top: `${innerPctTop}%`,
-              marginTop: -20,
-              width: 1.25,
-              height: 8,
-            }}
-          />
-          {/* Width label — centred above image top edge */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              left: `${innerPctLeft + innerPctWidth / 2}%`,
-              top: `${innerPctTop}%`,
-              marginTop: -24,
-              transform: `translate(-50%, -100%) rotate(${-item.rotation}deg) scale(0.8)`,
-              transformOrigin: "bottom center",
-              padding: "3px 8px",
-              background: "var(--text)",
-              color: "var(--bg)",
-              fontSize: 10,
-              fontWeight: 600,
-              borderRadius: 999,
-              whiteSpace: "nowrap",
-              letterSpacing: "0.01em",
-            }}
-          >
-            {Math.round(item.width)} cm
-          </div>
+      {showMeasurements && (() => {
+        // Width cluster sits OUTSIDE the OUTER rect (above the top
+        // edge or below the bottom edge of the framed product) so the
+        // dashed line never overlaps the frame chrome. The line +
+        // ticks still SPAN the IMAGE width — width measures the print,
+        // not the framed-total — they just float in the gutter beyond
+        // the frame instead of slicing through it. CanvasWall picks
+        // top vs bottom by clearance.
+        const widthOnTop = widthSide === "top";
+        const widthEdgeY = widthOnTop ? 0 : 100;
+        const widthDashMt = widthOnTop ? -16 : 16;
+        const widthTickMt = widthOnTop ? -20 : 12;
+        const widthLabelMt = widthOnTop ? -24 : 24;
+        const widthLabelTransform = widthOnTop
+          ? `translate(-50%, -100%) rotate(${-item.rotation}deg) scale(0.8)`
+          : `translate(-50%, 0) rotate(${-item.rotation}deg) scale(0.8)`;
+        const widthLabelOrigin = widthOnTop ? "bottom center" : "top center";
 
-          {/* Height dashed line — marks the IMAGE left edge, shifted
-              10 px LEFT of the image so the cluster has breathing
-              room against the print. Width markings sit on TOP, height
-              markings sit on the LEFT — perpendicular axes that don't
-              compete with each other. */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              top: `${innerPctTop}%`,
-              height: `${innerPctHeight}%`,
-              left: `${innerPctLeft}%`,
-              marginLeft: -16,
-              width: 0,
-              borderLeft: "1.25px dashed var(--text)",
-              opacity: 0.5,
-            }}
-          />
-          {/* Height top/bottom ticks — at the image top/bottom edges */}
-          <div
-            className="absolute pointer-events-none bg-text/50"
-            style={{
-              top: `${innerPctTop}%`,
-              left: `${innerPctLeft}%`,
-              marginLeft: -20,
-              width: 8,
-              height: 1.25,
-            }}
-          />
-          <div
-            className="absolute pointer-events-none bg-text/50"
-            style={{
-              top: `${innerPctTop + innerPctHeight}%`,
-              left: `${innerPctLeft}%`,
-              marginLeft: -20,
-              width: 8,
-              height: 1.25,
-            }}
-          />
-          {/* Height label — centred to the LEFT of image left edge */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              top: `${innerPctTop + innerPctHeight / 2}%`,
-              left: `${innerPctLeft}%`,
-              marginLeft: -24,
-              transform: `translate(-100%, -50%) rotate(${-item.rotation}deg) scale(0.8)`,
-              transformOrigin: "right center",
-              padding: "3px 8px",
-              background: "var(--text)",
-              color: "var(--bg)",
-              fontSize: 10,
-              fontWeight: 600,
-              borderRadius: 999,
-              whiteSpace: "nowrap",
-              letterSpacing: "0.01em",
-            }}
-          >
-            {Math.round(item.height)} cm
-          </div>
-        </>
-      )}
+        // Height cluster mirrored: outside the outer LEFT or RIGHT
+        // edge, span = IMAGE height.
+        const heightOnLeft = heightSide === "left";
+        const heightEdgeX = heightOnLeft ? 0 : 100;
+        const heightDashMl = heightOnLeft ? -16 : 16;
+        const heightTickMl = heightOnLeft ? -20 : 12;
+        const heightLabelMl = heightOnLeft ? -24 : 24;
+        const heightLabelTransform = heightOnLeft
+          ? `translate(-100%, -50%) rotate(${-item.rotation}deg) scale(0.8)`
+          : `translate(0, -50%) rotate(${-item.rotation}deg) scale(0.8)`;
+        const heightLabelOrigin = heightOnLeft ? "right center" : "left center";
+
+        return (
+          <>
+            {/* Width — dashed line + corner ticks + pill, all anchored
+                to whichever horizontal edge of the image has more
+                clearance. */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: `${innerPctLeft}%`,
+                width: `${innerPctWidth}%`,
+                top: `${widthEdgeY}%`,
+                marginTop: widthDashMt,
+                height: 0,
+                borderTop: "1.25px dashed var(--text)",
+                opacity: 0.5,
+              }}
+            />
+            <div
+              className="absolute pointer-events-none bg-text/50"
+              style={{
+                left: `${innerPctLeft}%`,
+                top: `${widthEdgeY}%`,
+                marginTop: widthTickMt,
+                width: 1.25,
+                height: 8,
+              }}
+            />
+            <div
+              className="absolute pointer-events-none bg-text/50"
+              style={{
+                left: `${innerPctLeft + innerPctWidth}%`,
+                top: `${widthEdgeY}%`,
+                marginTop: widthTickMt,
+                width: 1.25,
+                height: 8,
+              }}
+            />
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: `${innerPctLeft + innerPctWidth / 2}%`,
+                top: `${widthEdgeY}%`,
+                marginTop: widthLabelMt,
+                transform: widthLabelTransform,
+                transformOrigin: widthLabelOrigin,
+                padding: "3px 8px",
+                background: "var(--text)",
+                color: "var(--bg)",
+                fontSize: 10,
+                fontWeight: 600,
+                borderRadius: 999,
+                whiteSpace: "nowrap",
+                letterSpacing: "0.01em",
+              }}
+            >
+              {Math.round(item.width)} cm
+            </div>
+
+            {/* Height — dashed line + corner ticks + pill, all anchored
+                to whichever vertical edge of the image has more
+                clearance. */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                top: `${innerPctTop}%`,
+                height: `${innerPctHeight}%`,
+                left: `${heightEdgeX}%`,
+                marginLeft: heightDashMl,
+                width: 0,
+                borderLeft: "1.25px dashed var(--text)",
+                opacity: 0.5,
+              }}
+            />
+            <div
+              className="absolute pointer-events-none bg-text/50"
+              style={{
+                top: `${innerPctTop}%`,
+                left: `${heightEdgeX}%`,
+                marginLeft: heightTickMl,
+                width: 8,
+                height: 1.25,
+              }}
+            />
+            <div
+              className="absolute pointer-events-none bg-text/50"
+              style={{
+                top: `${innerPctTop + innerPctHeight}%`,
+                left: `${heightEdgeX}%`,
+                marginLeft: heightTickMl,
+                width: 8,
+                height: 1.25,
+              }}
+            />
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                top: `${innerPctTop + innerPctHeight / 2}%`,
+                left: `${heightEdgeX}%`,
+                marginLeft: heightLabelMl,
+                transform: heightLabelTransform,
+                transformOrigin: heightLabelOrigin,
+                padding: "3px 8px",
+                background: "var(--text)",
+                color: "var(--bg)",
+                fontSize: 10,
+                fontWeight: 600,
+                borderRadius: 999,
+                whiteSpace: "nowrap",
+                letterSpacing: "0.01em",
+              }}
+            >
+              {Math.round(item.height)} cm
+            </div>
+          </>
+        );
+      })()}
 
       {isSelected && !readOnly && (
         <>
@@ -592,6 +622,8 @@ export default memo(FramedItem, (prev, next) => {
     prev.wallHeight === next.wallHeight &&
     prev.wallElementRef === next.wallElementRef &&
     prev.showMeasurements === next.showMeasurements &&
+    prev.widthSide === next.widthSide &&
+    prev.heightSide === next.heightSide &&
     prev.aspectLocked === next.aspectLocked &&
     prev.readOnly === next.readOnly
   );

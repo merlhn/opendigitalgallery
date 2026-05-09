@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useWall } from "@/lib/store";
 import { useT } from "@/lib/settings";
@@ -93,6 +93,7 @@ export default function CanvasWall({
     selectItem,
     updateItem,
     removeItem,
+    duplicateItem,
     toggleMeasurements,
     setUploadMenuOpen,
     clearAll,
@@ -435,6 +436,66 @@ export default function CanvasWall({
   // below stays readable.
   const toolbarReserve = "0px";
 
+  // Per-item label sides — for each item, decide whether the width
+  // measurement pill should sit above or below, and whether the height
+  // pill should sit left or right. We pick whichever side has the most
+  // clearance (closest neighbor with overlapping perpendicular range,
+  // OR the wall edge), so labels don't pile on top of each other when
+  // frames are packed tightly. Recomputed only when items / wall size
+  // change; cheap for any realistic frame count.
+  const labelSides = useMemo(() => {
+    const map = new Map<
+      string,
+      { widthSide: "top" | "bottom"; heightSide: "left" | "right" }
+    >();
+    const outers = items.map((it) => {
+      const off = it.frameWidth + it.matWidth;
+      return {
+        id: it.id,
+        left: it.x - off,
+        right: it.x + it.width + off,
+        top: it.y - off,
+        bottom: it.y + it.height + off,
+      };
+    });
+    for (const o of outers) {
+      const others = outers.filter((x) => x.id !== o.id);
+      const hOverlap = (x: (typeof outers)[number]) =>
+        x.right > o.left && x.left < o.right;
+      const vOverlap = (x: (typeof outers)[number]) =>
+        x.bottom > o.top && x.top < o.bottom;
+      const above = Math.min(
+        o.top,
+        ...others
+          .filter((x) => hOverlap(x) && x.bottom <= o.top)
+          .map((x) => o.top - x.bottom)
+      );
+      const below = Math.min(
+        wall.height - o.bottom,
+        ...others
+          .filter((x) => hOverlap(x) && x.top >= o.bottom)
+          .map((x) => x.top - o.bottom)
+      );
+      const left = Math.min(
+        o.left,
+        ...others
+          .filter((x) => vOverlap(x) && x.right <= o.left)
+          .map((x) => o.left - x.right)
+      );
+      const right = Math.min(
+        wall.width - o.right,
+        ...others
+          .filter((x) => vOverlap(x) && x.left >= o.right)
+          .map((x) => x.left - o.right)
+      );
+      map.set(o.id, {
+        widthSide: above >= below ? "top" : "bottom",
+        heightSide: left >= right ? "left" : "right",
+      });
+    }
+    return map;
+  }, [items, wall.width, wall.height]);
+
   return (
     <div className="flex-1 min-w-0 flex flex-col min-h-0">
       <div
@@ -555,23 +616,31 @@ export default function CanvasWall({
               cursor: zoom > 100 ? (panning ? "grabbing" : "grab") : "default",
             }}
           >
-            {items.map((item) => (
-              <FramedItem
-                key={item.id}
-                item={item}
-                isSelected={selectedId === item.id}
-                wallWidth={wall.width}
-                wallHeight={wall.height}
-                wallElementRef={wallContentRef}
-                showMeasurements={showMeasurements && draggingId === null}
-                aspectLocked={aspectLocked}
-                readOnly={viewOnly}
-                onSelect={() => selectItem(item.id)}
-                onChange={(patch) => updateItem(item.id, patch)}
-                onDragMove={onItemDragMove}
-                onDragEnd={onItemDragEnd}
-              />
-            ))}
+            {items.map((item) => {
+              const sides = labelSides.get(item.id) ?? {
+                widthSide: "top" as const,
+                heightSide: "left" as const,
+              };
+              return (
+                <FramedItem
+                  key={item.id}
+                  item={item}
+                  isSelected={selectedId === item.id}
+                  wallWidth={wall.width}
+                  wallHeight={wall.height}
+                  wallElementRef={wallContentRef}
+                  showMeasurements={showMeasurements && draggingId === null}
+                  widthSide={sides.widthSide}
+                  heightSide={sides.heightSide}
+                  aspectLocked={aspectLocked}
+                  readOnly={viewOnly}
+                  onSelect={() => selectItem(item.id)}
+                  onChange={(patch) => updateItem(item.id, patch)}
+                  onDragMove={onItemDragMove}
+                  onDragEnd={onItemDragEnd}
+                />
+              );
+            })}
 
             {/* Smart guides — drawn over items, under handles */}
             {guides.map((g, i) =>
@@ -618,6 +687,127 @@ export default function CanvasWall({
           </div>
           </div>
 
+          {/* Item action toolbar — floats in the gutter ABOVE the wall
+              when an item is selected. Carries the live size readout
+              + rotate / flip / bring-forward / delete shortcuts so the
+              user doesn't have to reach the side panel for the most
+              common edits. -top offset puts it above the dim label so
+              they don't overlap. */}
+          {selectedId &&
+            !viewOnly &&
+            (() => {
+              const sel = items.find((i) => i.id === selectedId);
+              if (!sel) return null;
+              return (
+                <div
+                  className="absolute -top-[74px] left-1/2 z-20"
+                  style={{
+                    transform: "translateX(-50%) scale(0.9) scaleX(0.9) scaleY(0.95) scale(0.95) scaleY(0.95)",
+                    transformOrigin: "bottom center",
+                  }}
+                >
+                  <div className="flex items-center gap-3 bg-surface border border-border rounded-full shadow-md h-10 px-4 text-[13px] font-semibold text-text whitespace-nowrap">
+                    <span className="tabular-nums">
+                      {Math.round(sel.width)} × {Math.round(sel.height)} cm
+                    </span>
+                    <span className="h-4 w-px bg-border" />
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const delta = e.shiftKey ? -90 : 90;
+                        updateItem(sel.id, {
+                          rotation: ((sel.rotation + delta) % 360 + 360) % 360,
+                        });
+                      }}
+                      title={t("propsRotate")}
+                      className="grid place-items-center h-7 w-7 rounded-full text-text hover:bg-bg transition-colors"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M20 12a8 8 0 1 1-3-6.2" />
+                        <path d="M20 4v5h-5" />
+                      </svg>
+                    </button>
+                    <span className="h-4 w-px bg-border" />
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateItem(sel.id, { flipH: !sel.flipH });
+                      }}
+                      title={t("propsFlip")}
+                      className="grid place-items-center h-7 w-7 rounded-full text-text hover:bg-bg transition-colors"
+                    >
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M5 4l-3 4 3 4" />
+                        <path d="M8 2v12" />
+                        <path d="M11 4l3 4-3 4" />
+                      </svg>
+                    </button>
+                    <span className="h-4 w-px bg-border" />
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        duplicateItem(sel.id);
+                      }}
+                      title="Duplicate"
+                      className="grid place-items-center h-7 w-7 rounded-full text-text hover:bg-bg transition-colors"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                    <span className="h-4 w-px bg-border" />
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeItem(sel.id);
+                      }}
+                      title={t("delete")}
+                      className="grid place-items-center h-7 w-7 rounded-full text-text hover:bg-bg transition-colors"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+
           {/* Width dimension — sits in the gutter ABOVE the wall, with
               guide lines extending the full wall width on either side
               of the cm label. */}
@@ -659,10 +849,10 @@ export default function CanvasWall({
               so they stay visually balanced regardless of zoom level (the
               widgets themselves don't scale with the content layer). */}
           <div
-            className="absolute bottom-3 left-3 z-10 flex items-center gap-2"
+            className="absolute -bottom-9 left-3 z-10 flex items-center gap-2"
             style={{ transform: "scale(0.86)", transformOrigin: "bottom left" }}
           >
-            <div className="h-8 w-44 flex items-center justify-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1">
+            <div className="h-8 w-[135px] flex items-center justify-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1">
               <button
                 type="button"
                 onClick={(e) => {
@@ -731,7 +921,7 @@ export default function CanvasWall({
                   e.stopPropagation();
                   setWallEditOpen(true);
                 }}
-                className="h-8 w-44 flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
+                className="h-8 w-[107px] flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
                 title={t("editWall")}
               >
                 <svg
@@ -756,7 +946,7 @@ export default function CanvasWall({
               and transformOrigin so the visual height matches the
               bottom-left cluster. */}
           <div
-            className="absolute bottom-3 right-3 z-10"
+            className="absolute -bottom-9 right-3 z-10"
             style={{ transform: "scale(0.86)", transformOrigin: "bottom right" }}
           >
             <button
@@ -764,7 +954,7 @@ export default function CanvasWall({
                 e.stopPropagation();
                 toggleMeasurements();
               }}
-              className={`h-8 w-44 flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+              className={`h-8 w-[170px] flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
                 showMeasurements
                   ? "bg-text text-bg"
                   : "bg-surface border border-border shadow-sm text-text hover:bg-bg"

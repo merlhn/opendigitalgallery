@@ -32,6 +32,7 @@ export default function Landing() {
           <main className="pt-2.5">
             <MarketingHero />
             <Hero />
+            <WhatIsAGalleryWall />
             <HowItWorks />
             <Features />
             <Audiences />
@@ -212,15 +213,28 @@ function EmbedSection() {
   const t = useT();
   const slotRef = useRef<HTMLDivElement | null>(null);
   const [mountEditor, setMountEditor] = useState(false);
+  // Same 1280 × 800 viewport gate as /app — Wall Designer's three-column
+  // shell + safe area can't fit comfortably below that, so smaller
+  // viewports get the redirect card instead of the live tool. Defaults
+  // to true so SSR + hydration on desktops doesn't flash the fallback.
+  const [viewportOk, setViewportOk] = useState(true);
+  useEffect(() => {
+    const mql = window.matchMedia(
+      "(min-width: 1280px) and (min-height: 800px)"
+    );
+    setViewportOk(mql.matches);
+    const onChange = (e: MediaQueryListEvent) => setViewportOk(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
   // Observe the desktop slot; when it's near the viewport, mount the lazy
-  // editor chunk. Skipped on mobile since the slot is display:none.
+  // editor chunk. Skipped while the viewport doesn't meet the requirement
+  // (the fallback card renders instead, no editor needed).
   useEffect(() => {
+    if (!viewportOk) return;
     const el = slotRef.current;
     if (!el) return;
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
-      return;
-    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -232,40 +246,80 @@ function EmbedSection() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [viewportOk]);
 
   return (
     <div className="mt-0 md:mt-[9px] max-w-7xl mx-auto px-4 md:px-6">
-      {/* Mobile fallback — Wall Designer only makes sense at real-wall scale,
-          so phone viewports get a redirect card instead of the embedded tool. */}
-      <div className="md:hidden rounded-xl bg-surface border border-border p-8 shadow-sm flex flex-col items-center text-center gap-5">
-        <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">
-          <svg
-            viewBox="0 0 24 24"
-            className="h-7 w-7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3" y="4" width="18" height="12" rx="2" />
-            <path d="M8 20h8M12 16v4" />
-          </svg>
+      {!viewportOk && (
+        // Below 1280 × 800 — show a redirect / requirement card instead of the
+        // live tool. The same copy/treatment is reused on the /app shell.
+        <div className="rounded-xl bg-surface border border-border p-8 shadow-sm flex flex-col items-center text-center gap-5">
+          <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-7 w-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="12" rx="2" />
+              <path d="M8 20h8M12 16v4" />
+            </svg>
+          </div>
+          <h2 className="text-lg font-bold text-text leading-snug max-w-xs">
+            {t("mobileBlockTitle")}
+          </h2>
+          <p className="text-sm text-text-muted leading-relaxed max-w-sm">
+            {t("mobileBlockBody")}
+          </p>
         </div>
-        <h2 className="text-lg font-bold text-text leading-snug max-w-xs">
-          {t("mobileBlockTitle")}
+      )}
+      {viewportOk && (
+        // Desktop slot — reserves vertical space (≈ canvas card aspect)
+        // so the page doesn't shift when the lazy editor chunk mounts.
+        <div ref={slotRef} className="min-h-[640px]">
+          {mountEditor && <EmbeddedApp />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ----------------------------- editorial body ------------------------------ */
+
+// Indexable body copy targeting the "gallery wall" head term. Sits between the
+// embedded tool and the marketing sections so the page exposes ~280 words of
+// editorial text covering the term — the rest of the landing is mostly product
+// chrome and headlines.
+function WhatIsAGalleryWall() {
+  const t = useT();
+  return (
+    <section className="relative pt-12 pb-12 md:pt-16 md:pb-20">
+      <div className="max-w-3xl mx-auto px-4 md:px-6">
+        <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-text leading-tight">
+          {t("landingWhatHeading")}
         </h2>
-        <p className="text-sm text-text-muted leading-relaxed max-w-sm">
-          {t("mobileBlockBody")}
+        <p className="mt-6 text-base md:text-lg leading-relaxed text-text-muted">
+          {t("landingWhatPara1")}
+        </p>
+        <p className="mt-5 text-base md:text-lg leading-relaxed text-text-muted">
+          {t("landingWhatPara2")}
+        </p>
+        <h3 className="mt-10 text-lg md:text-xl font-bold text-text">
+          {t("landingWhatRulesHeading")}
+        </h3>
+        <ul className="mt-4 space-y-3 text-base md:text-lg leading-relaxed text-text-muted list-disc list-outside pl-5 marker:text-text/40">
+          <li>{t("landingWhatRule1")}</li>
+          <li>{t("landingWhatRule2")}</li>
+          <li>{t("landingWhatRule3")}</li>
+        </ul>
+        <p className="mt-8 text-base md:text-lg leading-relaxed text-text-muted">
+          {t("landingWhatPara3")}
         </p>
       </div>
-      {/* Desktop slot — reserves vertical space (≈ canvas card aspect) so the
-          page doesn't shift when the editor mounts. */}
-      <div ref={slotRef} className="hidden md:block min-h-[640px]">
-        {mountEditor && <EmbeddedApp />}
-      </div>
-    </div>
+    </section>
   );
 }
 

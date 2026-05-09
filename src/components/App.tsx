@@ -39,6 +39,24 @@ function AppShell() {
   const [shareOpen, setShareOpen] = useState(false);
   const [importToast, setImportToast] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Viewport gate — the wall designer needs at least 1280 × 800 to fit
+  // the three-column shell (Sidebar + canvas + Wall Editor) plus the
+  // wall's safe area without horizontal scroll. Below that we surface a
+  // dedicated block screen instead of letting the layout collapse.
+  // Defaults to true on first paint so SSR + hydration don't flash the
+  // block on desktops; the matchMedia listener flips it to false on
+  // mount when the viewport doesn't meet the requirement, and again
+  // whenever the user resizes below the threshold.
+  const [viewportOk, setViewportOk] = useState(true);
+  useEffect(() => {
+    const mql = window.matchMedia(
+      "(min-width: 1280px) and (min-height: 800px)"
+    );
+    setViewportOk(mql.matches);
+    const onChange = (e: MediaQueryListEvent) => setViewportOk(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
   // Imperative handle attached by Sidebar so the collapsed-state "+"
   // button can trigger the same file picker that the expanded state
   // uses, without duplicating the input + naming-modal flow.
@@ -136,8 +154,8 @@ function AppShell() {
         <SiteHeader />
         {/* Sub-row only renders when the user is looking at a shared design.
             The upload→place→frame progress chips live inside CanvasWall now. */}
-        {viewOnly && (
-          <div className="hidden md:flex items-center justify-center px-4 md:px-7 py-2 shrink-0">
+        {viewOnly && viewportOk && (
+          <div className="flex items-center justify-center px-4 md:px-7 py-2 shrink-0">
             <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent text-[12px] font-semibold">
               <svg
                 viewBox="0 0 24 24"
@@ -161,8 +179,16 @@ function AppShell() {
             </div>
           </div>
         )}
-        <MobileBlock />
-        <main className="hidden md:flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
+        {!viewportOk && <MobileBlock />}
+        {viewportOk && (
+        <main className="flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
+          {/* Visually-hidden page heading — the desktop /app shell is
+              entirely tool-chrome (Sidebar / canvas / Wall Editor) with
+              no visible H1 anywhere, so crawlers and screen readers
+              had nothing to anchor the page to. The mobile route
+              renders its own H1 inside MobileBlock for the redirect
+              card; this one carries the SEO weight on desktop. */}
+          <h1 className="sr-only">Gallery Wall Designer</h1>
           <Sidebar
             collapsed={sidebarCollapsed}
             onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
@@ -215,6 +241,7 @@ function AppShell() {
           <CanvasWall onShareOpen={() => setShareOpen(true)} />
           <PropertiesPanel />
         </main>
+        )}
       </div>
       {shareOpen && <ShareModal onClose={() => setShareOpen(false)} />}
       {importToast && (
@@ -233,7 +260,7 @@ function AppShell() {
 function MobileBlock() {
   const t = useT();
   return (
-    <div className="md:hidden flex-1 min-h-0 px-6 py-10 flex flex-col items-center justify-center text-center gap-5">
+    <div className="flex-1 min-h-0 px-6 py-10 flex flex-col items-center justify-center text-center gap-5">
       <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">
         <svg
           viewBox="0 0 24 24"

@@ -193,6 +193,24 @@ const translations = {
   // Landing — one-line tagline
   landingHeroTagline: "Upload your prints, place them at real scale, then frame them — preview the gallery wall before you commit.",
 
+  // Landing — editorial body section. Sits under the embedded tool to give the
+  // page substantive body copy targeting the "gallery wall" head term, instead
+  // of being 90 % tool with no indexable prose for the head keyword.
+  landingWhatHeading: "How to design a gallery wall",
+  landingWhatPara1:
+    "A gallery wall is a curated arrangement of framed prints, photographs, posters or art objects hung together as a single composition. Where one statement piece commands a wall on its own, a gallery wall layers multiple smaller frames — usually three to nine — into a larger shape that fills the room and tells a richer visual story. The arrangement, the spacing, the frame finishes and the rhythm of sizes are what turn a stack of pictures into a designed wall.",
+  landingWhatPara2:
+    "The biggest mistake people make is buying frames first and figuring out the layout on the wall with painter's tape. Designing the gallery wall at real scale — print sizes in centimetres, frame thicknesses chosen, mat widths adjusted — gives you a plan you can actually buy from. You see exactly which prints fit your space, how much frame chrome the composition can carry, and whether a 40 × 60 print is going to overpower the couch beneath it.",
+  landingWhatRulesHeading: "Three rules cover most gallery walls",
+  landingWhatRule1:
+    "Pick one anchor piece — your largest frame — and let the smaller frames orbit it.",
+  landingWhatRule2:
+    "Keep the frame palette narrow: two finishes maximum, for example matte black plus a warm wood.",
+  landingWhatRule3:
+    "Treat the gap between frames as part of the design — 5–8 cm reads as one composition, 15+ cm reads as separate pieces.",
+  landingWhatPara3:
+    "The opendigitalgallery designer covers all three. Drop your prints into the library, set the wall size to match your real one, drag frames into place against the cm-accurate scale bar, and tune each frame's color, thickness and mat. The full design encodes into a single shareable URL — no signup, no upload to a server. Plan it in your browser, share the link with your partner or your printer, and only buy the frames once the layout looks right.",
+
   // Landing — how it works
   landingHowTitle: "Always try it before you print.",
   landingHowStep1Title: "Upload",
@@ -223,9 +241,12 @@ const translations = {
   landingCtaSubtitle: "No sign up — design a gallery wall online in seconds, before you print.",
   landingCtaButton: "Start designing",
 
-  // Mobile gate
-  mobileBlockTitle: "Wall Designer is built for desktop",
-  mobileBlockBody: "To design your wall at real scale, please open Wall Designer from a desktop or laptop browser. Mobile isn't a good fit yet.",
+  // Viewport gate — shown when the window is below 1280 × 800. The wall
+  // designer's three-column shell + safe area + frame chrome don't fit
+  // comfortably below that, so we surface a dedicated block screen
+  // instead of letting the layout collapse on phones / small windows.
+  mobileBlockTitle: "Wall Designer needs a 1280 × 800 window",
+  mobileBlockBody: "To design your wall at real scale, please open this on a screen at least 1280 × 800. Smaller windows can't fit the full canvas comfortably yet.",
   mobileBlockBack: "Back to home",
 
   // Footer — secondary banner with legal/info links.
