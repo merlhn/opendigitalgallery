@@ -4,10 +4,10 @@ const translations = {
   appSubtitle: "Upload images, place them at real wall scale, pick the best size before printing.",
 
   // Sidebar
-  uploadsHeading: "Images",
+  uploadsHeading: "Library",
   dragImageHint: "Drag and drop image to canvas",
-  panelDropTitle: "Start designing your wall",
-  panelDropSubtitle: "Add an image here or drag and drop one from your computer",
+  panelDropTitle: "Upload visual",
+  panelDropSubtitle: "Image here to design your wall",
   dragHintLabel: "Drag",
   uploadButton: "Upload new image",
   emptyUploads: "Upload image",
@@ -20,12 +20,16 @@ const translations = {
   uploadNameModalPlaceholder: "Image name",
   uploadNameModalConfirm: "Upload",
 
-  // Upload source modal
+  // Upload source modal / empty-state options
   uploadModalTitle: "Upload image",
-  fromComputer: "Upload from computer",
-  fromInstagram: "Upload from Instagram",
-  fromGooglePhotos: "Upload from Google Photos",
+  fromComputer: "Upload image",
+  fromOpenDigitalGallery: "Select from Open Digital Gallery",
+  fromInstagram: "Add from Instagram",
+  fromGooglePhotos: "Add from Google Photos",
+  fromPinterest: "Add from Pinterest",
   comingSoon: "Coming soon",
+  soonBadge: "Soon",
+  dragDropHint: "or drag & drop an image here",
 
   // Confirm remove upload
   removeUploadTitle: "Remove image",
@@ -38,7 +42,17 @@ const translations = {
   hideMeasurements: "Hide measurements",
   addImage: "Add image",
   clearWall: "Clear wall",
+  editWall: "Edit wall",
   newUpload: "Upload new image",
+
+  // Wall edit modal
+  editWallTitle: "Wall settings",
+  editWallColor: "Wall color",
+  editWallColorWhite: "White",
+  editWallColorCustom: "Custom",
+  editWallSize: "Size",
+  editWallWidthLabel: "Width (cm)",
+  editWallHeightLabel: "Height (cm)",
   scaleExplanation1: "The scale bar's on-screen length corresponds to the wall's real",
   scaleExplanation2: ".",
   scaleExplanation3: " → 1 cm on screen equals",
@@ -51,8 +65,14 @@ const translations = {
   clear: "Clear",
 
   // Properties panel
+  imageEditorHeading: "Editor",
   noSelection: "No selection",
-  noSelectionDesc: "Click an item on the wall to edit its frame and size.",
+  noSelectionDesc: "Select an item to edit its size and frame.",
+  noSelectionAddFrame: "Add an empty frame",
+  noSelectionAddFrameHint: "Drag an image onto a frame later to fill it.",
+  emptyFrameLabel: "Empty frame",
+  emptyFrameHint: "Drag an image onto this frame to fill it.",
+  dropImageInFrame: "Drop image here",
   imageHeading: "Image",
   imageFallback: "Image",
   delete: "Delete",

@@ -124,7 +124,7 @@ export default function AboveCouchPage() {
               By Ömer İlhan · Updated May 6, 2026 · 9 min read
             </p>
 
-            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-2xl overflow-hidden bg-surface">
+            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-lg overflow-hidden bg-surface">
               <Image
                 src="/seo/gallery-wall-above-couch.jpg"
                 alt="A modern gallery wall above a cream bouclé sofa: nine framed pieces in mixed black and natural-wood frames, blending black-and-white photography with minimalist line art"
@@ -299,7 +299,7 @@ export default function AboveCouchPage() {
 
             <FaqSection items={FAQ_ITEMS} />
 
-            <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
+            <section className="mt-16 rounded-xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
                 Plan your above-the-couch wall on screen.
               </h2>
@@ -390,7 +390,7 @@ function Layout({
   detail: string;
 }) {
   return (
-    <div className="mt-5 rounded-2xl border border-border bg-surface p-5">
+    <div className="mt-5 rounded-lg border border-border bg-surface p-5">
       <p className="text-[13px] uppercase tracking-[0.14em] font-bold text-text-muted">
         {name}
       </p>
@@ -415,7 +415,7 @@ function RelatedLink({
     <li>
       <Link
         href={href}
-        className="block h-full rounded-2xl border border-border bg-bg p-5 hover:border-text transition-colors"
+        className="block h-full rounded-lg border border-border bg-bg p-5 hover:border-text transition-colors"
       >
         <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-text-muted">
           {eyebrow}

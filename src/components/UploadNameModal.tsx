@@ -83,7 +83,7 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-surface rounded-2xl border border-border max-w-md w-full shadow-2xl"
+        className="bg-surface rounded-lg border border-border max-w-md w-full shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="px-6 py-4 border-b border-border">
@@ -91,7 +91,7 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
         </header>
 
         <div className="p-6 flex gap-4 items-start">
-          <div className="w-24 h-24 shrink-0 bg-bg rounded-lg border border-border overflow-hidden grid place-items-center">
+          <div className="w-24 h-24 shrink-0 bg-bg rounded border border-border overflow-hidden grid place-items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={upload.src}
@@ -113,7 +113,7 @@ export default function UploadNameModal({ upload, onConfirm, onCancel }: Props) 
               }}
               autoFocus
               placeholder={t("uploadNameModalPlaceholder")}
-              className="bg-bg border border-border rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+              className="bg-bg border border-border rounded px-3 py-2 text-sm font-medium focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
             />
             {upload.naturalWidth && upload.naturalHeight && (
               <span className="text-[11px] text-text-muted">

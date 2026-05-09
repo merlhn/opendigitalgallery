@@ -115,7 +115,7 @@ export default function SiteHeader() {
           <nav className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
             {navLinks.map((link, i) => {
               const isActive = link.match !== null && pathname === link.match;
-              const className = `px-3 py-2.5 rounded-lg text-[14px] font-semibold transition-colors ${
+              const className = `px-3 py-2.5 rounded text-[14px] font-semibold transition-colors ${
                 isActive ? "bg-text text-bg" : "text-text hover:bg-text/5"
               }`;
               return link.href.startsWith("#") ? (

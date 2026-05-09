@@ -1,6 +1,9 @@
 export type WallItem = {
   id: string;
-  src: string;
+  // Optional: items without a src are EMPTY FRAMES — they render as a
+  // placeholder inside the frame chrome and accept image drops to be
+  // filled. Used by the "Add Frame" workflow in PropertiesPanel.
+  src?: string;
   name?: string;
   x: number;
   y: number;

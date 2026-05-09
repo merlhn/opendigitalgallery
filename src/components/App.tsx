@@ -34,14 +34,45 @@ function AppShell() {
     setViewOnly,
     clearAll,
     setWallColor,
+    uploads,
   } = useWall();
   const [shareOpen, setShareOpen] = useState(false);
   const [importToast, setImportToast] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Imperative handle attached by Sidebar so the collapsed-state "+"
+  // button can trigger the same file picker that the expanded state
+  // uses, without duplicating the input + naming-modal flow.
+  const sidebarPickFileRef = useRef<(() => void) | null>(null);
+  // Tracks whether a file pick was initiated from the collapsed strip.
+  // When the user finishes the upload (uploads array grows) we then
+  // auto-expand the sidebar so the new thumbnail is visible. If the
+  // user cancels the file dialog the flag harmlessly stays set until
+  // the next sidebar interaction; nothing visible happens.
+  const pendingExpandFromUploadRef = useRef(false);
 
   const startNewDesign = () => {
     clearAll();
     setWallColor("#FFFFFF");
     setViewOnly(false);
+  };
+
+  // Auto-expand the sidebar when a new upload lands while the user is
+  // mid-upload from the collapsed strip. Any other path (drag-drop into
+  // the panel, expanded-state upload tile) does not flip the flag, so
+  // those don't disturb the collapsed state.
+  const lastUploadCountRef = useRef(uploads.length);
+  useEffect(() => {
+    const grew = uploads.length > lastUploadCountRef.current;
+    lastUploadCountRef.current = uploads.length;
+    if (grew && pendingExpandFromUploadRef.current) {
+      pendingExpandFromUploadRef.current = false;
+      setSidebarCollapsed(false);
+    }
+  }, [uploads.length]);
+
+  const handleCollapsedUpload = () => {
+    pendingExpandFromUploadRef.current = true;
+    sidebarPickFileRef.current?.();
   };
 
   useEffect(() => {
@@ -132,7 +163,55 @@ function AppShell() {
         )}
         <MobileBlock />
         <main className="hidden md:flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
-          <Sidebar />
+          <Sidebar
+            collapsed={sidebarCollapsed}
+            onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
+            pickFileRef={sidebarPickFileRef}
+          />
+          {sidebarCollapsed && (
+            // Collapsed-state strip — Figma-style thin column with two
+            // icon buttons: re-expand the panel, and quick-upload an
+            // image. The "+" path flags pendingExpandFromUpload so the
+            // panel auto-opens once the file lands in the store.
+            <div className="hidden md:flex flex-col gap-1 self-stretch shrink-0 w-9 bg-surface border border-border rounded-lg p-1">
+              <button
+                onClick={() => setSidebarCollapsed(false)}
+                className="h-7 w-full grid place-items-center rounded text-text-muted hover:text-text hover:bg-bg transition-colors"
+                title={t("uploadsHeading")}
+                aria-label={`Expand ${t("uploadsHeading")}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M15 3v18" />
+                </svg>
+              </button>
+              <button
+                onClick={handleCollapsedUpload}
+                className="h-[18.2px] w-[18.2px] self-center grid place-items-center rounded bg-text text-bg hover:bg-text/85 transition-colors"
+                title={t("fromComputer")}
+                aria-label={t("fromComputer")}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-[12px] w-[12px]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                >
+                  <path d="M8 3v10M3 8h10" />
+                </svg>
+              </button>
+            </div>
+          )}
           <CanvasWall onShareOpen={() => setShareOpen(true)} />
           <PropertiesPanel />
         </main>
@@ -155,7 +234,7 @@ function MobileBlock() {
   const t = useT();
   return (
     <div className="md:hidden flex-1 min-h-0 px-6 py-10 flex flex-col items-center justify-center text-center gap-5">
-      <div className="h-14 w-14 rounded-2xl border border-border grid place-items-center text-text-muted">
+      <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">
         <svg
           viewBox="0 0 24 24"
           className="h-7 w-7"
@@ -282,7 +361,7 @@ function ShareModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-surface rounded-2xl border border-border max-w-lg w-full shadow-2xl"
+        className="bg-surface rounded-lg border border-border max-w-lg w-full shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex items-center justify-between px-6 py-4 border-b border-border">
@@ -312,11 +391,11 @@ function ShareModal({ onClose }: { onClose: () => void }) {
                   readOnly
                   value={link}
                   onClick={(e) => (e.target as HTMLInputElement).select()}
-                  className="flex-1 min-w-0 bg-bg border border-border rounded-lg px-3 py-2 text-xs font-mono text-text truncate focus:outline-none focus:border-text"
+                  className="flex-1 min-w-0 bg-bg border border-border rounded px-3 py-2 text-xs font-mono text-text truncate focus:outline-none focus:border-text"
                 />
                 <button
                   onClick={onCopy}
-                  className="shrink-0 px-4 py-2 text-xs font-bold bg-text text-bg hover:bg-text/85 rounded-lg transition-colors whitespace-nowrap"
+                  className="shrink-0 px-4 py-2 text-xs font-bold bg-text text-bg hover:bg-text/85 rounded transition-colors whitespace-nowrap"
                 >
                   {copied ? t("shareCopied") : t("shareCopy")}
                 </button>

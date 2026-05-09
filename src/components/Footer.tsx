@@ -161,13 +161,13 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h3 className="text-[13px] font-semibold text-bg">{heading}</h3>
+      <h3 className="text-[11px] font-semibold text-bg">{heading}</h3>
       <ul className="mt-[9px] space-y-[6px]">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="text-[13px] text-bg/60 hover:text-bg transition-colors"
+              className="text-[11px] text-bg/60 hover:text-bg transition-colors"
             >
               {link.label}
             </Link>

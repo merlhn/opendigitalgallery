@@ -136,7 +136,7 @@ export default function FramesGuidePage() {
                 them in any single composition.
               </p>
 
-              <div className="mt-5 overflow-x-auto rounded-2xl border border-border">
+              <div className="mt-5 overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-[14px]">
                   <thead className="bg-surface text-left text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
                     <tr>
@@ -305,7 +305,7 @@ export default function FramesGuidePage() {
                 hanging. The honest tradeoff:
               </p>
 
-              <div className="mt-5 overflow-x-auto rounded-2xl border border-border">
+              <div className="mt-5 overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-[14px]">
                   <thead className="bg-surface text-left text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
                     <tr>
@@ -470,7 +470,7 @@ export default function FramesGuidePage() {
 
             <FaqSection items={FAQ_ITEMS} />
 
-            <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
+            <section className="mt-16 rounded-xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
                 Plan the frame mix before you order.
               </h2>
@@ -564,7 +564,7 @@ function RelatedLink({
     <li>
       <Link
         href={href}
-        className="block h-full rounded-2xl border border-border bg-bg p-5 hover:border-text transition-colors"
+        className="block h-full rounded-lg border border-border bg-bg p-5 hover:border-text transition-colors"
       >
         <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-text-muted">
           {eyebrow}

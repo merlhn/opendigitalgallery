@@ -8,10 +8,9 @@ import PropertiesPanel from "@/components/PropertiesPanel";
 
 // Row height = canvas_col_width × this ratio. Sidebar / CanvasWall /
 // PropertiesPanel all stretch to this height, so all three cards stay the
-// same height. The wall's cm dimensions are now derived from the card's
-// rendered shape (see CanvasWall's wallStateRef ResizeObserver), so this
-// ratio just controls how tall the embed feels — it no longer needs to
-// match a fixed wall aspect.
+// same height. The wall inside the canvas is aspect-fitted to wall.width /
+// wall.height (cm) with a gutter on every side, so this ratio only
+// controls how tall the embed FRAME feels — the wall itself self-sizes.
 const EMBED_ROW_HEIGHT_RATIO = 0.957;
 
 // Holds the scale-info state pushed up from CanvasWall (since wallPxWidth is a
@@ -36,7 +35,7 @@ export default function EmbeddedApp() {
   }, []);
 
   return (
-    <div className="rounded-3xl bg-surface border border-border p-3 md:p-4 shadow-sm">
+    <div className="rounded-xl bg-surface border border-border p-3 md:p-4 shadow-sm">
       <div
         className="w-full flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:min-h-0"
         style={rowHeight ? { height: rowHeight } : undefined}
@@ -53,7 +52,9 @@ export default function EmbeddedApp() {
           snaps to its RIGHT edge. */}
       {scaleInfo && (
         <div className="flex w-full gap-3 md:gap-4 mt-3">
-          <div className="hidden md:block md:w-60 shrink-0" aria-hidden />
+          {/* Left spacer mirrors Sidebar width (215px) so the scale pill
+              snaps to the canvas column's left edge. */}
+          <div className="hidden md:block md:w-[215px] shrink-0" aria-hidden />
           <div className="flex-1 min-w-0 flex flex-col md:flex-row items-center md:justify-between gap-3 text-[10px] md:text-[11px] text-text-muted/80">
             <div className="shrink-0 flex items-center gap-3 bg-surface border border-border rounded-full px-3 py-1.5 text-[11px] font-semibold text-text-muted whitespace-nowrap">
               <div className="flex items-center gap-1.5">

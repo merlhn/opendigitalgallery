@@ -189,7 +189,7 @@ export default function TemplatesPage() {
               ))}
             </section>
 
-            <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
+            <section className="mt-16 rounded-xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
                 Mock the layout before you commit.
               </h2>
@@ -306,7 +306,7 @@ function TemplateCard({
   return (
     <article
       id={template.slug}
-      className="rounded-2xl border border-border bg-surface p-6 flex flex-col"
+      className="rounded-lg border border-border bg-surface p-6 flex flex-col"
     >
       <div className="flex items-baseline gap-3">
         <span className="font-mono text-[13px] font-bold tracking-wider text-text-muted">
@@ -373,7 +373,7 @@ function RelatedLink({
     <li>
       <Link
         href={href}
-        className="block h-full rounded-2xl border border-border bg-bg p-5 hover:border-text transition-colors"
+        className="block h-full rounded-lg border border-border bg-bg p-5 hover:border-text transition-colors"
       >
         <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-text-muted">
           {eyebrow}

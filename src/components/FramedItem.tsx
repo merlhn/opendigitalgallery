@@ -2,6 +2,7 @@
 
 import { memo, useRef, useState, type RefObject } from "react";
 import type { WallItem } from "@/lib/types";
+import { useWall } from "@/lib/store";
 
 type Handle = "tl" | "tr" | "bl" | "br";
 const SIGN: Record<Handle, [number, number]> = {
@@ -63,7 +64,20 @@ type Props = {
     id: string,
     candidate: { x: number; y: number; width: number; height: number }
   ) => { x: number; y: number };
-  onDragEnd?: () => void;
+  // Called when a drag (move) gesture finishes. The id + final cm
+  // coordinates + the starting (pre-drag) coordinates let the parent
+  // decide whether to transfer the image into an empty frame the dragged
+  // item now overlaps, or swap images with a filled frame and snap the
+  // source back to its start position.
+  onDragEnd?: (params: {
+    id: string;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    width: number;
+    height: number;
+  }) => void;
 };
 
 function FramedItem({
@@ -80,6 +94,10 @@ function FramedItem({
   onDragMove,
   onDragEnd,
 }: Props) {
+  // Pulled from the store so drag / resize / rotate gestures collapse
+  // into a single undo step instead of firing an undo entry per pointer
+  // move.
+  const { beginGesture, endGesture } = useWall();
   const fw = item.frameWidth;
   const mw = item.matWidth;
   const innerOff = fw + mw;
@@ -89,6 +107,18 @@ function FramedItem({
   const matH = Math.max(1, item.height - 2 * fw);
 
   const startRef = useRef<Start | null>(null);
+  // requestAnimationFrame throttling for pointermove. Modern devices fire
+  // pointer events at 120+ Hz; without this each event triggers a render
+  // and the dragged item visibly stutters. We capture the latest pointer
+  // position into a ref and process at most once per frame.
+  const pendingMoveRef = useRef<{
+    clientX: number;
+    clientY: number;
+    shiftKey: boolean;
+    pointerId: number;
+    target: HTMLElement;
+  } | null>(null);
+  const rafIdRef = useRef<number | null>(null);
   const [hovered, setHovered] = useState(false);
   const lifted = hovered || isSelected;
 
@@ -146,20 +176,30 @@ function FramedItem({
       wallLeft: r?.left ?? 0,
       wallTop: r?.top ?? 0,
     };
+    // Start an undo gesture so every pointermove inside the drag /
+    // resize / rotate collapses into a single undo entry that snapshots
+    // the pre-gesture state once.
+    beginGesture();
   };
 
-  const move = (e: React.PointerEvent) => {
+  // Inner update — runs at most once per animation frame, reading the
+  // most recent pointer snapshot from pendingMoveRef. Same math as
+  // before, just no longer tied to the raw pointermove cadence.
+  const flushPendingMove = () => {
+    rafIdRef.current = null;
+    const ev = pendingMoveRef.current;
+    if (!ev) return;
+    pendingMoveRef.current = null;
     const s = startRef.current;
     if (!s) return;
-    const el = e.currentTarget as HTMLElement;
-    if (!el.hasPointerCapture(e.pointerId)) return;
+    if (!ev.target.hasPointerCapture(ev.pointerId)) return;
 
     if (s.mode === "drag") {
-      const dx = (e.clientX - s.mx) / s.pxPerCm;
-      const dy = (e.clientY - s.my) / s.pxPerCm;
+      const dx = (ev.clientX - s.mx) / s.pxPerCm;
+      const dy = (ev.clientY - s.my) / s.pxPerCm;
       let nx = s.x + dx;
       let ny = s.y + dy;
-      if (onDragMove && !e.shiftKey) {
+      if (onDragMove && !ev.shiftKey) {
         const adjusted = onDragMove(item.id, {
           x: nx,
           y: ny,
@@ -175,13 +215,13 @@ function FramedItem({
 
     if (s.mode === "resize" && s.handle) {
       const [sx, sy] = SIGN[s.handle];
-      const dx = (e.clientX - s.mx) / s.pxPerCm;
-      const dy = (e.clientY - s.my) / s.pxPerCm;
+      const dx = (ev.clientX - s.mx) / s.pxPerCm;
+      const dy = (ev.clientY - s.my) / s.pxPerCm;
       const local = rot(dx, dy, -s.rot);
       let newW = Math.max(10, s.w + sx * local.x);
       let newH = Math.max(10, s.h + sy * local.y);
       // Aspect lock: keep original w/h ratio. Shift overrides → free resize.
-      if (aspectLocked && !e.shiftKey && s.w > 0 && s.h > 0) {
+      if (aspectLocked && !ev.shiftKey && s.w > 0 && s.h > 0) {
         const aspect = s.w / s.h;
         const wChange = Math.abs(newW - s.w) / s.w;
         const hChange = Math.abs(newH - s.h) / s.h;
@@ -209,8 +249,8 @@ function FramedItem({
     }
 
     if (s.mode === "rotate") {
-      const mx = (e.clientX - s.wallLeft) / s.pxPerCm;
-      const my = (e.clientY - s.wallTop) / s.pxPerCm;
+      const mx = (ev.clientX - s.wallLeft) / s.pxPerCm;
+      const my = (ev.clientY - s.wallTop) / s.pxPerCm;
       const cx = s.x + s.w / 2;
       const cy = s.y + s.h / 2;
       const angle = (Math.atan2(my - cy, mx - cx) * 180) / Math.PI + 90;
@@ -218,12 +258,49 @@ function FramedItem({
     }
   };
 
+  const move = (e: React.PointerEvent) => {
+    const s = startRef.current;
+    if (!s) return;
+    const el = e.currentTarget as HTMLElement;
+    if (!el.hasPointerCapture(e.pointerId)) return;
+    // Always overwrite with the latest pointer snapshot. The next frame
+    // will pick this up — older queued events are silently dropped, which
+    // is what we want for fluid drag tracking.
+    pendingMoveRef.current = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      shiftKey: e.shiftKey,
+      pointerId: e.pointerId,
+      target: el,
+    };
+    if (rafIdRef.current != null) return;
+    rafIdRef.current = requestAnimationFrame(flushPendingMove);
+  };
+
   const end = (e: React.PointerEvent) => {
     const el = e.currentTarget as HTMLElement;
     if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-    const wasDrag = startRef.current?.mode === "drag";
+    // Drop any frame still queued from a pointermove so the post-gesture
+    // state isn't overwritten by a late update.
+    if (rafIdRef.current != null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    pendingMoveRef.current = null;
+    const startSnap = startRef.current;
     startRef.current = null;
-    if (wasDrag) onDragEnd?.();
+    if (startSnap?.mode === "drag") {
+      onDragEnd?.({
+        id: item.id,
+        x: item.x,
+        y: item.y,
+        startX: startSnap.x,
+        startY: startSnap.y,
+        width: item.width,
+        height: item.height,
+      });
+    }
+    if (startSnap) endGesture();
   };
 
   const handleProps = {
@@ -255,7 +332,9 @@ function FramedItem({
 
   return (
     <div
-      className="absolute select-none"
+      className={`absolute select-none ${
+        readOnly ? "" : "cursor-grab active:cursor-grabbing"
+      }`}
       style={{
         left: `${itemPctLeft}%`,
         top: `${itemPctTop}%`,
@@ -269,7 +348,10 @@ function FramedItem({
         outline: isSelected ? "1.5px solid #5B5FE9" : undefined,
         outlineOffset: 0,
         touchAction: "none",
-        cursor: readOnly ? "default" : "move",
+        // Selected item floats above unselected ones so a drag (which
+        // implies selection) renders on top of any frame it's being
+        // dropped onto, instead of disappearing behind it.
+        zIndex: isSelected ? 10 : 1,
       }}
       onPointerDown={(e) => begin(e, "drag")}
       onPointerMove={move}
@@ -292,21 +374,36 @@ function FramedItem({
           }}
         />
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={item.src}
-        alt=""
-        draggable={false}
-        className="absolute pointer-events-none"
-        style={{
-          left: `${innerPctLeft}%`,
-          top: `${innerPctTop}%`,
-          width: `${innerPctWidth}%`,
-          height: `${innerPctHeight}%`,
-          objectFit: "cover",
-          display: "block",
-        }}
-      />
+      {item.src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.src}
+          alt=""
+          draggable={false}
+          className="absolute pointer-events-none"
+          style={{
+            left: `${innerPctLeft}%`,
+            top: `${innerPctTop}%`,
+            width: `${innerPctWidth}%`,
+            height: `${innerPctHeight}%`,
+            objectFit: "cover",
+            display: "block",
+          }}
+        />
+      ) : (
+        // Empty-frame placeholder — flat white surface, no pattern or icon.
+        // The frame chrome (frame + mat) is the only visual cue.
+        <div
+          className="absolute pointer-events-none"
+          style={{
+            left: `${innerPctLeft}%`,
+            top: `${innerPctTop}%`,
+            width: `${innerPctWidth}%`,
+            height: `${innerPctHeight}%`,
+            background: "#FFFFFF",
+          }}
+        />
+      )}
       {/* Glass reflection */}
       <div
         className="absolute pointer-events-none"

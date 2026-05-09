@@ -6,7 +6,9 @@ export type SharePayload = {
   wall: WallSize;
   wallColor: string;
   items: Array<{
-    src: string;
+    // Optional — items without src are empty frames (the "Add Frame"
+    // workflow shares the chrome without an image).
+    src?: string;
     name?: string;
     x: number;
     y: number;
@@ -67,7 +69,7 @@ export async function buildSharePayload(
 ): Promise<SharePayload> {
   const compressed = await Promise.all(
     items.map(async (it) => ({
-      src: await compressImage(it.src),
+      src: it.src ? await compressImage(it.src) : undefined,
       name: it.name,
       x: round(it.x),
       y: round(it.y),

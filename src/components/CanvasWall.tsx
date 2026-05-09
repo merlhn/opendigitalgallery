@@ -7,17 +7,41 @@ import { useT } from "@/lib/settings";
 import { computeSnap, type Guide, type SpacingLabel } from "@/lib/snap";
 import type { WallItem } from "@/lib/types";
 import FramedItem from "./FramedItem";
-
-const WALL_NOISE = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`
-)}`;
+import WallEditModal from "./WallEditModal";
 
 const PX_PER_CM_REF = 96 / 2.54;
+
+const ZOOM_MIN = 25;
+const ZOOM_MAX = 300;
+const ZOOM_STEP = 25;
 
 // Distance (in px) between every wall-edge dimension label and its corresponding
 // edge. Top, right, (and any future bottom/left) dimension labels share this so
 // the layout stays symmetrical — change once, all sides update.
 const DIM_LABEL_OFFSET = 10;
+
+// Resize a frame's outer dimensions so its INNER opening (after frame +
+// mat) matches the given image's aspect ratio — i.e. the image fills the
+// opening exactly without `object-fit: cover` cropping. Width is held
+// constant; height is derived. When matWidth = 0 the inner opening sits
+// at the frame edges; when matWidth > 0 it sits inside the mat — both
+// cases are handled by `frameWidth + matWidth` together.
+function fitFrameOuter(
+  item: Pick<WallItem, "width" | "frameWidth" | "matWidth">,
+  naturalWidth: number | undefined,
+  naturalHeight: number | undefined
+): { width: number; height: number } | null {
+  if (!naturalWidth || !naturalHeight) return null;
+  const imgAspect = naturalWidth / naturalHeight;
+  const innerOff = item.frameWidth + item.matWidth;
+  const innerW = item.width - 2 * innerOff;
+  if (innerW <= 0) return null;
+  const innerH = innerW / imgAspect;
+  return {
+    width: item.width,
+    height: Math.max(10, Math.round(innerH + 2 * innerOff)),
+  };
+}
 
 export type ScaleInfo = { barLabel: string; ratioDenom: number; barPx: number };
 
@@ -46,6 +70,8 @@ export default function CanvasWall({
   onShareOpen,
 }: CanvasWallProps) {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [wallEditOpen, setWallEditOpen] = useState(false);
+  const [zoom, setZoom] = useState(100);
   const t = useT();
 
   const {
@@ -63,9 +89,13 @@ export default function CanvasWall({
     setUploadMenuOpen,
     clearAll,
     setWallSize,
+    setWallColor,
     uploads,
     placeOnWall,
     pasteItem,
+    undo,
+    beginGesture,
+    endGesture,
   } = useWall();
 
   // In-app clipboard for Cmd+C / Cmd+D. Holds a snapshot (no id) of the
@@ -74,40 +104,33 @@ export default function CanvasWall({
   const clipboardRef = useRef<Omit<WallItem, "id"> | null>(null);
 
   const wallRef = useRef<HTMLDivElement | null>(null);
+  // Inner layer that holds items + guides + spacing labels. Receives the
+  // zoom transform so the wall (and its dim labels / zoom widget) stay put
+  // while the content inside scales — matches Figma-style "viewport zoom".
+  const wallContentRef = useRef<HTMLDivElement | null>(null);
   // Used ONLY by the toolbar's "1:N" ratio text. Wall layout is unaffected.
   const [wallPxWidth, setWallPxWidth] = useState<number | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [spacingLabels, setSpacingLabels] = useState<SpacingLabel[]>([]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
-  // Re-derive wall.width from the card's actual pixel aspect on every resize.
-  // wall.height is the fixed reference (cm); wall.width = (cardW / cardH) ×
-  // wall.height. Items keep their cm coordinates — only their on-screen
-  // percentages shift as the wall reflows. We read the latest wall via a ref
-  // so the effect doesn't reattach the observer every time the value updates.
-  const wallStateRef = useRef(wall);
-  wallStateRef.current = wall;
+  // Measure the card's rendered pixel width — used by the scale-bar / 1:N
+  // ratio readout below. The wall's cm dimensions are user-controlled (via
+  // the Edit wall modal) and the card preserves wall.width / wall.height as
+  // its CSS aspect ratio, so there is nothing to "derive" here — we just
+  // need the live pixel size for the scale UI.
   useEffect(() => {
     const el = wallRef.current;
     if (!el) return;
     const update = () => {
       const rect = el.getBoundingClientRect();
       setWallPxWidth(rect.width);
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const cur = wallStateRef.current;
-      const nextWidth = Math.max(
-        1,
-        Math.round((rect.width / rect.height) * cur.height)
-      );
-      if (nextWidth !== cur.width) {
-        setWallSize({ width: nextWidth, height: cur.height });
-      }
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [setWallSize]);
+  }, []);
 
   const ratioDenom =
     wallPxWidth && wallPxWidth > 0
@@ -140,6 +163,15 @@ export default function CanvasWall({
         !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA");
 
       const mod = e.metaKey || e.ctrlKey;
+
+      // Cmd/Ctrl+Z — undo the last wall mutation. Skip if focus is in an
+      // input so native field-level undo keeps working there.
+      if (mod && !e.shiftKey && !e.altKey && e.key === "z") {
+        if (inField) return;
+        e.preventDefault();
+        undo();
+        return;
+      }
 
       // Cmd/Ctrl+C — snapshot the selected item into the in-app clipboard.
       // We let the browser keep its native copy when nothing is selected
@@ -213,7 +245,7 @@ export default function CanvasWall({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedId, removeItem, selectItem, items, updateItem, wall.width, wall.height, pasteItem]);
+  }, [selectedId, removeItem, selectItem, items, updateItem, wall.width, wall.height, pasteItem, undo]);
 
   const onWallPointerDown = (e: React.PointerEvent) => {
     if (e.target === e.currentTarget) selectItem(null);
@@ -235,14 +267,49 @@ export default function CanvasWall({
     if (!data.startsWith("upload:")) return;
     const id = data.slice("upload:".length);
     const upload = uploads.find((u) => u.id === id);
-    const el = wallRef.current;
-    if (!upload || !el) return;
+    // Use the inner (scaled) content layer for cm math so drops land where
+    // the user actually saw the cursor, including when zoom != 100. The
+    // bounding rect of a transformed element is the rendered (scaled)
+    // rect, so width / wall.width gives the correct visual px-per-cm.
+    const inner = wallContentRef.current;
+    if (!upload || !inner) return;
     e.preventDefault();
-    const rect = el.getBoundingClientRect();
+    const rect = inner.getBoundingClientRect();
     if (rect.width <= 0) return;
     const pxPerCm = rect.width / wall.width;
     const cmX = (e.clientX - rect.left) / pxPerCm;
     const cmY = (e.clientY - rect.top) / pxPerCm;
+
+    // Drop landed on an existing EMPTY frame? Fill it instead of creating
+    // a new item. Topmost matching empty frame wins (later items render
+    // above earlier ones).
+    const targetFrame = [...items]
+      .reverse()
+      .find(
+        (it) =>
+          !it.src &&
+          cmX >= it.x &&
+          cmX <= it.x + it.width &&
+          cmY >= it.y &&
+          cmY <= it.y + it.height
+      );
+    if (targetFrame) {
+      const fit = fitFrameOuter(
+        targetFrame,
+        upload.naturalWidth,
+        upload.naturalHeight
+      );
+      updateItem(targetFrame.id, {
+        src: upload.src,
+        name: upload.name,
+        naturalWidth: upload.naturalWidth,
+        naturalHeight: upload.naturalHeight,
+        ...(fit ?? {}),
+      });
+      selectItem(targetFrame.id);
+      return;
+    }
+
     const ratio =
       upload.naturalWidth && upload.naturalHeight
         ? upload.naturalWidth / upload.naturalHeight
@@ -275,10 +342,83 @@ export default function CanvasWall({
     return { x: result.x, y: result.y };
   };
 
-  const onItemDragEnd = () => {
+  const onItemDragEnd = (params?: {
+    id: string;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    width: number;
+    height: number;
+  }) => {
     setGuides([]);
     setSpacingLabels([]);
     setDraggingId(null);
+
+    if (!params) return;
+    const { id, x, y, startX, startY, width, height } = params;
+    const dragged = items.find((it) => it.id === id);
+    // Only filled items (with src) initiate a frame interaction. Empty
+    // frames dragged around just move; they don't transfer anything.
+    if (!dragged || !dragged.src) return;
+
+    // Find the topmost OTHER frame (filled or empty) whose bbox contains
+    // the dragged item's centre. Topmost wins because later items render
+    // above earlier ones.
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    const target = [...items]
+      .reverse()
+      .find(
+        (it) =>
+          it.id !== id &&
+          cx >= it.x &&
+          cx <= it.x + it.width &&
+          cy >= it.y &&
+          cy <= it.y + it.height
+      );
+    if (!target) return;
+
+    if (!target.src) {
+      // Empty target → move the image in and remove the source item.
+      // Resize the target's outer dimensions so its inner opening matches
+      // the image's aspect (mat is honoured if present, frame edge if not).
+      const fit = fitFrameOuter(
+        target,
+        dragged.naturalWidth,
+        dragged.naturalHeight
+      );
+      updateItem(target.id, {
+        src: dragged.src,
+        name: dragged.name,
+        naturalWidth: dragged.naturalWidth,
+        naturalHeight: dragged.naturalHeight,
+        ...(fit ?? {}),
+      });
+      removeItem(id);
+      selectItem(target.id);
+      return;
+    }
+
+    // Filled target → SWAP images. The dragged item snaps back to its
+    // pre-drag position with the target's image; the target stays put
+    // with the dragged item's image. Frame chrome (color, width, mat,
+    // size) of each slot is preserved.
+    updateItem(id, {
+      src: target.src,
+      name: target.name,
+      naturalWidth: target.naturalWidth,
+      naturalHeight: target.naturalHeight,
+      x: startX,
+      y: startY,
+    });
+    updateItem(target.id, {
+      src: dragged.src,
+      name: dragged.name,
+      naturalWidth: dragged.naturalWidth,
+      naturalHeight: dragged.naturalHeight,
+    });
+    selectItem(target.id);
   };
 
   // In embed mode the toolbar lives inside the canvas as an overlay, so we
@@ -294,23 +434,14 @@ export default function CanvasWall({
         style={{ containerType: "size" }}
       >
       <div
-        className="@container/card rounded-3xl border border-border relative overflow-hidden flex items-center justify-center"
+        className="@container/card rounded-xl border border-border relative overflow-hidden flex items-center justify-center bg-bg"
         style={{
-          // Card fills the container's full width; height = container height
-          // minus the toolbar reserve (52 px in default mode, 0 in embed mode
-          // where the toolbar overlays the canvas). The wall's cm dimensions
-          // are no longer locked to a fixed aspect — wall.width is recomputed
-          // from this card's pixel aspect via the ResizeObserver above so it
-          // always matches the rendered shape, with wall.height as the fixed
-          // reference.
+          // Card = canvas/studio. Always fills the full container regardless
+          // of the wall's dimensions; styled neutrally (page bg + thin
+          // border) so the user reads it as design surface, not as the wall
+          // itself.
           width: "100cqw",
           height: `calc(100cqh - ${toolbarReserve})`,
-          backgroundColor: wallColor,
-          backgroundImage: `radial-gradient(ellipse at 28% 22%, rgba(255,255,255,0.55) 0%, rgba(0,0,0,0.04) 70%, rgba(0,0,0,0.08) 100%), url("${WALL_NOISE}")`,
-          backgroundSize: "100% 100%, 220px 220px",
-          backgroundRepeat: "no-repeat, repeat",
-          boxShadow:
-            "0 18px 48px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 0 0 0.5px rgba(0,0,0,0.05)",
         }}
       >
         <div
@@ -320,70 +451,104 @@ export default function CanvasWall({
           onDrop={onWallDrop}
           style={{
             position: "relative",
-            width: "100%",
-            height: "100%",
+            // Wall = SAFE AREA. An inset rectangle drawn at the user's real
+            // aspect ratio (wall.width / wall.height in cm), fit within the
+            // card with a 48 px gutter on every side so the wall reads as
+            // a bounded zone (not the whole canvas) AND the absolutely
+            // positioned bottom toolbar (button h-7 = 28 + bottom-3 = 12
+            // = 40 px footprint) never overlaps the wall edges. 100cqw /
+            // 100cqh resolve to the OUTER container with `containerType:
+            // size`, the same one the card uses; the formula gives the
+            // largest aspect-fitted rect that fits inside cardMinusGutter.
+            // The wall itself never scales — zoom only affects the inner
+            // content layer (wallContentRef) so items grow/shrink while
+            // the wall, dim labels, and zoom widget stay anchored.
+            width: `min(calc(100cqw - 96px), calc((100cqh - ${toolbarReserve} - 96px) * ${wall.width / wall.height}))`,
+            height: `min(calc(100cqh - ${toolbarReserve} - 96px), calc((100cqw - 96px) / ${wall.width / wall.height}))`,
+            backgroundColor: wallColor,
+            borderRadius: 16,
+            overflow: "hidden",
+            boxShadow:
+              "0 18px 48px rgba(0,0,0,0.1), inset 0 0 0 0.5px rgba(0,0,0,0.05)",
           }}
         >
-          {items.map((item) => (
-            <FramedItem
-              key={item.id}
-              item={item}
-              isSelected={selectedId === item.id}
-              wallWidth={wall.width}
-              wallHeight={wall.height}
-              wallElementRef={wallRef}
-              showMeasurements={showMeasurements && draggingId === null}
-              aspectLocked={aspectLocked}
-              readOnly={viewOnly}
-              onSelect={() => selectItem(item.id)}
-              onChange={(patch) => updateItem(item.id, patch)}
-              onDragMove={onItemDragMove}
-              onDragEnd={onItemDragEnd}
-            />
-          ))}
-
-          {/* Smart guides — drawn over items, under handles */}
-          {guides.map((g, i) =>
-            g.axis === "x" ? (
-              <div
-                key={`g${i}`}
-                className="absolute pointer-events-none"
-                style={{
-                  left: `${(g.at / wall.width) * 100}%`,
-                  top: `${(g.from / wall.height) * 100}%`,
-                  width: 1,
-                  height: `${((g.to - g.from) / wall.height) * 100}%`,
-                  background: "#FF3B5C",
-                  marginLeft: -0.5,
-                  zIndex: 5,
-                }}
+          {/* Inner content layer — receives the zoom transform. Items,
+              guides and spacing labels live here so they scale together
+              when the user zooms; the wall, dim labels and zoom widget
+              outside this layer stay anchored at the wall edges. */}
+          <div
+            ref={wallContentRef}
+            onPointerDown={(e) => {
+              if (e.target === e.currentTarget) selectItem(null);
+            }}
+            style={{
+              position: "absolute",
+              inset: 0,
+              transform: `scale(${zoom / 100})`,
+              transformOrigin: "center center",
+            }}
+          >
+            {items.map((item) => (
+              <FramedItem
+                key={item.id}
+                item={item}
+                isSelected={selectedId === item.id}
+                wallWidth={wall.width}
+                wallHeight={wall.height}
+                wallElementRef={wallContentRef}
+                showMeasurements={showMeasurements && draggingId === null}
+                aspectLocked={aspectLocked}
+                readOnly={viewOnly}
+                onSelect={() => selectItem(item.id)}
+                onChange={(patch) => updateItem(item.id, patch)}
+                onDragMove={onItemDragMove}
+                onDragEnd={onItemDragEnd}
               />
-            ) : (
-              <div
-                key={`g${i}`}
-                className="absolute pointer-events-none"
-                style={{
-                  top: `${(g.at / wall.height) * 100}%`,
-                  left: `${(g.from / wall.width) * 100}%`,
-                  height: 1,
-                  width: `${((g.to - g.from) / wall.width) * 100}%`,
-                  background: "#FF3B5C",
-                  marginTop: -0.5,
-                  zIndex: 5,
-                }}
-              />
-            )
-          )}
+            ))}
 
-          {/* Spacing labels — arrow + cm pill between adjacent items */}
-          {spacingLabels.map((lbl, i) => (
-            <SpacingLabelEl
-              key={`l${i}`}
-              label={lbl}
-              wallWidth={wall.width}
-              wallHeight={wall.height}
-            />
-          ))}
+            {/* Smart guides — drawn over items, under handles */}
+            {guides.map((g, i) =>
+              g.axis === "x" ? (
+                <div
+                  key={`g${i}`}
+                  className="absolute pointer-events-none"
+                  style={{
+                    left: `${(g.at / wall.width) * 100}%`,
+                    top: `${(g.from / wall.height) * 100}%`,
+                    width: 1,
+                    height: `${((g.to - g.from) / wall.height) * 100}%`,
+                    background: "#FF3B5C",
+                    marginLeft: -0.5,
+                    zIndex: 5,
+                  }}
+                />
+              ) : (
+                <div
+                  key={`g${i}`}
+                  className="absolute pointer-events-none"
+                  style={{
+                    top: `${(g.at / wall.height) * 100}%`,
+                    left: `${(g.from / wall.width) * 100}%`,
+                    height: 1,
+                    width: `${((g.to - g.from) / wall.width) * 100}%`,
+                    background: "#FF3B5C",
+                    marginTop: -0.5,
+                    zIndex: 5,
+                  }}
+                />
+              )
+            )}
+
+            {/* Spacing labels — arrow + cm pill between adjacent items */}
+            {spacingLabels.map((lbl, i) => (
+              <SpacingLabelEl
+                key={`l${i}`}
+                label={lbl}
+                wallWidth={wall.width}
+                wallHeight={wall.height}
+              />
+            ))}
+          </div>
 
           {/* Width dimension along the top edge of the wall.
               Visual top edge sits DIM_LABEL_OFFSET px inside wall_top. */}
@@ -419,6 +584,49 @@ export default function CanvasWall({
             <span>{wall.height} cm</span>
             <span style={{ width: 1, height: 22, background: "currentColor", opacity: 0.35 }} />
           </div>
+
+          {/* Zoom widget — overlay on the wall, anchored to its bottom-left
+              corner. Stays a constant pixel size at every zoom level (it's a
+              direct child of wallRef, sized via plain CSS rather than the
+              wall's sizing multiplier). The whole widget is scaled to 72 %
+              via transform with origin bottom-left so the corner anchor
+              doesn't shift. */}
+          <div
+            className="absolute bottom-3 left-3 z-10 flex items-center gap-0.5 rounded-full bg-surface border border-border shadow-sm px-1 py-1"
+            style={{ transform: "scale(0.72)", transformOrigin: "bottom left" }}
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP));
+              }}
+              disabled={zoom <= ZOOM_MIN}
+              className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              aria-label="Zoom out"
+            >
+              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                <path d="M3.5 8h9" />
+              </svg>
+            </button>
+            <span className="text-[11px] font-semibold tabular-nums px-1.5 min-w-[3rem] text-center text-text">
+              %{zoom}
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP));
+              }}
+              disabled={zoom >= ZOOM_MAX}
+              className="h-6 w-6 grid place-items-center rounded-full text-text hover:bg-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              aria-label="Zoom in"
+            >
+              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                <path d="M8 3.5v9M3.5 8h9" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         {/* Bottom toolbar.
@@ -434,19 +642,42 @@ export default function CanvasWall({
             embed ? "" : "right-3 justify-between"
           }`}
         >
-          <button
-            onClick={toggleMeasurements}
-            className={`h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
-              showMeasurements
-                ? "bg-text text-bg"
-                : "bg-surface text-text-muted hover:text-text"
-            }`}
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M3 7l18 0M3 7l0 10M21 7l0 10M3 17l18 0M7 7l0 4M11 7l0 6M15 7l0 4M19 7l0 6" strokeLinecap="round" />
-            </svg>
-            <span className="hidden @[640px]/card:inline">{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleMeasurements}
+              className={`h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                showMeasurements
+                  ? "bg-text text-bg"
+                  : "bg-surface text-text-muted hover:text-text"
+              }`}
+            >
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                <path d="M3 7l18 0M3 7l0 10M21 7l0 10M3 17l18 0M7 7l0 4M11 7l0 6M15 7l0 4M19 7l0 6" strokeLinecap="round" />
+              </svg>
+              <span className="hidden @[640px]/card:inline">{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
+            </button>
+            {!embed && !viewOnly && (
+              <button
+                onClick={() => setWallEditOpen(true)}
+                className="h-7 flex items-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface text-text-muted hover:text-text transition-colors"
+                title={t("editWall")}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="14" rx="2" />
+                  <path d="M3 9h18M8 4v5" />
+                </svg>
+                <span className="hidden @[640px]/card:inline">{t("editWall")}</span>
+              </button>
+            )}
+          </div>
 
           {/* Right cluster — Clear wall (B&W) + Share (filled) sit together
               at the bottom-right with matching pill geometry so they read
@@ -566,6 +797,19 @@ export default function CanvasWall({
             }}
           />
         )}
+
+        <WallEditModal
+          open={wallEditOpen}
+          initialColor={wallColor}
+          initialWidth={wall.width}
+          initialHeight={wall.height}
+          onCancel={() => setWallEditOpen(false)}
+          onSave={({ color, width, height }) => {
+            setWallColor(color);
+            setWallSize({ width, height });
+            setWallEditOpen(false);
+          }}
+        />
       </div>
 
       {/* Default-mode scale toolbar row — sits flush under the card. In embed
@@ -671,7 +915,7 @@ function ConfirmClearModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-surface rounded-2xl border border-border max-w-md w-full shadow-2xl"
+        className="bg-surface rounded-lg border border-border max-w-md w-full shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="px-6 py-4 border-b border-border">

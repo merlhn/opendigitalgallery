@@ -15,6 +15,7 @@ export default function PropertiesPanel() {
     updateItem,
     removeItem,
     setAspectLocked,
+    addFrame,
   } = useWall();
   const t = useT();
   const item = items.find((i) => i.id === selectedId) ?? null;
@@ -44,18 +45,48 @@ export default function PropertiesPanel() {
 
   if (!item) {
     return (
-      <aside className="hidden md:flex w-60 shrink-0 bg-surface border border-border rounded-3xl p-4 flex-col items-center justify-center text-center">
-        <div className="h-12 w-12 rounded-full border-2 border-dashed border-border-strong mb-3" />
-        <p className="text-sm font-medium text-text">{t("noSelection")}</p>
-        <p className="text-xs text-text-muted mt-1">
-          {t("noSelectionDesc")}
-        </p>
+      <aside className="hidden md:flex w-60 shrink-0 bg-surface border border-border rounded-xl p-4 flex-col gap-4">
+        <h3 className="text-xs font-medium text-text truncate leading-none shrink-0">
+          {t("imageEditorHeading")}
+        </h3>
+        <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-xs text-text-muted">
+            {t("noSelectionDesc")}
+          </p>
+          <div className="w-full flex flex-col items-stretch gap-1.5 mt-2">
+            <button
+              onClick={addFrame}
+              className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-text text-bg text-[13px] font-bold hover:bg-text/85 transition-colors"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              >
+                <rect x="3" y="3" width="14" height="14" rx="1.5" />
+                <rect x="6.5" y="6.5" width="7" height="7" rx="0.5" />
+              </svg>
+              <span>{t("noSelectionAddFrame")}</span>
+            </button>
+            <p className="text-[11px] text-text-muted/80 leading-snug">
+              {t("noSelectionAddFrameHint")}
+            </p>
+          </div>
+        </div>
       </aside>
     );
   }
 
   return (
-    <aside className="w-full md:w-60 shrink-0 bg-surface border border-border rounded-2xl md:rounded-3xl p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh]">
+    <aside className="w-full md:w-60 shrink-0 bg-surface border border-border rounded-lg md:rounded-xl p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh]">
+      <div className="flex items-center justify-between gap-2 shrink-0 h-6">
+        <h3 className="text-xs font-medium text-text truncate leading-none">
+          {t("imageEditorHeading")}
+        </h3>
+      </div>
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-xs font-bold tracking-wider uppercase text-text-muted">
@@ -63,9 +94,9 @@ export default function PropertiesPanel() {
           </h3>
           <p
             className="text-sm font-semibold text-text mt-0.5 truncate max-w-[150px]"
-            title={item.name || t("imageFallback")}
+            title={item.name || (item.src ? t("imageFallback") : t("emptyFrameLabel"))}
           >
-            {item.name || t("imageFallback")}
+            {item.name || (item.src ? t("imageFallback") : t("emptyFrameLabel"))}
           </p>
         </div>
         <div className="flex gap-1">
@@ -84,13 +115,13 @@ export default function PropertiesPanel() {
             type="number"
             value={Math.round(item.width)}
             onChange={(e) => updateSize("width", Number(e.target.value) || 0)}
-            className="w-full bg-bg border border-border rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-text"
+            className="w-full bg-bg border border-border rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-text"
           />
         </label>
         <button
           onClick={() => setAspectLocked(!aspectLocked)}
           title={aspectLocked ? t("aspectLockedTitle") : t("aspectUnlockedTitle")}
-          className={`mb-0.5 grid place-items-center h-9 w-9 rounded-lg border transition-colors ${
+          className={`mb-0.5 grid place-items-center h-9 w-9 rounded border transition-colors ${
             aspectLocked
               ? "border-accent bg-accent/10 text-accent hover:bg-accent/15"
               : "border-border text-text-muted hover:text-text hover:bg-bg"
@@ -124,12 +155,18 @@ export default function PropertiesPanel() {
             type="number"
             value={Math.round(item.height)}
             onChange={(e) => updateSize("height", Number(e.target.value) || 0)}
-            className="w-full bg-bg border border-border rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-text"
+            className="w-full bg-bg border border-border rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-text"
           />
         </label>
       </div>
 
-      <PrintQualityRow item={item} />
+      {item.src ? (
+        <PrintQualityRow item={item} />
+      ) : (
+        <p className="text-[11px] text-text-muted/80 leading-snug bg-bg border border-border rounded px-3 py-2">
+          {t("emptyFrameHint")}
+        </p>
+      )}
 
       <div className="pt-2 border-t border-border">
         {item.frameWidth === 0 && item.matWidth === 0 ? (
@@ -137,7 +174,7 @@ export default function PropertiesPanel() {
             onClick={() =>
               updateItem(item.id, { frameWidth: 2, matWidth: 2 })
             }
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg text-sm font-semibold text-text-muted hover:text-text transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg text-sm font-semibold text-text-muted hover:text-text transition-colors"
           >
             <svg
               viewBox="0 0 20 20"
@@ -188,7 +225,7 @@ export default function PropertiesPanel() {
 
             <div>
               <p className="text-[11px] text-text-muted mb-2">{t("frameMaterial")}</p>
-              <button className="w-full flex items-center px-3 py-2 rounded-lg border border-text bg-bg text-left cursor-default">
+              <button className="w-full flex items-center px-3 py-2 rounded border border-text bg-bg text-left cursor-default">
                 <span className="text-xs font-medium text-text">{t("wood")}</span>
               </button>
             </div>
@@ -217,7 +254,7 @@ export default function PropertiesPanel() {
                     else
                       updateItem(item.id, { matColor: "#FFFFFF" });
                   }}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-left transition-colors ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded border text-left transition-colors ${
                     item.matWidth > 0
                       ? "border-text bg-bg"
                       : "border-border hover:border-border-strong"
@@ -228,7 +265,7 @@ export default function PropertiesPanel() {
                 </button>
                 <button
                   onClick={() => updateItem(item.id, { matWidth: 0 })}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-left transition-colors ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded border text-left transition-colors ${
                     item.matWidth === 0
                       ? "border-text bg-bg"
                       : "border-border hover:border-border-strong"
@@ -325,7 +362,7 @@ function IconBtn({
     <button
       onClick={onClick}
       title={label}
-      className="h-8 w-8 grid place-items-center text-text-muted hover:text-text hover:bg-bg rounded-lg transition-colors"
+      className="h-8 w-8 grid place-items-center text-text-muted hover:text-text hover:bg-bg rounded transition-colors"
     >
       {children}
     </button>

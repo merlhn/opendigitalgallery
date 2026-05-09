@@ -52,6 +52,18 @@ type WallStore = {
   // Used by Cmd+C / Cmd+D to paste an exact copy of a previously selected
   // item, which placeOnWall can't do because it strips frame/mat properties.
   pasteItem: (item: Omit<WallItem, "id">) => void;
+  // Place an empty FRAME on the wall — a regular WallItem without a src.
+  // Used by the "Add Frame" CTA in PropertiesPanel; the user can later
+  // drag an upload onto the frame to fill it.
+  addFrame: () => void;
+  // Undo / gesture API. Atomic mutations snapshot state before mutating;
+  // continuous interactions (item drag, future slider sweeps) wrap the
+  // run in beginGesture/endGesture so a single Cmd+Z undoes the whole
+  // gesture instead of every intermediate frame.
+  undo: () => void;
+  canUndo: boolean;
+  beginGesture: () => void;
+  endGesture: () => void;
   selectItem: (id: string | null) => void;
   bringForward: (id: string) => void;
   sendBackward: (id: string) => void;
@@ -92,6 +104,15 @@ function uid() {
   return Math.random().toString(36).slice(2, 10);
 }
 
+type Snapshot = {
+  items: WallItem[];
+  wall: WallSize;
+  wallColor: string;
+  selectedId: string | null;
+};
+
+const HISTORY_LIMIT = 50;
+
 export function WallProvider({ children }: { children: ReactNode }) {
   const [wall, setWall] = useState<WallSize>(DEFAULT_WALL);
   const [wallColor, setWallColor] = useState<string>("#FFFFFF");
@@ -102,6 +123,78 @@ export function WallProvider({ children }: { children: ReactNode }) {
   const [aspectLocked, setAspectLocked] = useState(true);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
   const [viewOnly, setViewOnly] = useState(false);
+  const [history, setHistory] = useState<Snapshot[]>([]);
+
+  // Refs mirror the latest state values so gesture/snapshot capture can
+  // read them without stale closures.
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const wallRef2 = useRef(wall);
+  wallRef2.current = wall;
+  const wallColorRef = useRef(wallColor);
+  wallColorRef.current = wallColor;
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+  // When inside a gesture (e.g. an in-progress item drag), updateItem
+  // skips snapshotting so the entire gesture collapses into one undo.
+  const gestureActiveRef = useRef(false);
+  // Captures whether the gesture has already paid its one-time snapshot
+  // cost — set to true on the first snapshot inside a gesture.
+  const gestureSnapshotTakenRef = useRef(false);
+
+  const captureSnapshot = useCallback((): Snapshot => ({
+    items: itemsRef.current,
+    wall: wallRef2.current,
+    wallColor: wallColorRef.current,
+    selectedId: selectedIdRef.current,
+  }), []);
+
+  const pushSnapshot = useCallback(() => {
+    const snap = captureSnapshot();
+    setHistory((prev) => {
+      const next = [...prev, snap];
+      return next.length > HISTORY_LIMIT
+        ? next.slice(next.length - HISTORY_LIMIT)
+        : next;
+    });
+  }, [captureSnapshot]);
+
+  // Helper used by every mutating callback: snapshot once per gesture, or
+  // every time when not inside a gesture.
+  const snapshotForMutation = useCallback(() => {
+    if (gestureActiveRef.current) {
+      if (gestureSnapshotTakenRef.current) return;
+      gestureSnapshotTakenRef.current = true;
+    }
+    pushSnapshot();
+  }, [pushSnapshot]);
+
+  const beginGesture = useCallback(() => {
+    gestureActiveRef.current = true;
+    gestureSnapshotTakenRef.current = false;
+  }, []);
+
+  const endGesture = useCallback(() => {
+    gestureActiveRef.current = false;
+    gestureSnapshotTakenRef.current = false;
+  }, []);
+
+  const undo = useCallback(() => {
+    setHistory((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1];
+      // Restore everything in one batch.
+      setItems(last.items);
+      setWall(last.wall);
+      setWallColor(last.wallColor);
+      setSelectedId(last.selectedId);
+      // Cancel any in-progress gesture so the next mutation snapshots
+      // again instead of being silently absorbed.
+      gestureActiveRef.current = false;
+      gestureSnapshotTakenRef.current = false;
+      return prev.slice(0, -1);
+    });
+  }, []);
 
   const toggleMeasurements = useCallback(() => {
     setShowMeasurements((v) => !v);
@@ -140,6 +233,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback<WallStore["addItem"]>(
     (src, naturalWidth, naturalHeight) => {
+      snapshotForMutation();
       const ratio =
         naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 3 / 4;
       const baseWidth = 50;
@@ -168,11 +262,12 @@ export function WallProvider({ children }: { children: ReactNode }) {
       });
       setSelectedId(id);
     },
-    [wall.width, wall.height]
+    [wall.width, wall.height, snapshotForMutation]
   );
 
   const placeOnWall = useCallback<WallStore["placeOnWall"]>(
     ({ src, width, height, name, naturalWidth, naturalHeight, x, y }) => {
+      snapshotForMutation();
       const id = uid();
       setItems((prev) => {
         const wallW = wall.width;
@@ -251,23 +346,93 @@ export function WallProvider({ children }: { children: ReactNode }) {
   );
 
   const updateItem = useCallback<WallStore["updateItem"]>((id, patch) => {
+    snapshotForMutation();
     setItems((prev) =>
       prev.map((it) => (it.id === id ? { ...it, ...patch } : it))
     );
-  }, []);
+  }, [snapshotForMutation]);
 
   const removeItem = useCallback<WallStore["removeItem"]>((id) => {
+    snapshotForMutation();
     setItems((prev) => prev.filter((it) => it.id !== id));
     setSelectedId((cur) => (cur === id ? null : cur));
-  }, []);
+  }, [snapshotForMutation]);
 
   const pasteItem = useCallback<WallStore["pasteItem"]>((item) => {
+    snapshotForMutation();
     const id = uid();
     setItems((prev) => [...prev, { ...item, id }]);
     setSelectedId(id);
-  }, []);
+  }, [snapshotForMutation]);
+
+  const addFrame = useCallback<WallStore["addFrame"]>(() => {
+    snapshotForMutation();
+    const width = 50;
+    const height = 70;
+    const id = uid();
+    setItems((prev) => {
+      const wallW = wall.width;
+      const wallH = wall.height;
+      const cx = Math.max(0, wallW / 2 - width / 2);
+      const cy = Math.max(0, wallH / 2 - height / 2);
+
+      const overlaps = (ox: number, oy: number) =>
+        prev.some((it) => {
+          const ax2 = ox + width;
+          const ay2 = oy + height;
+          const bx2 = it.x + it.width;
+          const by2 = it.y + it.height;
+          return !(ax2 < it.x || ox > bx2 || ay2 < it.y || oy > by2);
+        });
+
+      let px = cx;
+      let py = cy;
+      if (overlaps(cx, cy)) {
+        const step = 15;
+        outer: for (let r = step; r < Math.max(wallW, wallH); r += step) {
+          for (let dy = -r; dy <= r; dy += step) {
+            for (let dx = -r; dx <= r; dx += step) {
+              if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+              const tx = cx + dx;
+              const ty = cy + dy;
+              if (
+                tx < 5 ||
+                ty < 5 ||
+                tx + width > wallW - 5 ||
+                ty + height > wallH - 5
+              )
+                continue;
+              if (!overlaps(tx, ty)) {
+                px = tx;
+                py = ty;
+                break outer;
+              }
+            }
+          }
+        }
+      }
+
+      return [
+        ...prev,
+        {
+          id,
+          x: px,
+          y: py,
+          width,
+          height,
+          rotation: 0,
+          frameColor: "#1A1A1A",
+          frameWidth: 3,
+          matColor: "#FFFFFF",
+          matWidth: 4,
+        },
+      ];
+    });
+    setSelectedId(id);
+  }, [wall.width, wall.height, snapshotForMutation]);
 
   const duplicateItem = useCallback<WallStore["duplicateItem"]>((id) => {
+    snapshotForMutation();
     setItems((prev) => {
       const original = prev.find((it) => it.id === id);
       if (!original) return prev;
@@ -280,9 +445,10 @@ export function WallProvider({ children }: { children: ReactNode }) {
       setSelectedId(copy.id);
       return [...prev, copy];
     });
-  }, []);
+  }, [snapshotForMutation]);
 
   const bringForward = useCallback<WallStore["bringForward"]>((id) => {
+    snapshotForMutation();
     setItems((prev) => {
       const idx = prev.findIndex((it) => it.id === id);
       if (idx < 0 || idx === prev.length - 1) return prev;
@@ -290,9 +456,10 @@ export function WallProvider({ children }: { children: ReactNode }) {
       [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
       return next;
     });
-  }, []);
+  }, [snapshotForMutation]);
 
   const sendBackward = useCallback<WallStore["sendBackward"]>((id) => {
+    snapshotForMutation();
     setItems((prev) => {
       const idx = prev.findIndex((it) => it.id === id);
       if (idx <= 0) return prev;
@@ -300,12 +467,26 @@ export function WallProvider({ children }: { children: ReactNode }) {
       [next[idx], next[idx - 1]] = [next[idx - 1], next[idx]];
       return next;
     });
-  }, []);
+  }, [snapshotForMutation]);
 
   const clearAll = useCallback(() => {
+    snapshotForMutation();
     setItems([]);
     setSelectedId(null);
-  }, []);
+  }, [snapshotForMutation]);
+
+  // Wrapped wall-property setters: the public API exposes these so that
+  // changing wall size or color via the Edit Wall modal pushes an undo
+  // snapshot. Internal load* paths still use the raw setWall / setWallColor
+  // setters to avoid creating spurious undo steps when loading a design.
+  const setWallSizeWithHistory = useCallback((size: WallSize) => {
+    snapshotForMutation();
+    setWall(size);
+  }, [snapshotForMutation]);
+  const setWallColorWithHistory = useCallback((color: string) => {
+    snapshotForMutation();
+    setWallColor(color);
+  }, [snapshotForMutation]);
 
   const loadShared = useCallback<WallStore["loadShared"]>(
     ({ wall: w, wallColor: wc, items: incoming }) => {
@@ -316,6 +497,9 @@ export function WallProvider({ children }: { children: ReactNode }) {
       );
       setSelectedId(null);
       setViewOnly(true);
+      // Loading a fresh design from a share link starts a clean slate;
+      // any prior undo history would jump back to a different design.
+      setHistory([]);
     },
     []
   );
@@ -332,6 +516,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       }
       setSelectedId(null);
       setViewOnly(false);
+      setHistory([]);
     },
     []
   );
@@ -347,14 +532,19 @@ export function WallProvider({ children }: { children: ReactNode }) {
       aspectLocked,
       uploadMenuOpen,
       viewOnly,
-      setWallSize: setWall,
-      setWallColor,
+      setWallSize: setWallSizeWithHistory,
+      setWallColor: setWallColorWithHistory,
       addItem,
       placeOnWall,
       updateItem,
       removeItem,
       duplicateItem,
       pasteItem,
+      addFrame,
+      undo,
+      canUndo: history.length > 0,
+      beginGesture,
+      endGesture,
       selectItem: setSelectedId,
       bringForward,
       sendBackward,
@@ -379,12 +569,19 @@ export function WallProvider({ children }: { children: ReactNode }) {
       aspectLocked,
       uploadMenuOpen,
       viewOnly,
+      history.length,
+      setWallSizeWithHistory,
+      setWallColorWithHistory,
+      undo,
+      beginGesture,
+      endGesture,
       addItem,
       placeOnWall,
       updateItem,
       removeItem,
       duplicateItem,
       pasteItem,
+      addFrame,
       bringForward,
       sendBackward,
       clearAll,

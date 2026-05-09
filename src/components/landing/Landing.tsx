@@ -238,8 +238,8 @@ function EmbedSection() {
     <div className="mt-0 md:mt-[9px] max-w-7xl mx-auto px-4 md:px-6">
       {/* Mobile fallback — Wall Designer only makes sense at real-wall scale,
           so phone viewports get a redirect card instead of the embedded tool. */}
-      <div className="md:hidden rounded-3xl bg-surface border border-border p-8 shadow-sm flex flex-col items-center text-center gap-5">
-        <div className="h-14 w-14 rounded-2xl border border-border grid place-items-center text-text-muted">
+      <div className="md:hidden rounded-xl bg-surface border border-border p-8 shadow-sm flex flex-col items-center text-center gap-5">
+        <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">
           <svg
             viewBox="0 0 24 24"
             className="h-7 w-7"
@@ -288,7 +288,7 @@ function HowItWorks() {
           {steps.map((s) => (
             <li
               key={s.n}
-              className="rounded-2xl border border-border bg-bg p-7 flex flex-col gap-4"
+              className="rounded-lg border border-border bg-bg p-7 flex flex-col gap-4"
             >
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-xl font-bold tracking-wider text-text-muted">
@@ -359,10 +359,10 @@ function Features() {
           {features.map((f) => (
             <div
               key={f.titleKey}
-              className="rounded-2xl border border-border bg-surface p-6 flex flex-col gap-3"
+              className="rounded-lg border border-border bg-surface p-6 flex flex-col gap-3"
             >
               <div className="flex items-center gap-3">
-                <span className="h-10 w-10 shrink-0 grid place-items-center rounded-xl bg-bg text-text">
+                <span className="h-10 w-10 shrink-0 grid place-items-center rounded-md bg-bg text-text">
                   <span className="h-5 w-5 block">{f.icon}</span>
                 </span>
                 <h3 className="text-base font-bold text-text tracking-tight">
@@ -386,10 +386,10 @@ function Audiences() {
     <section className="py-[38px] md:py-[58px] border-t border-border bg-surface">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <div className="grid gap-6 md:grid-cols-2">
-          <article className="relative overflow-hidden rounded-3xl border border-border bg-bg p-8 md:p-10 flex flex-col gap-4">
+          <article className="relative overflow-hidden rounded-xl border border-border bg-bg p-8 md:p-10 flex flex-col gap-4">
             <div className="flex items-center gap-3">
               {/* Home icon — Home decorators card */}
-              <span className="grid place-items-center h-10 w-10 rounded-xl bg-text/5 text-text shrink-0">
+              <span className="grid place-items-center h-10 w-10 rounded-md bg-text/5 text-text shrink-0">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -418,10 +418,10 @@ function Audiences() {
             />
           </article>
 
-          <article className="relative overflow-hidden rounded-3xl border border-border bg-bg p-8 md:p-10 flex flex-col gap-4">
+          <article className="relative overflow-hidden rounded-xl border border-border bg-bg p-8 md:p-10 flex flex-col gap-4">
             <div className="flex items-center gap-3">
               {/* Camera + brush combo — Artist & photographer card */}
-              <span className="grid place-items-center h-10 w-10 rounded-xl bg-text/5 text-text shrink-0">
+              <span className="grid place-items-center h-10 w-10 rounded-md bg-text/5 text-text shrink-0">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"

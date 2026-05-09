@@ -381,7 +381,7 @@ export default function MirrorPage() {
 
             <FaqSection items={FAQ_ITEMS} />
 
-            <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
+            <section className="mt-16 rounded-xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
                 Plan your mirror gallery on screen.
               </h2>
@@ -472,7 +472,7 @@ function Layout({
   detail: string;
 }) {
   return (
-    <div className="mt-5 rounded-2xl border border-border bg-surface p-5">
+    <div className="mt-5 rounded-lg border border-border bg-surface p-5">
       <p className="text-[13px] uppercase tracking-[0.14em] font-bold text-text-muted">
         {name}
       </p>
@@ -497,7 +497,7 @@ function RelatedLink({
     <li>
       <Link
         href={href}
-        className="block h-full rounded-2xl border border-border bg-bg p-5 hover:border-text transition-colors"
+        className="block h-full rounded-lg border border-border bg-bg p-5 hover:border-text transition-colors"
       >
         <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-text-muted">
           {eyebrow}

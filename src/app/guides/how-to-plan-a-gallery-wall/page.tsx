@@ -412,7 +412,7 @@ export default function HowToPlanAGalleryWallPage() {
               </p>
             </Step>
 
-            <section className="mt-16 rounded-3xl border border-border bg-surface p-8 md:p-10">
+            <section className="mt-16 rounded-xl border border-border bg-surface p-8 md:p-10">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
                 Plan it on screen before you commit.
               </h2>
@@ -514,7 +514,7 @@ function RelatedLink({
     <li>
       <Link
         href={href}
-        className="block h-full rounded-2xl border border-border bg-bg p-5 hover:border-text transition-colors"
+        className="block h-full rounded-lg border border-border bg-bg p-5 hover:border-text transition-colors"
       >
         <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-text-muted">
           {eyebrow}
