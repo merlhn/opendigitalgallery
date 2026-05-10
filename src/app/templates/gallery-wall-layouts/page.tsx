@@ -264,6 +264,37 @@ export default function TemplatesPage() {
               </div>
             </section>
 
+            <section className="mt-12 rounded-xl border border-border bg-surface p-8 md:p-10">
+              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+                Custom design service
+              </p>
+              <h2 className="mt-3 text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
+                Want a designer to adapt a template to your wall?
+              </h2>
+              <p className="mt-3 text-text-muted leading-relaxed">
+                Pick the template you like; we re-scale it to your wall in
+                centimeters, swap pieces to match your prints, and deliver a
+                measured hanging-guide PDF with the frame list.
+              </p>
+              <Link
+                href="/services/gallery-wall-design"
+                className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full border border-border-strong hover:border-text bg-bg hover:bg-surface text-text text-sm font-bold transition-colors"
+              >
+                See the design service
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </Link>
+            </section>
+
             <section className="mt-16">
               <h2 className="text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
                 Keep planning
