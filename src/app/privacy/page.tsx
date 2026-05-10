@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description:
     "How opendigitalgallery handles your data. Short version: your images and designs stay in your browser; we only collect anonymous usage analytics.",
   alternates: { canonical: "/privacy" },
+  robots: { index: false, follow: true },
 };
 
 export default function PrivacyPage() {

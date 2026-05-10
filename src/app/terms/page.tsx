@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description:
     "The terms that apply when you use opendigitalgallery. Free, no account, provided as is.",
   alternates: { canonical: "/terms" },
+  robots: { index: false, follow: true },
 };
 
 export default function TermsPage() {
