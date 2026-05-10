@@ -20,8 +20,13 @@ export default function SiteHeader() {
   // routes (or placeholders for future pages). Active match uses the
   // FIRST matching segment so /guides/* highlights "Guides" etc.
   const navLinks: { href: string; match: string | null; label: string }[] = [
-    { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
     { href: "/", match: "/", label: t("landingNavHome") },
+    {
+      href: "/services/gallery-wall-design",
+      match: "/services/gallery-wall-design",
+      label: t("landingNavDesignService"),
+    },
+    { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 
   const isActiveLink = (match: string | null) => {

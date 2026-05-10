@@ -171,6 +171,7 @@ const translations = {
   landingHeaderCta: "Open Full Screen",
   landingNavHome: "Home",
   landingNavWallDesigner: "Wall Designer",
+  landingNavDesignService: "Design Service",
   navInspiration: "Inspiration",
   navStyleQuiz: "Style Quiz",
   navGuides: "Guides",
