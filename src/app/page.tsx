@@ -21,7 +21,13 @@ const jsonLd = {
       },
       description:
         "Free, browser-based gallery wall designer. Plan a gallery wall at real wall scale, no signup required.",
-      sameAs: ["https://github.com/merlhn/opendigitalgallery"],
+      sameAs: [
+        "https://github.com/merlhn/opendigitalgallery",
+        "https://www.instagram.com/opendigitalgallery/",
+        "https://www.pinterest.com/opendigitalgallery/",
+        "https://www.etsy.com/shop/OpenDigitalGallery",
+        "https://www.facebook.com/opendigitalgallery/",
+      ],
     },
     {
       "@type": "WebSite",
