@@ -42,6 +42,10 @@ yarn-error.log*
 # raw seo research data (google ads keyword planner exports)
 Keyword Stats *.csv
 
+# poster master files — print-resolution originals (often >100 MB) live
+# locally; only optimized variants under public/posters/ are shipped.
+/Poster/
+
 # seo planning docs — kept local, not deployed
 seo_backlog.md
 seo-roadmap.md

@@ -172,6 +172,7 @@ const translations = {
   landingNavHome: "Home",
   landingNavWallDesigner: "Wall Designer",
   landingNavDesignService: "Design Service",
+  landingNavPosters: "Posters",
   navInspiration: "Inspiration",
   navStyleQuiz: "Style Quiz",
   navGuides: "Guides",

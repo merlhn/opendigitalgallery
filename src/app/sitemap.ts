@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { POSTERS } from "@/lib/posters";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -11,6 +12,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    {
+      url: `${SITE_URL}/posters`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+      images: POSTERS.map((p) => `${SITE_URL}/posters/${p.slug}/hero.jpg`),
+    },
+    ...POSTERS.map((p) => ({
+      url: `${SITE_URL}/posters/${p.slug}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      images: [`${SITE_URL}/posters/${p.slug}/hero.jpg`],
+    })),
     {
       url: `${SITE_URL}/guides/how-to-plan-a-gallery-wall`,
       lastModified,

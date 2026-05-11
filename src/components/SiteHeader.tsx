@@ -21,6 +21,7 @@ export default function SiteHeader() {
   // FIRST matching segment so /guides/* highlights "Guides" etc.
   const navLinks: { href: string; match: string | null; label: string }[] = [
     { href: "/", match: "/", label: t("landingNavHome") },
+    { href: "/posters", match: "/posters", label: t("landingNavPosters") },
     {
       href: "/services/gallery-wall-design",
       match: "/services/gallery-wall-design",
