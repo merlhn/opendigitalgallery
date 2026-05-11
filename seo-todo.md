@@ -10,7 +10,7 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 
 ## Durum snapshot — 2026-05-11
 
-**Bugün ship:** 15 kalem (kronolojik DONE log altta).
+**Bugün ship:** 15 kalem (kronolojik DONE log altta). **Production:** 7 commit `main`'e push'landı, Vercel prod deploy tetiklendi (HEAD: `da93180`).
 - ✅ IndexNow auto-submit + key verification (key file 05-10'da committed)
 - ✅ GSC indexing: 10/10 spoke URL submitted
 - ✅ Twitter cards (10 spoke) + title/desc trim (9 + 5 page) + absolute-title pattern + & → comma fix
@@ -21,7 +21,7 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 - ✅ Templates 8 schematic SVG tile (route handler from `LAYOUTS` source-of-truth)
 - ✅ Templates master OG composite (Next 16 file convention, `ImageResponse` 8 schematic'in 2×4 grid'i)
 - ✅ Designer `?template={slug}` deep-linking (/app + / mount handlers, templates CTA → `<Link>`, `LayoutSeedButton` orphan deleted)
-- ✅ Brand SERP collision: `Organization` JSON-LD `sameAs` array'i 4 sosyal URL ile genişletildi (Instagram + Pinterest + Etsy + Facebook); 8.5k IG follower'ın authority sinyali siteye akmaya başlayabilir, Google Knowledge Graph'a brand consolidation sinyali
+- ✅ Brand SERP collision: `Organization` JSON-LD `sameAs` array'i 3 owned URL ile genişletildi (Instagram 8.5k + Pinterest TR + Ekşisözlük entry; GitHub'a ek). Etsy (banlandı), Facebook (kullanılmıyor), Trendyol (kapandı), Behance (aktif değil) dahil edilmedi. Google Knowledge Graph'a brand consolidation sinyali, 8.5k IG follower authority akacak.
 
 **Açık P0 (bu hafta, son tarih 2026-05-17):** 3 item + 1 check
 1. Pinterest domain claim + Rich Pins (~15 dk, token bekliyor)
@@ -238,7 +238,6 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 
 ## Karar bekleyen (tarihsiz — kullanıcı input'u gerekli)
 
-- **@opendigitalgallery hesap sahipliği** — Instagram / Etsy / Pinterest / Facebook bize mi ait? Brand SERP fix (yukarıdaki P0) buna bağlı.
 - **PDF lead magnet** — "no signup" pozisyonunu çelmez mi? Karar gerekiyor ship etmeden önce.
 - **Programmatic spokes hard cap (~25 total)** — Phase 3'te geçilmemesi gereken sınır; teyit.
 
@@ -246,7 +245,7 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 
 ## Son 30 günde DONE log
 
-- **2026-05-11** — Brand SERP collision: `Organization` JSON-LD `sameAs` array'i (`src/app/page.tsx:24-30`) GitHub'a ek 4 social URL ile genişletildi — Instagram, Pinterest, Etsy (`OpenDigitalGallery`), Facebook. Kullanıcı sahipliği doğruladı. Live HTML'de 5-URL `sameAs` render ediyor. Post-deploy verify: Rich Results Test'te Organization detection + URL'lerin gerçek profile resolve etmesi. Google'ın Knowledge Graph'ta brand consolidation'ı tipik 2-6 hafta sürer.
+- **2026-05-11** — Brand SERP collision: `Organization` JSON-LD `sameAs` array'i (`src/app/page.tsx:24-29`) GitHub'a ek 3 owned URL ile genişletildi. İlk commit (`9f78980`) Etsy + Facebook + IG + Pinterest www. dahil etti; kullanıcı daha sonra Etsy'nin banlandığını, FB/Behance/Trendyol'un kullanılmadığını netleştirdi. Düzeltme commit'i (`da93180`) `sameAs`'ı sadece sahip olunan 3 URL'e indirdi: Instagram (`@opendigitalgallery` 8.5k), Pinterest TR (`tr.pinterest.com/opendigitalgallery/`), Ekşisözlük entry (`open-digital-gallery--7237519`). Post-deploy verify: Rich Results Test → Organization detection + 4-URL `sameAs` array + URL'lerin profile resolve etmesi. Google'ın Knowledge Graph'ta brand consolidation'ı tipik 2-6 hafta sürer.
 - **2026-05-11** — Designer `?template={slug}` deep-linking: `App.tsx` + `EmbeddedApp.tsx` mount'larda URL handler en yüksek priority (load → URL clean, share-hash pattern); templates kart CTA'ları `LayoutSeedButton`'dan `<Link href="/?template={slug}#tool">`'a; `LayoutSeedButton.tsx` orphan silindi. 8 deep-link URL artık external-linkable.
 - **2026-05-11** — Templates master OG image: `src/app/templates/gallery-wall-layouts/opengraph-image.tsx` (Next 16 file convention). `ImageResponse` branded backdrop + `LAYOUTS`'tan 8 schematic'in 2×4 grid composite'i. 1200×630 PNG ~34 KB; `og:image` meta auto-wired. Tüm og:image gap kapandı.
 - **2026-05-11** — Templates 8 schematic SVG tile: `src/app/seo/layouts/[slug]/route.ts` `force-static` + `generateStaticParams`, `LAYOUTS`'tan SVG render. `TemplateCard` her layout'u tile olarak gösteriyor; sitemap 8 URL'i `images: [...]`'te. Endpoint test 8/8 200 OK, 274–1243 B/svg, toplam ~6.6 KB.
