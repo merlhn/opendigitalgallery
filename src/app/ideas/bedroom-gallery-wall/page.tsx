@@ -8,13 +8,13 @@ import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
-    "Bedroom gallery wall — calm compositions, headboard rules, and 5 layouts",
+    "Bedroom gallery wall — calm compositions, 5 layouts",
   description:
     "How to plan a bedroom gallery wall: headboard clearance and width rules, safer materials over a sleeping head, color choices for sleep, and five layouts.",
   alternates: { canonical: "/ideas/bedroom-gallery-wall" },
   openGraph: {
     title:
-      "Bedroom gallery wall — calm compositions, headboard rules, and 5 layouts",
+      "Bedroom gallery wall — calm compositions, 5 layouts",
     description:
       "Headboard clearance and width rules, safer materials over a sleeping head, color choices for sleep, and five proven bedroom layouts.",
     url: "/ideas/bedroom-gallery-wall",
@@ -22,6 +22,12 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-07T00:00:00.000Z",
     modifiedTime: "2026-05-07T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bedroom gallery wall — calm compositions, 5 layouts",
+    description:
+      "Headboard clearance and width rules, safer materials over a sleeping head, color choices for sleep, and five proven bedroom layouts.",
   },
 };
 
@@ -31,7 +37,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Bedroom gallery wall — calm compositions, headboard rules, and 5 layouts",
+    "Bedroom gallery wall — calm compositions, 5 layouts",
   description:
     "A practical guide to planning a bedroom gallery wall: headboard clearance and width rules, safer materials over a sleeping head, color choices for sleep, and five proven bedroom layouts.",
   datePublished: "2026-05-07",

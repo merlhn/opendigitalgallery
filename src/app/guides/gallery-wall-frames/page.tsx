@@ -8,13 +8,13 @@ import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
-    "Gallery wall frames — sizes, mat depth, mixing, and a buying guide",
+    "Gallery wall frames — sizes, mat depth, mixing guide",
   description:
-    "Standard frame sizes (metric and imperial), mat depth rules, the three-finish mixing limit, when to buy a curated set vs. piece by piece, and where to source quality frames.",
+    "Standard frame sizes (metric and imperial), mat depth rules, the three-finish mixing limit, set-vs-piece buying, and sourcing channels.",
   alternates: { canonical: "/guides/gallery-wall-frames" },
   openGraph: {
     title:
-      "Gallery wall frames — sizes, mat depth, mixing, and a buying guide",
+      "Gallery wall frames — sizes, mat depth, mixing guide",
     description:
       "Frame size tables, mat depth rules, the three-finish mixing limit, set vs. mix buying advice, and sourcing channels.",
     url: "/guides/gallery-wall-frames",
@@ -22,6 +22,12 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-07T00:00:00.000Z",
     modifiedTime: "2026-05-07T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Gallery wall frames — sizes, mat depth, mixing guide",
+    description:
+      "Frame size tables, mat depth rules, the three-finish mixing limit, set vs. mix buying advice, and sourcing channels.",
   },
 };
 
@@ -31,7 +37,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Gallery wall frames — sizes, mat depth, mixing, and a buying guide",
+    "Gallery wall frames — sizes, mat depth, mixing guide",
   description:
     "A practical guide to gallery wall frames: standard sizes in metric and imperial, mat depth rules, the three-finish mixing limit, when to buy a curated set vs. piece by piece, and sourcing channels.",
   datePublished: "2026-05-07",

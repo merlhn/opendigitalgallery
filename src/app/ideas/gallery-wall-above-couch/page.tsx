@@ -8,12 +8,12 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title: "Gallery wall above the couch — sizing, spacing, 5 layouts that work",
+  title: "Gallery wall above the couch — sizing, spacing, 5 layouts",
   description:
     "How to size and space a gallery wall above a couch: the two-thirds rule, bottom-edge clearance, eye level, and five proven layouts you can copy.",
   alternates: { canonical: "/ideas/gallery-wall-above-couch" },
   openGraph: {
-    title: "Gallery wall above the couch — sizing, spacing, 5 layouts that work",
+    title: "Gallery wall above the couch — sizing, spacing, 5 layouts",
     description:
       "Two-thirds rule, bottom-edge clearance, eye level, and five proven gallery wall layouts above a couch.",
     url: "/ideas/gallery-wall-above-couch",
@@ -29,6 +29,12 @@ export const metadata: Metadata = {
         alt: "A modern gallery wall above a cream bouclé sofa: nine framed pieces in mixed black and natural-wood frames, blending black-and-white photography with minimalist line art",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Gallery wall above the couch — sizing, spacing, 5 layouts",
+    description:
+      "Two-thirds rule, bottom-edge clearance, eye level, and five proven gallery wall layouts above a couch.",
   },
 };
 

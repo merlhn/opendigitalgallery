@@ -6,12 +6,12 @@ import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 
 export const metadata: Metadata = {
-  title: "How to plan a gallery wall — a free room-by-room playbook",
+  title: "How to plan a gallery wall — a step-by-step playbook",
   description:
     "A step-by-step gallery wall planning guide: measure, compose, frame, space, mock up, and hang. Free, opinionated, with real numbers and no fluff.",
   alternates: { canonical: "/guides/how-to-plan-a-gallery-wall" },
   openGraph: {
-    title: "How to plan a gallery wall — a free room-by-room playbook",
+    title: "How to plan a gallery wall — a step-by-step playbook",
     description:
       "Measure, compose, frame, space, mock up, and hang. A complete gallery wall planning guide with concrete numbers and zero fluff.",
     url: "/guides/how-to-plan-a-gallery-wall",
@@ -19,6 +19,12 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-06T00:00:00.000Z",
     modifiedTime: "2026-05-06T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "How to plan a gallery wall — a step-by-step playbook",
+    description:
+      "Measure, compose, frame, space, mock up, and hang. A complete gallery wall planning guide with concrete numbers and zero fluff.",
   },
 };
 

@@ -9,13 +9,13 @@ import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
-    "Vintage gallery wall — frame mixing, mat depth, and a 6-piece starter mood",
+    "Vintage gallery wall — frame mixing and a starter mood",
   description:
-    "What makes a gallery wall read vintage: frame mixing rules, mat depth as the unifier, color stories, sourcing, and a six-piece starter mood you can build in an afternoon.",
+    "What makes a gallery wall read vintage: frame mixing rules, mat depth as the unifier, color stories, and a 6-piece starter mood.",
   alternates: { canonical: "/styles/vintage-gallery-wall" },
   openGraph: {
     title:
-      "Vintage gallery wall — frame mixing, mat depth, and a 6-piece starter mood",
+      "Vintage gallery wall — frame mixing and a starter mood",
     description:
       "Frame mixing rules, mat depth as the unifier, color stories, sourcing, and a 6-piece starter mood.",
     url: "/styles/vintage-gallery-wall",
@@ -32,6 +32,12 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vintage gallery wall — frame mixing and a starter mood",
+    description:
+      "Frame mixing rules, mat depth as the unifier, color stories, sourcing, and a 6-piece starter mood.",
+  },
 };
 
 const PUBLISHED = "2026-05-06";
@@ -40,7 +46,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Vintage gallery wall — frame mixing, mat depth, and a 6-piece starter mood",
+    "Vintage gallery wall — frame mixing and a starter mood",
   description:
     "A practical guide to a vintage gallery wall: what reads as vintage, frame mixing rules, mat depth as the unifier, color stories, sourcing, and a six-piece starter mood.",
   datePublished: "2026-05-06",

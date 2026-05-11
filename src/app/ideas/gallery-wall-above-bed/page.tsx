@@ -8,13 +8,13 @@ import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
-    "Wall art above the bed — safety, sizing, 5 layouts that work over a headboard",
+    "Wall art above the bed — safety, sizing, 5 layouts",
   description:
-    "How to hang wall art over a headboard safely: glazing choice, hardware ratings, the 15-20 cm clearance rule, eye level for sit-up viewing, and five proven layouts.",
+    "How to hang wall art over a headboard: glazing, hardware ratings, the 15-20 cm clearance rule, sit-up eye level, and five proven layouts.",
   alternates: { canonical: "/ideas/gallery-wall-above-bed" },
   openGraph: {
     title:
-      "Wall art above the bed — safety, sizing, 5 layouts that work over a headboard",
+      "Wall art above the bed — safety, sizing, 5 layouts",
     description:
       "Glazing choice, hardware ratings, the 15-20 cm clearance rule, eye level for sit-up viewing, and five proven over-headboard layouts.",
     url: "/ideas/gallery-wall-above-bed",
@@ -22,6 +22,12 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-07T00:00:00.000Z",
     modifiedTime: "2026-05-07T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wall art above the bed — safety, sizing, 5 layouts",
+    description:
+      "Glazing choice, hardware ratings, the 15-20 cm clearance rule, eye level for sit-up viewing, and five proven over-headboard layouts.",
   },
 };
 
@@ -31,7 +37,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Wall art above the bed — safety, sizing, 5 layouts that work over a headboard",
+    "Wall art above the bed — safety, sizing, 5 layouts",
   description:
     "A practical guide to hanging wall art over a headboard: glazing choice, hardware ratings, the 15-20 cm clearance rule, eye level for sit-up viewing, and five proven over-headboard layouts.",
   datePublished: "2026-05-07",

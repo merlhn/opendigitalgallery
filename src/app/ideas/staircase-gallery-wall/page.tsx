@@ -8,13 +8,13 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title: "Staircase gallery wall — slope math, spacing, and ascending layouts",
+  title: "Staircase gallery wall — slope math, spacing, layouts",
   description:
     "How to plan a gallery wall along a staircase: stair slope math, per-step eye level, consistent spacing, and four ascending layouts that work in real homes.",
   alternates: { canonical: "/ideas/staircase-gallery-wall" },
   openGraph: {
     title:
-      "Staircase gallery wall — slope math, spacing, and ascending layouts",
+      "Staircase gallery wall — slope math, spacing, layouts",
     description:
       "Stair slope math, per-step eye level, consistent spacing, and four ascending layouts.",
     url: "/ideas/staircase-gallery-wall",
@@ -31,6 +31,12 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Staircase gallery wall — slope math, spacing, layouts",
+    description:
+      "Stair slope math, per-step eye level, consistent spacing, and four ascending layouts.",
+  },
 };
 
 const PUBLISHED = "2026-05-06";
@@ -39,7 +45,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Staircase gallery wall — slope math, spacing, and ascending layouts",
+    "Staircase gallery wall — slope math, spacing, layouts",
   description:
     "A practical guide to planning a gallery wall along a staircase: stair slope math, per-step eye level, consistent center-to-center spacing, and four ascending layouts.",
   datePublished: "2026-05-06",

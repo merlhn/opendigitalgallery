@@ -8,13 +8,13 @@ import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
   title:
-    "Mirror gallery wall — light, depth, and a mixed-frame approach that works",
+    "Mirror gallery wall — light, depth, mixed-frame layouts",
   description:
-    "How to plan a mirror gallery wall: the one-mirror-per-four-frames density rule, finish coordination, room-specific applications, and five mixed-mirror layouts.",
+    "How to plan a mirror gallery wall: the one-per-four mirror density rule, finish coordination, room applications, and five mixed-mirror layouts.",
   alternates: { canonical: "/styles/mirror-gallery-wall" },
   openGraph: {
     title:
-      "Mirror gallery wall — light, depth, and a mixed-frame approach that works",
+      "Mirror gallery wall — light, depth, mixed-frame layouts",
     description:
       "The mirror density rule, finish coordination, room-specific applications, and five mixed-mirror layouts.",
     url: "/styles/mirror-gallery-wall",
@@ -22,6 +22,12 @@ export const metadata: Metadata = {
     publishedTime: "2026-05-07T00:00:00.000Z",
     modifiedTime: "2026-05-07T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mirror gallery wall — light, depth, mixed-frame layouts",
+    description:
+      "The mirror density rule, finish coordination, room-specific applications, and five mixed-mirror layouts.",
   },
 };
 
@@ -31,7 +37,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Mirror gallery wall — light, depth, and a mixed-frame approach that works",
+    "Mirror gallery wall — light, depth, mixed-frame layouts",
   description:
     "A practical guide to a mirror gallery wall: what mirrors do for a room, the one-mirror-per-four-frames density rule, finish coordination, room-specific applications, and five mixed-mirror layouts.",
   datePublished: "2026-05-07",

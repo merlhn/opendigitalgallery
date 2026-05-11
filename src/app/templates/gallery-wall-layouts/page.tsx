@@ -10,7 +10,7 @@ import { LAYOUTS } from "@/lib/layouts";
 export const metadata: Metadata = {
   title: "Gallery wall layouts — 8 templates you can copy",
   description:
-    "Eight gallery wall layout templates with sizing and spacing specs: tight grids, salon-style, asymmetric anchor, spotlight, horizontal triptych, and staircase ascending variants.",
+    "Eight gallery wall layout templates with sizing and spacing specs — grids, salon-style, asymmetric, spotlights, triptychs, staircase.",
   alternates: { canonical: "/templates/gallery-wall-layouts" },
   openGraph: {
     title: "Gallery wall layouts — 8 templates you can copy",
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
       "Eight gallery wall layout templates with sizing and spacing specs.",
     url: "/templates/gallery-wall-layouts",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Gallery wall layouts — 8 templates you can copy",
+    description:
+      "Eight gallery wall layout templates with sizing and spacing specs.",
   },
 };
 
