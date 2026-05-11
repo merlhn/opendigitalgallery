@@ -7,8 +7,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title:
-    "Living room gallery wall — sizing & 5 layouts that anchor",
+  title: { absolute: "Living room gallery wall — sizing & 5 layouts that anchor" },
   description:
     "How to plan a gallery wall that anchors a living room: pick the focal wall, size to the dominant furniture, manage lighting, and copy five proven layouts.",
   alternates: { canonical: "/ideas/living-room-gallery-wall" },

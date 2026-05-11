@@ -7,8 +7,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title:
-    "Wall art above the bed — safety, sizing, 5 layouts",
+  title: { absolute: "Wall art above the bed — safety, sizing, 5 layouts" },
   description:
     "How to hang wall art over a headboard: glazing, hardware ratings, the 15-20 cm clearance rule, sit-up eye level, and five proven layouts.",
   alternates: { canonical: "/ideas/gallery-wall-above-bed" },

@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 
 export const metadata: Metadata = {
-  title: "How to plan a gallery wall — a step-by-step playbook",
+  title: { absolute: "How to plan a gallery wall — a step-by-step playbook" },
   description:
     "A step-by-step gallery wall planning guide: measure, compose, frame, space, mock up, and hang. Free, opinionated, with real numbers and no fluff.",
   alternates: { canonical: "/guides/how-to-plan-a-gallery-wall" },

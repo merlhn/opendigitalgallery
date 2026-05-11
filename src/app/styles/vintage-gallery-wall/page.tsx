@@ -8,8 +8,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title:
-    "Vintage gallery wall — frame mixing and a starter mood",
+  title: { absolute: "Vintage gallery wall — frame mixing and a starter mood" },
   description:
     "What makes a gallery wall read vintage: frame mixing rules, mat depth as the unifier, color stories, and a 6-piece starter mood.",
   alternates: { canonical: "/styles/vintage-gallery-wall" },

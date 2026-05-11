@@ -7,8 +7,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title:
-    "Bedroom gallery wall — calm compositions, 5 layouts",
+  title: { absolute: "Bedroom gallery wall — calm compositions, 5 layouts" },
   description:
     "How to plan a bedroom gallery wall: headboard clearance and width rules, safer materials over a sleeping head, color choices for sleep, and five layouts.",
   alternates: { canonical: "/ideas/bedroom-gallery-wall" },

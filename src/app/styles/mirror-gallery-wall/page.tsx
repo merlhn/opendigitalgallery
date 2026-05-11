@@ -7,8 +7,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title:
-    "Mirror gallery wall — light, depth, mixed-frame layouts",
+  title: { absolute: "Mirror gallery wall — light, depth, mixed-frame layouts" },
   description:
     "How to plan a mirror gallery wall: the one-per-four mirror density rule, finish coordination, room applications, and five mixed-mirror layouts.",
   alternates: { canonical: "/styles/mirror-gallery-wall" },

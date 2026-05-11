@@ -8,7 +8,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title: "Staircase gallery wall — slope math, spacing, layouts",
+  title: { absolute: "Staircase gallery wall — slope math, spacing, layouts" },
   description:
     "How to plan a gallery wall along a staircase: stair slope math, per-step eye level, consistent spacing, and four ascending layouts that work in real homes.",
   alternates: { canonical: "/ideas/staircase-gallery-wall" },

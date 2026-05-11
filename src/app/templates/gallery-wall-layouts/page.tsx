@@ -8,7 +8,7 @@ import LayoutSeedButton from "@/components/LayoutSeedButton";
 import { LAYOUTS } from "@/lib/layouts";
 
 export const metadata: Metadata = {
-  title: "Gallery wall layouts — 8 templates you can copy",
+  title: { absolute: "Gallery wall layouts — 8 templates you can copy" },
   description:
     "Eight gallery wall layout templates with sizing and spacing specs — grids, salon-style, asymmetric, spotlights, triptychs, staircase.",
   alternates: { canonical: "/templates/gallery-wall-layouts" },

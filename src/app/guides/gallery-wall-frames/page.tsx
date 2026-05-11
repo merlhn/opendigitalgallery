@@ -7,8 +7,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title:
-    "Gallery wall frames — sizes, mat depth, mixing guide",
+  title: { absolute: "Gallery wall frames — sizes, mat depth, mixing guide" },
   description:
     "Standard frame sizes (metric and imperial), mat depth rules, the three-finish mixing limit, set-vs-piece buying, and sourcing channels.",
   alternates: { canonical: "/guides/gallery-wall-frames" },
