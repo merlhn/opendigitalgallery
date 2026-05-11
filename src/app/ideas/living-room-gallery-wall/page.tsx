@@ -7,13 +7,13 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = {
-  title: { absolute: "Living room gallery wall — sizing & 5 layouts that anchor" },
+  title: { absolute: "Living room gallery wall — sizing, 5 layouts that anchor" },
   description:
     "How to plan a gallery wall that anchors a living room: pick the focal wall, size to the dominant furniture, manage lighting, and copy five proven layouts.",
   alternates: { canonical: "/ideas/living-room-gallery-wall" },
   openGraph: {
     title:
-      "Living room gallery wall — sizing & 5 layouts that anchor",
+      "Living room gallery wall — sizing, 5 layouts that anchor",
     description:
       "Pick the focal wall, size to the dominant furniture, manage lighting, and copy five proven living-room layouts.",
     url: "/ideas/living-room-gallery-wall",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Living room gallery wall — sizing & 5 layouts that anchor",
+    title: "Living room gallery wall — sizing, 5 layouts that anchor",
     description:
       "Pick the focal wall, size to the dominant furniture, manage lighting, and copy five proven living-room layouts.",
   },
@@ -36,7 +36,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Living room gallery wall — sizing & 5 layouts that anchor",
+    "Living room gallery wall — sizing, 5 layouts that anchor",
   description:
     "A practical guide to planning a living room gallery wall: choosing the focal wall, sizing relative to the dominant furniture, managing lighting interactions, and five proven layouts.",
   datePublished: "2026-05-07",
