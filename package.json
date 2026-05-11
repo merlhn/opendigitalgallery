@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "postbuild": "node scripts/notify-indexnow.mjs",
+    "start": "next start",
+    "notify-indexnow": "node scripts/notify-indexnow.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.2.4",
