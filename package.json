@@ -7,7 +7,8 @@
     "build": "next build",
     "postbuild": "node scripts/notify-indexnow.mjs",
     "start": "next start",
-    "notify-indexnow": "node scripts/notify-indexnow.mjs"
+    "notify-indexnow": "node scripts/notify-indexnow.mjs",
+    "add-poster": "node scripts/add-poster.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.2.4",

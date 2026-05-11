@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
-        <main className="flex-1 max-w-3xl w-full mx-auto px-4 md:px-6 py-12 md:py-20 text-[15px] leading-relaxed text-text">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-12 md:py-20 text-[15px] leading-relaxed text-text">
           <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
             Privacy Policy
           </p>

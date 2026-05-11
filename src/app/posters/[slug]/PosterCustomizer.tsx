@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { sendGAEvent } from "@next/third-parties/google";
 import type { Poster } from "@/lib/posters";
 
 // shiftColor — lightens / darkens a hex colour by adding `amount` to
@@ -20,9 +21,9 @@ function shiftColor(hex: string, amount: number): string {
   return "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
 }
 
-// Placeholder order channel — same as the static fallback elsewhere.
-// Swap when commerce ships.
-const ORDER_EMAIL = "hello@opendigitalgallery.com";
+// Order channel — WhatsApp number (digits only, no + or spaces) used in
+// the wa.me deep link below.
+const WHATSAPP_NUMBER = "905073202363";
 
 // Frame palette — curated subset of the wall designer's PropertiesPanel
 // palette (FramedItem.tsx). Trimmed to 4 finishes that read as actual
@@ -129,11 +130,11 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
   // Inner well recess — image set back into mat opening.
   const innerWellShadow = `inset ${0.4 * SHADOW_K}px ${0.6 * SHADOW_K}px ${1.2 * SHADOW_K}px rgba(0,0,0,0.38), inset ${0.15 * SHADOW_K}px ${0.2 * SHADOW_K}px ${0.4 * SHADOW_K}px rgba(0,0,0,0.22), inset 0 0 0 ${0.18 * SHADOW_K}px rgba(0,0,0,0.22)`;
 
-  const mailtoHref = useMemo(() => {
+  const whatsappHref = useMemo(() => {
     const lines = [
       `Hi,`,
       ``,
-      `I'd like to order "${poster.title}".`,
+      `I'd like to order "${poster.title}" (${typeLabel(type)}).`,
       ``,
       `Configuration:`,
       `- Type: ${typeLabel(type)}`,
@@ -149,11 +150,8 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
       lines.push(``, `(This product type is not yet generally available — please confirm options + lead time.)`);
     }
     lines.push(``, `Please send pricing and shipping options.`, ``, `Thanks.`);
-    const body = lines.join("\n");
-    const subject = `Order: ${poster.title} (${typeLabel(type)})`;
-    return `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+    const text = lines.join("\n");
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   }, [
     poster.title,
     type,
@@ -209,7 +207,9 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
                 width={1000}
                 height={1500}
                 priority
-                sizes="420px"
+                fetchPriority="high"
+                quality={70}
+                sizes="(max-width: 640px) 92vw, 420px"
                 className="w-full h-full object-cover block"
               />
               {/* Glass reflection — only when there's a frame to imply
@@ -393,6 +393,7 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
                       max={10}
                       step={0.5}
                       onChange={setFrameWidth}
+                      ariaLabel="Frame thickness in centimetres"
                     />
                   </div>
                 </div>
@@ -448,6 +449,7 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
                       max={10}
                       step={0.5}
                       onChange={setMatWidth}
+                      ariaLabel="Mat thickness in centimetres"
                     />
                   </div>
                 </div>
@@ -457,10 +459,27 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
 
         <div className="mt-5 flex flex-col gap-3">
           <a
-            href={mailtoHref}
-            className="inline-flex items-center justify-center h-[44px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-[14px] font-bold transition-colors"
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              sendGAEvent("event", "product_page_whatsapp_click", {
+                poster_slug: poster.slug,
+                product_type: type,
+                size: size.label,
+              })
+            }
+            className="inline-flex items-center justify-center gap-2 h-[44px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-[14px] font-bold transition-colors"
           >
-            Inquire to order
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="h-[18px] w-[18px]"
+              fill="currentColor"
+            >
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+            </svg>
+            Get in touch to order
           </a>
           <Link
             href="/posters"
@@ -535,7 +554,7 @@ function TypeTab({
       <div className="text-[13px] font-bold text-text leading-tight">
         {label}
       </div>
-      <div className="mt-0.5 text-[11px] text-text-muted leading-tight">
+      <div className="mt-0.5 text-[11px] text-zinc-600 leading-tight">
         {sub}
       </div>
     </button>
@@ -607,12 +626,14 @@ function SliderRow({
   max,
   step,
   onChange,
+  ariaLabel,
 }: {
   value: number;
   min: number;
   max: number;
   step: number;
   onChange: (v: number) => void;
+  ariaLabel: string;
 }) {
   // Filled-portion gradient — uses theme CSS vars so the slider tone
   // matches the rest of the customizer. Rendered as a 4-px-tall stripe
@@ -626,6 +647,7 @@ function SliderRow({
         max={max}
         step={step}
         value={value}
+        aria-label={ariaLabel}
         onChange={(e) => onChange(Number(e.target.value))}
         style={{
           backgroundImage: `linear-gradient(to right, var(--color-text) 0%, var(--color-text) ${fillPct}%, var(--color-border) ${fillPct}%, var(--color-border) 100%)`,

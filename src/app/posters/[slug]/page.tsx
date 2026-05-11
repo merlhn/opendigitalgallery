@@ -110,7 +110,7 @@ export default async function PosterDetailPage({ params }: Params) {
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">
-          <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-0 pb-12 md:pt-[30px] md:pb-20">
+          <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-12 pb-12 md:pt-20 md:pb-20">
             <Breadcrumb items={breadcrumbItems} />
 
             <PosterCustomizer poster={poster} />

@@ -66,7 +66,7 @@ export default function PostersListingPage() {
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">
-          <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-0 md:pt-[30px] pb-16 md:pb-24">
+          <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-16 md:pb-24">
             <Breadcrumb items={breadcrumbItems} />
 
             <p className="mt-6 text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
@@ -80,12 +80,12 @@ export default function PostersListingPage() {
               50 × 70, and 70 × 100 cm. Single piece or composed in the planner.
             </p>
 
-            <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
               {POSTERS.map((p) => (
                 <li key={p.slug}>
                   <Link
                     href={`/posters/${p.slug}`}
-                    className="group block max-w-[280px]"
+                    className="group block sm:max-w-[280px]"
                   >
                     <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface">
                       <Image
@@ -93,7 +93,8 @@ export default function PostersListingPage() {
                         alt={p.alt}
                         width={600}
                         height={900}
-                        sizes="280px"
+                        quality={70}
+                        sizes="(max-width: 640px) 45vw, 280px"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     </div>

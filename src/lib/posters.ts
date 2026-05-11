@@ -45,6 +45,21 @@ export const POSTERS: Poster[] = [
     alt:
       "Aerial view of around twenty skiers and snowboarders descending a fresh-powder slope; figures wear warm vintage-toned jackets — red, yellow, orange, mustard, green — casting long soft shadows across the matte-textured snow.",
   },
+  {
+    slug: "summer-people",
+    title: "Summer People",
+    description:
+      "An aerial view of fifteen surfers strung along a single breaking wave, painted in deep cobalt and turquoise impasto that catches every brush mark. Wetsuited figures wait, paddle, and drop in along a clean diagonal of white water — the summer counterpart to Winter People, the same quiet narrative now staged on the surface of the sea instead of fresh-powder snow.",
+    tileCaption: "Aerial surf break · cobalt & turquoise impasto",
+    sizes: [
+      { widthCm: 70, heightCm: 100, label: "70 × 100 cm" },
+      { widthCm: 50, heightCm: 70, label: "50 × 70 cm" },
+      { widthCm: 30, heightCm: 40, label: "30 × 40 cm" },
+    ],
+    digitalPixels: { width: 7056, height: 10560 },
+    alt:
+      "Aerial view of around fifteen surfers in wetsuits scattered along a single breaking ocean wave; deep cobalt and turquoise water painted in textured impasto strokes, with a clean white-water line running diagonally across the composition.",
+  },
 ];
 
 export function getPoster(slug: string): Poster | undefined {

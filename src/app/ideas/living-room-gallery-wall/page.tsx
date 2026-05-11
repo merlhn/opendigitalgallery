@@ -117,7 +117,7 @@ export default function LivingRoomPage() {
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">
-          <article className="max-w-3xl w-full mx-auto px-4 md:px-6 py-12 md:py-20">
+          <article className="max-w-6xl w-full mx-auto px-4 md:px-6 py-12 md:py-20">
             <Breadcrumb items={breadcrumbItems} />
 
             <p className="mt-8 text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
