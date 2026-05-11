@@ -206,8 +206,8 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
               <Image
                 src={`/posters/${poster.slug}/hero.jpg`}
                 alt={poster.alt}
-                width={1378}
-                height={2063}
+                width={1000}
+                height={1500}
                 priority
                 sizes="420px"
                 className="w-full h-full object-cover block"
