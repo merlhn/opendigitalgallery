@@ -398,7 +398,7 @@ function FramedItem({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={item.src}
-          alt=""
+          alt={item.name ?? ""}
           draggable={false}
           className="absolute pointer-events-none"
           style={{

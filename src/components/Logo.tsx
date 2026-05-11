@@ -16,6 +16,7 @@ export default function Logo({ size, className }: Props) {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full"
+        aria-hidden="true"
       >
         <path
           d="M243.808 178.03C254.962 156.288 286.038 156.288 297.192 178.03L382.751 344.806C392.993 364.77 378.496 388.5 356.059 388.5H184.941C162.504 388.5 148.007 364.77 158.249 344.806L243.808 178.03Z"
