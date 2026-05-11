@@ -10,7 +10,7 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 
 ## Durum snapshot — 2026-05-11
 
-**Bugün ship:** 15 kalem (kronolojik DONE log altta). **Production:** 7 commit `main`'e push'landı, Vercel prod deploy tetiklendi (HEAD: `da93180`).
+**Bugün ship:** 16 kalem (kronolojik DONE log altta). **Production:** 7 commit `main`'e push'landı (HEAD `da93180`); Posters surface ek commit'le push'lanacak.
 - ✅ IndexNow auto-submit + key verification (key file 05-10'da committed)
 - ✅ GSC indexing: 10/10 spoke URL submitted
 - ✅ Twitter cards (10 spoke) + title/desc trim (9 + 5 page) + absolute-title pattern + & → comma fix
@@ -22,6 +22,7 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 - ✅ Templates master OG composite (Next 16 file convention, `ImageResponse` 8 schematic'in 2×4 grid'i)
 - ✅ Designer `?template={slug}` deep-linking (/app + / mount handlers, templates CTA → `<Link>`, `LayoutSeedButton` orphan deleted)
 - ✅ Brand SERP collision: `Organization` JSON-LD `sameAs` array'i 3 owned URL ile genişletildi (Instagram 8.5k + Pinterest TR + Ekşisözlük entry; GitHub'a ek). Etsy (banlandı), Facebook (kullanılmıyor), Trendyol (kapandı), Behance (aktif değil) dahil edilmedi. Google Knowledge Graph'a brand consolidation sinyali, 8.5k IG follower authority akacak.
+- ✅ Posters surface (`/posters` listing + `/posters/[slug]` detail) — CollectionPage + ItemList + Product + BreadcrumbList JSON-LD, interactive customizer (Digital/Print/Framed + frame/mat), low-DPI anti-piracy hero, nav + sitemap entries. Detay altta "Posters surface" bölümünde.
 
 **Açık P0 (bu hafta, son tarih 2026-05-17):** 3 item + 1 check
 1. Pinterest domain claim + Rich Pins (~15 dk, token bekliyor)
@@ -38,6 +39,48 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 - Spoke→spoke Related grid rotation
 - /app desktop visually-hidden H1
 - Per-spoke keyword H2/H3 batch (6 ek)
+
+---
+
+## Posters surface — 2026-05-11 shipped + açık SEO işleri
+
+**Bugün ship olan altyapı:**
+- `/posters` listing page — `CollectionPage` + `ItemList` JSON-LD, indexable, sitemap entry priority 0.8, nav'a "Posters" link'i (4. sıra).
+- `/posters/[slug]` detail page — Next 16 `generateStaticParams` ile static prerender, `Product` + `BreadcrumbList` JSON-LD, dynamic `generateMetadata` (title + description + OG image per poster).
+- `src/lib/posters.ts` data-driven catalog (`Poster` type + `POSTERS` array + `getPoster(slug)` helper). Sitemap + nav + ItemList otomatik yeni poster eklendiğinde extend olur.
+- Per-poster image variants `public/posters/{slug}/`: `tile.jpg` (600×900 listing thumbnail) + `hero.jpg` (1378×2063 detail preview, anti-piracy 200 DPI altında print kalitesi) + `og.jpg` (1200×630 social card).
+- `Poster` master PNG (133 MB) `/Poster/` altında, `.gitignore`'a alındı — repo'ya gitmez, local'de kalır.
+- Detail page `PosterCustomizer.tsx` interactive island: Digital / Print / Framed seçimi, frame/mat customization (FRAME_PALETTE 4 ton + MAT_PALETTE 1 ton + 0-10 cm slider'lar), wall-designer ile aynı depth recipe (bevel + 4-layer shadow + mat inset + inner well + glass reflection), bidirectional type↔chrome cascade (no-frame click → Print, mat/frame swatch click → Framed seed). Mailto CTA full config'i subject + body'sine işliyor.
+
+### [P1, S, M] Posters listing master OG image
+- **Target:** 2026-05-22
+- Şu an `/posters` root `opengraph-image.tsx`'e fallback ediyor (generic brand card). Templates page'inde olduğu gibi listing'e özel composite OG yararlı olur — sergilenen poster tile'larından grid composite (Next 16 file convention `src/app/posters/opengraph-image.tsx`, `ImageResponse` + `POSTERS[].slug` üzerinden tile'ları çek).
+- Tek poster varken bile bir branded card ürettirir; catalog büyüdükçe otomatik 4-6 tile grid'e dönüşür.
+
+### [P1, S, M] Internal linking → /posters
+- **Target:** 2026-05-26
+- Nav'da "Posters" var, ama Footer'da yok. Footer columns'a "Shop / Posters" entry ekle.
+- Landing'de "Try the planner" CTA bandı yanına "Browse posters" secondary CTA — landing'in conversion path'ini genişletir.
+- Spokes'ta organik atıf — örn. `/ideas/living-room-gallery-wall` "anchor piece" bahsi geçen yerde Winter People kartı veya `/posters` link'i (in-context, spammy değil).
+- Hub guide içeriği posters surface'ini referans verebilir (planlama sonrası asıl print/file satın alma noktası).
+
+### [P2, M, M] Poster catalog scaling
+- **Target:** Q3 2026 (programmatic SEO scaling iş paketiyle birlikte)
+- Mevcut catalog: 1 poster (Winter People). Her yeni poster = yeni indexable URL + long-tail keyword fırsatı.
+- Slug naming: descriptive + keyword-relevant (örn. `winter-people-aerial-ski`, `mountain-sunset-poster`). Title/description her birinde unique.
+- Image üretim workflow per poster: source PNG → `sips` ile tile (600×900 ~80 KB) + hero (1378×2063 ~1 MB, low DPI anti-piracy) + og (1200×630 ~280 KB). Repo'ya tile + hero + og gönderilir; master PNG local kalır.
+- Hard cap dikkat: programmatic poster sayfaları da Phase 3'teki "~25 total content pages" hard cap'ine sayılır. Catalog 20+ poster olursa düşünülmesi gerek.
+
+### [P2, when commerce ships] Product schema with Offer + AggregateRating
+- **Target:** Commerce flow shipped olduktan sonra (currently inquire-only mailto)
+- Detail page `Product` schema şu an `offers` field'ı yok — pricing belirsiz. Stripe/external shop ship olunca:
+  - `offers: { "@type": "Offer", price, priceCurrency: "USD", availability: "https://schema.org/InStock", url }`
+  - `aggregateRating: { ratingValue, reviewCount }` — sadece review'lar geldikten sonra, fake yok.
+- Rich Results Test'te "Eligible for Product rich results" alır, SERP'te price + rating görünür.
+
+### [P2, S, L] Twitter Card validation (posters surface)
+- **Target:** Listing + detail için Twitter Card Validator + Facebook Sharing Debugger'da kontrol — `tile.jpg` ve `og.jpg` doğru çekiliyor mu, image dim'leri 1200×630'a düzgün render ediyor mu.
+- Twitter `summary_large_image` zaten metadata'da set.
 
 ---
 
@@ -245,6 +288,7 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 
 ## Son 30 günde DONE log
 
+- **2026-05-11** — Posters surface ship: `/posters` listing (CollectionPage + ItemList JSON-LD, indexable, sitemap priority 0.8) + `/posters/[slug]` detail (Product + BreadcrumbList JSON-LD, `generateStaticParams` static prerender). Catalog `src/lib/posters.ts` data-driven (Poster type + POSTERS array + getPoster helper) — yeni poster eklemek sitemap + nav + ItemList'i otomatik genişletir. Interactive `PosterCustomizer.tsx` client island: Digital/Print/Framed + 4 frame colour + 1 mat colour + 0-10 cm slider'lar + wall-designer ile bit-identical depth recipe + bidirectional type↔chrome cascade + mailto inquiry CTA. Per-poster `tile.jpg` + `hero.jpg` (low-DPI anti-piracy, <200 DPI tüm print size'larda) + `og.jpg` variants. Master PNG `/Poster/` .gitignore'da, repo dışında kalır.
 - **2026-05-11** — Brand SERP collision: `Organization` JSON-LD `sameAs` array'i (`src/app/page.tsx:24-29`) GitHub'a ek 3 owned URL ile genişletildi. İlk commit (`9f78980`) Etsy + Facebook + IG + Pinterest www. dahil etti; kullanıcı daha sonra Etsy'nin banlandığını, FB/Behance/Trendyol'un kullanılmadığını netleştirdi. Düzeltme commit'i (`da93180`) `sameAs`'ı sadece sahip olunan 3 URL'e indirdi: Instagram (`@opendigitalgallery` 8.5k), Pinterest TR (`tr.pinterest.com/opendigitalgallery/`), Ekşisözlük entry (`open-digital-gallery--7237519`). Post-deploy verify: Rich Results Test → Organization detection + 4-URL `sameAs` array + URL'lerin profile resolve etmesi. Google'ın Knowledge Graph'ta brand consolidation'ı tipik 2-6 hafta sürer.
 - **2026-05-11** — Designer `?template={slug}` deep-linking: `App.tsx` + `EmbeddedApp.tsx` mount'larda URL handler en yüksek priority (load → URL clean, share-hash pattern); templates kart CTA'ları `LayoutSeedButton`'dan `<Link href="/?template={slug}#tool">`'a; `LayoutSeedButton.tsx` orphan silindi. 8 deep-link URL artık external-linkable.
 - **2026-05-11** — Templates master OG image: `src/app/templates/gallery-wall-layouts/opengraph-image.tsx` (Next 16 file convention). `ImageResponse` branded backdrop + `LAYOUTS`'tan 8 schematic'in 2×4 grid composite'i. 1200×630 PNG ~34 KB; `og:image` meta auto-wired. Tüm og:image gap kapandı.
