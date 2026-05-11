@@ -44,17 +44,18 @@ Effort: S (≤2 h), M (half-day–day), L (multi-day). Impact: H / M / L.
 ## Bu hafta — son tarih 2026-05-17
 
 ### [P0, S, H] Brand SERP collision — DONE 2026-05-11
-- **Karar:** kullanıcı tarafından doğrulandı — Instagram (`@opendigitalgallery`, 8.5k), Pinterest, Etsy (`OpenDigitalGallery`), Facebook hesaplarının **hepsi siteye ait**.
-- `src/app/page.tsx:24` `Organization` JSON-LD `sameAs` array'i 4 sosyal URL ile genişletildi (GitHub'a ek):
+- **Karar:** kullanıcı doğruladı — site'ye ait olan URL'ler:
+  - Instagram (`@opendigitalgallery`, 8.5k follower)
+  - Pinterest TR (`tr.pinterest.com/opendigitalgallery/`)
+  - Ekşisözlük entry (`open-digital-gallery--7237519`)
+- **Ait olmayan / dahil edilmeyen:** Etsy shop banlandı, Trendyol mağazası kapandı, Facebook page kullanılmıyor, Behance aktif değil. Hiçbiri `sameAs`'a eklenmedi.
+- `src/app/page.tsx:24-29` `Organization` JSON-LD `sameAs` array'i 3 owned URL ile genişletildi (GitHub'a ek):
   - `https://www.instagram.com/opendigitalgallery/`
-  - `https://www.pinterest.com/opendigitalgallery/`
-  - `https://www.etsy.com/shop/OpenDigitalGallery`
-  - `https://www.facebook.com/opendigitalgallery/`
-- **Beklenen etki:** Google Knowledge Graph'a brand consolidation sinyali; brand SERP'inde sahipliğin teyidi; 8.5k IG follower'ın authority sinyali siteye akmaya başlayabilir; "opendigitalgallery" araması artık dağılmış sonuçlardan tek-marka panelide birleşmeye doğru gider (Google'ın `sameAs` graph'ı consume etmesi 2-6 hafta).
-- **Post-deploy verify:**
-  - [Rich Results Test](https://search.google.com/test/rich-results) → `https://opendigitalgallery.com/` → "Detected items" altında `Organization` ve `sameAs` array'inin 5 URL'i listelemesi gerekir, error yok.
-  - 4 URL'in her birinin gerçekten resolve ettiğini ve `opendigitalgallery` profili göstermesini gözle kontrol et (özellikle Etsy `OpenDigitalGallery` ve Facebook `opendigitalgallery` handle'larında varsa).
-- **Eğer URL'lerden biri hatalıysa** (özellikle Etsy shop adı PascalCase ya da Facebook handle farklıysa) `src/app/page.tsx:24-30`'da düzelt.
+  - `https://tr.pinterest.com/opendigitalgallery/`
+  - `https://eksisozluk.com/open-digital-gallery--7237519`
+- **Beklenen etki:** Google Knowledge Graph'a brand consolidation sinyali; 8.5k IG follower authority sinyali siteye akmaya başlayabilir; "opendigitalgallery" araması artık dağılmış sonuçlardan tek-marka panelide birleşmeye doğru gider (Google'ın `sameAs` graph'ı consume etmesi 2-6 hafta).
+- **Post-deploy verify:** [Rich Results Test](https://search.google.com/test/rich-results) → `https://opendigitalgallery.com/` → "Detected items" altında `Organization` + `sameAs` 4 URL listeleniyor, error yok.
+- **Not:** Etsy shop banlandığı için brand SERP'inde hâlâ görünebilir; reset için Etsy'ye `shop closed` page-update başvurusu ayrı bir task (low priority — banlı shop zaten kendiliğinden de silinir).
 
 ### [P0, S, M] Pinterest domain claim + Rich Pins (~15 dk)
 - **Target:** 2026-05-13

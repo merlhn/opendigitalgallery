@@ -24,9 +24,8 @@ const jsonLd = {
       sameAs: [
         "https://github.com/merlhn/opendigitalgallery",
         "https://www.instagram.com/opendigitalgallery/",
-        "https://www.pinterest.com/opendigitalgallery/",
-        "https://www.etsy.com/shop/OpenDigitalGallery",
-        "https://www.facebook.com/opendigitalgallery/",
+        "https://tr.pinterest.com/opendigitalgallery/",
+        "https://eksisozluk.com/open-digital-gallery--7237519",
       ],
     },
     {
