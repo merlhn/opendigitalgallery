@@ -176,8 +176,6 @@ const translations = {
   navStyleQuiz: "Style Quiz",
   navGuides: "Guides",
   navPricing: "Pricing",
-  navSaveDesign: "Save design",
-  navShare: "Share",
   navProfile: "Profile",
 
   // Landing — hero headline

@@ -121,41 +121,9 @@ export default function SiteHeader() {
           })}
         </nav>
 
-        {/* Right-side cluster — share + "Save design" only show on the
-            Wall Designer route (/app); the profile avatar stays visible
-            everywhere. All are visual placeholders for now. Hidden on
-            mobile (the dropdown nav covers parity). */}
+        {/* Right-side cluster — profile avatar only. Hidden on mobile
+            (the dropdown nav covers parity). */}
         <div className="hidden md:flex items-center gap-2 ml-auto">
-          {pathname === "/app" && (
-            <>
-              <button
-                type="button"
-                aria-label={t("navShare")}
-                title={t("navShare")}
-                className="h-8 w-8 grid place-items-center rounded-md border border-border text-text-muted hover:text-text hover:bg-bg transition-colors"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.6}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 4v12" />
-                  <path d="M7 9l5-5 5 5" />
-                  <path d="M5 20h14" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="h-8 inline-flex items-center px-4 rounded-md bg-text text-bg text-[13px] font-semibold hover:bg-text/85 transition-colors"
-              >
-                {t("navSaveDesign")}
-              </button>
-            </>
-          )}
           <button
             type="button"
             aria-label={t("navProfile")}
