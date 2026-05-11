@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -19,8 +20,16 @@ export const metadata: Metadata = {
     url: "/ideas/living-room-gallery-wall",
     type: "article",
     publishedTime: "2026-05-07T00:00:00.000Z",
-    modifiedTime: "2026-05-07T00:00:00.000Z",
+    modifiedTime: "2026-05-11T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+    images: [
+      {
+        url: "/seo/living-room-gallery-wall-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "A modern living room gallery wall: ten mixed-size frames in natural oak with two slim black accents, generous cream mats, contents blending coastal landscape photography with a muted abstract painting and small minimalist typographic prints; a low cream linen sofa visible along the bottom edge.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -40,7 +49,7 @@ const articleJsonLd = {
   description:
     "A practical guide to planning a living room gallery wall: choosing the focal wall, sizing relative to the dominant furniture, managing lighting interactions, and five proven layouts.",
   datePublished: "2026-05-07",
-  dateModified: "2026-05-07",
+  dateModified: "2026-05-11",
   author: {
     "@type": "Person",
     name: "Ömer İlhan",
@@ -54,6 +63,7 @@ const articleJsonLd = {
     "@type": "WebPage",
     "@id": "https://opendigitalgallery.com/ideas/living-room-gallery-wall",
   },
+  image: "https://opendigitalgallery.com/seo/living-room-gallery-wall.jpg",
 };
 
 const breadcrumbItems = [
@@ -118,10 +128,22 @@ export default function LivingRoomPage() {
               anchor the room.
             </h1>
             <p className="mt-4 text-text-muted text-[13px]">
-              By Ömer İlhan · Updated May 7, 2026 · 10 min read
+              By Ömer İlhan · Updated May 11, 2026 · 10 min read
             </p>
 
-            <p className="mt-8 text-[16px] md:text-[17px] leading-relaxed text-text/90">
+            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-lg overflow-hidden bg-surface">
+              <Image
+                src="/seo/living-room-gallery-wall.jpg"
+                alt="A modern living room gallery wall: ten mixed-size frames in natural oak with two slim black accents, generous cream mats, contents blending coastal landscape photography with a muted abstract painting and small minimalist typographic prints; a low cream linen sofa visible along the bottom edge."
+                width={1600}
+                height={900}
+                priority
+                sizes="(max-width: 1024px) 100vw, 768px"
+                className="w-full h-auto"
+              />
+            </figure>
+
+            <p className="mt-10 text-[16px] md:text-[17px] leading-relaxed text-text/90">
               The living room gallery wall is the one most people get wrong, and
               the one most people see. It anchors the most-used room in the
               house, sits at the height every guest scans within their first

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useWall } from "@/lib/store";
+import { LAYOUTS } from "@/lib/layouts";
 import Sidebar from "@/components/Sidebar";
 import CanvasWall from "@/components/CanvasWall";
 import PropertiesPanel from "@/components/PropertiesPanel";
@@ -34,14 +35,16 @@ export default function EmbeddedApp() {
     return () => ro.disconnect();
   }, []);
 
-  // Default seed for the landing-page tool — when the embed first mounts
-  // and the wall is still empty, drop three pre-placed empty portrait
-  // frames in a row so the visitor lands on a populated wall they can
-  // immediately see in action (drag, fill via Sidebar drops, frame
-  // properties) rather than a blank surface. Frames are mat-less so the
-  // print fills the opening edge-to-edge — keeps the seed visually
-  // minimal until the user starts customising. Guarded on items.length
-  // so it doesn't overwrite anything already placed.
+  // Seed the landing-page tool on first mount. Priority:
+  //   1) URL ?template={slug} — explicit deep link from the templates
+  //      page (or external link). Pre-populates with the matching
+  //      LAYOUTS seed, then cleans the URL so refresh doesn't re-seed
+  //      over the visitor's edits.
+  //   2) Default — drop the 5-frame curated composition (mirrors PRESETS
+  //      "Curated" in src/lib/layouts.ts) so the visitor lands on a
+  //      populated wall rather than blank.
+  // Guarded on items.length so neither path overwrites anything already
+  // placed (e.g. via an upstream share-hash route on Landing.tsx).
   const seededRef = useRef(false);
   useEffect(() => {
     if (seededRef.current) return;
@@ -50,14 +53,23 @@ export default function EmbeddedApp() {
       return;
     }
     seededRef.current = true;
-    // Mirrors the "Curated" preset in src/lib/layouts.ts so the
-    // landing-page tool opens with the same 6-frame salon-style
-    // composition the user gets via the layout picker. Coords are
-    // stored as IMAGE positions (item.x / item.y = print top-left;
-    // item.width / item.height = print size). Frame + mat (off = 7)
-    // extend OUTWARD from these on every side, so each item.x = the
-    // matching outer x in the preset + 7 (and width = outer width −
-    // 14). See layouts.ts → PRESETS.single for the design rationale.
+
+    const params = new URLSearchParams(window.location.search);
+    const templateSlug = params.get("template");
+    if (templateSlug && LAYOUTS[templateSlug]) {
+      loadDesign(LAYOUTS[templateSlug]);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("template");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+      return;
+    }
+
+    // Default curated composition. Coords are stored as IMAGE positions
+    // (item.x / item.y = print top-left; item.width / item.height = print
+    // size). Frame + mat (off = 7) extend OUTWARD from these on every
+    // side, so each item.x = the matching outer x in the preset + 7
+    // (and width = outer width − 14). See layouts.ts → PRESETS.single
+    // for the design rationale.
     const baseStyle = {
       rotation: 0,
       frameColor: "#1A1A1A",

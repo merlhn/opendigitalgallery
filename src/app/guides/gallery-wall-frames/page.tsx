@@ -19,8 +19,16 @@ export const metadata: Metadata = {
     url: "/guides/gallery-wall-frames",
     type: "article",
     publishedTime: "2026-05-07T00:00:00.000Z",
-    modifiedTime: "2026-05-07T00:00:00.000Z",
+    modifiedTime: "2026-05-11T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+    images: [
+      {
+        url: "/seo/gallery-wall-frames-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "An assortment of seven picture frames leaning on a pale natural-oak console against a cream wall: mixed finishes in natural oak, warm walnut, slim warm brass, and one matte-black frame; four hold quiet content — a delicate botanical line-art print, a small typographic print reading 'breathe be still and know', a muted tonal abstract painting, and two coastal landscape photographs — while three remain empty showing only the cream mat surface; soft late-morning side light casts long shadows on the wall.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -40,7 +48,7 @@ const articleJsonLd = {
   description:
     "A practical guide to gallery wall frames: standard sizes in metric and imperial, mat depth rules, the three-finish mixing limit, when to buy a curated set vs. piece by piece, and sourcing channels.",
   datePublished: "2026-05-07",
-  dateModified: "2026-05-07",
+  dateModified: "2026-05-11",
   author: {
     "@type": "Person",
     name: "Ömer İlhan",
@@ -54,6 +62,7 @@ const articleJsonLd = {
     "@type": "WebPage",
     "@id": "https://opendigitalgallery.com/guides/gallery-wall-frames",
   },
+  image: "https://opendigitalgallery.com/seo/gallery-wall-frames-og.jpg",
 };
 
 const breadcrumbItems = [

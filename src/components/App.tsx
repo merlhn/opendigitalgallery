@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useWall, WallProvider } from "@/lib/store";
 import { useT } from "@/lib/settings";
+import { LAYOUTS } from "@/lib/layouts";
 import {
   buildSharePayload,
   buildShareURL,
@@ -94,7 +95,22 @@ function AppShell() {
   };
 
   useEffect(() => {
-    // 1) Transfer from landing → /app via sessionStorage. Set by the
+    // 1) URL ?template={slug} — explicit external deep link from the
+    //    templates page or any indexed entry. Highest priority because
+    //    the user landed here specifically to see this template.
+    //    URL is cleaned after consumption so refresh/share-of-current-url
+    //    doesn't re-seed over user's edits (matches share-hash pattern below).
+    const params = new URLSearchParams(window.location.search);
+    const templateSlug = params.get("template");
+    if (templateSlug && LAYOUTS[templateSlug]) {
+      loadDesign(LAYOUTS[templateSlug]);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("template");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+      return;
+    }
+
+    // 2) Transfer from landing → /app via sessionStorage. Set by the
     //    "Open Full Screen" CTA inside the embedded canvas and by the
     //    top-nav "Wall Designer" link, so the in-progress design carries
     //    over editable instead of restarting blank.
@@ -115,7 +131,7 @@ function AppShell() {
       }
     } catch {}
 
-    // 2) Fall back to share-hash loading (read-only "viewing shared"
+    // 3) Fall back to share-hash loading (read-only "viewing shared"
     //    design import).
     const encoded = readShareFromHash();
     if (!encoded) return;

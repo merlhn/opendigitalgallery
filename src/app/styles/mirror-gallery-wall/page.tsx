@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -19,8 +20,16 @@ export const metadata: Metadata = {
     url: "/styles/mirror-gallery-wall",
     type: "article",
     publishedTime: "2026-05-07T00:00:00.000Z",
-    modifiedTime: "2026-05-07T00:00:00.000Z",
+    modifiedTime: "2026-05-11T00:00:00.000Z",
     authors: ["Ömer İlhan"],
+    images: [
+      {
+        url: "/seo/mirror-gallery-wall-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "A modern entryway console wall with an asymmetric mirror gallery: a single arched brass-rimmed wall mirror as the off-center anchor flanked by six framed pieces in mixed natural oak, slim warm brass, walnut, and one matte-black finish with generous light cream mats; contents are muted landscape photography, delicate botanical line-art, and soft neutral abstract paintings; the mirror reflects a calm cream wall and a sliver of daylight from a side window; a pale natural-oak console table below holds a ceramic vase of dried branches.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -40,7 +49,7 @@ const articleJsonLd = {
   description:
     "A practical guide to a mirror gallery wall: what mirrors do for a room, the one-mirror-per-four-frames density rule, finish coordination, room-specific applications, and five mixed-mirror layouts.",
   datePublished: "2026-05-07",
-  dateModified: "2026-05-07",
+  dateModified: "2026-05-11",
   author: {
     "@type": "Person",
     name: "Ömer İlhan",
@@ -54,6 +63,7 @@ const articleJsonLd = {
     "@type": "WebPage",
     "@id": "https://opendigitalgallery.com/styles/mirror-gallery-wall",
   },
+  image: "https://opendigitalgallery.com/seo/mirror-gallery-wall.jpg",
 };
 
 const breadcrumbItems = [
@@ -118,10 +128,22 @@ export default function MirrorPage() {
               that works.
             </h1>
             <p className="mt-4 text-text-muted text-[13px]">
-              By Ömer İlhan · Updated May 7, 2026 · 9 min read
+              By Ömer İlhan · Updated May 11, 2026 · 9 min read
             </p>
 
-            <p className="mt-8 text-[16px] md:text-[17px] leading-relaxed text-text/90">
+            <figure className="mt-10 -mx-4 md:-mx-6 lg:mx-0 lg:rounded-lg overflow-hidden bg-surface">
+              <Image
+                src="/seo/mirror-gallery-wall.jpg"
+                alt="A modern entryway console wall with an asymmetric mirror gallery: a single arched brass-rimmed wall mirror as the off-center anchor flanked by six framed pieces in mixed natural oak, slim warm brass, walnut, and one matte-black finish with generous light cream mats; contents are muted landscape photography, delicate botanical line-art, and soft neutral abstract paintings; the mirror reflects a calm cream wall and a sliver of daylight from a side window; a pale natural-oak console table below holds a ceramic vase of dried branches."
+                width={1600}
+                height={900}
+                priority
+                sizes="(max-width: 1024px) 100vw, 768px"
+                className="w-full h-auto"
+              />
+            </figure>
+
+            <p className="mt-10 text-[16px] md:text-[17px] leading-relaxed text-text/90">
               A mirror gallery wall is one of the most under-used compositions
               in interior design. Done right, mirrors do three things at once
               that no other gallery element can: they bounce real light into

@@ -4,8 +4,6 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
-import LayoutSeedButton from "@/components/LayoutSeedButton";
-import { LAYOUTS } from "@/lib/layouts";
 
 export const metadata: Metadata = {
   title: { absolute: "Gallery wall layouts — 8 templates you can copy" },
@@ -347,6 +345,14 @@ function TemplateCard({
       id={template.slug}
       className="rounded-lg border border-border bg-surface p-6 flex flex-col"
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/seo/layouts/${template.slug}`}
+        alt={`${template.name} — schematic of frame positions and sizes on a 400 × 250 cm wall`}
+        width={400}
+        height={250}
+        className="w-full h-auto rounded border border-border bg-bg mb-5"
+      />
       <div className="flex items-baseline gap-3">
         <span className="font-mono text-[13px] font-bold tracking-wider text-text-muted">
           {number}
@@ -378,8 +384,8 @@ function TemplateCard({
           <dd className="text-text/80">{template.bestFor}</dd>
         </div>
       </dl>
-      <LayoutSeedButton
-        seed={LAYOUTS[template.slug]}
+      <Link
+        href={`/?template=${template.slug}#tool`}
         className="mt-5 inline-flex items-center gap-2 h-[32px] px-5 rounded-full bg-text hover:bg-text/85 text-bg text-[12px] font-bold transition-colors self-start"
       >
         Try this layout in the designer
@@ -394,7 +400,7 @@ function TemplateCard({
         >
           <path d="M3 8h10M9 4l4 4-4 4" />
         </svg>
-      </LayoutSeedButton>
+      </Link>
     </article>
   );
 }
