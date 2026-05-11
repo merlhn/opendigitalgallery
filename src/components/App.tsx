@@ -39,7 +39,7 @@ function AppShell() {
   const [shareOpen, setShareOpen] = useState(false);
   const [importToast, setImportToast] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  // Viewport gate — the wall designer needs at least 1280 × 800 to fit
+  // Viewport gate — the wall designer needs at least 768 × 600 to fit
   // the three-column shell (Sidebar + canvas + Wall Editor) plus the
   // wall's safe area without horizontal scroll. Below that we surface a
   // dedicated block screen instead of letting the layout collapse.
@@ -50,7 +50,7 @@ function AppShell() {
   const [viewportOk, setViewportOk] = useState(true);
   useEffect(() => {
     const mql = window.matchMedia(
-      "(min-width: 1280px) and (min-height: 800px)"
+      "(min-width: 768px) and (min-height: 600px)"
     );
     setViewportOk(mql.matches);
     const onChange = (e: MediaQueryListEvent) => setViewportOk(e.matches);

@@ -225,14 +225,14 @@ function EmbedSection() {
   const t = useT();
   const slotRef = useRef<HTMLDivElement | null>(null);
   const [mountEditor, setMountEditor] = useState(false);
-  // Same 1280 × 800 viewport gate as /app — Wall Designer's three-column
+  // Same 768 × 600 viewport gate as /app — Wall Designer's three-column
   // shell + safe area can't fit comfortably below that, so smaller
   // viewports get the redirect card instead of the live tool. Defaults
   // to true so SSR + hydration on desktops doesn't flash the fallback.
   const [viewportOk, setViewportOk] = useState(true);
   useEffect(() => {
     const mql = window.matchMedia(
-      "(min-width: 1280px) and (min-height: 800px)"
+      "(min-width: 768px) and (min-height: 600px)"
     );
     setViewportOk(mql.matches);
     const onChange = (e: MediaQueryListEvent) => setViewportOk(e.matches);
@@ -263,7 +263,7 @@ function EmbedSection() {
   return (
     <div className="mt-0 md:mt-[9px] max-w-7xl mx-auto px-4 md:px-6">
       {!viewportOk && (
-        // Below 1280 × 800 — show a redirect / requirement card instead of the
+        // Below 768 × 600 — show a redirect / requirement card instead of the
         // live tool. The same copy/treatment is reused on the /app shell.
         <div className="rounded-xl bg-surface border border-border p-8 shadow-sm flex flex-col items-center text-center gap-5">
           <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">

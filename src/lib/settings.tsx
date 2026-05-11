@@ -242,12 +242,12 @@ const translations = {
   landingCtaSubtitle: "No sign up — design a gallery wall online in seconds, before you print.",
   landingCtaButton: "Start designing",
 
-  // Viewport gate — shown when the window is below 1280 × 800. The wall
+  // Viewport gate — shown when the window is below 768 × 600. The wall
   // designer's three-column shell + safe area + frame chrome don't fit
-  // comfortably below that, so we surface a dedicated block screen
-  // instead of letting the layout collapse on phones / small windows.
-  mobileBlockTitle: "Wall Designer needs a 1280 × 800 window",
-  mobileBlockBody: "To design your wall at real scale, please open this on a screen at least 1280 × 800. Smaller windows can't fit the full canvas comfortably yet.",
+  // on phone-sized viewports, so we surface a dedicated block screen
+  // instead of letting the layout collapse. Tablets and larger pass through.
+  mobileBlockTitle: "Wall Designer isn't available on mobile",
+  mobileBlockBody: "Please open this on a tablet, laptop, or desktop. The canvas and toolbars need more room than a phone screen offers.",
   mobileBlockBack: "Back to home",
 
   // Footer — secondary banner with legal/info links.
