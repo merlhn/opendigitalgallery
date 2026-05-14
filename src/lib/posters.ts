@@ -60,6 +60,36 @@ export const POSTERS: Poster[] = [
     alt:
       "Aerial view of around fifteen surfers in wetsuits scattered along a single breaking ocean wave; deep cobalt and turquoise water painted in textured impasto strokes, with a clean white-water line running diagonally across the composition.",
   },
+  {
+    slug: "blue-winter",
+    title: "Blue Winter",
+    description:
+      "A wide vertical view of a forested ski mountain drawn entirely in inky blue line work on a cream ground. A chairlift traces the slope from a small valley lodge to the conical summit, with dozens of skiers feathering down the open piste between snow-laden pines. The dense crosshatched texture and limited two-tone palette give it the patient, hand-engraved feel of a vintage travel print.",
+    tileCaption: "Forested ski mountain · ink-blue line print",
+    sizes: [
+      { widthCm: 70, heightCm: 100, label: "70 × 100 cm" },
+      { widthCm: 50, heightCm: 70, label: "50 × 70 cm" },
+      { widthCm: 30, heightCm: 40, label: "30 × 40 cm" },
+    ],
+    digitalPixels: { width: 6138, height: 9222 },
+    alt:
+      "Vertical print of a forested ski mountain rendered in inky blue line work on a cream ground; a chairlift runs up the centre from a small lodge at the base to the conical summit, with dozens of skiers descending the piste between snow-covered pines.",
+  },
+  {
+    slug: "vintage-pool-day",
+    title: "Vintage Pool Day",
+    description:
+      "A bird's-eye view of a modernist seaside villa, its colonnaded white wing sitting on a strip of cut green lawn that curves around a kidney pool. Four bathers float and lean at the water's edge while two small boats drift across the deep cobalt bay beyond. Flat color blocks and crisp shadows give the scene the pared-back, mid-century calm of a vintage travel poster.",
+    tileCaption: "Modernist poolside villa · mid-century travel-poster palette",
+    sizes: [
+      { widthCm: 70, heightCm: 100, label: "70 × 100 cm" },
+      { widthCm: 50, heightCm: 70, label: "50 × 70 cm" },
+      { widthCm: 30, heightCm: 40, label: "30 × 40 cm" },
+    ],
+    digitalPixels: { width: 7680, height: 9600 },
+    alt:
+      "Bird's-eye view of a modernist white villa with a kidney-shaped pool on a strip of green lawn beside a deep cobalt sea; four bathers swim and stand around the pool, sun loungers sit on the grass, and two small boats drift on the water beyond.",
+  },
 ];
 
 export function getPoster(slug: string): Poster | undefined {
