@@ -347,7 +347,7 @@ function TemplateCard({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/seo/layouts/${template.slug}`}
+        src={`/seo/layouts/${template.slug}.svg`}
         alt={`${template.name} — schematic of frame positions and sizes on a 400 × 250 cm wall`}
         width={400}
         height={250}

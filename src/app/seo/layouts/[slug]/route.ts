@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 export const revalidate = false;
 
 export function generateStaticParams() {
-  return Object.keys(LAYOUTS).map((slug) => ({ slug }));
+  return Object.keys(LAYOUTS).map((slug) => ({ slug: `${slug}.svg` }));
 }
 
 function renderSvg(slug: string): string | null {
@@ -43,7 +43,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const svg = renderSvg(slug);
+  const svg = renderSvg(slug.replace(/\.svg$/, ""));
   if (!svg) {
     return new Response("Not found", { status: 404 });
   }

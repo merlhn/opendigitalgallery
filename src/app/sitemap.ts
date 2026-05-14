@@ -1,112 +1,124 @@
+import { execSync } from "node:child_process";
+import path from "node:path";
 import type { MetadataRoute } from "next";
+import { LAYOUTS } from "@/lib/layouts";
 import { POSTERS } from "@/lib/posters";
 
 const SITE_URL = "https://opendigitalgallery.com";
+const PROJECT_ROOT = process.cwd();
+const BUILD_TIME = new Date();
+
+// Per-route last-modified timestamps come from `git log -1` on the page source.
+// Falls back to build time when git history is unavailable (shallow clone, dev
+// scratch file, etc.) so the sitemap never breaks.
+function mtimeOf(routeSource: string): Date {
+  try {
+    const iso = execSync(
+      `git log -1 --format=%cI -- "${path.join(PROJECT_ROOT, routeSource)}"`,
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    ).trim();
+    if (iso) return new Date(iso);
+  } catch {
+    // fall through to build time
+  }
+  return BUILD_TIME;
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   return [
     {
       url: `${SITE_URL}/`,
-      lastModified,
+      lastModified: mtimeOf("src/app/page.tsx"),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${SITE_URL}/posters`,
-      lastModified,
+      lastModified: mtimeOf("src/app/posters/page.tsx"),
       changeFrequency: "weekly",
       priority: 0.8,
-      images: POSTERS.map((p) => `${SITE_URL}/posters/${p.slug}/hero.jpg`),
     },
     ...POSTERS.map((p) => ({
       url: `${SITE_URL}/posters/${p.slug}`,
-      lastModified,
+      lastModified: mtimeOf("src/app/posters/[slug]/page.tsx"),
       changeFrequency: "monthly" as const,
       priority: 0.7,
       images: [`${SITE_URL}/posters/${p.slug}/hero.jpg`],
     })),
     {
       url: `${SITE_URL}/guides/how-to-plan-a-gallery-wall`,
-      lastModified,
+      lastModified: mtimeOf("src/app/guides/how-to-plan-a-gallery-wall/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/guides/gallery-wall-frames`,
-      lastModified,
+      lastModified: mtimeOf("src/app/guides/gallery-wall-frames/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.8,
       images: [`${SITE_URL}/seo/gallery-wall-frames-og.jpg`],
     },
     {
       url: `${SITE_URL}/ideas/gallery-wall-above-couch`,
-      lastModified,
+      lastModified: mtimeOf("src/app/ideas/gallery-wall-above-couch/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/gallery-wall-above-couch.jpg`],
     },
     {
       url: `${SITE_URL}/ideas/living-room-gallery-wall`,
-      lastModified,
+      lastModified: mtimeOf("src/app/ideas/living-room-gallery-wall/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/living-room-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/ideas/bedroom-gallery-wall`,
-      lastModified,
+      lastModified: mtimeOf("src/app/ideas/bedroom-gallery-wall/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/bedroom-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/ideas/gallery-wall-above-bed`,
-      lastModified,
+      lastModified: mtimeOf("src/app/ideas/gallery-wall-above-bed/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/gallery-wall-above-bed.jpg`],
     },
     {
       url: `${SITE_URL}/ideas/staircase-gallery-wall`,
-      lastModified,
+      lastModified: mtimeOf("src/app/ideas/staircase-gallery-wall/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/staircase-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/styles/vintage-gallery-wall`,
-      lastModified,
+      lastModified: mtimeOf("src/app/styles/vintage-gallery-wall/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/vintage-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/styles/mirror-gallery-wall`,
-      lastModified,
+      lastModified: mtimeOf("src/app/styles/mirror-gallery-wall/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.7,
       images: [`${SITE_URL}/seo/mirror-gallery-wall.jpg`],
     },
     {
       url: `${SITE_URL}/templates/gallery-wall-layouts`,
-      lastModified,
+      lastModified: mtimeOf("src/app/templates/gallery-wall-layouts/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.8,
-      images: [
-        `${SITE_URL}/seo/layouts/tight-grid-2x3`,
-        `${SITE_URL}/seo/layouts/tight-grid-3x3`,
-        `${SITE_URL}/seo/layouts/salon-style`,
-        `${SITE_URL}/seo/layouts/asymmetric-anchor`,
-        `${SITE_URL}/seo/layouts/spotlight`,
-        `${SITE_URL}/seo/layouts/horizontal-triptych`,
-        `${SITE_URL}/seo/layouts/two-line-stagger`,
-        `${SITE_URL}/seo/layouts/single-line-ascending`,
-      ],
+      images: Object.keys(LAYOUTS).map(
+        (slug) => `${SITE_URL}/seo/layouts/${slug}.svg`,
+      ),
     },
     {
       url: `${SITE_URL}/services/gallery-wall-design`,
-      lastModified,
+      lastModified: mtimeOf("src/app/services/gallery-wall-design/page.tsx"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
