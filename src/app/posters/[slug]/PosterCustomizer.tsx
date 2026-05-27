@@ -45,12 +45,11 @@ const MAT_PALETTE = ["#FFFFFF"] as const;
 
 type ProductType = "digital" | "print" | "framed";
 
-// Display reference — the preview pane shows the poster at a fixed
-// proportional scale regardless of which print size the user picked.
-// Size selection captures *order intent* (what cm size to ship); the
-// preview stays anchored to this reference so toggling a size pill
-// doesn't make the visual jump.
-const REFERENCE_W = 50; // cm
+// Reference height — the preview pane anchors every poster at this cm
+// height; the width is derived from the source aspect ratio so the
+// frame's proportions always match the artwork (no letterbox, no crop).
+// Size pills capture order intent only — toggling between 60 × 90 and
+// 40 × 60 doesn't change the on-screen scale.
 const REFERENCE_H = 70; // cm
 
 // Stage dimensions — sized so the preview's bottom edge lands inside
@@ -69,6 +68,13 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
 
   const size = poster.sizes[sizeIdx];
   const isAvailable = type === "digital";
+
+  // Source aspect → preview frame proportions. All posters in the
+  // catalog are portrait; the reference height stays at REFERENCE_H and
+  // the width is derived. If a future entry is landscape, this would
+  // need to flip onto the longer side.
+  const sourceAspect = poster.digitalPixels.width / poster.digitalPixels.height;
+  const REFERENCE_W = REFERENCE_H * sourceAspect;
 
   // Type switch — Framed comes with a default 2 cm frame + 3 cm mat;
   // Digital and Print are bare (no chrome). The user can still adjust
@@ -98,7 +104,7 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
       displayOuterW: outerW * s,
       displayOuterH: outerH * s,
     };
-  }, [frameWidth, matWidth]);
+  }, [frameWidth, matWidth, REFERENCE_W]);
 
   // Padding percentages — frame % is relative to frame block width;
   // mat % is relative to mat block width (= frame content area).
@@ -210,7 +216,7 @@ export default function PosterCustomizer({ poster }: { poster: Poster }) {
                 fetchPriority="high"
                 quality={70}
                 sizes="(max-width: 640px) 92vw, 420px"
-                className="w-full h-full object-cover block"
+                className="w-full h-full object-contain block"
               />
               {/* Glass reflection — only when there's a frame to imply
                   glazing; bare print / digital previews skip the sheen. */}

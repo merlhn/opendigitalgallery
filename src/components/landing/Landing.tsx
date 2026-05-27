@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useT, type TranslationKey } from "@/lib/settings";
 import { WallProvider, useWall } from "@/lib/store";
+import { POSTERS } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 
@@ -32,10 +34,10 @@ export default function Landing() {
           <main className="pt-2.5">
             <MarketingHero />
             <Hero />
-            <WhatIsAGalleryWall />
             <HowItWorks />
             <Features />
             <Audiences />
+            <PostersSection />
             <FooterCta />
           </main>
           <Footer />
@@ -299,37 +301,95 @@ function EmbedSection() {
   );
 }
 
-/* ----------------------------- editorial body ------------------------------ */
+/* --------------------------------- posters --------------------------------- */
 
-// Indexable body copy targeting the "gallery wall" head term. Sits between the
-// embedded tool and the marketing sections so the page exposes ~280 words of
-// editorial text covering the term — the rest of the landing is mostly product
-// chrome and headlines.
-function WhatIsAGalleryWall() {
-  const t = useT();
+// Featured posters strip — surfaces the first 6 entries from the catalog and
+// links the rest to /posters. Sits above the closing CTA so the landing page
+// hands off to commerce before the final "let's design" push.
+function PostersSection() {
+  const featured = POSTERS.slice(0, 6);
   return (
-    <section className="relative pt-12 pb-12 md:pt-16 md:pb-20">
-      <div className="max-w-3xl mx-auto px-4 md:px-6">
-        <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-text leading-tight">
-          {t("landingWhatHeading")}
-        </h2>
-        <p className="mt-6 text-base md:text-lg leading-relaxed text-text-muted">
-          {t("landingWhatPara1")}
-        </p>
-        <p className="mt-5 text-base md:text-lg leading-relaxed text-text-muted">
-          {t("landingWhatPara2")}
-        </p>
-        <h3 className="mt-10 text-lg md:text-xl font-bold text-text">
-          {t("landingWhatRulesHeading")}
-        </h3>
-        <ul className="mt-4 space-y-3 text-base md:text-lg leading-relaxed text-text-muted list-disc list-outside pl-5 marker:text-text/40">
-          <li>{t("landingWhatRule1")}</li>
-          <li>{t("landingWhatRule2")}</li>
-          <li>{t("landingWhatRule3")}</li>
+    <section className="py-[38px] md:py-[58px] border-t border-border">
+      <div className="max-w-6xl mx-auto px-4 md:px-6">
+        <div className="flex items-end justify-between gap-6 flex-wrap">
+          <div>
+            <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+              Posters
+            </p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-text leading-tight">
+              Hand-curated gallery wall posters.
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm md:text-base leading-relaxed text-text-muted">
+              Original prints sized for the standard gallery formats — 30 × 40,
+              50 × 70, and 70 × 100 cm.
+            </p>
+          </div>
+          <Link
+            href="/posters"
+            className="hidden sm:inline-flex items-center gap-2 text-[13px] font-semibold text-text hover:text-text/80 transition-colors"
+          >
+            View all posters
+            <svg
+              viewBox="0 0 16 16"
+              className="h-3 w-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </Link>
+        </div>
+
+        <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
+          {featured.map((p) => (
+            <li key={p.slug}>
+              <Link href={`/posters/${p.slug}`} className="group block">
+                <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface">
+                  <Image
+                    src={`/posters/${p.slug}/tile.jpg`}
+                    alt={p.alt}
+                    width={720}
+                    height={1080}
+                    quality={75}
+                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 45vw, 320px"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="mt-4">
+                  <h3 className="text-[17px] md:text-[18px] font-bold tracking-tight text-text">
+                    {p.title}
+                  </h3>
+                  <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
+                    {p.tileCaption}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
         </ul>
-        <p className="mt-8 text-base md:text-lg leading-relaxed text-text-muted">
-          {t("landingWhatPara3")}
-        </p>
+
+        <div className="mt-10 flex justify-center sm:hidden">
+          <Link
+            href="/posters"
+            className="inline-flex items-center gap-2 text-[13px] font-semibold text-text hover:text-text/80 transition-colors"
+          >
+            View all posters
+            <svg
+              viewBox="0 0 16 16"
+              className="h-3 w-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </Link>
+        </div>
       </div>
     </section>
   );
