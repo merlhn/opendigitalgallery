@@ -1,25 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useT } from "@/lib/settings";
+import { useT, useLocale } from "@/lib/settings";
 import { useWall } from "@/lib/store";
 import Logo from "@/components/Logo";
 
-// Sticky page header used by both / (landing) and /app. Always dark — the
-// logo sits on the far left, a pill-shaped nav floats in the centre with
-// white text, and the right edge has the auth CTAs (accent-coloured Sign up).
+// Sticky page header used by both / (landing) and /app. The logo sits on the
+// far left, a pill-shaped nav floats in the centre, and the right edge holds
+// the language switcher.
 export default function SiteHeader() {
   const t = useT();
+  const locale = useLocale();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
   const { wall, wallColor, items, uploads } = useWall();
 
-  // Nav links — Wall Designer maps to /app, the rest are content
-  // routes (or placeholders for future pages). Active match uses the
-  // FIRST matching segment so /guides/* highlights "Guides" etc.
-  const navLinks: { href: string; match: string | null; label: string }[] = [
+  // Base path with any /tr prefix stripped, so links and the switcher reason
+  // about the unprefixed route ("/posters", not "/tr/posters").
+  const basePath =
+    locale === "tr" ? pathname.replace(/^\/tr(?=\/|$)/, "") || "/" : pathname;
+
+  // Prefix an unprefixed route for the active locale ("/" -> "/tr").
+  const localized = (href: string) => {
+    if (locale !== "tr") return href;
+    return href === "/" ? "/tr" : `/tr${href}`;
+  };
+
+  // Nav links — every route now has a Turkish version, so the same set shows
+  // in both locales (hrefs get localized below).
+  const navLinks: { href: string; match: string; label: string }[] = [
     { href: "/", match: "/", label: t("landingNavHome") },
     { href: "/posters", match: "/posters", label: t("landingNavPosters") },
     {
@@ -30,19 +43,19 @@ export default function SiteHeader() {
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 
-  const isActiveLink = (match: string | null) => {
-    if (!match) return false;
-    // "/" and "/app" need exact match — otherwise pathname.startsWith("/")
-    // matches every route and "Home" always reads as active.
-    if (match === "/" || match === "/app") return pathname === match;
-    return pathname.startsWith(match);
+  const isActiveLink = (match: string) => {
+    if (match === "/" || match === "/app") return basePath === match;
+    return basePath.startsWith(match);
   };
 
-  // When the user clicks "Wall Designer" from landing, snapshot the
-  // in-progress wall state into sessionStorage so /app can resume editing
-  // it on mount. No-op when already on /app to avoid double-loading.
+  // Language switcher targets — every route is bilingual, so just toggle the
+  // /tr prefix on the current base path.
+  const enHref = basePath;
+  const trHref = basePath === "/" ? "/tr" : `/tr${basePath}`;
+
+  // Snapshot in-progress wall state so /app can resume editing it on mount.
   const onNavLinkClick = (href: string) => {
-    if (href !== "/app" || pathname === "/app") return;
+    if (href !== "/app" || basePath === "/app") return;
     try {
       sessionStorage.setItem(
         "design-wall:transfer",
@@ -51,26 +64,38 @@ export default function SiteHeader() {
     } catch {}
   };
 
-  // Esc closes the mobile menu; route changes auto-close it via the effect
-  // below since pathname is in the dep list.
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !langOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setLangOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [menuOpen, langOpen]);
 
   useEffect(() => {
     setMenuOpen(false);
+    setLangOpen(false);
   }, [pathname]);
+
+  // Close the language dropdown on outside click.
+  useEffect(() => {
+    if (!langOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", onClick);
+    return () => window.removeEventListener("mousedown", onClick);
+  }, [langOpen]);
 
   return (
     <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5 border-b-[0.5px] border-b-[var(--color-border-tertiary)]">
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-2 md:gap-4">
-        {/* Mobile-only hamburger — sits to the left of the logo and toggles
-            the dropdown nav defined further down in this header. */}
         <button
           type="button"
           aria-label="Menu"
@@ -88,7 +113,7 @@ export default function SiteHeader() {
         </button>
 
         <Link
-          href="/"
+          href={localized("/")}
           className="flex h-[28px] md:h-[33px] items-center gap-1.5 md:gap-2.5 min-w-0"
         >
           <Logo size={28} />
@@ -101,18 +126,12 @@ export default function SiteHeader() {
           {navLinks.map((link, i) => {
             const isActive = isActiveLink(link.match);
             const className = `px-3 py-1 rounded-full font-medium transition-colors ${
-              isActive
-                ? "bg-bg/15 text-bg"
-                : "text-bg/70 hover:text-bg"
+              isActive ? "bg-bg/15 text-bg" : "text-bg/70 hover:text-bg"
             }`;
-            return link.href.startsWith("#") ? (
-              <a key={i} href={link.href} className={className}>
-                {link.label}
-              </a>
-            ) : (
+            return (
               <Link
                 key={i}
-                href={link.href}
+                href={localized(link.href)}
                 onClick={() => onNavLinkClick(link.href)}
                 className={className}
               >
@@ -122,34 +141,47 @@ export default function SiteHeader() {
           })}
         </nav>
 
-        {/* Right-side cluster — profile avatar only. Hidden on mobile
-            (the dropdown nav covers parity). */}
-        <div className="hidden md:flex items-center gap-2 ml-auto">
-          <button
-            type="button"
-            aria-label={t("navProfile")}
-            title={t("navProfile")}
-            className="h-8 w-8 grid place-items-center rounded-full border border-border text-text-muted hover:text-text hover:bg-bg transition-colors"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        {/* Right-side cluster — language switcher. */}
+        <div className="hidden md:flex items-center gap-2 ml-auto" ref={langRef}>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label={t("languageLabel")}
+              aria-expanded={langOpen}
+              onClick={() => setLangOpen((v) => !v)}
+              className="h-8 px-3 inline-flex items-center gap-1.5 rounded-full border border-border text-[13px] font-medium text-text-muted hover:text-text hover:bg-bg transition-colors"
             >
-              <circle cx="12" cy="8" r="3.5" />
-              <path d="M5 20c0-3.5 3.13-6 7-6s7 2.5 7 6" />
-            </svg>
-          </button>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18" />
+              </svg>
+              <span className="uppercase">{locale}</span>
+            </button>
+            {langOpen && (
+              <div className="absolute right-0 mt-2 w-40 rounded-xl border border-border bg-bg shadow-lg overflow-hidden py-1">
+                <Link
+                  href={enHref}
+                  className={`block px-3 py-2 text-[13px] transition-colors ${
+                    locale === "en" ? "font-bold text-text bg-text/5" : "text-text-muted hover:text-text hover:bg-text/5"
+                  }`}
+                >
+                  {t("languageEnglish")}
+                </Link>
+                <Link
+                  href={trHref}
+                  className={`block px-3 py-2 text-[13px] transition-colors ${
+                    locale === "tr" ? "font-bold text-text bg-text/5" : "text-text-muted hover:text-text hover:bg-text/5"
+                  }`}
+                >
+                  {t("languageTurkish")}
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Mobile dropdown — opens under the header bar with the same nav
-          links plus the auth CTAs that are otherwise hidden on small
-          viewports. Closes on link click via the pathname effect above. */}
+      {/* Mobile dropdown */}
       {menuOpen && (
         <div className="md:hidden border-t border-border bg-bg">
           <nav className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
@@ -158,19 +190,10 @@ export default function SiteHeader() {
               const className = `px-3 py-2.5 rounded text-[14px] font-semibold transition-colors ${
                 isActive ? "bg-text text-bg" : "text-text hover:bg-text/5"
               }`;
-              return link.href.startsWith("#") ? (
-                <a
-                  key={i}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={className}
-                >
-                  {link.label}
-                </a>
-              ) : (
+              return (
                 <Link
                   key={i}
-                  href={link.href}
+                  href={localized(link.href)}
                   onClick={() => {
                     onNavLinkClick(link.href);
                     setMenuOpen(false);
@@ -181,6 +204,24 @@ export default function SiteHeader() {
                 </Link>
               );
             })}
+            <div className="mt-1 pt-2 border-t border-border flex gap-1">
+              <Link
+                href={enHref}
+                className={`flex-1 text-center px-3 py-2 rounded text-[13px] font-semibold transition-colors ${
+                  locale === "en" ? "bg-text text-bg" : "text-text hover:bg-text/5"
+                }`}
+              >
+                {t("languageEnglish")}
+              </Link>
+              <Link
+                href={trHref}
+                className={`flex-1 text-center px-3 py-2 rounded text-[13px] font-semibold transition-colors ${
+                  locale === "tr" ? "bg-text text-bg" : "text-text hover:bg-text/5"
+                }`}
+              >
+                {t("languageTurkish")}
+              </Link>
+            </div>
           </nav>
         </div>
       )}

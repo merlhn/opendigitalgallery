@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 // Branded body for the 410 responses below. The status stays 410 (the correct
 // "permanently gone" signal for crawlers); humans who land here from an old
@@ -41,32 +41,65 @@ a{text-decoration:none}
 </body>
 </html>`;
 
-export function proxy(_request: NextRequest) {
-  return new Response(GONE_HTML, {
-    status: 410,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=86400",
-    },
-  });
+// Permanently-removed legacy content (old Shopify store + the deleted
+// blue-winter poster). Returns 410 Gone regardless of locale handling below.
+const GONE_PREFIXES = ["/products", "/product-page", "/collections", "/pages"];
+const GONE_EXACT = new Set([
+  "/all-products",
+  "/film",
+  "/printyournft",
+  "/sports-posters",
+  "/ll-strasyon",
+  "/mesafeli-satis-sozlesmesi",
+  "/posters/blue-winter",
+]);
+
+function isGone(pathname: string): boolean {
+  if (GONE_EXACT.has(pathname)) return true;
+  return GONE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // 1. Permanently-removed legacy content → branded 410.
+  if (isGone(pathname)) {
+    return new Response(GONE_HTML, {
+      status: 410,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  }
+
+  // 2. Turkish locale — serve the [lang]=tr tree as-is. Untranslated routes
+  //    are gated per-page (their generateStaticParams returns en only with
+  //    dynamicParams = false), so /tr/<untranslated> 404s natively. Phase 2
+  //    drops the gate from each page as it gets a Turkish version.
+  if (pathname === "/tr" || pathname.startsWith("/tr/")) {
+    return NextResponse.next();
+  }
+
+  // 3. English is unprefixed in the URL bar. Strip any explicit /en prefix so
+  //    /en/posters can't become an indexable duplicate of /posters.
+  if (pathname === "/en" || pathname.startsWith("/en/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(3) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+
+  // 4. Default English — rewrite the clean URL onto the internal /en tree so
+  //    the [lang] route renders while the address stays prefix-free.
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === "/" ? "/en" : `/en${pathname}`;
+  return NextResponse.rewrite(url);
 }
 
 export const config = {
-  matcher: [
-    "/products",
-    "/products/:path*",
-    "/product-page",
-    "/product-page/:path*",
-    "/collections",
-    "/collections/:path*",
-    "/pages",
-    "/pages/:path*",
-    "/all-products",
-    "/film",
-    "/printyournft",
-    "/sports-posters",
-    "/ll-strasyon",
-    "/mesafeli-satis-sozlesmesi",
-    "/posters/blue-winter",
-  ],
+  // Run on everything except Next internals, the SVG asset route, and any path
+  // with a file extension (static assets, sitemap.xml, robots.txt, icon.svg).
+  matcher: ["/((?!_next|api|seo|.*\\..*).*)"],
 };

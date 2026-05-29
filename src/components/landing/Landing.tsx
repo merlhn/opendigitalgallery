@@ -5,9 +5,10 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useT, type TranslationKey } from "@/lib/settings";
+import { useT, useLocale, type TranslationKey } from "@/lib/settings";
+import { localePath } from "@/lib/i18n";
 import { WallProvider, useWall } from "@/lib/store";
-import { POSTERS } from "@/lib/posters";
+import { POSTERS, localizedPoster } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 
@@ -54,12 +55,13 @@ export default function Landing() {
 // `/app` with the same hash so the design loads.
 function ShareHashRedirect() {
   const router = useRouter();
+  const locale = useLocale();
   useEffect(() => {
     if (typeof window === "undefined") return;
     const hash = window.location.hash;
     if (!hash || (!hash.startsWith("#s=") && !hash.startsWith("#share="))) return;
-    router.replace(`/app${hash}`);
-  }, [router]);
+    router.replace(`${localePath(locale, "/app")}${hash}`);
+  }, [router, locale]);
   return null;
 }
 
@@ -67,6 +69,7 @@ function ShareHashRedirect() {
 
 function MarketingHero() {
   const t = useT();
+  const locale = useLocale();
   const { wall, wallColor, items, uploads } = useWall();
   // Mirror SiteHeader's "Wall Designer" handoff: snapshot the in-progress
   // wall state into sessionStorage before navigating to /app so the
@@ -126,7 +129,7 @@ function MarketingHero() {
 
         <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
-            href="/app"
+            href={localePath(locale, "/app")}
             onClick={onPrimaryCtaClick}
             className="inline-flex items-center gap-2 h-[34px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
           >
@@ -160,12 +163,12 @@ function MarketingHero() {
         {/* Service upsell — small text below the primary CTA pair, sized to
             stay subordinate to the free-tool CTAs above. */}
         <p className="mt-5 text-[13px] text-text-muted">
-          Want a designer to do it for you?{" "}
+          {t("landingDesignerPrompt")}{" "}
           <Link
-            href="/services/gallery-wall-design"
+            href={localePath(locale, "/services/gallery-wall-design")}
             className="font-semibold text-text underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
           >
-            Have a designer plan it for you →
+            {t("landingDesignerCta")}
           </Link>
         </p>
       </div>
@@ -308,27 +311,28 @@ function EmbedSection() {
 // hands off to commerce before the final "let's design" push.
 function PostersSection() {
   const featured = POSTERS.slice(0, 6);
+  const t = useT();
+  const locale = useLocale();
   return (
     <section className="py-[38px] md:py-[58px] border-t border-border">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <div className="flex items-end justify-between gap-6 flex-wrap">
           <div>
             <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
-              Posters
+              {t("landingNavPosters")}
             </p>
             <h2 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-text leading-tight">
-              Hand-curated gallery wall posters.
+              {t("landingPostersHeading")}
             </h2>
             <p className="mt-3 max-w-2xl text-sm md:text-base leading-relaxed text-text-muted">
-              Original prints sized for the standard gallery formats — 30 × 40,
-              50 × 70, and 70 × 100 cm.
+              {t("landingPostersIntro")}
             </p>
           </div>
           <Link
-            href="/posters"
+            href={localePath(locale, "/posters")}
             className="hidden sm:inline-flex items-center gap-2 text-[13px] font-semibold text-text hover:text-text/80 transition-colors"
           >
-            View all posters
+            {t("landingPostersViewAll")}
             <svg
               viewBox="0 0 16 16"
               className="h-3 w-3"
@@ -344,39 +348,42 @@ function PostersSection() {
         </div>
 
         <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
-          {featured.map((p) => (
-            <li key={p.slug}>
-              <Link href={`/posters/${p.slug}`} className="group block">
-                <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface">
-                  <Image
-                    src={`/posters/${p.slug}/tile.jpg`}
-                    alt={p.alt}
-                    width={720}
-                    height={1080}
-                    quality={75}
-                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 45vw, 320px"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                </div>
-                <div className="mt-4">
-                  <h3 className="text-[17px] md:text-[18px] font-bold tracking-tight text-text">
-                    {p.title}
-                  </h3>
-                  <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
-                    {p.tileCaption}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
+          {featured.map((p) => {
+            const text = localizedPoster(p, locale);
+            return (
+              <li key={p.slug}>
+                <Link href={localePath(locale, `/posters/${p.slug}`)} className="group block">
+                  <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface">
+                    <Image
+                      src={`/posters/${p.slug}/tile.jpg`}
+                      alt={text.alt}
+                      width={720}
+                      height={1080}
+                      quality={75}
+                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 45vw, 320px"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <h3 className="text-[17px] md:text-[18px] font-bold tracking-tight text-text">
+                      {text.title}
+                    </h3>
+                    <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
+                      {text.tileCaption}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="mt-10 flex justify-center sm:hidden">
           <Link
-            href="/posters"
+            href={localePath(locale, "/posters")}
             className="inline-flex items-center gap-2 text-[13px] font-semibold text-text hover:text-text/80 transition-colors"
           >
-            View all posters
+            {t("landingPostersViewAll")}
             <svg
               viewBox="0 0 16 16"
               className="h-3 w-3"
@@ -584,6 +591,7 @@ function Audiences() {
 
 function FooterCta() {
   const t = useT();
+  const locale = useLocale();
   const { wall, wallColor, items, uploads } = useWall();
   const onCtaClick = () => {
     try {
@@ -601,7 +609,7 @@ function FooterCta() {
         </h2>
         <p className="mt-4 text-base text-text-muted">{t("landingCtaSubtitle")}</p>
         <Link
-          href="/app"
+          href={localePath(locale, "/app")}
           onClick={onCtaClick}
           className="mt-8 inline-flex items-center gap-2 h-[34px] px-7 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
         >

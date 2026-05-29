@@ -9,10 +9,23 @@
 // The master print-resolution PNG lives in /Poster/ at the repo root
 // (gitignored) and never ships.
 
+import type { Locale } from "@/lib/i18n";
+
 export type PosterSize = {
   widthCm: number;
   heightCm: number;
   label: string;
+};
+
+// Localizable copy for a poster — the four editorial fields that get
+// translated. The top-level Poster fields hold the English original;
+// each poster also carries a `tr` block of the same shape. `localizedPoster`
+// below resolves these per locale (falling back to English).
+export type PosterText = {
+  title: string;
+  description: string;
+  tileCaption: string;
+  alt: string;
 };
 
 export type Poster = {
@@ -33,6 +46,10 @@ export type Poster = {
   digitalPixels: { width: number; height: number };
   // Alt text reused for tile and hero <img>. Keep informative.
   alt: string;
+  // Turkish translation of the four localizable fields. Resolved by
+  // `localizedPoster(poster, "tr")`; proper nouns (film/festival/artist
+  // names, years, places) are deliberately kept as-is.
+  tr: PosterText;
 };
 
 // Canonical print sets per source aspect ratio. Each set lists the cm
@@ -107,6 +124,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 7056, height: 10560 },
     alt:
       "Aerial view of around twenty skiers and snowboarders descending a fresh-powder slope; figures wear warm vintage-toned jackets — red, yellow, orange, mustard, green — casting long soft shadows across the matte-textured snow.",
+    tr: {
+      title: "Winter People",
+      description:
+        "Taze pudra karla kaplı bir yamaca dağılmış yirmi kadar kayakçı ve snowboardçunun, yumuşak beyaz bir zemin üzerine sıcak vintage tonlarıyla resmedilmiş kuş bakışı görünümü. Karın mat dokusu ve öğleden sonranın uzun gölgeleri baskıyı sessiz bir anlatıya dönüştürür — her figür kendi çizgisinde, her çizgi bir başkasınınkiyle kesişmek üzere.",
+      tileCaption: "Kuş bakışı kayak yamacı · sıcak vintage palet",
+      alt:
+        "Taze pudra karla kaplı bir yamaçtan inen yirmi kadar kayakçı ve snowboardçunun kuş bakışı görünümü; figürler sıcak vintage tonlarda — kırmızı, sarı, turuncu, hardal, yeşil — montlar giymiş, mat dokulu karın üzerine uzun ve yumuşak gölgeler düşürüyor.",
+    },
   },
   {
     slug: "summer-people",
@@ -117,6 +142,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 7056, height: 10560 },
     alt:
       "Aerial view of around fifteen surfers in wetsuits scattered along a single breaking ocean wave; deep cobalt and turquoise water painted in textured impasto strokes, with a clean white-water line running diagonally across the composition.",
+    tr: {
+      title: "Summer People",
+      description:
+        "Kırılan tek bir dalga boyunca dizilmiş on beş sörfçünün, her fırça izini yakalayan koyu kobalt ve turkuaz impasto dokuyla resmedilmiş kuş bakışı görünümü. Wetsuit giymiş figürler, köpüklü suyun tertemiz diyagonali boyunca bekliyor, kürek çekiyor ve dalgaya giriyor — Winter People'ın yaz karşılığı; aynı sessiz anlatı bu kez taze pudra kar yerine denizin yüzeyinde sahneleniyor.",
+      tileCaption: "Kuş bakışı sörf dalgası · kobalt ve turkuaz impasto",
+      alt:
+        "Kırılan tek bir okyanus dalgası boyunca dağılmış, wetsuit giymiş on beş kadar sörfçünün kuş bakışı görünümü; dokulu impasto fırça darbeleriyle resmedilmiş koyu kobalt ve turkuaz su, kompozisyonu diyagonal olarak kesen tertemiz bir köpük çizgisiyle birlikte.",
+    },
   },
   {
     slug: "vintage-pool-day",
@@ -127,6 +160,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 7680, height: 9600 },
     alt:
       "Bird's-eye view of a modernist white villa with a kidney-shaped pool on a strip of green lawn beside a deep cobalt sea; four bathers swim and stand around the pool, sun loungers sit on the grass, and two small boats drift on the water beyond.",
+    tr: {
+      title: "Vintage Pool Day",
+      description:
+        "Sütunlu beyaz kanadı, böbrek biçimli bir havuzun çevresinde kıvrılan biçilmiş yeşil çim şeridinin üzerinde yükselen modernist bir sahil villasının kuş bakışı görünümü. Dört yüzücü suyun kenarında süzülüp uzanırken, arkadaki koyu kobalt körfezde iki küçük tekne sürükleniyor. Düz renk blokları ve keskin gölgeler, sahneye bir vintage seyahat afişinin sade, mid-century dinginliğini katıyor.",
+      tileCaption: "Modernist havuz başı villası · mid-century seyahat afişi paleti",
+      alt:
+        "Koyu kobalt bir denizin yanında, yeşil çim şeridi üzerinde böbrek biçimli havuzu olan modernist beyaz bir villanın kuş bakışı görünümü; havuzun çevresinde dört yüzücü yüzüp duruyor, çimde şezlonglar var ve ilerideki suda iki küçük tekne sürükleniyor.",
+    },
   },
   {
     slug: "anatomy-of-a-fall",
@@ -137,6 +178,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Isometric pen-and-ink illustration of a wood-and-glass A-frame chalet cut open like an architectural section, set on a snowed clearing in a bare-tree forest; a small figure stands beside a red shape on the ground in front of the cabin.",
+    tr: {
+      title: "Anatomy of a Fall",
+      description:
+        "Justine Triet'in, Cannes'da Altın Palmiye ve Akademi Ödülleri'nde En İyi Özgün Senaryo ödüllerini kazanan Anatomy of a Fall (2023) filmi için bir grafik tasarım afişi. Filmde Sandra Hüller, ücra bir dağ evinin altındaki karda ölü bulunan kocasının ardından Fransız Alpleri'nde yargılanan Alman bir yazarı canlandırıyor — tanık kürsüsünden yeniden kurulan bir evliliğe dair sabırlı, adli bir mahkeme dramı.",
+      tileCaption: "Justine Triet · 2023 · Altın Palmiye",
+      alt:
+        "Çıplak ağaçlı bir ormandaki karlı açıklığa yerleştirilmiş, mimari bir kesit gibi açılmış ahşap ve cam üçgen çatılı bir dağ evinin izometrik mürekkep çizimi; kulübenin önünde, yerdeki kırmızı bir şeklin yanında küçük bir figür duruyor.",
+    },
   },
   {
     slug: "brubeck-and-basie",
@@ -147,6 +196,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Concert poster with two black silhouetted profiles facing each other, set into flat red and blue rectangular fields that read as the letter B; bold serif title above and a Lincoln Center date and price list along the bottom edge.",
+    tr: {
+      title: "Brubeck & Basie",
+      description:
+        "Milton Glaser'ın, Lincoln Center'ın Philharmonic Hall'ündeki tek bir efsanevi gece için tasarladığı konser afişi — 18 Ekim 1962'de Dave Brubeck Quartet ile Count Basie Orchestra aynı sahneyi paylaşıyordu. Savaş sonrası Amerikan caz dünyasının iki devi aynı programda; K&F Productions tarafından basılmış ve kapıda 3,50 ila 5,50 dolardan satılmıştı.",
+      tileCaption: "Milton Glaser · Lincoln Center, 1962",
+      alt:
+        "Birbirine dönük iki siyah profil silüetinin, B harfi gibi okunan düz kırmızı ve mavi dikdörtgen alanlara yerleştirildiği konser afişi; üstte kalın serifli başlık, alt kenar boyunca bir Lincoln Center tarihi ve fiyat listesi yer alıyor.",
+    },
   },
   {
     slug: "chicago-jazz-festival",
@@ -157,6 +214,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Festival poster of a golden saxophone in black outline floating across a collage of cobalt, green, red, mustard, and black cut-paper shapes; \"Chicago\" and \"Jazz Fest International 1998\" lettering frames the composition top and bottom.",
+    tr: {
+      title: "Chicago Jazz Fest",
+      description:
+        "Chicago Jazz Festival'ın 1998 baskısı için afiş — kentin her İşçi Bayramı hafta sonu Millennium ve Grant Park'ta düzenlenen, uzun soluklu ve ücretsiz açık hava festivali. 1979'da Chicago Kültür İşleri Dairesi tarafından kurulan festival, Amerika Birleşik Devletleri'nin belediye eliyle yürütülen en eski caz etkinliklerinden biri ve Chicago yazının değişmez bir parçası.",
+      tileCaption: "Chicago Jazz Festival · 1998 baskısı",
+      alt:
+        "Kobalt, yeşil, kırmızı, hardal ve siyah kesme kâğıt şekillerinden oluşan bir kolajın üzerinde süzülen, siyah konturlu altın rengi bir saksofonun yer aldığı festival afişi; \"Chicago\" ve \"Jazz Fest International 1998\" yazıları kompozisyonu üstten ve alttan çerçeveliyor.",
+    },
   },
   {
     slug: "climax",
@@ -167,6 +232,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 4488, height: 6280 },
     alt:
       "Film poster with a nightclub crowd reaching and dancing under coloured stage light, washed in blues and reds; a hand in the foreground holds up a clear bowl of dark red punch, and a woman in a yellow dress stands centred among the figures.",
+    tr: {
+      title: "Climax",
+      description:
+        "Gaspar Noé'nin Climax (2018) filmi için Cannes Quinzaine afişi; Fransız bir dans topluluğunun prova sonrası sangriasının LSD ile zehirlendiği tek bir gecelik çöküşü anlatıyor. Filmin dünya prömiyeri Cannes Yönetmenlerin On Beş Günü'nde yapıldı ve Art Cinema Ödülü'nü kazandı; koreografisi Nina McNeely'e ait, büyük ölçüde kesintisiz çekimlerle Benoît Debie tarafından görüntülendi.",
+      tileCaption: "Gaspar Noé · 2018 · Cannes Quinzaine",
+      alt:
+        "Renkli sahne ışığı altında uzanıp dans eden bir gece kulübü kalabalığının, mavi ve kırmızıya boğulmuş halde resmedildiği film afişi; ön plandaki bir el koyu kırmızı punç dolu şeffaf bir kâseyi yukarı kaldırıyor, figürlerin ortasında sarı elbiseli bir kadın duruyor.",
+    },
   },
   {
     slug: "fukushima-mon-amour",
@@ -177,6 +250,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Minimalist poster on a white ground with a flat red half-disc above a thin blue waterline and a column of red ink billowing down into the water below, distorting a small pale rectangle of script.",
+    tr: {
+      title: "Fukushima, Mon Amour",
+      description:
+        "11 Mart 2011 için bir anma baskısı — Tōhoku depremi, ardından gelen tsunami ve Fukushima Daiichi nükleer santralindeki erime. Başlık, Alain Resnais'nin Hiroshima, Mon Amour (1959) filminden ödünç alınarak, denize sızan tek bir kırmızı güneş aracılığıyla bir Japon felaketini bir diğerine bağlıyor.",
+      tileCaption: "11.3.11 · Tōhoku anması",
+      alt:
+        "Beyaz zemin üzerinde, ince mavi bir su çizgisinin üstündeki düz kırmızı yarım disk ve aşağıdaki suya doğru savrulan, soluk küçük bir yazı dikdörtgenini bozan kırmızı bir mürekkep sütununun yer aldığı minimalist afiş.",
+    },
   },
   {
     slug: "gloria",
@@ -187,6 +268,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 4286, height: 6000 },
     alt:
       "Vintage film poster with a woman in a long dark trench coat holding a revolver, flanked by ghosted grey duplicates of herself with arms outstretched and guns raised; white background, with a red brushed logotype at the lower centre.",
+    tr: {
+      title: "Gloria",
+      description:
+        "John Cassavetes'in Gloria (1980) filminin İspanya pazarı için afişi; Gena Rowlands, fazlasını görmüş küçük bir çocuğun gönülsüz koruyucusuna dönüşen, eski bir Bronx mafya sevgilisini canlandırıyor. Film 1980'de Venedik Film Festivali'nde Altın Aslan'ı kazandı — İspanya gösterimi için Columbia çatısı altında Sueva Films tarafından basıldı.",
+      tileCaption: "John Cassavetes · 1980 · Venedik Altın Aslan",
+      alt:
+        "Uzun, koyu renk bir trençkot giymiş, elinde tabanca tutan bir kadının yer aldığı vintage film afişi; iki yanında, kolları açık ve silahları havada kendisinin gri hayalet kopyaları duruyor; beyaz arka plan ve alt ortada kırmızı fırça darbeli bir logo.",
+    },
   },
   {
     slug: "joan-miro-granollers",
@@ -197,6 +286,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "Vintage gallery poster with loose, gestural black ink strokes, a blue cloud-shape, scattered red and yellow dots, and a yellow disc arranged across a warm cream ground; red sans-serif title text stacks at the top left.",
+    tr: {
+      title: "Homage to Miró",
+      description:
+        "Joan Miró'nun, 1ª Muestra Internacional de Arte: Homenaje a Joan Miró için 1971'de kendi elinden çıkan afişi — Katalonya'nın Granollers kentinde, 15 Mayıs–15 Eylül 1971 tarihleri arasında ressamın onuruna düzenlenen uluslararası bir karma sergi. Miró tarafından, geç dönem mürekkep ve ana renk resimlerinin diliyle çizilip imzalandı.",
+      tileCaption: "Joan Miró · Granollers, 1971",
+      alt:
+        "Sıcak krem rengi bir zemine yayılmış serbest, jestsel siyah mürekkep darbeleri, mavi bir bulut biçimi, dağınık kırmızı ve sarı noktalar ve sarı bir diskten oluşan vintage galeri afişi; kırmızı sans-serif başlık metni sol üstte üst üste diziliyor.",
+    },
   },
   {
     slug: "jules-and-jim",
@@ -207,6 +304,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5632, height: 7886 },
     alt:
       "Film poster of a red-haired woman laughing with head thrown back against a textured teal-green background; loose white hand-lettered title sits at her shoulder, with a small farmhouse on the lower left and two tiny figures on the lower right.",
+    tr: {
+      title: "Jules and Jim",
+      description:
+        "François Truffaut'nun Jules et Jim (1962) filminin yeniden gösterim afişi; Jeanne Moreau, biri Avusturyalı diğeri Fransız iki arkadaşın otuz yıl ve bir dünya savaşı boyunca sevdiği kadın Catherine'i canlandırıyor. Henri-Pierre Roché'nin otobiyografik romanından uyarlanan film, Fransız Yeni Dalgası'nın köşe taşlarından biri ve Moreau'nun gülümsemesini bir kuşağın imgesine dönüştüren yapım.",
+      tileCaption: "François Truffaut · 1962 · Fransız Yeni Dalgası",
+      alt:
+        "Dokulu deniz mavisi-yeşil bir arka plan önünde başını geriye atıp gülen kızıl saçlı bir kadının yer aldığı film afişi; omzunun yanında serbest, beyaz el yazısıyla başlık, sol altta küçük bir çiftlik evi ve sağ altta iki minik figür var.",
+    },
   },
   {
     slug: "lavventura",
@@ -217,6 +322,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5000, height: 7000 },
     alt:
       "Film poster centred on a nineteenth-century-style oil painting of a stormy sea breaking white against dark coastal rocks; calm flat-colour bands of cast type at top and a clean lower title block frame the painting.",
+    tr: {
+      title: "L'Avventura",
+      description:
+        "Michelangelo Antonioni'nin L'Avventura (1960) filminin İtalya pazarı için afişi; başrolde Monica Vitti var — bir Sicilya adasında kaybolan bir kadını ve onu ararken giderek aramayı bırakan sevgilileri anlatıyor. 1960 Cannes'da Jüri Ödülü'nü kazandı ve Antonioni'nin modernist yabancılaşma üçlemesinin açılışı oldu.",
+      tileCaption: "Michelangelo Antonioni · 1960 · Cannes Jüri Ödülü",
+      alt:
+        "On dokuzuncu yüzyıl üslubunda, koyu kıyı kayalıklarına çarparak beyaz beyaz kırılan fırtınalı bir denizi resmeden yağlı boya tablonun merkeze alındığı film afişi; üstte dingin düz renk şeritleri halinde dökme yazı, altta tabloyu çerçeveleyen sade bir başlık bloğu yer alıyor.",
+    },
   },
   {
     slug: "londeners",
@@ -227,6 +340,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5500, height: 7701 },
     alt:
       "Flat-colour illustration of the Empire Windrush ship at dock with a Union Jack on the gangway; in the foreground, a crowd of newly arrived passengers in coats and hats walks toward the viewer, including a girl in a star-printed dress and a man in a red coat with a small dog.",
+    tr: {
+      title: "Londoners",
+      description:
+        "HMT Empire Windrush'ın 22 Haziran 1948'de Tilbury Limanı'na varışını anan bir baskı — yüzlerce Karayipli yolcunun iskeleden indiği ve savaş sonrası Britanya kültür hayatının dönüşümünü başlattığı sabah. Windrush kuşağı ve onun şekillenmesine katkıda bulunduğu ülke, adını bu gemiden alıyor.",
+      tileCaption: "Empire Windrush · 22 Haziran 1948",
+      alt:
+        "İskele halatında bir Birleşik Krallık bayrağı asılı, limana yanaşmış Empire Windrush gemisinin düz renk illüstrasyonu; ön planda paltolu ve şapkalı, yeni gelmiş bir yolcu kalabalığı izleyiciye doğru yürüyor; aralarında yıldız desenli elbiseli bir kız ve yanında küçük bir köpek olan kırmızı paltolu bir adam var.",
+    },
   },
   {
     slug: "london-olympics",
@@ -237,6 +358,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Minimalist poster of an athletics track from a high angle; long orange lane lines curve from the lower right around the top of the page with a single small runner taking the bend at the back, against a white ground and a thin crowd band at the horizon.",
+    tr: {
+      title: "London Olympics",
+      description:
+        "2012 Yaz Olimpiyatları, yani XXX. Olimpiyat Oyunları için grafik bir afiş — Londra'da 27 Temmuz–12 Ağustos 2012 tarihleri arasında düzenlendi. Kentin modern Oyunlara üçüncü kez ev sahipliği yapışı (1908 ve 1948'in ardından); merkezinde Stratford'daki yeni Olimpiyat Stadyumu ve onunla gelen Doğu Londra dönüşümü vardı.",
+      tileCaption: "Londra 2012 · XXX. Olimpiyat Oyunları",
+      alt:
+        "Yüksek açıdan görülen bir atletizm pistinin yer aldığı minimalist afiş; uzun turuncu kulvar çizgileri sağ alttan sayfanın üst kısmına doğru kıvrılıyor, arkadaki virajı alan tek bir küçük koşucuyla birlikte; beyaz zemin ve ufukta ince bir seyirci şeridi var.",
+    },
   },
   {
     slug: "madrid-1982",
@@ -247,6 +376,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "World-cup poster with a figure in a wide black cape and flat cap seen from behind against a saturated yellow background, with \"Madrid 1982\" hand-brushed in red across the cape; a thin black footer runs along the bottom edge.",
+    tr: {
+      title: "España '82",
+      description:
+        "13 Haziran–11 Temmuz arasında İspanya genelinde düzenlenen 1982 FIFA Dünya Kupası için bir anma afişi — turnuvanın 24 takıma genişletildiği ilk yıl ve Paolo Rossi'nin Brezilya'ya attığı hat-trick ile Madrid'deki Bernabéu'da Batı Almanya'yı 3-1 yenen finalin ardından İtalya'yı üçüncü kez dünya şampiyonu yapan edisyon.",
+      tileCaption: "FIFA Dünya Kupası · İspanya 1982",
+      alt:
+        "Doygun sarı bir arka plan önünde, geniş siyah bir pelerin ve kasket giymiş, arkadan görülen bir figürün yer aldığı Dünya Kupası afişi; pelerinin üzerine kırmızıyla, fırçayla \"Madrid 1982\" yazılmış; alt kenar boyunca ince bir siyah şerit uzanıyor.",
+    },
   },
   {
     slug: "max-bill",
@@ -257,6 +394,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Exhibition poster with a square grid of interlaced ribbons in primary red, blue, green, and yellow weaving over and under each other on a warm off-white ground; hand-lettered title sits above and gallery details handwritten below.",
+    tr: {
+      title: "Max Bill",
+      description:
+        "Augsburg'daki Galerie Lesz & Co.'da, 26 Kasım 1983–5 Ocak 1984 tarihleri arasında düzenlenen max bill — bilder, grafik, plastiken sergisinin afişi — İsviçreli sanatçının 75. doğum gününü işaret eden bir retrospektif. Bauhaus eğitimli, Somut Sanat'ın öncülerinden, heykeltıraş, endüstriyel tasarımcı ve Hochschule für Gestaltung Ulm'ün kurucularından biri.",
+      tileCaption: "Galerie Lesz, Augsburg · 75. yaş retrospektifi",
+      alt:
+        "Sıcak kırık beyaz bir zemin üzerinde birbirinin üstünden ve altından geçen, ana renklerde — kırmızı, mavi, yeşil ve sarı — örülmüş şeritlerden oluşan kare bir ızgaranın yer aldığı sergi afişi; üstte el yazısıyla başlık, altta el yazısıyla galeri bilgileri yer alıyor.",
+    },
   },
   {
     slug: "melancholia",
@@ -267,6 +412,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5500, height: 7700 },
     alt:
       "Film poster with a nineteenth-century painting of a woman floating in a flowered pond surrounded by wild green foliage filling the upper portion; a clean white field below holds festival marks and a dark sans-serif title block, with small cast names along the top edge.",
+    tr: {
+      title: "Melancholia",
+      description:
+        "Lars von Trier'in Melancholia (2011) filmi için festival afişi; başrollerde Kirsten Dunst, Charlotte Gainsbourg, Alexander Skarsgård ve Kiefer Sutherland var — bir kır düğününde, başıboş bir gezegenin Dünya'ya çarpmasını bekleyen iki kız kardeş. Kirsten Dunst o yıl Cannes'da En İyi Kadın Oyuncu ödülünü kazandı; afiş, Millais'nin Ophelia (1851) tablosunu filmin çekim alanına çekiyor.",
+      tileCaption: "Lars von Trier · 2011 · Cannes En İyi Kadın Oyuncu",
+      alt:
+        "Üst kısmı dolduran, vahşi yeşil yapraklarla çevrili çiçekli bir gölette süzülen bir kadını betimleyen on dokuzuncu yüzyıl tablosunun yer aldığı film afişi; altta sade beyaz bir alanda festival işaretleri ve koyu sans-serif bir başlık bloğu, üst kenar boyunca da küçük oyuncu adları var.",
+    },
   },
   {
     slug: "montreux-jazz-1983",
@@ -277,6 +430,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5716, height: 8004 },
     alt:
       "Festival poster with a thickly outlined magenta cartoon figure with curling limbs dancing across a sea-green rectangular panel, framed by a hard yellow border and a hand-painted pink festival footer.",
+    tr: {
+      title: "Montreux 1983",
+      description:
+        "Keith Haring'in, 8–24 Temmuz 1983'te Cenevre Gölü kıyısında düzenlenen 17. Montreux Jazz Festival için tasarladığı afiş. Haring'in Claude Nobs için çizdiği üç festival afişinin ilki — New York metro tebeşir çizimleriyle aynı dans eden figür dilinden doğmuş ve köşesinde imzalanmış.",
+      tileCaption: "Keith Haring · Montreux Jazz, 1983",
+      alt:
+        "Deniz yeşili dikdörtgen bir panel boyunca dans eden, kıvrılan uzuvlarıyla kalın konturlu macenta bir çizgi figürün yer aldığı festival afişi; sert sarı bir kenarlık ve elle boyanmış pembe bir festival şeridiyle çerçevelenmiş.",
+    },
   },
   {
     slug: "montreux-jazz-festival-10th",
@@ -287,6 +448,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5500, height: 7700 },
     alt:
       "Festival poster of a black-haired woman in a black floral dress sitting sideways on a red modernist chair against a flat marigold-yellow ground, with long pale-yellow curls of smoke rising from her mouth; a black title bar runs across the top edge.",
+    tr: {
+      title: "Montreux 1976",
+      description:
+        "Montreux International Festival'ın 1976 onuncu edisyonu için afiş — İsviçre göl kıyısındaki uzun soluklu caz haftasına folk ve soul programlarının katıldığı, takvimi Folk (25–27 Haziran), Soul (2–4 Temmuz) ve Jazz (6–11 Temmuz) olarak bölen yıl. Montreux Kazinosu'nda Claude Nobs tarafından tek bir uluslararası çatı altında programlandı.",
+      tileCaption: "Montreux · 10. edisyon, 1976",
+      alt:
+        "Düz kadife çiçeği sarısı bir zemin önünde, kırmızı modernist bir sandalyede yan oturan, siyah çiçekli elbiseli, siyah saçlı bir kadının yer aldığı festival afişi; ağzından uzun, soluk sarı duman kıvrımları yükseliyor; üst kenar boyunca siyah bir başlık çubuğu uzanıyor.",
+    },
   },
   {
     slug: "new-york-book-country",
@@ -297,6 +466,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Festival poster with a loose ink line drawing of large book characters with arms and legs walking along Fifth Avenue past Manhattan skyscrapers; shadowed comic-style title runs across the top in red and yellow; flat hand-drawn flowers run along the lower border.",
+    tr: {
+      title: "New York is Book Country",
+      description:
+        "Keith Haring'in, o yıl 22 Eylül'de Beşinci Cadde üzerinde 48. ve 57. Sokaklar arasında düzenlenen açık hava kitap fuarı New York Is Book Country için 1985'te tasarladığı afiş. 1979'dan 2000'lerin başına kadar süren, yayıncıları, illüstratörleri ve mevsimin son sıcak pazar gününde sokağa dökülen kalabalıkları bir araya getiren ücretsiz bir Manhattan sokak festivali.",
+      tileCaption: "Keith Haring · NY Is Book Country, 1985",
+      alt:
+        "Manhattan gökdelenlerinin önünden Beşinci Cadde boyunca yürüyen, kollu ve bacaklı büyük kitap karakterlerinin serbest mürekkep çizgileriyle resmedildiği festival afişi; üstte kırmızı ve sarı, gölgeli çizgi roman tarzı bir başlık uzanıyor; alt kenar boyunca elle çizilmiş düz çiçekler yer alıyor.",
+    },
   },
   {
     slug: "now-is-now",
@@ -307,6 +484,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "Minimalist poster with a flat yellow-green block of paint filling the upper four-fifths of the page with a torn lower edge, sitting on a white ground; handwritten ink text reads \"Now is Now. Are you going to be here or not?\" below.",
+    tr: {
+      title: "Now is Now",
+      description:
+        "Yaygın olarak Bill Murray'e atfedilen tek bir özlü söz etrafında kurulmuş çağdaş bir tipografik baskı — \"Now is now. Are you going to be here or not?\" Soru, yırtık bir sarı-yeşil bloğun altına el yazısı mürekkebiyle yazılmış; işinin büyük kısmını bir duvardaki cümle olarak yapan bir afiş.",
+      tileCaption: "Bill Murray özlü sözü · çağdaş tipografik baskı",
+      alt:
+        "Sayfanın üst beşte dördünü dolduran, alt kenarı yırtık, düz sarı-yeşil bir boya bloğunun beyaz zemin üzerinde durduğu minimalist afiş; altında el yazısı mürekkebiyle \"Now is Now. Are you going to be here or not?\" yazıyor.",
+    },
   },
   {
     slug: "parasite",
@@ -317,6 +502,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5892, height: 8250 },
     alt:
       "Film poster of a man in a black shirt with eyes blacked out standing at the centre of a manicured lawn beside a modern glass house, flanked by two other figures with eyes obscured; a small white teepee sits on the lawn at left and a single barefoot leg lies on the grass in the lower-left foreground.",
+    tr: {
+      title: "Parasite",
+      description:
+        "Bong Joon-ho'nun Parasite (2019) filminin Kore afişi; başrollerde Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong ve Choi Woo-shik var — Seul'ün iki ayrı ucundaki iki ailenin tek bir evde çarpıştığı kara bir sosyal komedi. 2019 Cannes'da Altın Palmiye'yi kazandı ve En İyi Film Akademi Ödülü'nü alan ilk İngilizce olmayan film oldu.",
+      tileCaption: "Bong Joon-ho · 2019 · Altın Palmiye · En İyi Film",
+      alt:
+        "Modern bir cam evin yanındaki bakımlı çimenliğin ortasında duran, siyah gömlekli ve gözleri karartılmış bir adamın yer aldığı film afişi; iki yanında gözleri kapatılmış iki figür var, solda çimde küçük beyaz bir çadır duruyor ve sol alt köşede çimenin üzerinde tek bir çıplak ayak uzanıyor.",
+    },
   },
   {
     slug: "punch-drunk-love",
@@ -327,6 +520,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 3200, height: 4800 },
     alt:
       "Film poster of softly blurred vertical bands of magenta, cyan, cobalt blue, orange, and scarlet running the full height of the sheet; white Japanese katakana spells out the title near the bottom, with a fine black credit block beneath.",
+    tr: {
+      title: "Punch-Drunk Love",
+      description:
+        "Paul Thomas Anderson'ın Punch-Drunk Love (2002) filminin Japonya pazarı için afişi; Adam Sandler, öfke sorunu olan yalnız bir novelty tuvalet pompası satıcısını, Emily Watson ise onu bulan kadını canlandırıyor. 2002 Cannes'da En İyi Yönetmen ödülünü kazandı; afiş, döngüsel renk alanları filmin kendisini de noktalayan rahmetli Jeremy Blake'e ait.",
+      tileCaption: "P. T. Anderson · 2002 · Jeremy Blake çalışması",
+      alt:
+        "Sayfanın tüm yüksekliği boyunca uzanan, yumuşakça bulanıklaştırılmış macenta, camgöbeği, kobalt mavisi, turuncu ve al renkli dikey şeritlerin yer aldığı film afişi; alt kısımda başlık beyaz Japonca katakana ile yazılmış, altında ise ince siyah bir künye bloğu var.",
+    },
   },
   {
     slug: "killing-of-a-sacred-deer",
@@ -337,6 +538,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5500, height: 7700 },
     alt:
       "Film poster of a nineteenth-century black engraving of a large stag and a smaller running deer crossing a rural landscape with distant city spires; the sky above the engraving is washed in a dipped-dye gradient from pale yellow at the horizon up through crimson red to deep cobalt blue.",
+    tr: {
+      title: "The Killing of a Sacred Deer",
+      description:
+        "Yorgos Lanthimos'un The Killing of a Sacred Deer (2017) filmi için Cannes Yarışma afişi; başrollerde Colin Farrell, Nicole Kidman ve Barry Keoghan var — Iphigenia mitinin çağdaş bir yeniden anlatımı; Cincinnati'li bir kalp cerrahı, ailesinin hangi üyesini feda edeceğini seçmek zorunda kalıyor. O yıl Cannes'da En İyi Senaryo ödülünü kazandı, A24 tarafından dağıtıldı.",
+      tileCaption: "Yorgos Lanthimos · 2017 · A24 · Cannes En İyi Senaryo",
+      alt:
+        "Uzaktaki kent kuleleriyle kırsal bir manzarayı geçen büyük bir erkek geyik ile daha küçük, koşan bir geyiği betimleyen on dokuzuncu yüzyıl siyah gravürünün yer aldığı film afişi; gravürün üstündeki gökyüzü, ufuktaki soluk sarıdan al kırmızıya ve oradan koyu kobalt maviye uzanan, daldırma boya etkili bir gradyanla yıkanmış.",
+    },
   },
   {
     slug: "killing-of-a-sacred-deer-alt",
@@ -347,6 +556,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 6428, height: 9000 },
     alt:
       "Film poster on a pure white background showing a finely engraved nineteenth-century-style standing bear holding the limp body of a small deer in its arms; the antlers fall forward, with red serif title text below.",
+    tr: {
+      title: "The Killing of a Sacred Deer — Alternatif Versiyon",
+      description:
+        "Yorgos Lanthimos'un The Killing of a Sacred Deer (2017) filmi için alternatif A24 afişi — aynı mit bu kez, kollarında bir geyiğin cansız bedenini taşıyan bir ayının tek bir on dokuzuncu yüzyıl gravürü olarak yeniden sahneleniyor. Stüdyonun, filmin Kuzey Amerika gösterimi için Cannes Yarışma afişiyle birlikte bastığı iki posterden biri.",
+      tileCaption: "Yorgos Lanthimos · 2017 · A24 · alternatif afiş",
+      alt:
+        "Bembeyaz bir arka plan üzerinde, kollarında küçük bir geyiğin cansız bedenini tutan, ayakta duran, on dokuzuncu yüzyıl üslubunda ince işlenmiş bir ayının gravürünü gösteren film afişi; geyiğin boynuzları öne sarkmış, altında kırmızı serifli başlık metni yer alıyor.",
+    },
   },
   {
     slug: "tragedy-of-macbeth",
@@ -357,6 +574,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5500, height: 7700 },
     alt:
       "Film poster with a charcoal-style black-and-white scene of three hooded figures in pointed cowls leaning together against a dark smoky field with a single arm reaching forward; a clean white field beneath holds chiselled black title type and two small smudged red-streaked daggers flanking the title.",
+    tr: {
+      title: "The Tragedy of Macbeth",
+      description:
+        "Joel Coen'in The Tragedy of Macbeth (2021) filmi için A24 / Apple Original Films afişi; başrollerde Denzel Washington ve Frances McDormand var — yönetmenin ilk tek başına imzaladığı uzun metraj; oyunu Welles ile Bergman arasında bir yere çeken stüdyo dekorları içinde sahnelenen, sade siyah-beyaz bir Shakespeare uyarlaması. 1606 tarihli oyundan uyarlandı.",
+      tileCaption: "Joel Coen · 2021 · A24 / Apple",
+      alt:
+        "Sivri başlıklı, kukuletalı üç figürün koyu, dumanlı bir alan önünde birbirine yaslandığı, öne uzanan tek bir kolun göründüğü kömür kalem üslubunda siyah-beyaz bir sahnenin yer aldığı film afişi; altta sade beyaz bir alanda yontulmuş siyah başlık tipografisi ve başlığın iki yanında kırmızı izli, lekeli iki küçük hançer var.",
+    },
   },
   {
     slug: "tokyo-film-festival-26th",
@@ -367,6 +592,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 4400, height: 6160 },
     alt:
       "Festival poster with a single large red heart on a pure white ground, modified into a film-projector shape with a small triangular cone protruding from the left side and a triangular notch cut into the top; black sans-serif title and Japanese characters with a date sit beneath.",
+    tr: {
+      title: "Tokyo 2013",
+      description:
+        "26. Tokyo International Film Festival için festival afişi; 17–25 Ekim 2013 tarihlerinde Roppongi Hills ve çevresindeki Tokyo sinemalarında düzenlendi. Japonya'nın en büyük film festivali, 1985'te kuruldu ve kalp-projektör logosunun festivalin gümüş yıl kimliği için yeniden tasarlandığı yıl.",
+      tileCaption: "TIFF · 26. edisyon, Tokyo 2013",
+      alt:
+        "Bembeyaz bir zemin üzerinde, sol tarafından çıkan küçük üçgen bir koni ve üstüne açılmış üçgen bir çentikle film projektörü biçimine dönüştürülmüş tek bir büyük kırmızı kalbin yer aldığı festival afişi; altında siyah sans-serif başlık ile bir tarih içeren Japonca karakterler bulunuyor.",
+    },
   },
   {
     slug: "womens-day-march-1975",
@@ -377,6 +610,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 4718, height: 6605 },
     alt:
       "1970s protest poster in black, white, and saturated red with a central Venus symbol containing a clenched fist circled by a solidarity slogan; archival black-and-white photographs of marching women fill the four corners, and march details for 8 March 1975 from Whitechapel to Victoria Park sit in typewriter text below.",
+    tr: {
+      title: "Women's Day, 1975",
+      description:
+        "8 Mart 1975'teki Dünya Kadınlar Günü yürüyüşü için bir çağrı afişi — London Women's Liberation Workshop'un her yıl düzenlediği gösteri, 13.30'da Whitechapel'deki St Mary's Churchyard'da toplanıp Aldgate East üzerinden Hackney'deki Victoria Park'a yürüyordu. Aynı yıl ilerleyen aylarda Birleşik Krallık Cinsiyet Ayrımcılığı Yasası'nı doğuran ikinci dalga ortamında basıldı.",
+      tileCaption: "London Women's Lib · 8 Mart 1975",
+      alt:
+        "Siyah, beyaz ve doygun kırmızıyla basılmış, ortasında yumruk sıkmış bir Venüs sembolünü bir dayanışma sloganının çevrelediği 1970'ler protesto afişi; dört köşeyi yürüyen kadınların arşivlik siyah-beyaz fotoğrafları dolduruyor, altta ise daktilo yazısıyla 8 Mart 1975'teki Whitechapel'den Victoria Park'a yürüyüşün ayrıntıları yer alıyor.",
+    },
   },
   {
     slug: "zorba-the-greek",
@@ -387,6 +628,14 @@ const POSTER_DEFS: PosterDef[] = [
     digitalPixels: { width: 5446, height: 7700 },
     alt:
       "Vintage film poster with a single brush-and-ink black silhouette of a dancing man with arms raised overhead at the centre of an otherwise blank white sheet; a flat red sans-serif title runs across the top, with small cast and credit text along the lower edge.",
+    tr: {
+      title: "Zorba the Greek",
+      description:
+        "Michael Cacoyannis'in Zorba the Greek (1964) filmi için 20th Century Fox afişi; Anthony Quinn, dizginlenemez Giritli köylü Alexis Zorba'yı, Alan Bates'in ağzı sıkı İngiliz kitap kurdu ve Lila Kedrova'nın Madame Hortense'ı karşısında canlandırıyor. Nikos Kazancakis'in 1946 tarihli romanından uyarlandı; sahildeki dans, o günden beri Yunan yaşamının simgesi oldu.",
+      tileCaption: "Michael Cacoyannis · 1964 · Anthony Quinn",
+      alt:
+        "Aksi halde bomboş, beyaz bir sayfanın merkezinde, kolları başının üzerinde havaya kalkmış, dans eden bir adamın tek bir fırça ve mürekkep siyahı silüetiyle resmedildiği vintage film afişi; üstte düz kırmızı sans-serif bir başlık uzanıyor, alt kenar boyunca küçük oyuncu ve künye metni yer alıyor.",
+    },
   },
 ];
 
@@ -400,6 +649,27 @@ export const POSTERS: Poster[] = POSTER_DEFS.map((p) => ({
 
 export function getPoster(slug: string): Poster | undefined {
   return POSTERS.find((p) => p.slug === slug);
+}
+
+// localizedPoster — resolve the four editorial fields for a locale. English
+// reads the top-level fields; Turkish reads the `tr` block, falling back to
+// the English value for any field a translation happens to omit. Proper nouns
+// (film/festival/artist names, years, places) are kept as-is inside `tr`.
+export function localizedPoster(poster: Poster, locale: Locale): PosterText {
+  if (locale === "tr") {
+    return {
+      title: poster.tr.title || poster.title,
+      description: poster.tr.description || poster.description,
+      tileCaption: poster.tr.tileCaption || poster.tileCaption,
+      alt: poster.tr.alt || poster.alt,
+    };
+  }
+  return {
+    title: poster.title,
+    description: poster.description,
+    tileCaption: poster.tileCaption,
+    alt: poster.alt,
+  };
 }
 
 // ---------------------------------------------------------------------------
