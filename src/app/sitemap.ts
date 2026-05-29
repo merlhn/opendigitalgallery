@@ -25,6 +25,27 @@ function mtimeOf(routeSource: string): Date {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  // Each poster's last-modified comes from its own asset folder
+  // (public/posters/{slug}) rather than the shared [slug]/page.tsx template,
+  // so newer posters carry their real publish date instead of all collapsing
+  // to the template's single commit date.
+  const posterEntries = POSTERS.map((p) => ({
+    url: `${SITE_URL}/posters/${p.slug}`,
+    lastModified: mtimeOf(`public/posters/${p.slug}`),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+    images: [`${SITE_URL}/posters/${p.slug}/hero.jpg`],
+  }));
+
+  // The hub lists every poster, so it's "modified" whenever the newest poster
+  // landed — take the most recent of the page source and any poster.
+  const postersHubLastMod = new Date(
+    Math.max(
+      mtimeOf("src/app/posters/page.tsx").getTime(),
+      ...posterEntries.map((e) => e.lastModified.getTime()),
+    ),
+  );
+
   return [
     {
       url: `${SITE_URL}/`,
@@ -34,17 +55,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/posters`,
-      lastModified: mtimeOf("src/app/posters/page.tsx"),
+      lastModified: postersHubLastMod,
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    ...POSTERS.map((p) => ({
-      url: `${SITE_URL}/posters/${p.slug}`,
-      lastModified: mtimeOf("src/app/posters/[slug]/page.tsx"),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-      images: [`${SITE_URL}/posters/${p.slug}/hero.jpg`],
-    })),
+    ...posterEntries,
     {
       url: `${SITE_URL}/guides/how-to-plan-a-gallery-wall`,
       lastModified: mtimeOf("src/app/guides/how-to-plan-a-gallery-wall/page.tsx"),
