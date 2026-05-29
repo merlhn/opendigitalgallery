@@ -48,8 +48,9 @@ export const metadata: Metadata = {
   },
 };
 
-// FAQ copy is reused both in visible HTML and in the FAQPage JSON-LD below —
-// answers must be identical between the two for the schema to validate.
+// FAQ copy rendered as a visible Q&A section. The FAQPage JSON-LD was removed
+// — Google deprecated FAQ rich results in May 2026 — so this drives on-page
+// content only.
 const FAQS: { q: string; a: string }[] = [
   {
     q: "How much does the gallery wall design service cost?",
@@ -127,15 +128,6 @@ const serviceJsonLd = {
           name: "Free gallery wall design consultation",
         },
       },
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}${PATH}#faq`,
-      mainEntity: FAQS.map(({ q, a }) => ({
-        "@type": "Question",
-        name: q,
-        acceptedAnswer: { "@type": "Answer", text: a },
-      })),
     },
     {
       // Two-position breadcrumb only — there is no /services index page yet,
