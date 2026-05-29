@@ -340,7 +340,7 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "killing-of-a-sacred-deer-alt",
-    title: "Sacred Deer — Alternate",
+    title: "The Killing of a Sacred Deer — Alternative Version",
     description:
       "Alternate A24 release sheet for Yorgos Lanthimos's The Killing of a Sacred Deer (2017) — the same myth restaged as a single nineteenth-century engraving of a bear cradling the body of a deer. One of two posters the studio printed for the film's North American run, alongside the Cannes Competition primary.",
     tileCaption: "Yorgos Lanthimos · 2017 · A24 · alternate sheet",
