@@ -164,7 +164,61 @@ export const PRESETS: Record<
   ],
 };
 
-export const LAYOUTS: Record<string, LayoutSeed> = {
+// Applied templates were tuned to read well in the small preview grid,
+// which makes them land too small on the real 400×250 wall. Enlarge each
+// seed by LAYOUT_SCALE around the group's centre, then re-centre the
+// group on the wall. A couple of dense templates already fill the wall
+// vertically, so the scale is capped per-layout to whatever still fits
+// (with a small margin) instead of overflowing the wall edges.
+const LAYOUT_SCALE = 1.5;
+
+function scaleSeed(seed: LayoutSeed, scale = LAYOUT_SCALE): LayoutSeed {
+  if (seed.items.length === 0) return seed;
+  const { width: wallW, height: wallH } = seed.wall;
+
+  // Outer bounding box — items store the IMAGE (print) rect, with the
+  // frame + mat chrome sitting OUTSIDE, so include `off` on every edge.
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const it of seed.items) {
+    const off = it.frameWidth + it.matWidth;
+    minX = Math.min(minX, it.x - off);
+    minY = Math.min(minY, it.y - off);
+    maxX = Math.max(maxX, it.x + it.width + off);
+    maxY = Math.max(maxY, it.y + it.height + off);
+  }
+  const bw = maxX - minX;
+  const bh = maxY - minY;
+
+  // Don't let the enlarged group spill past the wall (keep ~4% breathing
+  // room on each axis). Most layouts are well under this and get the full
+  // 1.5×; only the densest few get clamped down to a perfect fit.
+  const fit = Math.min((wallW * 0.96) / bw, (wallH * 0.96) / bh);
+  const s = Math.min(scale, fit);
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const wallCx = wallW / 2;
+  const wallCy = wallH / 2;
+
+  // Scale frame size + spacing by `s` while keeping the frame/mat chrome
+  // thickness physically constant (bigger prints, not chunkier frames).
+  const items = seed.items.map((it) => {
+    const off = it.frameWidth + it.matWidth;
+    const outerX = wallCx + (it.x - off - cx) * s;
+    const outerY = wallCy + (it.y - off - cy) * s;
+    return {
+      ...it,
+      x: outerX + off,
+      y: outerY + off,
+      width: it.width * s,
+      height: it.height * s,
+    };
+  });
+
+  return { ...seed, items };
+}
+
+const RAW_LAYOUTS: Record<string, LayoutSeed> = {
   "tight-grid-2x3": {
     wall: WALL,
     wallColor: COLOR,
@@ -219,3 +273,7 @@ export const LAYOUTS: Record<string, LayoutSeed> = {
     items: singleLineAscending(),
   },
 };
+
+export const LAYOUTS: Record<string, LayoutSeed> = Object.fromEntries(
+  Object.entries(RAW_LAYOUTS).map(([slug, seed]) => [slug, scaleSeed(seed)])
+);

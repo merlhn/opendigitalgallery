@@ -5,6 +5,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import ImageSaveGuard from "@/components/ImageSaveGuard";
 import { POSTERS, localizedPoster } from "@/lib/posters";
 import { getTranslator, isLocale, localePath, type Locale } from "@/lib/i18n";
 
@@ -98,6 +99,7 @@ export default async function PostersListingPage({
           __html: JSON.stringify(collectionJsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      <ImageSaveGuard />
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">
@@ -123,7 +125,10 @@ export default async function PostersListingPage({
                       href={localePath(locale, `/posters/${p.slug}`)}
                       className="group block sm:max-w-[280px]"
                     >
-                      <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface">
+                      <div
+                        data-no-save
+                        className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface"
+                      >
                         <Image
                           src={`/posters/${p.slug}/tile.jpg`}
                           alt={text.alt}
@@ -131,6 +136,7 @@ export default async function PostersListingPage({
                           height={900}
                           quality={70}
                           sizes="(max-width: 640px) 45vw, 280px"
+                          draggable={false}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         />
                       </div>

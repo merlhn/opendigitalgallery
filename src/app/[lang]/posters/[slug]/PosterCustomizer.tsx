@@ -247,7 +247,10 @@ export default function PosterCustomizer({
           + directional mat inset + inner well recess + glass reflection
           overlay. Shadow magnitudes are scaled to the 400-wide preview
           (about 2.5× the typical wall-designer frame display size). */}
-      <div className="relative w-full max-w-[420px] mx-auto lg:mx-0">
+      <div
+        data-no-save
+        className="relative w-full max-w-[420px] mx-auto lg:mx-0"
+      >
         <div
           style={{
             width: `${(displayOuterW / STAGE_W) * 100}%`,
@@ -282,6 +285,7 @@ export default function PosterCustomizer({
                 fetchPriority="high"
                 quality={70}
                 sizes="(max-width: 640px) 92vw, 420px"
+                draggable={false}
                 className="w-full h-full object-contain block"
               />
               {/* Glass reflection — only when there's a frame to imply

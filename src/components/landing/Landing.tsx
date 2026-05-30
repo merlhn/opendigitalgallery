@@ -306,11 +306,22 @@ function EmbedSection() {
 
 /* --------------------------------- posters --------------------------------- */
 
-// Featured posters strip — surfaces the first 6 entries from the catalog and
-// links the rest to /posters. Sits above the closing CTA so the landing page
-// hands off to commerce before the final "let's design" push.
+// Featured posters strip — a hand-picked set of 6 from the catalog, links the
+// rest to /posters. Sits above the closing CTA so the landing page hands off
+// to commerce before the final "let's design" push.
+const FEATURED_SLUGS = [
+  "max-bill",
+  "new-york-book-country",
+  "womens-day-march-1975",
+  "anatomy-of-a-fall",
+  "brubeck-and-basie",
+  "chicago-jazz-festival",
+];
+
 function PostersSection() {
-  const featured = POSTERS.slice(0, 6);
+  const featured = FEATURED_SLUGS.map(
+    (slug) => POSTERS.find((p) => p.slug === slug)!
+  );
   const t = useT();
   const locale = useLocale();
   return (

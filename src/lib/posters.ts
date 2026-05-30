@@ -637,6 +637,24 @@ const POSTER_DEFS: PosterDef[] = [
         "Aksi halde bomboş, beyaz bir sayfanın merkezinde, kolları başının üzerinde havaya kalkmış, dans eden bir adamın tek bir fırça ve mürekkep siyahı silüetiyle resmedildiği vintage film afişi; üstte düz kırmızı sans-serif bir başlık uzanıyor, alt kenar boyunca küçük oyuncu ve künye metni yer alıyor.",
     },
   },
+  {
+    slug: "hot-dog-spot-london",
+    title: "Hot Dog Spot, London",
+    description:
+      "A loose pen-and-ink street study of a London corner, washed in selective watercolour. A grand domed Edwardian building rises behind the unmistakable red-and-blue UNDERGROUND roundel, its SUBWAY and PUBLIC SUBWAY arms pointing off the page, while a little Hot Dog Spot kiosk — hot dogs, ice cream — anchors the pavement below. Energetic black linework carries the architecture; small bursts of red and yellow do the rest.",
+    tileCaption: "London street sketch · ink & watercolour",
+    digitalPixels: { width: 6144, height: 9216 },
+    alt:
+      "Pen-and-ink and watercolour sketch of a London street corner: a grand domed Edwardian building behind a red-and-blue London Underground roundel sign reading UNDERGROUND with SUBWAY and PUBLIC SUBWAY direction arms, and a small yellow-and-red Hot Dog Spot kiosk on the pavement below.",
+    tr: {
+      title: "Hot Dog Spot, London",
+      description:
+        "Bir Londra köşesinin, seçili suluboya yıkamalarıyla renklendirilmiş gevşek bir mürekkep–kalem sokak etüdü. İnkâr edilemez kırmızı-mavi UNDERGROUND amblemli tabelanın ardında kubbeli, görkemli bir Edward dönemi binası yükselir; SUBWAY ve PUBLIC SUBWAY kolları sayfanın dışını işaret eder, aşağıda ise küçük bir Hot Dog Spot büfesi — sosisli, dondurma — kaldırımı sabitler. Mimariyi enerjik siyah çizgiler taşır; gerisini küçük kırmızı ve sarı patlamalar tamamlar.",
+      tileCaption: "Londra sokak eskizi · mürekkep ve suluboya",
+      alt:
+        "Bir Londra sokak köşesinin mürekkep–kalem ve suluboya eskizi: kırmızı-mavi bir Londra metrosu (Underground) amblemli tabelanın ardında kubbeli, görkemli bir Edward dönemi binası; tabelada UNDERGROUND yazar, SUBWAY ve PUBLIC SUBWAY yön kolları bulunur, aşağıdaki kaldırımda ise sarı-kırmızı küçük bir Hot Dog Spot büfesi yer alır.",
+    },
+  },
 ];
 
 // Resolved catalog — sizes derived per poster from its digitalPixels.

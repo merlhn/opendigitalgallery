@@ -4,6 +4,7 @@ import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
+import ImageSaveGuard from "@/components/ImageSaveGuard";
 import { POSTERS, getPoster, localizedPoster } from "@/lib/posters";
 import { isLocale, localePath, hreflangFor, type Locale } from "@/lib/i18n";
 import PosterCustomizer from "./PosterCustomizer";
@@ -135,6 +136,7 @@ export default async function PosterDetailPage({ params }: Params) {
           __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      <ImageSaveGuard />
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">

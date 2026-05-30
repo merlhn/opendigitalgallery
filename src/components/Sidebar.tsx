@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useWall, type Upload } from "@/lib/store";
-import { useT, type TranslationKey } from "@/lib/settings";
+import { useT, useLocale, type TranslationKey } from "@/lib/settings";
+import { POSTERS, localizedPoster, type Poster } from "@/lib/posters";
+import type { Locale } from "@/lib/i18n";
 import Logo from "./Logo";
 
 // Default placement width when an upload is dropped onto the wall. The
@@ -45,9 +47,35 @@ export default function Sidebar({
   } = useWall();
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useT();
+  const locale = useLocale();
   const [confirmRemove, setConfirmRemove] = useState<Upload | null>(null);
   const [renameTarget, setRenameTarget] = useState<Upload | null>(null);
-  const [activeTab, setActiveTab] = useState<"images" | "sources">("images");
+  // Open Digital Gallery picker — lets users drop one of our own posters
+  // straight into the library instead of uploading their own image.
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  // Slugs already in the library, derived from each ODG upload's src
+  // (`/posters/<slug>/...`), so the picker can show an "Added" state and
+  // avoid duplicate inserts.
+  const odgAddedSlugs = useMemo(() => {
+    const set = new Set<string>();
+    for (const u of uploads) {
+      const m = u.src.match(/\/posters\/([^/]+)\//);
+      if (m) set.add(m[1]);
+    }
+    return set;
+  }, [uploads]);
+
+  const addPosterToLibrary = (poster: Poster) => {
+    addUpload({
+      // hero.jpg renders crisply on the wall; the picker grid itself uses
+      // the lighter tile.jpg. digitalPixels feeds the real print-resolution
+      // DPI readout in the PropertiesPanel.
+      src: `/posters/${poster.slug}/hero.jpg`,
+      name: localizedPoster(poster, locale).title,
+      naturalWidth: poster.digitalPixels.width,
+      naturalHeight: poster.digitalPixels.height,
+    });
+  };
   // Multi-file upload progress for the empty-state dropzone — null
   // when idle, { total, completed } during a batch. Briefly retained
   // after completion so the user catches the 100 % bar before the
@@ -235,131 +263,14 @@ export default function Sidebar({
         />
       </div>
 
-      {/* Tab nav — segmented pill: rounded neutral container, active tab
-          gets a white surface chip with a soft shadow so it reads as
-          "selected". Inactive tab is plain muted text. */}
-      <div className="flex items-center gap-1 shrink-0 -mt-2 bg-bg p-0.5 rounded-full self-start">
-        <button
-          onClick={() => setActiveTab("images")}
-          className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
-            activeTab === "images"
-              ? "bg-surface text-text shadow-sm"
-              : "text-text-muted hover:text-text"
-          }`}
-        >
-          {t("libraryTabImages")}
-        </button>
-        <button
-          onClick={() => setActiveTab("sources")}
-          className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
-            activeTab === "sources"
-              ? "bg-surface text-text shadow-sm"
-              : "text-text-muted hover:text-text"
-          }`}
-        >
-          {t("libraryTabSource")}
-        </button>
-      </div>
-
-      {/* Tab content. Images: uploaded thumbnails grid + upload tile (or
-          centered empty-state CTA). Source: input options that bring new
-          images into the library. */}
+      {/* Library content — uploaded thumbnails grid + upload tile (or a
+          centered empty-state CTA when nothing's been added yet). */}
       <div className="flex-1 min-h-0 overflow-y-auto thin-scroll pr-1.5 flex flex-col gap-3">
-        {activeTab === "sources" ? (
-          <div className="flex flex-col gap-5">
-            <div>
-              <p className="text-base font-bold text-text">
-                {t("libraryAddImagesTitle")}
-              </p>
-              <p className="text-xs text-text-muted mt-1">
-                {t("libraryAddImagesSubtitle")}
-              </p>
-            </div>
-            {/* Primary action — horizontal card with icon-square + title +
-                hint + chevron, sized for prominence over the secondary
-                Coming soon grid below. */}
-            <button
-              onClick={() => {
-                setActiveTab("images");
-                pickFromComputer();
-              }}
-              className="w-full flex items-center gap-3 p-3 rounded border border-border hover:border-text bg-bg/40 hover:bg-bg transition-colors text-left"
-            >
-              <div className="h-10 w-10 shrink-0 rounded bg-bg/60 grid place-items-center text-text-muted">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H12M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125" />
-                  <path d="M17.5 21L17.5 15M17.5 15L20 17.5M17.5 15L15 17.5" />
-                </svg>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-text leading-tight">
-                  {t("librarySourceUpload")}
-                </p>
-                <p className="text-xs text-text-muted leading-tight mt-0.5">
-                  {t("librarySourceUploadHint")}
-                </p>
-              </div>
-              <svg
-                viewBox="0 0 16 16"
-                className="h-3.5 w-3.5 text-text-muted shrink-0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 4l4 4-4 4" />
-              </svg>
-            </button>
-            {/* Coming soon — section heading with horizontal divider line
-                extending to the right, then the disabled card grid. No
-                per-card "SOON" badges since the section heading already
-                conveys that. */}
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <p className="text-xs font-semibold text-text whitespace-nowrap">
-                  {t("libraryComingSoon")}
-                </p>
-                <div className="flex-1 border-t border-border" />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <LibraryCard
-                  label={t("librarySourceOdg")}
-                  disabled
-                  icon={<Logo className="w-full h-full" />}
-                />
-                <LibraryCard
-                  label={t("librarySourceInstagram")}
-                  disabled
-                  icon={
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src="/logos/instagram.png" alt="" className="max-w-full max-h-full object-contain" />
-                  }
-                />
-                <LibraryCard
-                  label={t("librarySourceGooglePhotos")}
-                  disabled
-                  icon={
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src="/logos/google-photos.png" alt="" className="max-w-full max-h-full object-contain" />
-                  }
-                />
-                <LibraryCard
-                  label={t("librarySourcePinterest")}
-                  disabled
-                  icon={
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src="/logos/pinterest.png" alt="" className="max-w-full max-h-full object-contain" />
-                  }
-                />
-              </div>
-            </div>
-          </div>
-        ) : uploads.length > 0 ? (
+        {uploads.length > 0 ? (
           // Once any uploads exist, the upload affordance becomes a
           // square dashed tile at the end of the thumbnail grid (so it
           // visually matches the cards) instead of the centered empty-
-          // state SourceOption row.
+          // state dropzone.
           <div className="grid grid-cols-2 gap-2">
             {uploads.map((u) => (
               <UploadCard
@@ -402,6 +313,16 @@ export default function Sidebar({
                 <path d="M12 5v14M5 12h14" />
               </svg>
               <span className="text-[11px] font-medium">{t("fromComputer")}</span>
+            </button>
+            <button
+              onClick={() => setGalleryOpen(true)}
+              className="w-full aspect-square rounded border border-dashed border-border-strong hover:border-text bg-bg/50 hover:bg-bg flex flex-col items-center justify-center gap-1.5 text-text-muted hover:text-text transition-colors"
+              title={t("odgPickerButton")}
+            >
+              <Logo className="h-5 w-5" />
+              <span className="text-[11px] font-medium text-center leading-tight px-1">
+                {t("odgPickerShort")}
+              </span>
             </button>
           </div>
         ) : (
@@ -529,6 +450,26 @@ export default function Sidebar({
               </button>
             )}
 
+            {/* Add from Open Digital Gallery — secondary source so users
+                can drop one of our own posters straight into the library
+                without uploading their own image. */}
+            <button
+              onClick={() => setGalleryOpen(true)}
+              className="mt-3 w-full flex items-center gap-2.5 p-2.5 rounded-md border border-border hover:border-text bg-bg/40 hover:bg-bg transition-colors text-left"
+            >
+              <span className="h-8 w-8 shrink-0 rounded grid place-items-center bg-surface border border-border">
+                <Logo className="h-4 w-4" />
+              </span>
+              <span className="flex flex-col min-w-0">
+                <span className="text-[12px] font-bold text-text leading-tight truncate">
+                  {t("odgPickerButton")}
+                </span>
+                <span className="text-[10px] text-text-muted leading-tight truncate">
+                  {t("odgPickerButtonHint")}
+                </span>
+              </span>
+            </button>
+
             {/* Bottom spacer — keeps the dropzone vertically centered
                 in the empty-state column now that there's no longer a
                 connect-a-service card pinned below. */}
@@ -541,6 +482,16 @@ export default function Sidebar({
         <UploadSourceModal
           onComputer={pickFromComputer}
           onClose={() => setUploadMenuOpen(false)}
+        />
+      )}
+
+      {galleryOpen && (
+        <GalleryPickerModal
+          t={t}
+          locale={locale}
+          addedSlugs={odgAddedSlugs}
+          onAdd={addPosterToLibrary}
+          onClose={() => setGalleryOpen(false)}
         />
       )}
 
@@ -566,45 +517,6 @@ export default function Sidebar({
         />
       )}
     </aside>
-  );
-}
-
-// One row in the empty-state image-source list. Active rows look clickable;
-// disabled rows are muted with a small "Soon" badge so the user can see
-// the option exists but isn't ready yet.
-function SourceOption({
-  label,
-  icon,
-  onClick,
-  disabled = false,
-  badge,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
-  badge?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`w-full flex items-center gap-2 px-2 py-2 rounded border text-left transition-colors ${
-        disabled
-          ? "border-border bg-bg/20 text-text-muted/70 cursor-not-allowed"
-          : "border-border hover:border-text bg-bg/30 hover:bg-bg/60 text-text"
-      }`}
-    >
-      <span className="h-4 w-4 shrink-0 grid place-items-center">{icon}</span>
-      <span className="flex-1 min-w-0 text-[8.5px] font-medium leading-tight">
-        {label}
-      </span>
-      {badge && (
-        <span className="shrink-0 text-[6px] font-medium uppercase tracking-wider px-1.5 py-px rounded-full bg-bg text-text-muted">
-          {badge}
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -1062,45 +974,166 @@ function UploadSourceModal({
   );
 }
 
-// One source-input card in the Library's empty state. Mirrors the
-// PresetCard pattern in PropertiesPanel: light icon area on top, bold
-// sentence-case label below, hover/disabled states match Wall Editor's
-// design tokens so the two panels feel like part of one system.
-function LibraryCard({
-  label,
-  icon,
-  onClick,
-  disabled = false,
+// Open Digital Gallery picker — a grid of our own poster catalogue. Clicking
+// a tile drops that poster into the library as an upload (hero.jpg src +
+// true print pixels). Stays open for multi-add; already-added posters show an
+// "Added" state instead of re-inserting. Mirrors the focus-trap / Escape /
+// backdrop conventions of the other modals in this file.
+function GalleryPickerModal({
+  t,
+  locale,
+  addedSlugs,
+  onAdd,
+  onClose,
 }: {
-  label: string;
-  icon: React.ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
+  t: (key: TranslationKey) => string;
+  locale: Locale;
+  addedSlugs: Set<string>;
+  onAdd: (poster: Poster) => void;
+  onClose: () => void;
 }) {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement;
+    const focusables = modalRef.current?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previousFocusRef.current?.focus();
+    };
+  }, [onClose]);
+
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`flex flex-col items-center justify-center gap-3 p-4 rounded border transition-colors ${
-        disabled
-          ? "border-border bg-bg/20 cursor-not-allowed"
-          : "border-border hover:border-text bg-bg/40 hover:bg-bg"
-      }`}
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-text/40 backdrop-blur-sm p-4"
+      onClick={onClose}
     >
       <div
-        className={`h-7 w-7 grid place-items-center ${
-          disabled ? "text-text-muted/60" : "text-text-muted"
-        }`}
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-surface rounded-lg border border-border w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
       >
-        {icon}
+        <header className="flex items-center justify-between gap-4 px-6 py-4 border-b border-border shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="h-9 w-9 shrink-0 rounded grid place-items-center bg-bg border border-border">
+              <Logo className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 id={titleId} className="text-base font-bold text-text leading-tight">
+                {t("odgPickerTitle")}
+              </h2>
+              <p className="text-xs text-text-muted leading-tight mt-0.5 truncate">
+                {t("odgPickerSubtitle")}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="h-7 w-7 shrink-0 grid place-items-center rounded-full text-text-muted hover:text-text hover:bg-bg transition-colors"
+            aria-label={t("close")}
+          >
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div className="flex-1 min-h-0 overflow-y-auto thin-scroll p-4 sm:p-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+            {POSTERS.map((poster) => {
+              const text = localizedPoster(poster, locale);
+              const added = addedSlugs.has(poster.slug);
+              return (
+                <button
+                  key={poster.slug}
+                  onClick={() => {
+                    if (!added) onAdd(poster);
+                  }}
+                  disabled={added}
+                  className={`group text-left rounded-lg border transition-colors ${
+                    added
+                      ? "border-text/30 cursor-default"
+                      : "border-border hover:border-text"
+                  }`}
+                  title={added ? t("odgPickerAdded") : text.title}
+                >
+                  <div className="relative aspect-[2/3] overflow-hidden rounded-t-lg bg-bg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/posters/${poster.slug}/tile.jpg`}
+                      alt={text.alt}
+                      loading="lazy"
+                      className={`w-full h-full object-cover transition-transform duration-300 ${
+                        added ? "opacity-60" : "group-hover:scale-[1.03]"
+                      }`}
+                    />
+                    {added ? (
+                      <span className="absolute inset-0 grid place-items-center bg-text/30">
+                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface text-text text-[11px] font-bold shadow">
+                          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 8.5l3.5 3.5L13 4.5" />
+                          </svg>
+                          {t("odgPickerAdded")}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="absolute bottom-2 right-2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-text text-bg text-[11px] font-bold opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
+                        <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+                          <path d="M8 3v10M3 8h10" />
+                        </svg>
+                        {t("odgPickerAdd")}
+                      </span>
+                    )}
+                  </div>
+                  <div className="px-2.5 py-2">
+                    <p className="text-[12px] font-bold text-text leading-tight truncate">
+                      {text.title}
+                    </p>
+                    <p className="text-[10px] text-text-muted leading-tight truncate mt-0.5">
+                      {text.tileCaption}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <footer className="flex justify-end px-6 py-3.5 border-t border-border shrink-0">
+          <button
+            onClick={onClose}
+            className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors"
+          >
+            {t("done")}
+          </button>
+        </footer>
       </div>
-      <span
-        className={`text-[11px] font-semibold text-center leading-tight ${
-          disabled ? "text-text-muted/70" : "text-text"
-        }`}
-      >
-        {label}
-      </span>
-    </button>
+    </div>
   );
 }

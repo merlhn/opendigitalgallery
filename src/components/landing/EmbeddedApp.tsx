@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useWall } from "@/lib/store";
 import { LAYOUTS } from "@/lib/layouts";
+import { POSTERS, localizedPoster } from "@/lib/posters";
+import { useLocale } from "@/lib/settings";
 import Sidebar from "@/components/Sidebar";
 import CanvasWall from "@/components/CanvasWall";
 import PropertiesPanel from "@/components/PropertiesPanel";
@@ -18,8 +20,28 @@ const EMBED_ROW_HEIGHT_RATIO = 0.957;
 // derived from the canvas column's width. The scale pill / tooltip renders
 // inside the canvas card itself (CanvasWall handles it), so this wrapper has
 // no toolbar row of its own anymore.
+// Default composition — a triptych of three of our own posters, framed AND
+// dropped into the Library, so a fresh visitor lands on a finished, editable
+// gallery wall (and can swap in their own prints). Three 2:3 portraits at
+// 88×132 cm with 22 cm gaps, centred on the 400×250 wall: outer footprint is
+// 102×146 (frame+mat off = 7), so outer x sits at 25 / 149 / 273 and outer y
+// at 52 — i.e. image x at 32 / 156 / 280, image y at 59.
+const DEFAULT_TRIPTYCH = [
+  { slug: "punch-drunk-love", x: 32 },
+  { slug: "new-york-book-country", x: 156 },
+  { slug: "max-bill", x: 280 },
+];
+const DEFAULT_FRAME = {
+  rotation: 0,
+  frameColor: "#1A1A1A",
+  frameWidth: 3,
+  matColor: "#FFFFFF",
+  matWidth: 4,
+} as const;
+
 export default function EmbeddedApp() {
   const { items, loadDesign } = useWall();
+  const locale = useLocale();
   const canvasColRef = useRef<HTMLDivElement | null>(null);
   const [rowHeight, setRowHeight] = useState<number | null>(null);
   useEffect(() => {
@@ -40,9 +62,9 @@ export default function EmbeddedApp() {
   //      page (or external link). Pre-populates with the matching
   //      LAYOUTS seed, then cleans the URL so refresh doesn't re-seed
   //      over the visitor's edits.
-  //   2) Default — drop the 5-frame curated composition (mirrors PRESETS
-  //      "Curated" in src/lib/layouts.ts) so the visitor lands on a
-  //      populated wall rather than blank.
+  //   2) Default — drop the three-poster triptych (DEFAULT_TRIPTYCH) into
+  //      both the wall and the Library so the visitor lands on a finished,
+  //      populated gallery wall rather than blank frames.
   // Guarded on items.length so neither path overwrites anything already
   // placed (e.g. via an upstream share-hash route on Landing.tsx).
   const seededRef = useRef(false);
@@ -64,34 +86,37 @@ export default function EmbeddedApp() {
       return;
     }
 
-    // Default curated composition. Coords are stored as IMAGE positions
-    // (item.x / item.y = print top-left; item.width / item.height = print
-    // size). Frame + mat (off = 7) extend OUTWARD from these on every
-    // side, so each item.x = the matching outer x in the preset + 7
-    // (and width = outer width − 14). See layouts.ts → PRESETS.single
-    // for the design rationale.
-    const baseStyle = {
-      rotation: 0,
-      frameColor: "#1A1A1A",
-      frameWidth: 3,
-      matColor: "#FFFFFF",
-      matWidth: 4,
-    } as const;
+    // Default triptych of our own posters — framed on the wall and mirrored
+    // into the Library. Coords are IMAGE positions (item.x / item.y = print
+    // top-left; item.width / item.height = print size in cm); frame + mat
+    // (off = 7) extend OUTWARD on every side. hero.jpg renders crisply on
+    // the wall; digitalPixels feeds the real print-resolution DPI readout.
+    const seeds = DEFAULT_TRIPTYCH.map((slot) => ({
+      slot,
+      poster: POSTERS.find((p) => p.slug === slot.slug),
+    })).filter((e) => e.poster);
     loadDesign({
       wall: { width: 400, height: 250 },
       wallColor: "#FFFFFF",
-      items: [
-        // F1 — left floor-anchored tall portrait
-        { ...baseStyle, x: 57, y: 30, width: 66, height: 170 },
-        // F2/F3 — middle column: portrait + square stack
-        { ...baseStyle, x: 167, y: 30, width: 66, height: 96 },
-        { ...baseStyle, x: 167, y: 150, width: 66, height: 50 },
-        // F4/F5 — right column: same portrait + square stack
-        { ...baseStyle, x: 277, y: 30, width: 66, height: 96 },
-        { ...baseStyle, x: 277, y: 150, width: 66, height: 50 },
-      ],
+      items: seeds.map(({ slot, poster }) => ({
+        ...DEFAULT_FRAME,
+        src: `/posters/${poster!.slug}/hero.jpg`,
+        name: localizedPoster(poster!, locale).title,
+        x: slot.x,
+        y: 59,
+        width: 88,
+        height: 132,
+        naturalWidth: poster!.digitalPixels.width,
+        naturalHeight: poster!.digitalPixels.height,
+      })),
+      uploads: seeds.map(({ poster }) => ({
+        src: `/posters/${poster!.slug}/hero.jpg`,
+        name: localizedPoster(poster!, locale).title,
+        naturalWidth: poster!.digitalPixels.width,
+        naturalHeight: poster!.digitalPixels.height,
+      })),
     });
-  }, [items.length, loadDesign]);
+  }, [items.length, loadDesign, locale]);
 
   return (
     <div className="rounded-xl bg-surface border border-border p-3 md:p-4 shadow-sm">

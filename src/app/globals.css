@@ -54,3 +54,17 @@ body {
 input[type="range"] {
   accent-color: var(--text);
 }
+
+/* Image-save protection for product pages — disables drag-to-save and text
+   selection on poster artwork inside a [data-no-save] container. The
+   right-click context menu is blocked by ImageSaveGuard (JS); this covers the
+   drag + selection paths declaratively. Not absolute — screenshots / devtools
+   still work — just stops casual saving. */
+[data-no-save],
+[data-no-save] img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
