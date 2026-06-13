@@ -655,6 +655,150 @@ const POSTER_DEFS: PosterDef[] = [
         "Bir Londra sokak köşesinin mürekkep–kalem ve suluboya eskizi: kırmızı-mavi bir Londra metrosu (Underground) amblemli tabelanın ardında kubbeli, görkemli bir Edward dönemi binası; tabelada UNDERGROUND yazar, SUBWAY ve PUBLIC SUBWAY yön kolları bulunur, aşağıdaki kaldırımda ise sarı-kırmızı küçük bir Hot Dog Spot büfesi yer alır.",
     },
   },
+  {
+    slug: "city-on-the-move",
+    title: "City on the Move",
+    description:
+      "A rain-slicked downtown avenue caught in loose watercolour and ink — wet asphalt mirroring the tall facades that crowd in from both sides, a red double-decker bus and a lone yellow cab pushing through the traffic toward the viewer. Ochres and greys carry the architecture; the reflections do the rest, turning an ordinary overcast morning into something luminous.",
+    tileCaption: "Rainy downtown avenue · ink & watercolour",
+    digitalPixels: { width: 6480, height: 9720 },
+    alt:
+      "Watercolour and ink painting of a wet, rain-reflected city avenue lined with tall buildings; a red double-decker bus, a yellow taxi and several cars move down the street toward the viewer under an overcast sky.",
+    tr: {
+      title: "City on the Move",
+      description:
+        "Gevşek suluboya ve mürekkeple yakalanmış, yağmurdan ıslanmış bir şehir bulvarı — iki yandan üzerine kapanan yüksek cepheleri yansıtan ıslak asfalt, trafiğin içinden izleyiciye doğru ilerleyen kırmızı bir çift katlı otobüs ve yalnız bir sarı taksi. Mimariyi okra ve griler taşır; gerisini yansımalar halleder ve sıradan, bulutlu bir sabahı ışıltılı bir şeye dönüştürür.",
+      tileCaption: "Yağmurlu şehir bulvarı · mürekkep ve suluboya",
+      alt:
+        "Yüksek binalarla çevrili, yağmurdan ıslanmış ve yansımalarla parlayan bir şehir bulvarının suluboya ve mürekkep resmi; kapalı bir gökyüzü altında kırmızı bir çift katlı otobüs, bir sarı taksi ve birkaç araba caddede izleyiciye doğru ilerliyor.",
+    },
+  },
+  {
+    slug: "colorful-energy",
+    title: "Colorful Energy",
+    description:
+      "A bold cut-paper composition in the spirit of Matisse and mid-century folk art: organic black islands floating on cream, each cradling a bright motif — a weeping all-seeing eye, a rain cloud, a coral-red hand, two white doves, a single daisy and a ladybird — stitched together by loops of pure red, blue, green and yellow. Playful, graphic and unmistakably optimistic.",
+    tileCaption: "Matisse-style cut-paper motifs",
+    digitalPixels: { width: 8192, height: 12288 },
+    alt:
+      "Bright, flat cut-paper-style illustration on a cream ground: organic black shapes holding colourful symbols including a crying eye with an orange iris, a blue rain cloud, a red hand, a green leaf, two white birds, a ladybird and a white daisy, surrounded by loose red, blue, green and yellow shapes.",
+    tr: {
+      title: "Colorful Energy",
+      description:
+        "Matisse ve yüzyıl ortası halk sanatının ruhuyla yapılmış cesur bir kâğıt kesme kompozisyonu: krem rengi zeminde yüzen organik siyah adacıklar, her biri parlak bir motifi kucaklıyor — ağlayan, her şeyi gören bir göz, bir yağmur bulutu, mercan kırmızısı bir el, iki beyaz güvercin, tek bir papatya ve bir uğur böceği — saf kırmızı, mavi, yeşil ve sarı kıvrımlarla birbirine dikilmiş. Oyuncu, grafik ve apaçık iyimser.",
+      tileCaption: "Matisse tarzı kâğıt kesme motifler",
+      alt:
+        "Krem zemin üzerine parlak, düz kâğıt kesme tarzı bir illüstrasyon: turuncu irisli ağlayan bir göz, mavi bir yağmur bulutu, kırmızı bir el, yeşil bir yaprak, iki beyaz kuş, bir uğur böceği ve beyaz bir papatya gibi renkli sembolleri tutan organik siyah şekiller; etrafları gevşek kırmızı, mavi, yeşil ve sarı biçimlerle çevrili.",
+    },
+  },
+  {
+    slug: "equality",
+    title: "Equality",
+    description:
+      "A crowd of people of every skin tone, age and style packed shoulder to shoulder, their silhouettes forming and filling the outline of a single bottle at the centre of the frame — many bodies, one vessel. The word EQUALITY is set in a heavy black slab serif across the foot of the poster. A simple, generous visual argument.",
+    tileCaption: "Many people, one form · flat illustration",
+    digitalPixels: { width: 8192, height: 12288 },
+    alt:
+      "Flat vector illustration of a large crowd of diverse people of varied skin tones and clothing standing close together, arranged so their figures fill the silhouette of a bottle at the centre; the word EQUALITY is printed in bold black capitals along the bottom.",
+    tr: {
+      title: "Equality",
+      description:
+        "Her ten rengine, yaşa ve tarza sahip insanlardan oluşan, omuz omuza sıkışmış bir kalabalık; silüetleri karenin merkezindeki tek bir şişenin hatlarını oluşturup dolduruyor — çok beden, tek kap. EQUALITY sözcüğü posterin alt kenarında kalın siyah bir slab serif ile diziliyor. Sade ve cömert bir görsel argüman.",
+      tileCaption: "Çok insan, tek biçim · düz illüstrasyon",
+      alt:
+        "Farklı ten renkleri ve kıyafetlerdeki çeşitli insanlardan oluşan büyük bir kalabalığın düz vektör illüstrasyonu; figürler birbirine yakın durarak merkezdeki bir şişenin silüetini dolduruyor; altta kalın siyah büyük harflerle EQUALITY yazıyor.",
+    },
+  },
+  {
+    slug: "how-long-is-now",
+    title: "How Long Is Now?",
+    description:
+      "An editorial black-and-white poster built around the Kunsthaus Tacheles in Berlin-Mitte and the question once painted across its scarred façade: HOW LONG IS NOW. Photograph, timeline and typographic marginalia sit together like a museum wall label — squatted in 1990, evicted, covered over — turning a demolished artists' ruin into a meditation on impermanence.",
+    tileCaption: "Tacheles, Berlin · editorial photo poster",
+    digitalPixels: { width: 8188, height: 10916 },
+    alt:
+      "Black-and-white editorial poster dominated by a photograph of the ruined Kunsthaus Tacheles building in Berlin with the words HOW LONG IS NOW painted on its façade; large headline type also reads HOW LONG IS NOW, with a timeline, coordinates, a barcode and explanatory captions arranged around it.",
+    tr: {
+      title: "How Long Is Now?",
+      description:
+        "Berlin-Mitte'deki Kunsthaus Tacheles'in ve bir zamanlar yara almış cephesine boyanmış sorunun etrafında kurulmuş, editoryal siyah-beyaz bir poster: HOW LONG IS NOW. Fotoğraf, zaman çizelgesi ve tipografik kenar notları bir müze duvar etiketi gibi bir arada duruyor — 1990'da işgal edildi, tahliye edildi, üzeri kapatıldı — yıkılmış bir sanatçı harabesini geçicilik üzerine bir tefekküre dönüştürüyor.",
+      tileCaption: "Tacheles, Berlin · editoryal fotoğraf posteri",
+      alt:
+        "Berlin'deki harabe Kunsthaus Tacheles binasının, cephesinde HOW LONG IS NOW yazan bir fotoğrafının hâkim olduğu siyah-beyaz editoryal poster; büyük başlık yazısı da HOW LONG IS NOW der ve etrafında bir zaman çizelgesi, koordinatlar, bir barkod ve açıklayıcı alt yazılar yer alır.",
+    },
+  },
+  {
+    slug: "sketch-of-manhattan",
+    title: "Sketch of Manhattan",
+    description:
+      "A dense pen-and-ink perspective study looking straight down a Manhattan canyon — West 34th Street, the Empire State Building rising dead centre at the vanishing point. Every cornice, fire escape and street sign is drawn in nervous, energetic linework, with a single taxi in the foreground; no colour, just the architecture and the pull of the receding street.",
+    tileCaption: "Manhattan street study · pen & ink",
+    digitalPixels: { width: 6144, height: 9216 },
+    alt:
+      "Detailed black-and-white pen-and-ink drawing looking down a Manhattan street (West 34th Street) lined with tall buildings, the Empire State Building at the centre vanishing point; a taxi sits in the foreground and street signs read W 34 ST.",
+    tr: {
+      title: "Sketch of Manhattan",
+      description:
+        "Bir Manhattan kanyonuna dosdoğru bakan yoğun bir mürekkep–kalem perspektif etüdü — West 34th Street, tam ortada kaçış noktasında yükselen Empire State Building. Her korniş, yangın merdiveni ve sokak tabelası gergin, enerjik çizgilerle çiziliyor; önde tek bir taksi var; renk yok, yalnızca mimari ve uzaklaşan caddenin çekimi.",
+      tileCaption: "Manhattan sokak etüdü · mürekkep ve kalem",
+      alt:
+        "Yüksek binalarla çevrili bir Manhattan caddesine (West 34th Street) bakan ayrıntılı siyah-beyaz mürekkep–kalem çizimi; merkezdeki kaçış noktasında Empire State Building yer alır, önde bir taksi durur ve sokak tabelalarında W 34 ST yazar.",
+    },
+  },
+  {
+    slug: "tennis-match-by-the-sea",
+    title: "Tennis Match by the Sea",
+    description:
+      "A stylised illustration of a clay-court final played in a stadium carved into the coast — terracotta court, packed green grandstands, and beyond them a headland of pastel villas, a lighthouse and the flat blue Mediterranean dotted with boats. Spectators in summer hats fill the foreground; two tiny players stand at the centre of all that attention.",
+    tileCaption: "Seaside clay-court final · illustration",
+    digitalPixels: { width: 8192, height: 12288 },
+    alt:
+      "Illustrated elevated view of a clay tennis court inside a packed stadium beside the sea; green grandstands full of spectators surround the terracotta court, with a coastline of pastel buildings, a lighthouse and a blue bay of boats in the background and a crowd in sun hats in the foreground.",
+    tr: {
+      title: "Tennis Match by the Sea",
+      description:
+        "Kıyıya oyulmuş bir stadyumda oynanan toprak kort finalinin stilize bir illüstrasyonu — kiremit rengi kort, tıklım tıklım yeşil tribünler ve ötelerinde pastel villalardan bir burun, bir deniz feneri ve teknelerle benekli, dümdüz mavi Akdeniz. Önü yazlık şapkalı seyirciler dolduruyor; tüm bu ilginin merkezinde iki minik oyuncu duruyor.",
+      tileCaption: "Deniz kıyısında toprak kort finali · illüstrasyon",
+      alt:
+        "Deniz kenarındaki tıklım tıklım bir stadyumun içindeki bir toprak tenis kortunun yukarıdan illüstrasyonu; seyircilerle dolu yeşil tribünler kiremit rengi kortu çevreliyor, arka planda pastel binalardan bir kıyı şeridi, bir deniz feneri ve teknelerle dolu mavi bir koy, önde ise yazlık şapkalı bir kalabalık var.",
+    },
+  },
+  {
+    slug: "lure-of-the-underground",
+    title: "The Lure of the Underground",
+    description:
+      "A vintage London Underground pictorial poster in the breezy 1920s style: a great drift of commuters in cloches, bowlers and overcoats streaming across the page toward an ornate UNDERGROUND station gate, while open-top General buses unload more of them at the kerb. The lettering — THE LURE OF THE UNDERGROUND — sits low at the left. All movement and gentle period comedy.",
+    tileCaption: "1920s London Underground poster",
+    digitalPixels: { width: 3165, height: 4212 },
+    alt:
+      "Vintage-style London Underground travel poster showing dozens of small 1920s figures in hats and coats walking across a pale ground toward an ornate ironwork station entrance marked UNDERGROUND, with crowded open-top red General buses at lower left; bold lettering reads THE LURE OF THE UNDERGROUND.",
+    tr: {
+      title: "The Lure of the Underground",
+      description:
+        "Hafif, 1920'ler üslubunda vintage bir Londra metrosu (Underground) resimli posteri: cloche şapkalı, melon şapkalı ve paltolu yolculardan oluşan büyük bir akın, sayfanın bir ucundan diğerine, süslü bir UNDERGROUND istasyon kapısına doğru akıyor; üstü açık General otobüsleri kaldırımda daha fazlasını boşaltıyor. THE LURE OF THE UNDERGROUND yazısı solda, aşağıda duruyor. Baştan sona hareket ve naif bir dönem komedisi.",
+      tileCaption: "1920'ler Londra metrosu posteri",
+      alt:
+        "Şapkalı ve paltolu onlarca küçük 1920'ler figürünün, açık renk bir zeminde UNDERGROUND yazan süslü demir işçiliğinden bir istasyon girişine doğru yürüdüğü vintage tarzı bir Londra metrosu seyahat posteri; sol altta üstü açık kalabalık kırmızı General otobüsleri var, kalın harflerle THE LURE OF THE UNDERGROUND yazıyor.",
+    },
+  },
+  {
+    slug: "wait-in-the-tube",
+    title: "Underground (Wait in the Tube)",
+    description:
+      "A crisp, geometric reimagining of a London Underground platform: a tiled tunnel curving away, a train with glowing red tail-lights pulling in for Elephant & Castle, and a row of commuters — coats, scarves, a folded newspaper — waiting along the platform edge. A next-train indicator counts down overhead; a single red panel below carries the word UNDERGROUND.",
+    tileCaption: "London Tube platform · graphic poster",
+    digitalPixels: { width: 6656, height: 8320 },
+    alt:
+      "Stylised, geometric illustration of a London Underground platform: a tiled tunnel curves to the right where a train with two red lights arrives, a digital indicator overhead shows trains to Elephant & Castle in 5 and 8 minutes, and a line of waiting passengers in coats stands at left; a red banner at the bottom reads UNDERGROUND.",
+    tr: {
+      title: "Underground (Wait in the Tube)",
+      description:
+        "Bir Londra metrosu peronunun keskin, geometrik bir yeniden yorumu: sağa kıvrılan fayanslı bir tünel, Elephant & Castle için yanaşan, arka lambaları kırmızı kırmızı yanan bir tren ve peron kenarı boyunca bekleyen bir sıra yolcu — paltolar, atkılar, katlanmış bir gazete. Tepedeki bir sefer göstergesi geri sayım yapıyor; aşağıdaki tek bir kırmızı panelde UNDERGROUND yazıyor.",
+      tileCaption: "Londra metrosu peronu · grafik poster",
+      alt:
+        "Bir Londra metrosu peronunun stilize, geometrik illüstrasyonu: fayanslı bir tünel sağa kıvrılır ve oradan iki kırmızı ışıklı bir tren yaklaşır, tepedeki dijital gösterge Elephant & Castle'a 5 ve 8 dakikada trenler olduğunu gösterir, solda paltolu bir sıra yolcu bekler; altta kırmızı bir şeritte UNDERGROUND yazar.",
+    },
+  },
 ];
 
 // Resolved catalog — sizes derived per poster from its digitalPixels.
