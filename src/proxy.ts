@@ -63,6 +63,36 @@ function isGone(pathname: string): boolean {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = request.headers.get("host")?.split(":")[0] ?? "";
+
+  // 0. Orphan tr. subdomain → 301 to the canonical path-based locale. Turkish
+  //    lives at opendigitalgallery.com/tr (the [lang] tree), not on its own
+  //    host; collapse the duplicate so link equity and crawl budget land on
+  //    the apex. tr.opendigitalgallery.com/posters → opendigitalgallery.com/tr/posters
+  if (host === "tr.opendigitalgallery.com") {
+    const url = request.nextUrl.clone();
+    url.protocol = "https:";
+    url.port = "";
+    url.host = "opendigitalgallery.com";
+    url.pathname = pathname.startsWith("/tr")
+      ? pathname
+      : pathname === "/"
+        ? "/tr"
+        : `/tr${pathname}`;
+    return NextResponse.redirect(url, 301);
+  }
+
+  // 0b. www → apex 301. Every canonical signal (sitemap, metadataBase,
+  //     hreflang, robots) points at the bare apex; www serves a full 200
+  //     duplicate that was eating ~a quarter of crawl budget. Collapse it to
+  //     the apex, path untouched, so there's one indexable host.
+  if (host === "www.opendigitalgallery.com") {
+    const url = request.nextUrl.clone();
+    url.protocol = "https:";
+    url.port = "";
+    url.host = "opendigitalgallery.com";
+    return NextResponse.redirect(url, 301);
+  }
 
   // 1. Permanently-removed legacy content → branded 410.
   if (isGone(pathname)) {
