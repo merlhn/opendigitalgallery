@@ -307,6 +307,61 @@ const en = {
   postersHubIntro: "Here you can browse the different designs we've curated for you.",
   postersBreadcrumbHome: "Home",
   postersBreadcrumbPosters: "Posters",
+
+  // Posters listing — filter module
+  postersFilterButton: "Filter",
+  postersFilterTitle: "Filters",
+  postersFilterColorSection: "Colour filter",
+  postersFilterSizeSection: "Size filter",
+  postersFilterApply: "Apply",
+  postersFilterClear: "Clear",
+  postersFilterClose: "Close",
+  postersFilterCountSuffix: "Products Listed",
+  postersSortFeatured: "Featured",
+  postersSortNewest: "Newest",
+  postersSortAZ: "Name A → Z",
+  postersSortZA: "Name Z → A",
+  postersFilterColorRed: "Red",
+  postersFilterColorOrange: "Orange",
+  postersFilterColorYellow: "Yellow",
+  postersFilterColorGreen: "Green",
+  postersFilterColorBlue: "Blue",
+  postersFilterColorPurple: "Purple",
+  postersFilterColorPink: "Pink",
+  postersFilterColorWhite: "White",
+  postersFilterColorNeutral: "Cream",
+  postersFilterColorBlack: "Black",
+  postersFilterEmpty: "No posters in this colour yet.",
+
+  // Posters — categories
+  postersCategoryEyebrow: "Category",
+  postersHubCategoriesTitle: "Browse by category",
+  postersRecommendTitle: "More in this category",
+  postersViewAll: "View all",
+  postersCatFilmPosters: "Film Posters",
+  postersCatMusic: "Music & Jazz",
+  postersCatSports: "Sports",
+  postersCatCitiesTravel: "Cities & Travel",
+  postersCatAbstractArt: "Abstract Art",
+  postersCatIllustration: "Illustration",
+  postersCatCulture: "Culture & Society",
+  postersCatTypography: "Typography",
+  postersCatFilmPostersDesc:
+    "Gallery-wall prints of cinema — festival sheets and reissue art for the films worth framing.",
+  postersCatMusicDesc:
+    "Jazz festival and concert posters — Montreux, Lincoln Center and more, as gallery wall prints.",
+  postersCatSportsDesc:
+    "Graphic sport posters — Olympic, World Cup and tennis art for the wall.",
+  postersCatCitiesTravelDesc:
+    "City scenes and travel posters — London, Manhattan and seaside views in ink and watercolour.",
+  postersCatAbstractArtDesc:
+    "Abstract and concrete art prints — Miró, Max Bill and modern colour studies for the wall.",
+  postersCatIllustrationDesc:
+    "Illustrated scenes — aerial leisure and editorial art as gallery wall prints.",
+  postersCatCultureDesc:
+    "Cultural and social posters — commemorations, movements and moments worth a wall.",
+  postersCatTypographyDesc:
+    "Typographic prints — a sentence on the wall, set as a poster.",
 } as const;
 
 // Turkish — written for meaning, not word-for-word. Domain terms: gallery wall
@@ -608,6 +663,61 @@ const tr: Record<keyof typeof en, string> = {
   postersHubIntro: "Sizler için seçtiğimiz farklı tasarımları burada görebilirsiniz.",
   postersBreadcrumbHome: "Ana Sayfa",
   postersBreadcrumbPosters: "Posterler",
+
+  // Posters listing — filter module
+  postersFilterButton: "Filtrele",
+  postersFilterTitle: "Filtreler",
+  postersFilterColorSection: "Renk Filtresi",
+  postersFilterSizeSection: "Ebat Filtresi",
+  postersFilterApply: "Uygula",
+  postersFilterClear: "Temizle",
+  postersFilterClose: "Kapat",
+  postersFilterCountSuffix: "Ürün Listelendi",
+  postersSortFeatured: "Önerilenler",
+  postersSortNewest: "Yeni Gelenler",
+  postersSortAZ: "İsim A → Z",
+  postersSortZA: "İsim Z → A",
+  postersFilterColorRed: "Kırmızı",
+  postersFilterColorOrange: "Turuncu",
+  postersFilterColorYellow: "Sarı",
+  postersFilterColorGreen: "Yeşil",
+  postersFilterColorBlue: "Mavi",
+  postersFilterColorPurple: "Mor",
+  postersFilterColorPink: "Pembe",
+  postersFilterColorWhite: "Beyaz",
+  postersFilterColorNeutral: "Krem",
+  postersFilterColorBlack: "Siyah",
+  postersFilterEmpty: "Bu renkte henüz poster yok.",
+
+  // Posters — categories
+  postersCategoryEyebrow: "Kategori",
+  postersHubCategoriesTitle: "Kategoriye göre gez",
+  postersRecommendTitle: "Bu kategoriden daha fazlası",
+  postersViewAll: "Tümünü gör",
+  postersCatFilmPosters: "Film Posterleri",
+  postersCatMusic: "Müzik & Caz",
+  postersCatSports: "Spor",
+  postersCatCitiesTravel: "Şehir & Seyahat",
+  postersCatAbstractArt: "Soyut Sanat",
+  postersCatIllustration: "İllüstrasyon",
+  postersCatCulture: "Kültür & Toplum",
+  postersCatTypography: "Tipografi",
+  postersCatFilmPostersDesc:
+    "Sinemanın galeri duvarı baskıları — çerçevelenmeye değer filmler için festival ve yeniden gösterim afişleri.",
+  postersCatMusicDesc:
+    "Caz festivali ve konser afişleri — Montreux, Lincoln Center ve dahası, galeri duvarı baskısı olarak.",
+  postersCatSportsDesc:
+    "Grafik spor afişleri — Olimpiyat, Dünya Kupası ve tenis sanatı duvarın için.",
+  postersCatCitiesTravelDesc:
+    "Şehir sahneleri ve seyahat afişleri — Londra, Manhattan ve deniz kıyısı manzaraları, mürekkep ve suluboyayla.",
+  postersCatAbstractArtDesc:
+    "Soyut ve somut sanat baskıları — Miró, Max Bill ve modern renk etütleri duvarın için.",
+  postersCatIllustrationDesc:
+    "İllüstrasyon sahneleri — kuş bakışı keyif anları ve editoryal sanat, galeri duvarı baskısı olarak.",
+  postersCatCultureDesc:
+    "Kültür ve toplum afişleri — anmalar, hareketler ve duvara değer anlar.",
+  postersCatTypographyDesc:
+    "Tipografik baskılar — duvardaki bir cümle, poster olarak kurgulanmış.",
 };
 
 export const dictionaries: Record<Locale, Record<keyof typeof en, string>> = {

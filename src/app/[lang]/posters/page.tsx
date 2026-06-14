@@ -1,13 +1,55 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
-import { POSTERS, localizedPoster } from "@/lib/posters";
-import { getTranslator, isLocale, localePath, type Locale } from "@/lib/i18n";
+import Link from "next/link";
+import PostersFilter from "./PostersFilter";
+import {
+  POSTERS,
+  localizedPoster,
+  postersInCategory,
+  POSTER_CATEGORY_ORDER,
+  POSTER_COLOR_ORDER,
+  POSTER_COLOR_SWATCH,
+  type PosterCategory,
+  type PosterColor,
+} from "@/lib/posters";
+import {
+  getTranslator,
+  isLocale,
+  localePath,
+  type Locale,
+  type TranslationKey,
+} from "@/lib/i18n";
+
+// Maps each colour bucket to its label translation key. Kept beside the page
+// since the filter chips are the only consumer.
+const COLOR_LABEL_KEY: Record<PosterColor, TranslationKey> = {
+  red: "postersFilterColorRed",
+  orange: "postersFilterColorOrange",
+  yellow: "postersFilterColorYellow",
+  green: "postersFilterColorGreen",
+  blue: "postersFilterColorBlue",
+  purple: "postersFilterColorPurple",
+  pink: "postersFilterColorPink",
+  white: "postersFilterColorWhite",
+  neutral: "postersFilterColorNeutral",
+  black: "postersFilterColorBlack",
+};
+
+// Category → display-name translation key, for the "browse by category" row.
+const CATEGORY_NAME_KEY: Record<PosterCategory, TranslationKey> = {
+  "film-posters": "postersCatFilmPosters",
+  music: "postersCatMusic",
+  sports: "postersCatSports",
+  "cities-travel": "postersCatCitiesTravel",
+  "abstract-art": "postersCatAbstractArt",
+  illustration: "postersCatIllustration",
+  culture: "postersCatCulture",
+  typography: "postersCatTypography",
+};
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -116,43 +158,75 @@ export default async function PostersListingPage({
               {t("postersHubIntro")}
             </p>
 
-            <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
-              {POSTERS.map((p) => {
-                const text = localizedPoster(p, locale);
-                return (
-                  <li key={p.slug}>
-                    <Link
-                      href={localePath(locale, `/posters/${p.slug}`)}
-                      className="group block sm:max-w-[280px]"
-                    >
-                      <div
-                        data-no-save
-                        className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface"
+            {/* Browse by category */}
+            <nav aria-label={t("postersHubCategoriesTitle")} className="mt-8">
+              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+                {t("postersHubCategoriesTitle")}
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {POSTER_CATEGORY_ORDER.map((category) => {
+                  const count = postersInCategory(category).length;
+                  if (count === 0) return null;
+                  return (
+                    <li key={category}>
+                      <Link
+                        href={localePath(locale, `/posters/c/${category}`)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[13px] font-medium text-text transition-colors hover:border-text/40"
                       >
-                        <Image
-                          src={`/posters/${p.slug}/tile.jpg`}
-                          alt={text.alt}
-                          width={600}
-                          height={900}
-                          quality={70}
-                          sizes="(max-width: 640px) 45vw, 280px"
-                          draggable={false}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                        />
-                      </div>
-                      <div className="mt-4">
-                        <h2 className="text-[17px] md:text-[18px] font-bold tracking-tight text-text">
-                          {text.title}
-                        </h2>
-                        <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
-                          {text.tileCaption}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                );
+                        {t(CATEGORY_NAME_KEY[category])}
+                        <span className="text-text-muted">{count}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <PostersFilter
+              items={POSTERS.map((p) => {
+                const text = localizedPoster(p, locale);
+                return {
+                  slug: p.slug,
+                  href: localePath(locale, `/posters/${p.slug}`),
+                  title: text.title,
+                  tileCaption: text.tileCaption,
+                  alt: text.alt,
+                  colors: p.colors,
+                  sizes: p.sizes.map((s) => s.label),
+                  aspect: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
+                };
               })}
-            </ul>
+              colorOptions={POSTER_COLOR_ORDER.map((key) => ({
+                key,
+                label: t(COLOR_LABEL_KEY[key]),
+                swatch: POSTER_COLOR_SWATCH[key],
+              }))}
+              sizeOptions={Array.from(
+                new Map(
+                  POSTERS.flatMap((p) => p.sizes).map((s) => [s.label, s]),
+                ).values(),
+              )
+                .sort((a, b) => b.widthCm * b.heightCm - a.widthCm * a.heightCm)
+                .map((s) => s.label)}
+              sortOptions={[
+                { key: "featured", label: t("postersSortFeatured") },
+                { key: "newest", label: t("postersSortNewest") },
+                { key: "az", label: t("postersSortAZ") },
+                { key: "za", label: t("postersSortZA") },
+              ]}
+              locale={locale}
+              labels={{
+                button: t("postersFilterButton"),
+                title: t("postersFilterTitle"),
+                colorSection: t("postersFilterColorSection"),
+                sizeSection: t("postersFilterSizeSection"),
+                apply: t("postersFilterApply"),
+                clear: t("postersFilterClear"),
+                close: t("postersFilterClose"),
+                countSuffix: t("postersFilterCountSuffix"),
+                empty: t("postersFilterEmpty"),
+              }}
+            />
           </section>
         </main>
         <Footer />

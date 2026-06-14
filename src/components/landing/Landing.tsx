@@ -309,19 +309,10 @@ function EmbedSection() {
 // Featured posters strip — a hand-picked set of 6 from the catalog, links the
 // rest to /posters. Sits above the closing CTA so the landing page hands off
 // to commerce before the final "let's design" push.
-const FEATURED_SLUGS = [
-  "max-bill",
-  "new-york-book-country",
-  "womens-day-march-1975",
-  "anatomy-of-a-fall",
-  "brubeck-and-basie",
-  "chicago-jazz-festival",
-];
-
 function PostersSection() {
-  const featured = FEATURED_SLUGS.map(
-    (slug) => POSTERS.find((p) => p.slug === slug)!
-  );
+  // The home-page teaser leads with the six most recently listed posters.
+  // POSTERS is newest-first, so the first six are the latest additions.
+  const featured = POSTERS.slice(0, 6);
   const t = useT();
   const locale = useLocale();
   return (
@@ -358,13 +349,18 @@ function PostersSection() {
           </Link>
         </div>
 
-        <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
+        <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8 items-start">
           {featured.map((p) => {
             const text = localizedPoster(p, locale);
             return (
               <li key={p.slug}>
                 <Link href={localePath(locale, `/posters/${p.slug}`)} className="group block">
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface">
+                  <div
+                    style={{
+                      aspectRatio: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
+                    }}
+                    className="relative overflow-hidden rounded-lg border border-border bg-surface"
+                  >
                     <Image
                       src={`/posters/${p.slug}/tile.jpg`}
                       alt={text.alt}

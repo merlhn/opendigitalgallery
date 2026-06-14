@@ -125,11 +125,11 @@ export default function PosterCustomizer({
   text: PosterText;
 }) {
   const ui = UI[locale];
-  const [type, setType] = useState<ProductType>("framed");
+  const [type, setType] = useState<ProductType>("digital");
   const [sizeIdx, setSizeIdx] = useState(0); // sizes[0] = largest
-  const [frameWidth, setFrameWidth] = useState<number>(2);
+  const [frameWidth, setFrameWidth] = useState<number>(0);
   const [frameColor, setFrameColor] = useState<string>(FRAME_PALETTE[0]);
-  const [matWidth, setMatWidth] = useState<number>(3);
+  const [matWidth, setMatWidth] = useState<number>(0);
   const [matColor, setMatColor] = useState<string>(MAT_PALETTE[0]);
 
   const size = poster.sizes[sizeIdx];

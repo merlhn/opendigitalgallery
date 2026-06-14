@@ -1,15 +1,42 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
-import { POSTERS, getPoster, localizedPoster } from "@/lib/posters";
-import { isLocale, localePath, hreflangFor, type Locale } from "@/lib/i18n";
+import {
+  POSTERS,
+  getPoster,
+  localizedPoster,
+  postersInCategory,
+  type PosterCategory,
+} from "@/lib/posters";
+import {
+  getTranslator,
+  isLocale,
+  localePath,
+  hreflangFor,
+  type Locale,
+  type TranslationKey,
+} from "@/lib/i18n";
 import PosterCustomizer from "./PosterCustomizer";
 
 const SITE_URL = "https://opendigitalgallery.com";
+
+// Category → display-name translation key, for the breadcrumb trail.
+const CATEGORY_NAME_KEY: Record<PosterCategory, TranslationKey> = {
+  "film-posters": "postersCatFilmPosters",
+  music: "postersCatMusic",
+  sports: "postersCatSports",
+  "cities-travel": "postersCatCitiesTravel",
+  "abstract-art": "postersCatAbstractArt",
+  illustration: "postersCatIllustration",
+  culture: "postersCatCulture",
+  typography: "postersCatTypography",
+};
 
 export const dynamicParams = false;
 
@@ -71,14 +98,23 @@ export default async function PosterDetailPage({ params }: Params) {
   if (!poster) notFound();
 
   const text = localizedPoster(poster, locale);
+  const t = getTranslator(locale);
   const homeHref = localePath(locale, "/");
   const postersHref = localePath(locale, "/posters");
   const homeName = locale === "tr" ? "Ana Sayfa" : "Home";
   const postersName = locale === "tr" ? "Posterler" : "Posters";
 
+  // Same-category recommendations — up to four other posters, catalog order.
+  const recommendations = postersInCategory(poster.category)
+    .filter((p) => p.slug !== poster.slug)
+    .slice(0, 4);
+  const categoryHref = localePath(locale, `/posters/c/${poster.category}`);
+  const categoryName = t(CATEGORY_NAME_KEY[poster.category]);
+
   const breadcrumbItems = [
     { name: homeName, href: homeHref },
     { name: postersName, href: postersHref },
+    { name: categoryName, href: categoryHref },
     { name: text.title },
   ];
 
@@ -118,7 +154,13 @@ export default async function PosterDetailPage({ params }: Params) {
         name: postersName,
         item: `${SITE_URL}${postersHref}`,
       },
-      { "@type": "ListItem", position: 3, name: text.title },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: categoryName,
+        item: `${SITE_URL}${categoryHref}`,
+      },
+      { "@type": "ListItem", position: 4, name: text.title },
     ],
   };
 
@@ -144,6 +186,63 @@ export default async function PosterDetailPage({ params }: Params) {
             <Breadcrumb items={breadcrumbItems} />
 
             <PosterCustomizer poster={poster} locale={locale} text={text} />
+
+            {recommendations.length > 0 && (
+              <section className="mt-16 md:mt-24 border-t border-border pt-10 md:pt-14">
+                <div className="flex items-end justify-between gap-4">
+                  <h2 className="text-[20px] md:text-[26px] font-bold tracking-tight">
+                    {t("postersRecommendTitle")}
+                  </h2>
+                  <Link
+                    href={categoryHref}
+                    className="shrink-0 text-[13px] md:text-[14px] font-medium text-text underline underline-offset-4 transition-colors hover:text-text-muted"
+                  >
+                    {t("postersViewAll")}
+                  </Link>
+                </div>
+
+                <ul className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8 items-start">
+                  {recommendations.map((p) => {
+                    const recText = localizedPoster(p, locale);
+                    return (
+                      <li key={p.slug}>
+                        <Link
+                          href={localePath(locale, `/posters/${p.slug}`)}
+                          className="group block"
+                        >
+                          <div
+                            data-no-save
+                            style={{
+                              aspectRatio: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
+                            }}
+                            className="relative overflow-hidden rounded-lg border border-border bg-surface"
+                          >
+                            <Image
+                              src={`/posters/${p.slug}/tile.jpg`}
+                              alt={recText.alt}
+                              width={600}
+                              height={900}
+                              quality={70}
+                              sizes="(max-width: 640px) 45vw, 240px"
+                              draggable={false}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                            />
+                          </div>
+                          <div className="mt-3">
+                            <h3 className="text-[15px] md:text-[16px] font-bold tracking-tight text-text">
+                              {recText.title}
+                            </h3>
+                            <p className="mt-1 text-[12px] md:text-[13px] text-text-muted leading-snug">
+                              {recText.tileCaption}
+                            </p>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
           </section>
         </main>
         <Footer />

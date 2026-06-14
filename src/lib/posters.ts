@@ -28,6 +28,36 @@ export type PosterText = {
   alt: string;
 };
 
+// Dominant-colour buckets used by the /posters colour filter. "white" and
+// "black" are kept distinct (the catalog has both ink-on-white and dark
+// sheets); "neutral" = cream / beige / warm off-white grounds. A poster
+// carries its genuinely dominant colours, hand-tagged in POSTER_COLORS below.
+export type PosterColor =
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "blue"
+  | "purple"
+  | "pink"
+  | "white"
+  | "neutral"
+  | "black";
+
+// Single primary category per poster — drives the /posters/c/[category] pages
+// and the "same category" recommendations on the detail page. Slugs stay in
+// English for both locales (matching the /tr/posters route convention); the
+// display names are translated via i18n (see CATEGORY_NAME_KEY in the pages).
+export type PosterCategory =
+  | "film-posters"
+  | "music"
+  | "sports"
+  | "cities-travel"
+  | "abstract-art"
+  | "typography"
+  | "culture"
+  | "illustration";
+
 export type Poster = {
   slug: string;
   title: string;
@@ -46,6 +76,11 @@ export type Poster = {
   digitalPixels: { width: number; height: number };
   // Alt text reused for tile and hero <img>. Keep informative.
   alt: string;
+  // Dominant colours of the printed sheet — drives the listing colour filter.
+  // Resolved from POSTER_COLORS by slug at module load.
+  colors: PosterColor[];
+  // Primary category — resolved from POSTER_CATEGORY by slug at module load.
+  category: PosterCategory;
   // Turkish translation of the four localizable fields. Resolved by
   // `localizedPoster(poster, "tr")`; proper nouns (film/festival/artist
   // names, years, places) are deliberately kept as-is.
@@ -112,7 +147,7 @@ function sizesForPixels(pixels: { width: number; height: number }): PosterSize[]
   return closest.sizes.filter((s) => s.heightCm <= maxHeightCm);
 }
 
-type PosterDef = Omit<Poster, "sizes">;
+type PosterDef = Omit<Poster, "sizes" | "colors" | "category">;
 
 const POSTER_DEFS: PosterDef[] = [
   {
@@ -801,16 +836,172 @@ const POSTER_DEFS: PosterDef[] = [
   },
 ];
 
-// Resolved catalog — sizes derived per poster from its digitalPixels.
-// Computed at module load; callers see the same Poster shape they always
-// did, just no longer typed by hand for each entry.
-export const POSTERS: Poster[] = POSTER_DEFS.map((p) => ({
-  ...p,
-  sizes: sizesForPixels(p.digitalPixels),
-}));
+// Dominant-colour tags per poster, keyed by slug — drives the /posters colour
+// filter. Hand-judged from each sheet's palette (2–4 dominant colours, listed
+// most prominent first). Keep an entry for every slug above; a missing slug
+// resolves to an empty list and the poster only ever shows under "All".
+const POSTER_COLORS: Record<string, PosterColor[]> = {
+  "winter-people": ["neutral"],
+  "summer-people": ["blue"],
+  "vintage-pool-day": ["blue", "green"],
+  "anatomy-of-a-fall": ["white", "blue"],
+  "brubeck-and-basie": ["white", "black"],
+  "chicago-jazz-festival": ["red", "yellow"],
+  climax: ["red", "white"],
+  "fukushima-mon-amour": ["red", "white"],
+  gloria: ["black", "white"],
+  "joan-miro-granollers": ["neutral", "red"],
+  "jules-and-jim": ["green", "white"],
+  lavventura: ["blue", "white"],
+  londeners: ["white", "blue"],
+  "london-olympics": ["orange", "white"],
+  "madrid-1982": ["yellow", "black"],
+  "max-bill": ["white", "yellow"],
+  melancholia: ["green", "white"],
+  "montreux-jazz-1983": ["yellow", "pink"],
+  "montreux-jazz-festival-10th": ["yellow", "black"],
+  "new-york-book-country": ["yellow", "white"],
+  "now-is-now": ["yellow", "white"],
+  parasite: ["green", "black"],
+  "punch-drunk-love": ["blue", "purple"],
+  "killing-of-a-sacred-deer": ["blue", "red"],
+  "killing-of-a-sacred-deer-alt": ["black", "white"],
+  "tragedy-of-macbeth": ["black", "white"],
+  "tokyo-film-festival-26th": ["red", "white"],
+  "womens-day-march-1975": ["red", "black"],
+  "zorba-the-greek": ["black", "white"],
+  "hot-dog-spot-london": ["white", "red"],
+  "city-on-the-move": ["yellow"],
+  "colorful-energy": ["orange", "black"],
+  equality: ["red", "yellow"],
+  "how-long-is-now": ["black", "white"],
+  "sketch-of-manhattan": ["black", "white"],
+  "tennis-match-by-the-sea": ["orange", "green"],
+  "lure-of-the-underground": ["red", "white"],
+  "wait-in-the-tube": ["red", "neutral"],
+};
+
+// Primary category per poster, keyed by slug — drives /posters/c/[category]
+// and the detail-page recommendations. Every slug above must appear here;
+// a missing slug throws at module load (see the resolver below) so a new
+// poster can't silently ship without a category.
+const POSTER_CATEGORY: Record<string, PosterCategory> = {
+  "winter-people": "illustration",
+  "summer-people": "illustration",
+  "vintage-pool-day": "cities-travel",
+  "anatomy-of-a-fall": "film-posters",
+  "brubeck-and-basie": "music",
+  "chicago-jazz-festival": "music",
+  climax: "film-posters",
+  "fukushima-mon-amour": "film-posters",
+  gloria: "film-posters",
+  "joan-miro-granollers": "abstract-art",
+  "jules-and-jim": "film-posters",
+  lavventura: "film-posters",
+  londeners: "culture",
+  "london-olympics": "sports",
+  "madrid-1982": "sports",
+  "max-bill": "abstract-art",
+  melancholia: "film-posters",
+  "montreux-jazz-1983": "music",
+  "montreux-jazz-festival-10th": "music",
+  "new-york-book-country": "illustration",
+  "now-is-now": "typography",
+  parasite: "film-posters",
+  "punch-drunk-love": "film-posters",
+  "killing-of-a-sacred-deer": "film-posters",
+  "killing-of-a-sacred-deer-alt": "film-posters",
+  "tragedy-of-macbeth": "film-posters",
+  "tokyo-film-festival-26th": "film-posters",
+  "womens-day-march-1975": "culture",
+  "zorba-the-greek": "film-posters",
+  "hot-dog-spot-london": "cities-travel",
+  "city-on-the-move": "cities-travel",
+  "colorful-energy": "abstract-art",
+  equality: "culture",
+  "how-long-is-now": "culture",
+  "sketch-of-manhattan": "cities-travel",
+  "tennis-match-by-the-sea": "sports",
+  "lure-of-the-underground": "cities-travel",
+  "wait-in-the-tube": "cities-travel",
+};
+
+// Resolved catalog — sizes derived per poster from its digitalPixels, colours
+// merged from POSTER_COLORS, category from POSTER_CATEGORY. Computed at module
+// load; callers see the same Poster shape they always did, just no longer
+// typed by hand for each entry.
+//
+// Order: POSTER_DEFS is authored oldest → newest (new entries appended). The
+// resolved catalog is REVERSED to newest-first, which is the canonical display
+// order across every surface — the /posters hub, category pages, the home-page
+// teaser, the editor sidebar, and same-category recommendations all inherit it,
+// so the most recently listed posters always lead.
+export const POSTERS: Poster[] = POSTER_DEFS.map((p) => {
+  const category = POSTER_CATEGORY[p.slug];
+  if (!category) {
+    throw new Error(`posters.ts: no category set for "${p.slug}"`);
+  }
+  return {
+    ...p,
+    sizes: sizesForPixels(p.digitalPixels),
+    colors: POSTER_COLORS[p.slug] ?? [],
+    category,
+  };
+}).reverse();
+
+// Colour-filter taxonomy for the listing page. POSTER_COLOR_ORDER fixes the
+// chip order; POSTER_COLOR_SWATCH gives each bucket a CSS background value for
+// the swatch dot (mono and neutral use gradients/tints rather than a flat hue).
+export const POSTER_COLOR_ORDER: PosterColor[] = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "purple",
+  "pink",
+  "white",
+  "neutral",
+  "black",
+];
+
+export const POSTER_COLOR_SWATCH: Record<PosterColor, string> = {
+  red: "#C0392B",
+  orange: "#D97A34",
+  yellow: "#E3B23C",
+  green: "#4C8C5A",
+  blue: "#2D5AA8",
+  purple: "#8E55C7",
+  pink: "#D98BB8",
+  white: "#FFFFFF",
+  neutral: "#E2D7C0",
+  black: "#1F1F1F",
+};
 
 export function getPoster(slug: string): Poster | undefined {
   return POSTERS.find((p) => p.slug === slug);
+}
+
+// Category surface for the /posters/c/[category] pages. POSTER_CATEGORY_ORDER
+// fixes the display order on the hub and in any category list; the helpers
+// validate a URL slug and pull a category's posters (catalog order preserved).
+export const POSTER_CATEGORY_ORDER: PosterCategory[] = [
+  "film-posters",
+  "music",
+  "cities-travel",
+  "sports",
+  "abstract-art",
+  "illustration",
+  "culture",
+  "typography",
+];
+
+export function isPosterCategory(value: string): value is PosterCategory {
+  return (POSTER_CATEGORY_ORDER as string[]).includes(value);
+}
+
+export function postersInCategory(category: PosterCategory): Poster[] {
+  return POSTERS.filter((p) => p.category === category);
 }
 
 // localizedPoster — resolve the four editorial fields for a locale. English
