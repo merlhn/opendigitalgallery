@@ -2,13 +2,21 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/lib/settings";
+import { displayValue, unitToCm, type Unit } from "@/lib/units";
 
 const PRESET_WHITE = "#FFFFFF";
 const MIN_CM = 100;
 const MAX_CM = 1000;
+// Inch-mode rounding slack: 39.4 in is the displayed minimum but converts
+// to 100.08 cm — accept anything within half a cm of the limits and clamp
+// on save so a value the hint told the user is valid never reads invalid.
+const TOL_CM = 0.5;
 
 type Props = {
   open: boolean;
+  // Display unit for the size inputs. Values entered convert back to cm
+  // before onSave — the wall model stays metric.
+  unit: Unit;
   initialColor: string;
   initialWidth: number;
   initialHeight: number;
@@ -18,6 +26,7 @@ type Props = {
 
 export default function WallEditModal({
   open,
+  unit,
   initialColor,
   initialWidth,
   initialHeight,
@@ -33,13 +42,14 @@ export default function WallEditModal({
   const titleId = useId();
 
   // Re-seed local state every time the modal opens so a cancel doesn't leak
-  // half-typed values into the next session.
+  // half-typed values into the next session. Values are held in the ACTIVE
+  // display unit (initial* props are cm).
   useEffect(() => {
     if (!open) return;
     setColor(initialColor);
-    setWidth(String(initialWidth));
-    setHeight(String(initialHeight));
-  }, [open, initialColor, initialWidth, initialHeight]);
+    setWidth(String(displayValue(initialWidth, unit)));
+    setHeight(String(displayValue(initialHeight, unit)));
+  }, [open, initialColor, initialWidth, initialHeight, unit]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,20 +89,25 @@ export default function WallEditModal({
 
   if (!open) return null;
 
-  const widthNum = Number(width);
-  const heightNum = Number(height);
+  // Inputs are in the display unit; convert to cm for validation/save.
+  const widthCm = unitToCm(Number(width), unit);
+  const heightCm = unitToCm(Number(height), unit);
   const widthValid =
-    Number.isFinite(widthNum) && widthNum >= MIN_CM && widthNum <= MAX_CM;
+    Number.isFinite(widthCm) &&
+    widthCm >= MIN_CM - TOL_CM &&
+    widthCm <= MAX_CM + TOL_CM;
   const heightValid =
-    Number.isFinite(heightNum) && heightNum >= MIN_CM && heightNum <= MAX_CM;
+    Number.isFinite(heightCm) &&
+    heightCm >= MIN_CM - TOL_CM &&
+    heightCm <= MAX_CM + TOL_CM;
   const canSave = widthValid && heightValid;
 
   const submit = () => {
     if (!canSave) return;
     onSave({
       color,
-      width: Math.round(widthNum),
-      height: Math.round(heightNum),
+      width: Math.round(Math.max(MIN_CM, Math.min(MAX_CM, widthCm))),
+      height: Math.round(Math.max(MIN_CM, Math.min(MAX_CM, heightCm))),
     });
   };
 
@@ -182,13 +197,14 @@ export default function WallEditModal({
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5">
                 <span className="text-[11px] text-text-muted font-medium">
-                  {t("editWallWidthLabel")}
+                  {`${t("editWallWidthLabel")} (${unit})`}
                 </span>
                 <input
                   type="number"
-                  inputMode="numeric"
-                  min={MIN_CM}
-                  max={MAX_CM}
+                  inputMode="decimal"
+                  min={displayValue(MIN_CM, unit)}
+                  max={displayValue(MAX_CM, unit)}
+                  step={unit === "cm" ? 1 : 0.1}
                   value={width}
                   onChange={(e) => setWidth(e.target.value)}
                   onKeyDown={(e) => {
@@ -201,13 +217,14 @@ export default function WallEditModal({
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="text-[11px] text-text-muted font-medium">
-                  {t("editWallHeightLabel")}
+                  {`${t("editWallHeightLabel")} (${unit})`}
                 </span>
                 <input
                   type="number"
-                  inputMode="numeric"
-                  min={MIN_CM}
-                  max={MAX_CM}
+                  inputMode="decimal"
+                  min={displayValue(MIN_CM, unit)}
+                  max={displayValue(MAX_CM, unit)}
+                  step={unit === "cm" ? 1 : 0.1}
                   value={height}
                   onChange={(e) => setHeight(e.target.value)}
                   onKeyDown={(e) => {
@@ -220,7 +237,7 @@ export default function WallEditModal({
               </label>
             </div>
             <p className="text-[11px] text-text-muted/80 leading-snug">
-              {MIN_CM}–{MAX_CM} cm
+              {displayValue(MIN_CM, unit)}–{displayValue(MAX_CM, unit)} {unit}
             </p>
           </section>
         </div>

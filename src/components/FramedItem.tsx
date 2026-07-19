@@ -3,6 +3,7 @@
 import { memo, useRef, useState, type RefObject } from "react";
 import type { WallItem } from "@/lib/types";
 import { useWall } from "@/lib/store";
+import { displayValue, formatLength } from "@/lib/units";
 
 type Handle = "tl" | "tr" | "bl" | "br";
 const SIGN: Record<Handle, [number, number]> = {
@@ -52,19 +53,22 @@ type Start = {
 type Props = {
   item: WallItem;
   isSelected: boolean;
+  // True only while THIS item is being actively dragged. Elevates the
+  // item above its siblings for the duration of the drag so it renders
+  // over the frame it's being dropped onto. Deliberately NOT tied to
+  // selection: a statically selected frame must stay at base z-order,
+  // otherwise it occludes neighbors' measurement labels that happen to
+  // extend over it (labels live inside each item's stacking context).
+  isDragging?: boolean;
   wallWidth: number;
   wallHeight: number;
   wallElementRef: RefObject<HTMLDivElement | null>;
   showMeasurements?: boolean;
-  // Which side the measurement labels should sit on. Computed in
-  // CanvasWall by inspecting each frame's clearance against neighbors
-  // and the wall edges so labels avoid colliding when frames are
-  // packed tightly.
-  widthSide?: "top" | "bottom";
-  heightSide?: "left" | "right";
   aspectLocked?: boolean;
   readOnly?: boolean;
-  onSelect: () => void;
+  // additive = true when the pointerdown carried Shift — the parent
+  // toggles the item in/out of a multi-selection instead of replacing it.
+  onSelect: (additive?: boolean) => void;
   onChange: (patch: Partial<WallItem>) => void;
   onDragMove?: (
     id: string,
@@ -89,12 +93,11 @@ type Props = {
 function FramedItem({
   item,
   isSelected,
+  isDragging = false,
   wallWidth,
   wallHeight,
   wallElementRef,
   showMeasurements = false,
-  widthSide = "top",
-  heightSide = "left",
   aspectLocked = true,
   readOnly = false,
   onSelect,
@@ -104,8 +107,8 @@ function FramedItem({
 }: Props) {
   // Pulled from the store so drag / resize / rotate gestures collapse
   // into a single undo step instead of firing an undo entry per pointer
-  // move.
-  const { beginGesture, endGesture } = useWall();
+  // move. `unit` drives the measurement pill formatting.
+  const { beginGesture, endGesture, unit } = useWall();
   const fw = item.frameWidth;
   const mw = item.matWidth;
   // off = total frame chrome thickness on a single side (frame + mat).
@@ -177,7 +180,7 @@ function FramedItem({
   const begin = (e: React.PointerEvent, mode: Mode, handle?: Handle) => {
     if (readOnly) return;
     e.stopPropagation();
-    onSelect();
+    onSelect(mode === "drag" ? e.shiftKey : undefined);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const wallEl = wallElementRef.current;
     const r = wallEl?.getBoundingClientRect();
@@ -368,10 +371,12 @@ function FramedItem({
         outline: isSelected ? "1.5px solid #5B5FE9" : undefined,
         outlineOffset: 0,
         touchAction: "none",
-        // Selected item floats above unselected ones so a drag (which
-        // implies selection) renders on top of any frame it's being
-        // dropped onto, instead of disappearing behind it.
-        zIndex: isSelected ? 10 : 1,
+        // Elevated only WHILE DRAGGING so the moved frame renders on top
+        // of any frame it's being dropped onto. A merely-selected item
+        // stays at base z-order — elevating it would hide neighbors'
+        // measurement labels behind it (each label lives inside its own
+        // item's stacking context and can't out-stack a higher sibling).
+        zIndex: isDragging ? 10 : 1,
       }}
       onPointerDown={(e) => begin(e, "drag")}
       onPointerMove={move}
@@ -451,152 +456,39 @@ function FramedItem({
         />
       )}
 
-      {showMeasurements && (() => {
-        // Width cluster sits OUTSIDE the OUTER rect (above the top
-        // edge or below the bottom edge of the framed product) so the
-        // dashed line never overlaps the frame chrome. The line +
-        // ticks still SPAN the IMAGE width — width measures the print,
-        // not the framed-total — they just float in the gutter beyond
-        // the frame instead of slicing through it. CanvasWall picks
-        // top vs bottom by clearance.
-        const widthOnTop = widthSide === "top";
-        const widthEdgeY = widthOnTop ? 0 : 100;
-        const widthDashMt = widthOnTop ? -16 : 16;
-        const widthTickMt = widthOnTop ? -20 : 12;
-        const widthLabelMt = widthOnTop ? -24 : 24;
-        const widthLabelTransform = widthOnTop
-          ? `translate(-50%, -100%) rotate(${-item.rotation}deg) scale(0.8)`
-          : `translate(-50%, 0) rotate(${-item.rotation}deg) scale(0.8)`;
-        const widthLabelOrigin = widthOnTop ? "bottom center" : "top center";
-
-        // Height cluster mirrored: outside the outer LEFT or RIGHT
-        // edge, span = IMAGE height.
-        const heightOnLeft = heightSide === "left";
-        const heightEdgeX = heightOnLeft ? 0 : 100;
-        const heightDashMl = heightOnLeft ? -16 : 16;
-        const heightTickMl = heightOnLeft ? -20 : 12;
-        const heightLabelMl = heightOnLeft ? -24 : 24;
-        const heightLabelTransform = heightOnLeft
-          ? `translate(-100%, -50%) rotate(${-item.rotation}deg) scale(0.8)`
-          : `translate(0, -50%) rotate(${-item.rotation}deg) scale(0.8)`;
-        const heightLabelOrigin = heightOnLeft ? "right center" : "left center";
-
-        return (
-          <>
-            {/* Width — dashed line + corner ticks + pill, all anchored
-                to whichever horizontal edge of the image has more
-                clearance. */}
-            <div
-              className="absolute pointer-events-none"
-              style={{
-                left: `${innerPctLeft}%`,
-                width: `${innerPctWidth}%`,
-                top: `${widthEdgeY}%`,
-                marginTop: widthDashMt,
-                height: 0,
-                borderTop: "1.25px dashed var(--text)",
-                opacity: 0.5,
-              }}
-            />
-            <div
-              className="absolute pointer-events-none bg-text/50"
-              style={{
-                left: `${innerPctLeft}%`,
-                top: `${widthEdgeY}%`,
-                marginTop: widthTickMt,
-                width: 1.25,
-                height: 8,
-              }}
-            />
-            <div
-              className="absolute pointer-events-none bg-text/50"
-              style={{
-                left: `${innerPctLeft + innerPctWidth}%`,
-                top: `${widthEdgeY}%`,
-                marginTop: widthTickMt,
-                width: 1.25,
-                height: 8,
-              }}
-            />
-            <div
-              className="absolute pointer-events-none"
-              style={{
-                left: `${innerPctLeft + innerPctWidth / 2}%`,
-                top: `${widthEdgeY}%`,
-                marginTop: widthLabelMt,
-                transform: widthLabelTransform,
-                transformOrigin: widthLabelOrigin,
-                padding: "3px 8px",
-                background: "var(--text)",
-                color: "var(--bg)",
-                fontSize: 10,
-                fontWeight: 600,
-                borderRadius: 999,
-                whiteSpace: "nowrap",
-                letterSpacing: "0.01em",
-              }}
-            >
-              {Math.round(item.width)} cm
-            </div>
-
-            {/* Height — dashed line + corner ticks + pill, all anchored
-                to whichever vertical edge of the image has more
-                clearance. */}
-            <div
-              className="absolute pointer-events-none"
-              style={{
-                top: `${innerPctTop}%`,
-                height: `${innerPctHeight}%`,
-                left: `${heightEdgeX}%`,
-                marginLeft: heightDashMl,
-                width: 0,
-                borderLeft: "1.25px dashed var(--text)",
-                opacity: 0.5,
-              }}
-            />
-            <div
-              className="absolute pointer-events-none bg-text/50"
-              style={{
-                top: `${innerPctTop}%`,
-                left: `${heightEdgeX}%`,
-                marginLeft: heightTickMl,
-                width: 8,
-                height: 1.25,
-              }}
-            />
-            <div
-              className="absolute pointer-events-none bg-text/50"
-              style={{
-                top: `${innerPctTop + innerPctHeight}%`,
-                left: `${heightEdgeX}%`,
-                marginLeft: heightTickMl,
-                width: 8,
-                height: 1.25,
-              }}
-            />
-            <div
-              className="absolute pointer-events-none"
-              style={{
-                top: `${innerPctTop + innerPctHeight / 2}%`,
-                left: `${heightEdgeX}%`,
-                marginLeft: heightLabelMl,
-                transform: heightLabelTransform,
-                transformOrigin: heightLabelOrigin,
-                padding: "3px 8px",
-                background: "var(--text)",
-                color: "var(--bg)",
-                fontSize: 10,
-                fontWeight: 600,
-                borderRadius: 999,
-                whiteSpace: "nowrap",
-                letterSpacing: "0.01em",
-              }}
-            >
-              {Math.round(item.height)} cm
-            </div>
-          </>
-        );
-      })()}
+      {showMeasurements && (
+        // Single consolidated size badge — one "W × H unit" pill per
+        // frame, straddling the bottom edge of the outer rect. Because
+        // the badge stays within its own frame's horizontal footprint,
+        // tightly packed frames can never produce colliding or occluded
+        // measurements (which the old per-dimension side labels did).
+        // The counter-flip wrapper cancels the root's scaleX(-1) on
+        // flipped items; the pill itself counter-rotates so the text
+        // stays upright at any rotation.
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ transform: item.flipH ? "scaleX(-1)" : undefined }}
+        >
+          <div
+            className="absolute"
+            style={{
+              left: "50%",
+              top: "100%",
+              transform: `translate(-50%, -50%) rotate(${-item.rotation}deg) scale(0.8)`,
+              padding: "3px 8px",
+              background: "var(--text)",
+              color: "var(--bg)",
+              fontSize: 10,
+              fontWeight: 600,
+              borderRadius: 999,
+              whiteSpace: "nowrap",
+              letterSpacing: "0.01em",
+            }}
+          >
+            {displayValue(item.width, unit)} × {formatLength(item.height, unit)}
+          </div>
+        </div>
+      )}
 
       {isSelected && !readOnly && (
         <>
@@ -618,12 +510,11 @@ export default memo(FramedItem, (prev, next) => {
   return (
     prev.item === next.item &&
     prev.isSelected === next.isSelected &&
+    prev.isDragging === next.isDragging &&
     prev.wallWidth === next.wallWidth &&
     prev.wallHeight === next.wallHeight &&
     prev.wallElementRef === next.wallElementRef &&
     prev.showMeasurements === next.showMeasurements &&
-    prev.widthSide === next.widthSide &&
-    prev.heightSide === next.heightSide &&
     prev.aspectLocked === next.aspectLocked &&
     prev.readOnly === next.readOnly
   );

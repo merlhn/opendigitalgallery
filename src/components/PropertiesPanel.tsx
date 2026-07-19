@@ -4,15 +4,30 @@ import { useWall } from "@/lib/store";
 import { useT, type TranslationKey } from "@/lib/settings";
 import type { WallItem } from "@/lib/types";
 import { PRESETS } from "@/lib/layouts";
+import { displayValue, formatLength, unitToCm } from "@/lib/units";
 
 const FRAME_DEFAULT_COLOR = "#1A1A1A";
 
-export default function PropertiesPanel() {
+type PropertiesPanelProps = {
+  // Optional collapse toggle — mirror of the Sidebar's. When `collapsed`
+  // is true the aside snaps to width 0 (md+ only; the stacked mobile
+  // layout is unaffected). Deliberately instant, no width animation —
+  // Figma-style panel toggling. The collapsed-state strip lives in the
+  // parent layout (App), same as the Library's.
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
+};
+
+export default function PropertiesPanel({
+  collapsed = false,
+  onToggleCollapsed,
+}: PropertiesPanelProps = {}) {
   const {
     items,
     selectedId,
     aspectLocked,
     viewOnly,
+    unit,
     updateItem,
     setAspectLocked,
     addFrame,
@@ -47,11 +62,18 @@ export default function PropertiesPanel() {
 
   if (!item) {
     return (
-      <aside className="hidden md:flex w-60 shrink-0 bg-surface border border-border rounded-xl p-4 flex-col gap-4 border-l-[0.5px] border-l-[var(--color-border-tertiary)]">
+      <aside
+        className={`hidden md:flex shrink-0 bg-surface border rounded-xl flex-col gap-4 overflow-hidden border-l-[0.5px] border-l-[var(--color-border-tertiary)] ${
+          collapsed
+            ? "md:w-0 md:p-0 md:border-transparent md:-ml-3"
+            : "md:w-60 md:p-4 border-border"
+        }`}
+      >
         <div className="flex items-center justify-between gap-2 shrink-0 h-6">
           <h3 className="text-base font-bold text-text truncate leading-none">
             {t("imageEditorHeading")}
           </h3>
+          <CollapseButton onClick={onToggleCollapsed} />
         </div>
         <div className="flex flex-col gap-4">
           <div>
@@ -137,16 +159,25 @@ export default function PropertiesPanel() {
     updateItem(item.id, { flipH: !item.flipH });
   };
 
-  const nudge = (axis: "x" | "y", direction: 1 | -1, step: 1 | 10) => {
+  // step is in cm — callers convert from the active display unit so an
+  // arrow press moves by 1 whole unit (1 cm or 1 in) regardless of mode.
+  const nudge = (axis: "x" | "y", direction: 1 | -1, step: number) => {
     updateItem(item.id, { [axis]: item[axis] + direction * step });
   };
 
   return (
-    <aside className="w-full md:w-60 shrink-0 bg-surface border border-border rounded-lg md:rounded-xl p-3 md:p-4 flex flex-col gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh] border-l-[0.5px] border-l-[var(--color-border-tertiary)]">
+    <aside
+      className={`w-full shrink-0 bg-surface border border-border p-3 rounded-lg md:rounded-xl flex flex-col gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh] border-l-[0.5px] border-l-[var(--color-border-tertiary)] ${
+        collapsed
+          ? "md:w-0 md:p-0 md:border-transparent md:-ml-3 md:overflow-hidden"
+          : "md:w-60 md:p-4"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2 shrink-0 h-6">
         <h3 className="text-base font-bold text-text truncate leading-none">
           {t("imageEditorHeading")}
         </h3>
+        <CollapseButton onClick={onToggleCollapsed} />
       </div>
 
       <p
@@ -169,12 +200,13 @@ export default function PropertiesPanel() {
 
       {/* SIZE — W [link] H */}
       <div className="flex flex-col gap-2">
-        <SectionLabel>{t("propsSizeLabel")}</SectionLabel>
+        <SectionLabel>{`${t("propsSizeLabel")} (${unit.toUpperCase()})`}</SectionLabel>
         <div className="flex items-center gap-2">
           <PrefixedNumberInput
             prefix="W"
-            value={Math.round(item.width)}
-            onChange={(v) => updateSize("width", v)}
+            value={displayValue(item.width, unit)}
+            step={unit === "cm" ? 1 : 0.1}
+            onChange={(v) => updateSize("width", unitToCm(v, unit))}
           />
           <button
             onClick={() => setAspectLocked(!aspectLocked)}
@@ -209,8 +241,9 @@ export default function PropertiesPanel() {
           </button>
           <PrefixedNumberInput
             prefix="H"
-            value={Math.round(item.height)}
-            onChange={(v) => updateSize("height", v)}
+            value={displayValue(item.height, unit)}
+            step={unit === "cm" ? 1 : 0.1}
+            onChange={(v) => updateSize("height", unitToCm(v, unit))}
           />
         </div>
         {/* Outer total readout — only relevant when there's chrome
@@ -221,14 +254,16 @@ export default function PropertiesPanel() {
           <p className="text-[11px] text-text-muted leading-tight">
             <span className="font-medium">{t("propsOuterTotal")}:</span>{" "}
             <span className="tabular-nums">
-              {Math.round(
-                item.width + 2 * (item.frameWidth + item.matWidth)
+              {displayValue(
+                item.width + 2 * (item.frameWidth + item.matWidth),
+                unit
               )}
               {" × "}
-              {Math.round(
-                item.height + 2 * (item.frameWidth + item.matWidth)
+              {displayValue(
+                item.height + 2 * (item.frameWidth + item.matWidth),
+                unit
               )}
-              {" cm"}
+              {` ${unit}`}
             </span>
           </p>
         )}
@@ -236,19 +271,21 @@ export default function PropertiesPanel() {
 
       {/* POSITION — X Y */}
       <div className="flex flex-col gap-2">
-        <SectionLabel>{t("propsPositionLabel")}</SectionLabel>
+        <SectionLabel>{`${t("propsPositionLabel")} (${unit.toUpperCase()})`}</SectionLabel>
         <div className="grid grid-cols-2 gap-2">
           <PrefixedNumberInput
             prefix="X"
-            value={Math.round(item.x)}
-            onChange={(v) => updateItem(item.id, { x: v })}
-            onArrow={(dir, big) => nudge("x", dir, big ? 10 : 1)}
+            value={displayValue(item.x, unit)}
+            step={unit === "cm" ? 1 : 0.1}
+            onChange={(v) => updateItem(item.id, { x: unitToCm(v, unit) })}
+            onArrow={(dir, big) => nudge("x", dir, unitToCm((big ? 10 : 1) * (unit === "ft" ? 0.1 : 1), unit))}
           />
           <PrefixedNumberInput
             prefix="Y"
-            value={Math.round(item.y)}
-            onChange={(v) => updateItem(item.id, { y: v })}
-            onArrow={(dir, big) => nudge("y", dir, big ? 10 : 1)}
+            value={displayValue(item.y, unit)}
+            step={unit === "cm" ? 1 : 0.1}
+            onChange={(v) => updateItem(item.id, { y: unitToCm(v, unit) })}
+            onArrow={(dir, big) => nudge("y", dir, unitToCm((big ? 10 : 1) * (unit === "ft" ? 0.1 : 1), unit))}
           />
         </div>
       </div>
@@ -300,6 +337,7 @@ export default function PropertiesPanel() {
         <SliderRow
           label={t("propsFrameWidth")}
           value={item.frameWidth}
+          valueLabel={formatLength(item.frameWidth, unit)}
           min={0}
           max={10}
           step={0.5}
@@ -323,6 +361,7 @@ export default function PropertiesPanel() {
         <SliderRow
           label={t("propsMatWidth")}
           value={item.matWidth}
+          valueLabel={formatLength(item.matWidth, unit)}
           min={0}
           max={10}
           step={0.5}
@@ -360,6 +399,32 @@ const MAT_PALETTE = [
   "#1A1A1A",
 ];
 
+// Collapse-to-strip toggle in the panel header — mirror of the Library's.
+// md+ only: the stacked mobile layout has no strip to collapse into.
+function CollapseButton({ onClick }: { onClick?: () => void }) {
+  if (!onClick) return null;
+  return (
+    <button
+      onClick={onClick}
+      className="hidden md:grid h-6 w-6 place-items-center rounded-[2px] text-text-muted hover:text-text hover:bg-bg transition-colors shrink-0"
+      aria-label="Collapse panel"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-3.5 w-3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M9 3v18" />
+      </svg>
+    </button>
+  );
+}
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <p
@@ -377,11 +442,13 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 function PrefixedNumberInput({
   prefix,
   value,
+  step = 1,
   onChange,
   onArrow,
 }: {
   prefix: string;
   value: number;
+  step?: number;
   onChange: (v: number) => void;
   onArrow?: (direction: 1 | -1, big: boolean) => void;
 }) {
@@ -390,6 +457,7 @@ function PrefixedNumberInput({
       <span className="text-[11px] font-semibold text-text-muted">{prefix}</span>
       <input
         type="number"
+        step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
         onKeyDown={(e) => {
@@ -432,6 +500,7 @@ function Swatch({
 function SliderRow({
   label,
   value,
+  valueLabel,
   min,
   max,
   step,
@@ -439,6 +508,7 @@ function SliderRow({
 }: {
   label: string;
   value: number;
+  valueLabel: string;
   min: number;
   max: number;
   step: number;
@@ -458,7 +528,7 @@ function SliderRow({
           className="flex-1 min-w-0"
         />
         <div className="h-7 w-[52px] shrink-0 rounded border border-border bg-bg grid place-items-center text-[11px] font-medium tabular-nums text-text">
-          {value} cm
+          {valueLabel}
         </div>
       </div>
     </div>

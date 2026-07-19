@@ -222,7 +222,7 @@ export default function Sidebar({
       onDragOver={onPanelDragOver}
       onDragLeave={onPanelDragLeave}
       onDrop={onPanelDrop}
-      className={`w-full shrink-0 bg-surface border rounded-lg md:rounded-xl flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-[width,padding,border-color,background-color,margin] duration-200 border-r-[0.5px] border-r-[var(--color-border-tertiary)] ${
+      className={`w-full shrink-0 bg-surface border rounded-lg md:rounded-xl flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-colors border-r-[0.5px] border-r-[var(--color-border-tertiary)] ${
         collapsed
           ? "md:w-0 md:p-0 md:border-transparent md:-mr-3"
           : "md:w-60 p-3 md:p-4"

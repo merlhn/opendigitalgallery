@@ -4,12 +4,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { WallItem, WallSize } from "./types";
+import type { Unit } from "./units";
 
 export type Upload = {
   id: string;
@@ -23,12 +25,23 @@ type WallStore = {
   wall: WallSize;
   items: WallItem[];
   uploads: Upload[];
+  // Multi-selection. `selectedId` stays as the SINGLE-selection view of
+  // it (null when 0 or 2+ items are selected) so single-item consumers
+  // (PropertiesPanel, item toolbar) keep working unchanged; group
+  // operations (marquee select, group drag, bulk delete) read
+  // `selectedIds`.
+  selectedIds: string[];
   selectedId: string | null;
   wallColor: string;
   showMeasurements: boolean;
   aspectLocked: boolean;
   uploadMenuOpen: boolean;
   viewOnly: boolean;
+  // Display unit for every measurement shown in the UI (inputs, pills,
+  // dimension labels, scale bar). The model itself stays cm — see
+  // lib/units.ts. Persisted to localStorage across sessions.
+  unit: Unit;
+  setUnit: (u: Unit) => void;
   setWallSize: (size: WallSize) => void;
   setWallColor: (color: string) => void;
   addItem: (src: string, naturalWidth?: number, naturalHeight?: number) => void;
@@ -70,6 +83,10 @@ type WallStore = {
   beginGesture: () => void;
   endGesture: () => void;
   selectItem: (id: string | null) => void;
+  // Replace the selection with an arbitrary set (marquee) or toggle one
+  // id in/out of it (shift-click).
+  selectItems: (ids: string[]) => void;
+  toggleInSelection: (id: string) => void;
   bringForward: (id: string) => void;
   sendBackward: (id: string) => void;
   clearAll: () => void;
@@ -113,7 +130,7 @@ type Snapshot = {
   items: WallItem[];
   wall: WallSize;
   wallColor: string;
-  selectedId: string | null;
+  selectedIds: string[];
 };
 
 const HISTORY_LIMIT = 50;
@@ -122,13 +139,37 @@ export function WallProvider({ children }: { children: ReactNode }) {
   const [wall, setWall] = useState<WallSize>(DEFAULT_WALL);
   const [wallColor, setWallColor] = useState<string>("#FFFFFF");
   const [items, setItems] = useState<WallItem[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Single-selection view: only meaningful when exactly one item is
+  // selected. Legacy setter shape kept for all single-select callers.
+  const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const setSelectedId = useCallback((id: string | null) => {
+    setSelectedIds(id ? [id] : []);
+  }, []);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [showMeasurements, setShowMeasurements] = useState(false);
   const [aspectLocked, setAspectLocked] = useState(true);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
   const [viewOnly, setViewOnly] = useState(false);
   const [history, setHistory] = useState<Snapshot[]>([]);
+  // Starts as "cm" on both server and client, then syncs from
+  // localStorage after mount — reading storage in the initializer would
+  // make the first client render differ from SSR (hydration mismatch).
+  const [unit, setUnitState] = useState<Unit>("cm");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("design-wall:unit");
+      if (stored === "in" || stored === "ft") setUnitState(stored);
+    } catch {}
+  }, []);
+
+  const setUnit = useCallback((u: Unit) => {
+    setUnitState(u);
+    try {
+      localStorage.setItem("design-wall:unit", u);
+    } catch {}
+  }, []);
 
   // Refs mirror the latest state values so gesture/snapshot capture can
   // read them without stale closures.
@@ -138,8 +179,8 @@ export function WallProvider({ children }: { children: ReactNode }) {
   wallRef2.current = wall;
   const wallColorRef = useRef(wallColor);
   wallColorRef.current = wallColor;
-  const selectedIdRef = useRef(selectedId);
-  selectedIdRef.current = selectedId;
+  const selectedIdsRef = useRef(selectedIds);
+  selectedIdsRef.current = selectedIds;
   // When inside a gesture (e.g. an in-progress item drag), updateItem
   // skips snapshotting so the entire gesture collapses into one undo.
   const gestureActiveRef = useRef(false);
@@ -151,7 +192,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
     items: itemsRef.current,
     wall: wallRef2.current,
     wallColor: wallColorRef.current,
-    selectedId: selectedIdRef.current,
+    selectedIds: selectedIdsRef.current,
   }), []);
 
   const pushSnapshot = useCallback(() => {
@@ -192,7 +233,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
       setItems(last.items);
       setWall(last.wall);
       setWallColor(last.wallColor);
-      setSelectedId(last.selectedId);
+      setSelectedIds(last.selectedIds);
       // Cancel any in-progress gesture so the next mutation snapshots
       // again instead of being silently absorbed.
       gestureActiveRef.current = false;
@@ -360,7 +401,9 @@ export function WallProvider({ children }: { children: ReactNode }) {
   const removeItem = useCallback<WallStore["removeItem"]>((id) => {
     snapshotForMutation();
     setItems((prev) => prev.filter((it) => it.id !== id));
-    setSelectedId((cur) => (cur === id ? null : cur));
+    setSelectedIds((cur) =>
+      cur.includes(id) ? cur.filter((x) => x !== id) : cur
+    );
   }, [snapshotForMutation]);
 
   const pasteItem = useCallback<WallStore["pasteItem"]>((item) => {
@@ -375,7 +418,9 @@ export function WallProvider({ children }: { children: ReactNode }) {
     snapshotForMutation();
     const withIds: WallItem[] = newItems.map((it) => ({ ...it, id: uid() }));
     setItems((prev) => [...prev, ...withIds]);
-    setSelectedId(withIds[0].id);
+    // Select the whole batch — a multi-paste (or preset insert) leaves
+    // its frames grouped, ready to be moved together or deleted.
+    setSelectedIds(withIds.map((it) => it.id));
   }, [snapshotForMutation]);
 
   const addFrame = useCallback<WallStore["addFrame"]>(() => {
@@ -501,6 +546,16 @@ export function WallProvider({ children }: { children: ReactNode }) {
     setWallColor(color);
   }, [snapshotForMutation]);
 
+  const selectItems = useCallback((ids: string[]) => {
+    setSelectedIds(ids);
+  }, []);
+
+  const toggleInSelection = useCallback((id: string) => {
+    setSelectedIds((cur) =>
+      cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]
+    );
+  }, []);
+
   const loadShared = useCallback<WallStore["loadShared"]>(
     ({ wall: w, wallColor: wc, items: incoming }) => {
       setWall(w);
@@ -539,12 +594,15 @@ export function WallProvider({ children }: { children: ReactNode }) {
       wall,
       items,
       uploads,
+      selectedIds,
       selectedId,
       wallColor,
       showMeasurements,
       aspectLocked,
       uploadMenuOpen,
       viewOnly,
+      unit,
+      setUnit,
       setWallSize: setWallSizeWithHistory,
       setWallColor: setWallColorWithHistory,
       addItem,
@@ -560,6 +618,8 @@ export function WallProvider({ children }: { children: ReactNode }) {
       beginGesture,
       endGesture,
       selectItem: setSelectedId,
+      selectItems,
+      toggleInSelection,
       bringForward,
       sendBackward,
       clearAll,
@@ -577,18 +637,24 @@ export function WallProvider({ children }: { children: ReactNode }) {
       wall,
       items,
       uploads,
+      selectedIds,
       selectedId,
       wallColor,
       showMeasurements,
       aspectLocked,
       uploadMenuOpen,
       viewOnly,
+      unit,
+      setUnit,
       history.length,
       setWallSizeWithHistory,
       setWallColorWithHistory,
       undo,
       beginGesture,
       endGesture,
+      setSelectedId,
+      selectItems,
+      toggleInSelection,
       addItem,
       placeOnWall,
       updateItem,

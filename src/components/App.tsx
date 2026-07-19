@@ -16,7 +16,6 @@ import Sidebar from "./Sidebar";
 import PropertiesPanel from "./PropertiesPanel";
 import CanvasWall from "./CanvasWall";
 import SiteHeader from "./SiteHeader";
-import Footer from "./Footer";
 
 export default function App() {
   return (
@@ -36,10 +35,14 @@ function AppShell() {
     clearAll,
     setWallColor,
     uploads,
+    addFrame,
   } = useWall();
   const [shareOpen, setShareOpen] = useState(false);
   const [importToast, setImportToast] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Mirrors sidebarCollapsed for the right-hand Wall Editor panel — same
+  // Figma-style full collapse with a thin icon strip left in its place.
+  const [editorCollapsed, setEditorCollapsed] = useState(false);
   // Viewport gate — the wall designer needs at least 768 × 600 to fit
   // the three-column shell (Sidebar + canvas + Wall Editor) plus the
   // wall's safe area without horizontal scroll. Below that we surface a
@@ -162,11 +165,13 @@ function AppShell() {
   }, [loadShared, loadDesign]);
 
   return (
-    <div className="min-h-screen w-screen flex flex-col bg-bg">
-      {/* Editor pane: locked to the full viewport so the wall designer keeps
-          its size regardless of footer presence. Footer flows below in the
-          document so it's reachable via scroll without squeezing the canvas. */}
-      <div className="h-screen flex flex-col overflow-hidden">
+    // Full-viewport tool shell with NO page scroll. /app used to append
+    // the site Footer below the 100 vh editor, which made the document
+    // scrollable — easy to scroll into and (with the canvas swallowing
+    // touch drags for marquee/frame moves) hard to scroll back out of.
+    // /app is noindex; the footer lives on every content page instead.
+    <div className="h-screen w-screen flex flex-col bg-bg overflow-hidden">
+      <div className="h-full flex flex-col overflow-hidden">
         <SiteHeader />
         {/* Sub-row only renders when the user is looking at a shared design.
             The upload→place→frame progress chips live inside CanvasWall now. */}
@@ -255,7 +260,57 @@ function AppShell() {
             </div>
           )}
           <CanvasWall onShareOpen={() => setShareOpen(true)} />
-          <PropertiesPanel />
+          {editorCollapsed && !viewOnly && (
+            // Collapsed-state strip for the Wall Editor — mirror of the
+            // Library strip on the left: re-expand the panel, and a
+            // quick "add empty frame" shortcut. Adding a frame selects
+            // it, so the panel auto-expands to show its properties.
+            <div className="hidden md:flex flex-col gap-1 self-stretch shrink-0 w-9 bg-surface border border-border rounded-lg p-1">
+              <button
+                onClick={() => setEditorCollapsed(false)}
+                className="h-7 w-full grid place-items-center rounded text-text-muted hover:text-text hover:bg-bg transition-colors"
+                title={t("imageEditorHeading")}
+                aria-label={`Expand ${t("imageEditorHeading")}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M9 3v18" />
+                </svg>
+              </button>
+              <button
+                onClick={() => {
+                  addFrame();
+                  setEditorCollapsed(false);
+                }}
+                className="h-[18.2px] w-[18.2px] self-center grid place-items-center rounded bg-text text-bg hover:bg-text/85 transition-colors"
+                title={t("orAddEmptyFrame")}
+                aria-label={t("orAddEmptyFrame")}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-[12px] w-[12px]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                >
+                  <rect x="2.5" y="2.5" width="11" height="11" rx="1" />
+                  <rect x="5.5" y="5.5" width="5" height="5" rx="0.5" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <PropertiesPanel
+            collapsed={editorCollapsed}
+            onToggleCollapsed={() => setEditorCollapsed((c) => !c)}
+          />
         </main>
         )}
       </div>
@@ -265,7 +320,6 @@ function AppShell() {
           {t("shareImported")}
         </div>
       )}
-      <Footer />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useWall } from "@/lib/store";
 import { useT } from "@/lib/settings";
 import { computeSnap, type Guide, type SpacingLabel } from "@/lib/snap";
+import { displayValue, formatLength, type Unit } from "@/lib/units";
 import type { WallItem } from "@/lib/types";
 import FramedItem from "./FramedItem";
 import WallEditModal from "./WallEditModal";
@@ -68,6 +69,7 @@ export default function CanvasWall({
 }: CanvasWallProps) {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [wallEditOpen, setWallEditOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [zoom, setZoom] = useState(100);
   // Pan offset (screen pixels) applied to the zoom-scaled content layer
   // so the user can drag the wall around when zoomed in past 100 % to
@@ -87,10 +89,15 @@ export default function CanvasWall({
     wallColor,
     items,
     selectedId,
+    selectedIds,
     showMeasurements,
     aspectLocked,
     viewOnly,
+    unit,
+    setUnit,
     selectItem,
+    selectItems,
+    toggleInSelection,
     updateItem,
     removeItem,
     duplicateItem,
@@ -101,16 +108,17 @@ export default function CanvasWall({
     setWallColor,
     uploads,
     placeOnWall,
-    pasteItem,
+    addItems,
     undo,
     beginGesture,
     endGesture,
   } = useWall();
 
-  // In-app clipboard for Cmd+C / Cmd+D. Holds a snapshot (no id) of the
-  // copied item, with x/y already offset so the next paste lands offset
-  // from the original; subsequent pastes cascade by another +24 cm.
-  const clipboardRef = useRef<Omit<WallItem, "id"> | null>(null);
+  // In-app clipboard for Cmd+C / Cmd+V. Holds snapshots (no ids) of the
+  // copied items — one or many — with x/y already offset so the next
+  // paste lands offset from the originals; subsequent pastes cascade by
+  // another +24 cm.
+  const clipboardRef = useRef<Array<Omit<WallItem, "id">> | null>(null);
 
   const wallRef = useRef<HTMLDivElement | null>(null);
   // Inner layer that holds items + guides + spacing labels. Receives the
@@ -122,6 +130,46 @@ export default function CanvasWall({
   const [guides, setGuides] = useState<Guide[]>([]);
   const [spacingLabels, setSpacingLabels] = useState<SpacingLabel[]>([]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  // Marquee (rubber-band) selection — started by dragging on empty wall
+  // space at zoom ≤ 100 (zoomed-in drags pan instead). Coordinates in
+  // wall cm; selection updates live as the rect sweeps items.
+  const [marquee, setMarquee] = useState<{
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  } | null>(null);
+  const marqueeStartRef = useRef<{ x: number; y: number } | null>(null);
+  // Pre-drag positions of every item, captured when a drag starts, so a
+  // group drag can move co-selected items by the dragged item's delta
+  // without accumulating drift.
+  const groupStartRef = useRef<Map<string, { x: number; y: number }> | null>(
+    null
+  );
+  // Held state of the Option (Alt) key — while true and a frame is
+  // selected, the canvas overlays Figma-style distance readouts from the
+  // selected frame to its neighbors / the wall edges (see distanceLabels).
+  const [altHeld, setAltHeld] = useState(false);
+
+  useEffect(() => {
+    const onDown = (e: KeyboardEvent) => {
+      if (e.key === "Alt") setAltHeld(true);
+    };
+    const onUp = (e: KeyboardEvent) => {
+      if (e.key === "Alt") setAltHeld(false);
+    };
+    // Cmd+Option+… app switches / mission control steal the keyup, so
+    // also clear on window blur to avoid a stuck overlay.
+    const onBlur = () => setAltHeld(false);
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
 
   // Measure the card's rendered pixel width — used by the scale-bar / 1:N
   // ratio readout below. The wall's cm dimensions are user-controlled (via
@@ -145,10 +193,33 @@ export default function CanvasWall({
     wallPxWidth && wallPxWidth > 0
       ? Math.max(1, Math.round((PX_PER_CM_REF * wall.width) / wallPxWidth))
       : null;
-  const barCm = wall.width >= 400 ? 100 : wall.width >= 200 ? 50 : 25;
-  const barLabel = barCm >= 100 ? `${barCm / 100} m` : `${barCm} cm`;
-  const barPx =
-    wallPxWidth && wallPxWidth > 0 ? (barCm / wall.width) * wallPxWidth : null;
+  // Scale bar — pick the LARGEST round unit whose rendered length stays
+  // under a fixed px cap, so the pill keeps a compact, predictable
+  // footprint and can never spread into the Edit wall / unit-toggle
+  // clusters sharing the bottom row. Candidates are round values in the
+  // active unit system (metric steps vs 1/2/3/6 ft).
+  const BAR_MAX_PX = 140;
+  const pxPerCmVisual =
+    wallPxWidth && wallPxWidth > 0 ? wallPxWidth / wall.width : null;
+  const barCandidates =
+    unit === "ft"
+      ? [30.48, 60.96, 91.44, 182.88]
+      : unit === "in"
+        ? [15.24, 30.48, 60.96, 91.44, 182.88]
+        : [10, 25, 50, 100, 200, 500];
+  const barCm = pxPerCmVisual
+    ? (barCandidates.filter((c) => c * pxPerCmVisual <= BAR_MAX_PX).pop() ??
+      barCandidates[0])
+    : barCandidates[0];
+  const barLabel =
+    unit === "ft"
+      ? `${Math.round(barCm / 30.48)} ft`
+      : unit === "in"
+        ? `${Math.round(barCm / 2.54)} in`
+        : barCm >= 100
+          ? `${barCm / 100} m`
+          : `${barCm} cm`;
+  const barPx = pxPerCmVisual ? barCm * pxPerCmVisual : null;
 
   // Push scale info out via the callback so embedders can render the
   // explanation outside the canvas. Use a ref for the callback to avoid
@@ -182,58 +253,86 @@ export default function CanvasWall({
         return;
       }
 
-      // Cmd/Ctrl+C — snapshot the selected item into the in-app clipboard.
-      // We let the browser keep its native copy when nothing is selected
-      // (so the user can copy text outside the canvas as usual).
+      // Cmd/Ctrl+C — snapshot the whole selection (single or multi) into
+      // the in-app clipboard. We let the browser keep its native copy
+      // when nothing is selected (so the user can copy text outside the
+      // canvas as usual).
       if (mod && !e.shiftKey && !e.altKey && e.key === "c") {
         if (inField) return;
-        if (!selectedId) return;
-        const item = items.find((it) => it.id === selectedId);
-        if (!item) return;
+        const sel = items.filter((it) => selectedIds.includes(it.id));
+        if (sel.length === 0) return;
         e.preventDefault();
-        // Stripping id; offset so the first paste isn't on top of original.
-        const { id: _omit, ...snap } = item;
-        void _omit;
-        clipboardRef.current = { ...snap, x: snap.x + 24, y: snap.y + 24 };
+        // Stripping ids; offset so the first paste isn't on top of the
+        // originals.
+        clipboardRef.current = sel.map(({ id: _omit, ...snap }) => {
+          void _omit;
+          return { ...snap, x: snap.x + 24, y: snap.y + 24 };
+        });
         return;
       }
 
       // Cmd/Ctrl+V — paste the clipboard. We hijack only when we have
       // something to paste so a stray Cmd+V over the canvas without a
       // prior Cmd+C still falls through to native (e.g. into an input).
+      // Multi-item pastes shift as a GROUP to stay on the wall, so the
+      // copied arrangement is preserved; the batch lands as one undo
+      // step with every pasted frame selected.
       if (mod && !e.shiftKey && !e.altKey && e.key === "v") {
         if (inField) return;
-        const snap = clipboardRef.current;
-        if (!snap) return;
+        const snaps = clipboardRef.current;
+        if (!snaps || snaps.length === 0) return;
         e.preventDefault();
-        const x = Math.max(0, Math.min(wall.width - snap.width, snap.x));
-        const y = Math.max(0, Math.min(wall.height - snap.height, snap.y));
-        pasteItem({ ...snap, x, y });
+        const minX = Math.min(...snaps.map((s) => s.x));
+        const minY = Math.min(...snaps.map((s) => s.y));
+        const maxX = Math.max(...snaps.map((s) => s.x + s.width));
+        const maxY = Math.max(...snaps.map((s) => s.y + s.height));
+        let dx = 0;
+        let dy = 0;
+        if (maxX > wall.width) dx = wall.width - maxX;
+        if (minX + dx < 0) dx = -minX;
+        if (maxY > wall.height) dy = wall.height - maxY;
+        if (minY + dy < 0) dy = -minY;
+        addItems(snaps.map((s) => ({ ...s, x: s.x + dx, y: s.y + dy })));
         // Cascade subsequent pastes by another +24 so they don't stack.
-        clipboardRef.current = { ...snap, x: snap.x + 24, y: snap.y + 24 };
+        clipboardRef.current = snaps.map((s) => ({
+          ...s,
+          x: s.x + 24,
+          y: s.y + 24,
+        }));
         return;
       }
 
-      if (!selectedId) return;
+      // Cmd/Ctrl+A — select every frame on the wall.
+      if (mod && !e.shiftKey && !e.altKey && e.key === "a") {
+        if (inField) return;
+        if (items.length === 0) return;
+        e.preventDefault();
+        selectItems(items.map((it) => it.id));
+        return;
+      }
+
+      if (selectedIds.length === 0) return;
       if (inField) return;
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
-        removeItem(selectedId);
+        // Gesture-wrapped so a multi-delete is a single undo step.
+        beginGesture();
+        selectedIds.forEach((id) => removeItem(id));
+        endGesture();
         return;
       }
       if (e.key === "Escape") {
         selectItem(null);
         return;
       }
-      // Arrow nudge: 1 cm, Shift = 5 cm
+      // Arrow nudge: 1 cm, Shift = 5 cm. Moves the whole selection;
+      // each item clamps to the wall individually.
       const isArrow =
         e.key === "ArrowLeft" ||
         e.key === "ArrowRight" ||
         e.key === "ArrowUp" ||
         e.key === "ArrowDown";
       if (!isArrow) return;
-      const item = items.find((it) => it.id === selectedId);
-      if (!item) return;
       e.preventDefault();
       const step = e.shiftKey ? 5 : 1;
       let dx = 0;
@@ -242,22 +341,103 @@ export default function CanvasWall({
       else if (e.key === "ArrowRight") dx = step;
       else if (e.key === "ArrowUp") dy = -step;
       else if (e.key === "ArrowDown") dy = step;
-      const nx = Math.max(
-        -item.width / 2,
-        Math.min(wall.width - item.width / 2, item.x + dx)
-      );
-      const ny = Math.max(
-        -item.height / 2,
-        Math.min(wall.height - item.height / 2, item.y + dy)
-      );
-      updateItem(selectedId, { x: nx, y: ny });
+      beginGesture();
+      for (const id of selectedIds) {
+        const item = items.find((it) => it.id === id);
+        if (!item) continue;
+        const nx = Math.max(
+          -item.width / 2,
+          Math.min(wall.width - item.width / 2, item.x + dx)
+        );
+        const ny = Math.max(
+          -item.height / 2,
+          Math.min(wall.height - item.height / 2, item.y + dy)
+        );
+        updateItem(id, { x: nx, y: ny });
+      }
+      endGesture();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedId, removeItem, selectItem, items, updateItem, wall.width, wall.height, pasteItem, undo]);
+  }, [selectedId, selectedIds, removeItem, selectItem, selectItems, beginGesture, endGesture, items, updateItem, wall.width, wall.height, addItems, undo]);
 
   const onWallPointerDown = (e: React.PointerEvent) => {
     if (e.target === e.currentTarget) selectItem(null);
+  };
+
+  // Marquee helpers — shared between the wall content layer and the
+  // surrounding card, so a rubber-band can START from the dotted studio
+  // area outside the wall (the natural "sweep in from empty space"
+  // gesture) as well as from empty wall space. All coordinates are wall
+  // cm derived from the content layer's rect; points outside the wall
+  // are legal for the anchor and clamped for the live corner.
+  const beginMarquee = (e: React.PointerEvent) => {
+    const inner = wallContentRef.current;
+    if (!inner) return;
+    const rect = inner.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const pxPerCm = rect.width / wall.width;
+    const x = (e.clientX - rect.left) / pxPerCm;
+    const y = (e.clientY - rect.top) / pxPerCm;
+    marqueeStartRef.current = { x, y };
+    setMarquee({ x1: x, y1: y, x2: x, y2: y });
+  };
+
+  // Returns true when the event belonged to an active marquee (so the
+  // caller can skip its own move handling, e.g. panning).
+  const moveMarquee = (e: React.PointerEvent): boolean => {
+    const el = e.currentTarget as HTMLElement;
+    if (!el.hasPointerCapture(e.pointerId)) return false;
+    const m = marqueeStartRef.current;
+    if (!m) return false;
+    const inner = wallContentRef.current;
+    if (!inner) return true;
+    const rect = inner.getBoundingClientRect();
+    if (rect.width <= 0) return true;
+    const pxPerCm = rect.width / wall.width;
+    const x = Math.max(
+      0,
+      Math.min(wall.width, (e.clientX - rect.left) / pxPerCm)
+    );
+    const y = Math.max(
+      0,
+      Math.min(wall.height, (e.clientY - rect.top) / pxPerCm)
+    );
+    setMarquee({ x1: m.x, y1: m.y, x2: x, y2: y });
+    // Live-select every item whose OUTER rect intersects the marquee —
+    // matches what the user visually lassos.
+    const L = Math.min(m.x, x);
+    const R = Math.max(m.x, x);
+    const T = Math.min(m.y, y);
+    const B = Math.max(m.y, y);
+    const ids = items
+      .filter((it) => {
+        const off = it.frameWidth + it.matWidth;
+        return (
+          it.x - off < R &&
+          it.x + it.width + off > L &&
+          it.y - off < B &&
+          it.y + it.height + off > T
+        );
+      })
+      .map((it) => it.id);
+    if (
+      ids.length !== selectedIds.length ||
+      ids.some((v, i) => v !== selectedIds[i])
+    ) {
+      selectItems(ids);
+    }
+    return true;
+  };
+
+  const endMarquee = (e: React.PointerEvent) => {
+    const el = e.currentTarget as HTMLElement;
+    if (el.hasPointerCapture(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    marqueeStartRef.current = null;
+    setMarquee(null);
   };
 
   // Drag-drop from the Sidebar uploads grid. Sidebar sets dataTransfer to
@@ -341,14 +521,62 @@ export default function CanvasWall({
     id: string,
     candidate: { x: number; y: number; width: number; height: number }
   ) => {
+    // Snap on OUTER rects (print + mat + frame) — the frame edge is what
+    // the user sees and spaces against, so alignment guides and spacing
+    // labels must measure it. This also keeps drag-time gap readouts
+    // consistent with the Option-key distance overlay, which measures
+    // outer edges too. `candidate` arrives in print coords from
+    // FramedItem; convert out and back.
+    const dragged = items.find((it) => it.id === id);
+    const dragOff = dragged ? dragged.frameWidth + dragged.matWidth : 0;
+    const outerCandidate = {
+      x: candidate.x - dragOff,
+      y: candidate.y - dragOff,
+      width: candidate.width + 2 * dragOff,
+      height: candidate.height + 2 * dragOff,
+    };
+    if (draggingId !== id) {
+      setDraggingId(id);
+      // First move event of this drag — freeze every item's position so
+      // group members follow the dragged item's delta from a stable base.
+      groupStartRef.current = new Map(
+        items.map((it) => [it.id, { x: it.x, y: it.y }])
+      );
+    }
+    // Dragging a member of a multi-selection moves the whole selection.
+    const isGroupDrag = selectedIds.length > 1 && selectedIds.includes(id);
     const others = items
-      .filter((it) => it.id !== id)
-      .map((it) => ({ x: it.x, y: it.y, width: it.width, height: it.height }));
-    const result = computeSnap(candidate, others, wall);
+      .filter(
+        (it) =>
+          it.id !== id && !(isGroupDrag && selectedIds.includes(it.id))
+      )
+      .map((it) => {
+        const off = it.frameWidth + it.matWidth;
+        return {
+          x: it.x - off,
+          y: it.y - off,
+          width: it.width + 2 * off,
+          height: it.height + 2 * off,
+        };
+      });
+    const result = computeSnap(outerCandidate, others, wall);
     setGuides(result.guides);
     setSpacingLabels(result.labels);
-    if (draggingId !== id) setDraggingId(id);
-    return { x: result.x, y: result.y };
+    const nx = result.x + dragOff;
+    const ny = result.y + dragOff;
+    if (isGroupDrag) {
+      const start = groupStartRef.current?.get(id);
+      if (start) {
+        const dx = nx - start.x;
+        const dy = ny - start.y;
+        for (const sid of selectedIds) {
+          if (sid === id) continue;
+          const s0 = groupStartRef.current?.get(sid);
+          if (s0) updateItem(sid, { x: s0.x + dx, y: s0.y + dy });
+        }
+      }
+    }
+    return { x: nx, y: ny };
   };
 
   const onItemDragEnd = (params?: {
@@ -363,8 +591,12 @@ export default function CanvasWall({
     setGuides([]);
     setSpacingLabels([]);
     setDraggingId(null);
+    groupStartRef.current = null;
 
     if (!params) return;
+    // Group drags are pure moves — the drop-to-fill / swap semantics
+    // below only apply to single-item drags.
+    if (selectedIds.length > 1 && selectedIds.includes(params.id)) return;
     const { id, x, y, startX, startY, width, height } = params;
     const dragged = items.find((it) => it.id === id);
     // Only filled items (with src) initiate a frame interaction. Empty
@@ -436,65 +668,107 @@ export default function CanvasWall({
   // below stays readable.
   const toolbarReserve = "0px";
 
-  // Per-item label sides — for each item, decide whether the width
-  // measurement pill should sit above or below, and whether the height
-  // pill should sit left or right. We pick whichever side has the most
-  // clearance (closest neighbor with overlapping perpendicular range,
-  // OR the wall edge), so labels don't pile on top of each other when
-  // frames are packed tightly. Recomputed only when items / wall size
-  // change; cheap for any realistic frame count.
-  const labelSides = useMemo(() => {
-    const map = new Map<
-      string,
-      { widthSide: "top" | "bottom"; heightSide: "left" | "right" }
-    >();
-    const outers = items.map((it) => {
+  // Option-key distance readout — for the selected frame, one label per
+  // direction: the gap to the nearest frame whose outer bbox overlaps the
+  // perpendicular range, or to the wall edge when no such frame exists.
+  // All boxes are OUTER rects (print + mat + frame) since that's the
+  // visible edge the user is spacing against. Suppressed during drags —
+  // the snap engine already renders its own spacing labels there.
+  const distanceLabels = useMemo<SpacingLabel[]>(() => {
+    if (!altHeld || !selectedId || draggingId !== null) return [];
+    const sel = items.find((it) => it.id === selectedId);
+    if (!sel) return [];
+    const outerOf = (it: WallItem) => {
       const off = it.frameWidth + it.matWidth;
       return {
-        id: it.id,
         left: it.x - off,
         right: it.x + it.width + off,
         top: it.y - off,
         bottom: it.y + it.height + off,
       };
-    });
-    for (const o of outers) {
-      const others = outers.filter((x) => x.id !== o.id);
-      const hOverlap = (x: (typeof outers)[number]) =>
-        x.right > o.left && x.left < o.right;
-      const vOverlap = (x: (typeof outers)[number]) =>
-        x.bottom > o.top && x.top < o.bottom;
-      const above = Math.min(
-        o.top,
-        ...others
-          .filter((x) => hOverlap(x) && x.bottom <= o.top)
-          .map((x) => o.top - x.bottom)
-      );
-      const below = Math.min(
-        wall.height - o.bottom,
-        ...others
-          .filter((x) => hOverlap(x) && x.top >= o.bottom)
-          .map((x) => x.top - o.bottom)
-      );
-      const left = Math.min(
-        o.left,
-        ...others
-          .filter((x) => vOverlap(x) && x.right <= o.left)
-          .map((x) => o.left - x.right)
-      );
-      const right = Math.min(
-        wall.width - o.right,
-        ...others
-          .filter((x) => vOverlap(x) && x.left >= o.right)
-          .map((x) => x.left - o.right)
-      );
-      map.set(o.id, {
-        widthSide: above >= below ? "top" : "bottom",
-        heightSide: left >= right ? "left" : "right",
+    };
+    type Outer = ReturnType<typeof outerOf>;
+    const o = outerOf(sel);
+    const others = items.filter((it) => it.id !== selectedId).map(outerOf);
+    const hOverlap = (n: Outer) => n.bottom > o.top && n.top < o.bottom;
+    const vOverlap = (n: Outer) => n.right > o.left && n.left < o.right;
+    const midY = (n: Outer | null) =>
+      n
+        ? (Math.max(o.top, n.top) + Math.min(o.bottom, n.bottom)) / 2
+        : (o.top + o.bottom) / 2;
+    const midX = (n: Outer | null) =>
+      n
+        ? (Math.max(o.left, n.left) + Math.min(o.right, n.right)) / 2
+        : (o.left + o.right) / 2;
+
+    const labels: SpacingLabel[] = [];
+
+    const leftN = others
+      .filter((n) => hOverlap(n) && n.right <= o.left + 0.0001)
+      .reduce<Outer | null>((b, n) => (b === null || n.right > b.right ? n : b), null);
+    const leftFrom = leftN ? leftN.right : 0;
+    if (o.left - leftFrom > 0.5) {
+      const cy = midY(leftN);
+      labels.push({
+        axis: "h",
+        cm: Math.round(o.left - leftFrom),
+        startX: leftFrom,
+        startY: cy,
+        endX: o.left,
+        endY: cy,
       });
     }
-    return map;
-  }, [items, wall.width, wall.height]);
+
+    const rightN = others
+      .filter((n) => hOverlap(n) && n.left >= o.right - 0.0001)
+      .reduce<Outer | null>((b, n) => (b === null || n.left < b.left ? n : b), null);
+    const rightTo = rightN ? rightN.left : wall.width;
+    if (rightTo - o.right > 0.5) {
+      const cy = midY(rightN);
+      labels.push({
+        axis: "h",
+        cm: Math.round(rightTo - o.right),
+        startX: o.right,
+        startY: cy,
+        endX: rightTo,
+        endY: cy,
+      });
+    }
+
+    const topN = others
+      .filter((n) => vOverlap(n) && n.bottom <= o.top + 0.0001)
+      .reduce<Outer | null>((b, n) => (b === null || n.bottom > b.bottom ? n : b), null);
+    const topFrom = topN ? topN.bottom : 0;
+    if (o.top - topFrom > 0.5) {
+      const cx = midX(topN);
+      labels.push({
+        axis: "v",
+        cm: Math.round(o.top - topFrom),
+        startX: cx,
+        startY: topFrom,
+        endX: cx,
+        endY: o.top,
+      });
+    }
+
+    const bottomN = others
+      .filter((n) => vOverlap(n) && n.top >= o.bottom - 0.0001)
+      .reduce<Outer | null>((b, n) => (b === null || n.top < b.top ? n : b), null);
+    const bottomTo = bottomN ? bottomN.top : wall.height;
+    if (bottomTo - o.bottom > 0.5) {
+      const cx = midX(bottomN);
+      labels.push({
+        axis: "v",
+        cm: Math.round(bottomTo - o.bottom),
+        startX: cx,
+        startY: o.bottom,
+        endX: cx,
+        endY: bottomTo,
+      });
+    }
+
+    return labels;
+  }, [altHeld, selectedId, draggingId, items, wall.width, wall.height]);
 
   return (
     <div className="flex-1 min-w-0 flex flex-col min-h-0">
@@ -506,6 +780,20 @@ export default function CanvasWall({
       >
       <div
         className="@container/card rounded-xl border border-border relative overflow-hidden flex items-center justify-center bg-bg"
+        onPointerDown={(e) => {
+          // Marquee can start from the dotted studio area around the
+          // wall too — sweeping in from empty space is the natural way
+          // to lasso frames near a wall edge.
+          if (e.target !== e.currentTarget) return;
+          selectItem(null);
+          if (viewOnly || zoom > 100) return;
+          beginMarquee(e);
+        }}
+        onPointerMove={(e) => {
+          moveMarquee(e);
+        }}
+        onPointerUp={endMarquee}
+        onPointerCancel={endMarquee}
         style={{
           // Card = canvas/studio. Always fills the full container regardless
           // of the wall's dimensions; carries a subtle dot-grid texture so
@@ -516,6 +804,7 @@ export default function CanvasWall({
           backgroundImage:
             "radial-gradient(circle, rgba(0,0,0,0.09) 1.1px, transparent 1.5px)",
           backgroundSize: "28px 28px",
+          cursor: viewOnly || zoom > 100 ? "default" : "crosshair",
         }}
       >
         <div
@@ -573,38 +862,41 @@ export default function CanvasWall({
             onPointerDown={(e) => {
               if (e.target !== e.currentTarget) return;
               selectItem(null);
-              if (zoom <= 100) return;
-              // Begin a pan gesture — only meaningful when zoomed in
-              // past 100 % since the wall otherwise fits the viewport.
-              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-              panStartRef.current = {
-                panX: pan.x,
-                panY: pan.y,
-                mx: e.clientX,
-                my: e.clientY,
-              };
-              setPanning(true);
+              const el = e.currentTarget as HTMLElement;
+              if (zoom > 100) {
+                // Begin a pan gesture — only meaningful when zoomed in
+                // past 100 % since the wall otherwise fits the viewport.
+                el.setPointerCapture(e.pointerId);
+                panStartRef.current = {
+                  panX: pan.x,
+                  panY: pan.y,
+                  mx: e.clientX,
+                  my: e.clientY,
+                };
+                setPanning(true);
+                return;
+              }
+              if (viewOnly) return;
+              beginMarquee(e);
             }}
             onPointerMove={(e) => {
+              if (moveMarquee(e)) return;
+              const el = e.currentTarget as HTMLElement;
+              if (!el.hasPointerCapture(e.pointerId)) return;
               const s = panStartRef.current;
               if (!s) return;
-              if (!(e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) return;
               setPan({
                 x: s.panX + (e.clientX - s.mx),
                 y: s.panY + (e.clientY - s.my),
               });
             }}
             onPointerUp={(e) => {
-              if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) {
-                (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-              }
+              endMarquee(e);
               panStartRef.current = null;
               setPanning(false);
             }}
             onPointerCancel={(e) => {
-              if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) {
-                (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-              }
+              endMarquee(e);
               panStartRef.current = null;
               setPanning(false);
             }}
@@ -613,34 +905,61 @@ export default function CanvasWall({
               inset: 0,
               transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100})`,
               transformOrigin: "center center",
-              cursor: zoom > 100 ? (panning ? "grabbing" : "grab") : "default",
+              cursor:
+                zoom > 100
+                  ? panning
+                    ? "grabbing"
+                    : "grab"
+                  : viewOnly
+                    ? "default"
+                    : "crosshair",
             }}
           >
-            {items.map((item) => {
-              const sides = labelSides.get(item.id) ?? {
-                widthSide: "top" as const,
-                heightSide: "left" as const,
-              };
-              return (
-                <FramedItem
-                  key={item.id}
-                  item={item}
-                  isSelected={selectedId === item.id}
-                  wallWidth={wall.width}
-                  wallHeight={wall.height}
-                  wallElementRef={wallContentRef}
-                  showMeasurements={showMeasurements && draggingId === null}
-                  widthSide={sides.widthSide}
-                  heightSide={sides.heightSide}
-                  aspectLocked={aspectLocked}
-                  readOnly={viewOnly}
-                  onSelect={() => selectItem(item.id)}
-                  onChange={(patch) => updateItem(item.id, patch)}
-                  onDragMove={onItemDragMove}
-                  onDragEnd={onItemDragEnd}
-                />
-              );
-            })}
+            {items.map((item) => (
+              <FramedItem
+                key={item.id}
+                item={item}
+                isSelected={selectedIds.includes(item.id)}
+                isDragging={draggingId === item.id}
+                wallWidth={wall.width}
+                wallHeight={wall.height}
+                wallElementRef={wallContentRef}
+                showMeasurements={showMeasurements && draggingId === null}
+                aspectLocked={aspectLocked}
+                readOnly={viewOnly}
+                onSelect={(additive) => {
+                  if (additive) {
+                    // Shift-click — toggle membership.
+                    toggleInSelection(item.id);
+                  } else if (!selectedIds.includes(item.id)) {
+                    selectItem(item.id);
+                  }
+                  // Plain click on an already-selected item keeps the
+                  // current (possibly multi) selection so a group drag
+                  // can start from any member.
+                }}
+                onChange={(patch) => updateItem(item.id, patch)}
+                onDragMove={onItemDragMove}
+                onDragEnd={onItemDragEnd}
+              />
+            ))}
+
+            {/* Marquee rect — dashed rubber-band over the wall while
+                drag-selecting on empty space. */}
+            {marquee && (
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  left: `${(Math.min(marquee.x1, marquee.x2) / wall.width) * 100}%`,
+                  top: `${(Math.min(marquee.y1, marquee.y2) / wall.height) * 100}%`,
+                  width: `${(Math.abs(marquee.x2 - marquee.x1) / wall.width) * 100}%`,
+                  height: `${(Math.abs(marquee.y2 - marquee.y1) / wall.height) * 100}%`,
+                  border: "1px dashed #5B5FE9",
+                  background: "rgba(91,95,233,0.08)",
+                  zIndex: 15,
+                }}
+              />
+            )}
 
             {/* Smart guides — drawn over items, under handles */}
             {guides.map((g, i) =>
@@ -680,6 +999,19 @@ export default function CanvasWall({
               <SpacingLabelEl
                 key={`l${i}`}
                 label={lbl}
+                unit={unit}
+                wallWidth={wall.width}
+                wallHeight={wall.height}
+              />
+            ))}
+
+            {/* Option-key distance readout — selected frame → neighbors /
+                wall edges. Same pill styling as drag spacing labels. */}
+            {distanceLabels.map((lbl, i) => (
+              <SpacingLabelEl
+                key={`d${i}`}
+                label={lbl}
+                unit={unit}
                 wallWidth={wall.width}
                 wallHeight={wall.height}
               />
@@ -687,12 +1019,58 @@ export default function CanvasWall({
           </div>
           </div>
 
-          {/* Item action toolbar — floats in the gutter ABOVE the wall
-              when an item is selected. Carries the live size readout
-              + rotate / flip / bring-forward / delete shortcuts so the
-              user doesn't have to reach the side panel for the most
-              common edits. -top offset puts it above the dim label so
-              they don't overlap. */}
+          {/* Item action toolbar — floats INSIDE the wall at its top
+              center when an item is selected. Carries the live size
+              readout + rotate / flip / bring-forward / delete shortcuts
+              so the user doesn't have to reach the side panel for the
+              most common edits. Anchored inside (not in the gutter
+              above) because the gutter is only 48 px when the wall is
+              height-constrained — an above-the-wall toolbar gets
+              clipped by the card's overflow-hidden there. */}
+          {/* Multi-selection toolbar — count + bulk delete. Shown in
+              place of the single-item toolbar when 2+ frames are
+              selected (selectedId is null then, so they never race). */}
+          {selectedIds.length > 1 && !viewOnly && (
+            <div
+              className="absolute top-2 left-1/2 z-20"
+              style={{
+                transform: "translateX(-50%) scale(0.86)",
+                transformOrigin: "top center",
+              }}
+            >
+              <div className="flex items-center gap-3 bg-surface border border-border rounded-full shadow-md h-10 px-4 text-[13px] font-semibold text-text whitespace-nowrap">
+                <span className="tabular-nums">
+                  {selectedIds.length} {t("selectedCountLabel")}
+                </span>
+                <span className="h-4 w-px bg-border" />
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    beginGesture();
+                    selectedIds.forEach((id) => removeItem(id));
+                    endGesture();
+                  }}
+                  title={t("delete")}
+                  className="grid place-items-center h-7 w-7 rounded-full text-text hover:bg-bg transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.6}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          )}
+
           {selectedId &&
             !viewOnly &&
             (() => {
@@ -700,15 +1078,15 @@ export default function CanvasWall({
               if (!sel) return null;
               return (
                 <div
-                  className="absolute -top-[74px] left-1/2 z-20"
+                  className="absolute top-2 left-1/2 z-20"
                   style={{
                     transform: "translateX(-50%) scale(0.9) scaleX(0.9) scaleY(0.95) scale(0.95) scaleY(0.95)",
-                    transformOrigin: "bottom center",
+                    transformOrigin: "top center",
                   }}
                 >
                   <div className="flex items-center gap-3 bg-surface border border-border rounded-full shadow-md h-10 px-4 text-[13px] font-semibold text-text whitespace-nowrap">
                     <span className="tabular-nums">
-                      {Math.round(sel.width)} × {Math.round(sel.height)} cm
+                      {displayValue(sel.width, unit)} × {displayValue(sel.height, unit)} {unit}
                     </span>
                     <span className="h-4 w-px bg-border" />
                     <button
@@ -820,7 +1198,7 @@ export default function CanvasWall({
             }}
           >
             <span className="flex-1" style={{ height: 1, background: "currentColor", opacity: 0.35 }} />
-            <span>{wall.width} cm</span>
+            <span>{formatLength(wall.width, unit)}</span>
             <span className="flex-1" style={{ height: 1, background: "currentColor", opacity: 0.35 }} />
           </div>
 
@@ -840,7 +1218,7 @@ export default function CanvasWall({
             }}
           >
             <span className="flex-1" style={{ width: 1, background: "currentColor", opacity: 0.35 }} />
-            <span>{wall.height} cm</span>
+            <span>{formatLength(wall.height, unit)}</span>
             <span className="flex-1" style={{ width: 1, background: "currentColor", opacity: 0.35 }} />
           </div>
 
@@ -915,6 +1293,45 @@ export default function CanvasWall({
                 </svg>
               </button>
             </div>
+            <button
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (exporting) return;
+                setExporting(true);
+                try {
+                  // Dynamic import keeps jsPDF (and the canvas renderer)
+                  // out of the editor bundle until first use.
+                  const { exportWallPdf } = await import("@/lib/exportPdf");
+                  await exportWallPdf({
+                    wall,
+                    wallColor,
+                    items,
+                    unit,
+                    framesLabel: `${items.length} ${t("exportFrames")}`,
+                  });
+                } finally {
+                  setExporting(false);
+                }
+              }}
+              disabled={exporting}
+              className="h-8 flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors disabled:opacity-50 disabled:cursor-wait"
+              title={t("exportPdf")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 3v12" />
+                <path d="M7 10l5 5 5-5" />
+                <path d="M4 19h16" />
+              </svg>
+              <span>{t("exportPdf")}</span>
+            </button>
             {!viewOnly && (
               <button
                 onClick={(e) => {
@@ -941,14 +1358,34 @@ export default function CanvasWall({
             )}
           </div>
 
-          {/* Bottom-right overlay — Show measurements toggle, mirrored
-              against the wall's bottom-right corner. Same scale (0.72)
-              and transformOrigin so the visual height matches the
-              bottom-left cluster. */}
+          {/* Bottom-right overlay — cm/in unit switch + Show measurements
+              toggle, mirrored against the wall's bottom-right corner.
+              Same scale (0.72) and transformOrigin so the visual height
+              matches the bottom-left cluster. */}
           <div
-            className="absolute -bottom-9 right-3 z-10"
+            className="absolute -bottom-9 right-3 z-10 flex items-center gap-2"
             style={{ transform: "scale(0.86)", transformOrigin: "bottom right" }}
           >
+            <div className="h-8 flex items-center gap-0.5 rounded-full bg-surface border border-border shadow-sm p-1">
+              {(["cm", "in", "ft"] as Unit[]).map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setUnit(u);
+                  }}
+                  aria-pressed={unit === u}
+                  className={`h-6 px-2.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
+                    unit === u
+                      ? "bg-text text-bg"
+                      : "text-text-muted hover:text-text"
+                  }`}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -995,8 +1432,23 @@ export default function CanvasWall({
               </p>
               <p className="mt-1">
                 1:{ratioDenom}
-                {t("scaleExplanation3")}{" "}
-                <strong className="font-semibold">{ratioDenom} {t("scaleExplanation4")}</strong>
+                {t(
+                  unit === "in"
+                    ? "scaleExplanation3In"
+                    : unit === "ft"
+                      ? "scaleExplanation3Ft"
+                      : "scaleExplanation3"
+                )}{" "}
+                <strong className="font-semibold">
+                  {ratioDenom}{" "}
+                  {t(
+                    unit === "in"
+                      ? "scaleExplanation4In"
+                      : unit === "ft"
+                        ? "scaleExplanation4Ft"
+                        : "scaleExplanation4"
+                  )}
+                </strong>
               </p>
             </div>
           </div>
@@ -1071,6 +1523,7 @@ export default function CanvasWall({
 
         <WallEditModal
           open={wallEditOpen}
+          unit={unit}
           initialColor={wallColor}
           initialWidth={wall.width}
           initialHeight={wall.height}
@@ -1180,10 +1633,12 @@ function ConfirmClearModal({
 
 function SpacingLabelEl({
   label,
+  unit,
   wallWidth,
   wallHeight,
 }: {
   label: SpacingLabel;
+  unit: Unit;
   wallWidth: number;
   wallHeight: number;
 }) {
@@ -1226,7 +1681,7 @@ function SpacingLabelEl({
           zIndex: 6,
         }}
       >
-        {label.cm} cm
+        {formatLength(label.cm, unit)}
       </div>
     </>
   );

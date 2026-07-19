@@ -99,12 +99,16 @@ const en = {
   editWallColorWhite: "White",
   editWallColorCustom: "Custom",
   editWallSize: "Size",
-  editWallWidthLabel: "Width (cm)",
-  editWallHeightLabel: "Height (cm)",
+  editWallWidthLabel: "Width",
+  editWallHeightLabel: "Height",
   scaleExplanation1: "The scale bar's on-screen length corresponds to the wall's real",
   scaleExplanation2: ".",
   scaleExplanation3: " → 1 cm on screen equals",
   scaleExplanation4: "cm in real life.",
+  scaleExplanation3In: " → 1 in on screen equals",
+  scaleExplanation4In: "inches in real life.",
+  scaleExplanation3Ft: " → 1 ft on screen equals",
+  scaleExplanation4Ft: "feet in real life.",
 
   // Confirm clear modal
   clearWallTitle: "Clear wall",
@@ -115,9 +119,9 @@ const en = {
   // Properties panel
   imageEditorHeading: "Wall Editor",
   propsPrintQualityLabel: "PRINT QUALITY",
-  propsSizeLabel: "SIZE (CM)",
+  propsSizeLabel: "SIZE",
   propsOuterTotal: "Total (with frame)",
-  propsPositionLabel: "POSITION (CM)",
+  propsPositionLabel: "POSITION",
   propsFrameLabel: "FRAME",
   propsMatLabel: "MAT",
   propsRotate: "Rotate",
@@ -176,6 +180,9 @@ const en = {
 
   // Share
   share: "Share",
+  exportPdf: "Export PDF",
+  exportFrames: "frames",
+  selectedCountLabel: "selected",
   shareTitle: "Share design",
   shareDesc: "This link contains the full design — the recipient can only view the wall, not edit it.",
   shareEmpty: "Add an image to the wall before sharing.",
@@ -455,12 +462,16 @@ const tr: Record<keyof typeof en, string> = {
   editWallColorWhite: "Beyaz",
   editWallColorCustom: "Özel",
   editWallSize: "Boyut",
-  editWallWidthLabel: "Genişlik (cm)",
-  editWallHeightLabel: "Yükseklik (cm)",
+  editWallWidthLabel: "Genişlik",
+  editWallHeightLabel: "Yükseklik",
   scaleExplanation1: "Ölçek çubuğunun ekrandaki uzunluğu, duvarın gerçek",
   scaleExplanation2: " ölçüsüne karşılık gelir.",
   scaleExplanation3: " → Ekranda 1 cm, gerçekte",
   scaleExplanation4: "cm'e eşittir.",
+  scaleExplanation3In: " → Ekranda 1 inç, gerçekte",
+  scaleExplanation4In: "inç'e eşittir.",
+  scaleExplanation3Ft: " → Ekranda 1 ft, gerçekte",
+  scaleExplanation4Ft: "ft'ye eşittir.",
 
   // Confirm clear modal
   clearWallTitle: "Duvarı temizle",
@@ -471,9 +482,9 @@ const tr: Record<keyof typeof en, string> = {
   // Properties panel
   imageEditorHeading: "Duvar Editörü",
   propsPrintQualityLabel: "BASKI KALİTESİ",
-  propsSizeLabel: "BOYUT (CM)",
+  propsSizeLabel: "BOYUT",
   propsOuterTotal: "Toplam (çerçeveyle)",
-  propsPositionLabel: "KONUM (CM)",
+  propsPositionLabel: "KONUM",
   propsFrameLabel: "ÇERÇEVE",
   propsMatLabel: "PASPARTU",
   propsRotate: "Döndür",
@@ -532,6 +543,9 @@ const tr: Record<keyof typeof en, string> = {
 
   // Share
   share: "Paylaş",
+  exportPdf: "PDF İndir",
+  exportFrames: "çerçeve",
+  selectedCountLabel: "seçili",
   shareTitle: "Tasarımı paylaş",
   shareDesc: "Bu bağlantı tasarımın tamamını içerir — karşı taraf duvarı yalnızca görüntüleyebilir, düzenleyemez.",
   shareEmpty: "Paylaşmadan önce duvara bir görsel ekle.",
