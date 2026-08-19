@@ -669,6 +669,16 @@ export default function CanvasWall({
   // below stays readable.
   const toolbarReserve = "0px";
 
+  // The scale pill keeps its OWN row pinned to the card's bottom edge,
+  // below the corner clusters (zoom/Edit wall, units/measurements) that
+  // hang 36 px under the wall. Reserving this as card padding-bottom
+  // shifts the wall up so the bottom gutter always fits both rows
+  // (48 px base gutter + this reserve). Without it, a height-limited
+  // wall (e.g. a 13" laptop with both side panels collapsed) shrinks the
+  // gutter to exactly 48 px, the clusters land on the pill's row, and
+  // the centred pill collides with the Edit wall button.
+  const PILL_ROW_RESERVE = 36;
+
   // Option-key distance readout — for the selected frame, one label per
   // direction: the gap to the nearest frame whose outer bbox overlaps the
   // perpendicular range, or to the wall edge when no such frame exists.
@@ -802,6 +812,9 @@ export default function CanvasWall({
           // wall it surrounds.
           width: "100cqw",
           height: `calc(100cqh - ${toolbarReserve})`,
+          // Keeps the flex-centred wall clear of the pill row at the very
+          // bottom — see PILL_ROW_RESERVE above.
+          paddingBottom: PILL_ROW_RESERVE,
           backgroundImage:
             "radial-gradient(circle, rgba(0,0,0,0.09) 1.1px, transparent 1.5px)",
           backgroundSize: "28px 28px",
@@ -824,11 +837,15 @@ export default function CanvasWall({
             // 100cqh resolve to the OUTER container with `containerType:
             // size`, the same one the card uses; the formula gives the
             // largest aspect-fitted rect that fits inside cardMinusGutter.
+            // The vertical budget additionally subtracts PILL_ROW_RESERVE
+            // (mirroring the card's padding-bottom) so the scale pill's
+            // dedicated bottom row never shares a band with the corner
+            // clusters hanging below the wall.
             // The wall itself never scales — zoom only affects the inner
             // content layer (wallContentRef) so items grow/shrink while
             // the wall, dim labels, and zoom widget stay anchored.
-            width: `min(calc(100cqw - 96px), calc((100cqh - ${toolbarReserve} - 96px) * ${wall.width / wall.height}))`,
-            height: `min(calc(100cqh - ${toolbarReserve} - 96px), calc((100cqw - 96px) / ${wall.width / wall.height}))`,
+            width: `min(calc(100cqw - 96px), calc((100cqh - ${toolbarReserve} - ${96 + PILL_ROW_RESERVE}px) * ${wall.width / wall.height}))`,
+            height: `min(calc(100cqh - ${toolbarReserve} - ${96 + PILL_ROW_RESERVE}px), calc((100cqw - 96px) / ${wall.width / wall.height}))`,
             backgroundColor: wallColor,
             borderRadius: 16,
             // overflow:hidden lives on wallContentRef instead so dim
@@ -1408,16 +1425,21 @@ export default function CanvasWall({
               <span>{showMeasurements ? t("hideMeasurements") : t("showMeasurements")}</span>
             </button>
           </div>
-        </div>
 
-
-        {/* Scale pill — anchored to the bottom-CENTER of the CARD (in
-            the gutter below the wall, not the wall itself). Lives
-            inside the card so we don't have to reserve a separate
-            toolbar row underneath; the explanation text from the old
-            external row appears as a hover tooltip on this pill. */}
-        {barPx != null && ratioDenom != null && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 group">
+          {/* Scale pill — anchored to the bottom-CENTER of the WALL, one
+              row below the corner clusters (which hang 36 px under the
+              wall edge, visually ending at 36 px). bottom: -72 puts the
+              28 px pill at 44–72 px below the wall — a constant 8 px gap
+              to the button row in EVERY layout. Card-anchored (its old
+              home) it drifted to the card's far bottom whenever the wall
+              was width-limited. PILL_ROW_RESERVE guarantees the bottom
+              gutter always fits this row. The explanation text from the
+              old external row appears as a hover tooltip on this pill. */}
+          {barPx != null && ratioDenom != null && (
+            <div
+              className="absolute left-1/2 -translate-x-1/2 z-10 group"
+              style={{ bottom: -72 }}
+            >
             <div className="h-7 flex items-center gap-2 bg-surface/90 backdrop-blur border border-border rounded-full px-3 text-[11px] font-semibold text-text whitespace-nowrap cursor-help shadow-sm">
               <span
                 style={{ width: barPx, height: 3, background: "currentColor", borderRadius: 1 }}
@@ -1458,6 +1480,7 @@ export default function CanvasWall({
             </div>
           </div>
         )}
+        </div>
 
         {/* Embed-only: Open Full Screen CTA pinned to the bottom-right corner
             of the canvas. Snapshots the in-progress design into
