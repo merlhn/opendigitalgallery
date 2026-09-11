@@ -54,3 +54,7 @@ seo-90day-plan-*.md
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local-only raw assets (ai image exports, brand source files)
+/AI GENERATED IMAGE/
+/ODG Logo.png
