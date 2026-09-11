@@ -169,10 +169,6 @@ const CONTENT: Record<
     ctaPlannerTitle: string;
     ctaPlannerBody: string;
     ctaPlannerButton: string;
-    ctaServiceEyebrow: string;
-    ctaServiceTitle: string;
-    ctaServiceBody: string;
-    ctaServiceButton: string;
     relatedHeading: string;
     relatedPlanEyebrow: string;
     relatedPlanTitle: string;
@@ -365,11 +361,6 @@ const CONTENT: Record<
     ctaPlannerBody:
       "Set the wall dimensions, drag in framed pieces, and adjust frame width and mat depth per piece. Decide on screen, then order with confidence.",
     ctaPlannerButton: "Open the gallery wall designer",
-    ctaServiceEyebrow: "Custom design service",
-    ctaServiceTitle: "Want a designer to pick the frame mix for you?",
-    ctaServiceBody:
-      "Tell us the room and the prints you want to feature; we design two layouts and ship a curated, vendor-neutral frame list with exact sizes. No commission, no markup, no surprises.",
-    ctaServiceButton: "See the design service",
     relatedHeading: "Keep planning",
     relatedPlanEyebrow: "Full guide",
     relatedPlanTitle: "How to plan a gallery wall — start to finish",
@@ -561,11 +552,6 @@ const CONTENT: Record<
     ctaPlannerBody:
       "Duvar ölçülerini ayarla, çerçeveli parçaları sürükle ve her parça için çerçeve kalınlığıyla paspartu derinliğini ayarla. Ekranda karar ver, sonra gönül rahatlığıyla sipariş ver.",
     ctaPlannerButton: "Galeri duvarı tasarlayıcısını aç",
-    ctaServiceEyebrow: "Özel tasarım hizmeti",
-    ctaServiceTitle: "Çerçeve karışımını senin için bir tasarımcı mı seçsin?",
-    ctaServiceBody:
-      "Bize odayı ve öne çıkarmak istediğin baskıları anlat; biz iki düzen tasarlar ve tam ölçüleriyle, özenle seçilmiş, satıcıdan bağımsız bir çerçeve listesi göndeririz. Komisyon yok, fiyat şişirme yok, sürpriz yok.",
-    ctaServiceButton: "Tasarım hizmetini gör",
     relatedHeading: "Planlamaya devam et",
     relatedPlanEyebrow: "Tam rehber",
     relatedPlanTitle: "Galeri duvarı nasıl planlanır — baştan sona",
@@ -858,35 +844,6 @@ export default async function FramesGuidePage({
                 className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
               >
                 {c.ctaPlannerButton}
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            </section>
-
-            <section className="mt-12 rounded-xl border border-border bg-surface p-8 md:p-10">
-              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
-                {c.ctaServiceEyebrow}
-              </p>
-              <h2 className="mt-3 text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
-                {c.ctaServiceTitle}
-              </h2>
-              <p className="mt-3 text-text-muted leading-relaxed">
-                {c.ctaServiceBody}
-              </p>
-              <Link
-                href={localePath(locale, "/services/gallery-wall-design")}
-                className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full border border-border-strong hover:border-text bg-bg hover:bg-surface text-text text-sm font-bold transition-colors"
-              >
-                {c.ctaServiceButton}
                 <svg
                   viewBox="0 0 16 16"
                   className="h-3.5 w-3.5"

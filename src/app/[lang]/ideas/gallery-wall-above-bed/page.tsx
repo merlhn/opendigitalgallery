@@ -102,10 +102,6 @@ type Content = {
   ctaTitle: string;
   ctaBody: string;
   ctaButton: string;
-  serviceEyebrow: string;
-  serviceTitle: string;
-  serviceBody: string;
-  serviceButton: string;
   keepPlanningTitle: string;
   related: { href: string; eyebrow: string; title: string }[];
   publishedLine: (d: string) => string;
@@ -220,11 +216,6 @@ const CONTENT: Record<Locale, Content> = {
     ctaBody:
       "Set the wall to your headboard width, test single pieces and multi-frame layouts at real scale, and preview the composition before you drive a single nail.",
     ctaButton: "Open the gallery wall designer",
-    serviceEyebrow: "Custom design service",
-    serviceTitle: "Want a designer to plan your above-bed wall?",
-    serviceBody:
-      "Send a photo of the wall and your headboard width. We design two layouts that respect head clearance, a measured hanging-guide PDF, and a vendor-neutral frame list — free 20-minute consult first.",
-    serviceButton: "See the design service",
     keepPlanningTitle: "Keep planning",
     related: [
       {
@@ -384,11 +375,6 @@ const CONTENT: Record<Locale, Content> = {
     ctaBody:
       "Duvarı başlık genişliğine ayarla, tek parçaları ve çok çerçeveli düzenleri gerçek ölçekte test et ve tek bir çivi çakmadan önce kompozisyonu önizle.",
     ctaButton: "Galeri duvarı tasarlayıcısını aç",
-    serviceEyebrow: "Özel tasarım hizmeti",
-    serviceTitle: "Yatak başı duvarını bir tasarımcı mı planlasın?",
-    serviceBody:
-      "Duvarın bir fotoğrafını ve başlık genişliğini gönder. Baş boşluğuna saygı duyan iki düzen, ölçülü bir asma kılavuzu PDF'i ve markadan bağımsız bir çerçeve listesi tasarlarız — önce ücretsiz 20 dakikalık görüşme.",
-    serviceButton: "Tasarım hizmetini gör",
     keepPlanningTitle: "Planlamaya devam et",
     related: [
       {
@@ -600,35 +586,6 @@ export default async function AboveBedPage({
                 className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
               >
                 {c.ctaButton}
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            </section>
-
-            <section className="mt-12 rounded-xl border border-border bg-surface p-8 md:p-10">
-              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
-                {c.serviceEyebrow}
-              </p>
-              <h2 className="mt-3 text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
-                {c.serviceTitle}
-              </h2>
-              <p className="mt-3 text-text-muted leading-relaxed">
-                {c.serviceBody}
-              </p>
-              <Link
-                href={localePath(locale, "/services/gallery-wall-design")}
-                className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full border border-border-strong hover:border-text bg-bg hover:bg-surface text-text text-sm font-bold transition-colors"
-              >
-                {c.serviceButton}
                 <svg
                   viewBox="0 0 16 16"
                   className="h-3.5 w-3.5"

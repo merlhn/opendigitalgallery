@@ -225,10 +225,6 @@ const CONTENT: Record<
     pickItem3Label: string;
     pickItem3Body: string;
     pickClosing: string;
-    serviceEyebrow: string;
-    serviceHeading: string;
-    serviceBody: string;
-    serviceCta: string;
     keepHeading: string;
     relatedGuideEyebrow: string;
     relatedGuideTitle: string;
@@ -277,11 +273,6 @@ const CONTENT: Record<
       "single-line ascending or two-line stagger. Both follow the slope, not horizontal lines, and avoid the stair-stepped frame anti-pattern.",
     pickClosing:
       "If you're unsure, default to the tight grid (2×3). It's the safest first gallery wall and the easiest to evolve into something more complex later.",
-    serviceEyebrow: "Custom design service",
-    serviceHeading: "Want a designer to adapt a template to your wall?",
-    serviceBody:
-      "Pick the template you like; we re-scale it to your wall in centimeters, swap pieces to match your prints, and deliver a measured hanging-guide PDF with the frame list.",
-    serviceCta: "See the design service",
     keepHeading: "Keep planning",
     relatedGuideEyebrow: "Full guide",
     relatedGuideTitle: "How to plan a gallery wall — start to finish",
@@ -328,11 +319,6 @@ const CONTENT: Record<
       "tek hatlı yükseliş ya da çift hatlı kaydırma. İkisi de yatay çizgileri değil eğimi izler ve basamaklı çerçeve hatasından kaçınır.",
     pickClosing:
       "Emin değilseniz sıkı ızgaraya (2×3) yönelin. En güvenli ilk galeri duvarıdır ve ileride daha karmaşık bir şeye dönüştürmesi en kolay olanıdır.",
-    serviceEyebrow: "Özel tasarım hizmeti",
-    serviceHeading: "Bir tasarımcının şablonu duvarına uyarlamasını ister misin?",
-    serviceBody:
-      "Beğendiğiniz şablonu seçin; biz onu santimetre cinsinden duvarınıza yeniden ölçeklendirir, parçaları baskılarınıza göre değiştirir ve çerçeve listesiyle birlikte ölçülü bir asma kılavuzu PDF'i teslim ederiz.",
-    serviceCta: "Tasarım hizmetini incele",
     keepHeading: "Planlamaya devam et",
     relatedGuideEyebrow: "Tam rehber",
     relatedGuideTitle: "Galeri duvarı baştan sona nasıl planlanır",
@@ -502,35 +488,6 @@ export default async function TemplatesPage({
                 </ul>
                 <p className="mt-3">{c.pickClosing}</p>
               </div>
-            </section>
-
-            <section className="mt-12 rounded-xl border border-border bg-surface p-8 md:p-10">
-              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
-                {c.serviceEyebrow}
-              </p>
-              <h2 className="mt-3 text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
-                {c.serviceHeading}
-              </h2>
-              <p className="mt-3 text-text-muted leading-relaxed">
-                {c.serviceBody}
-              </p>
-              <Link
-                href={localePath(locale, "/services/gallery-wall-design")}
-                className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full border border-border-strong hover:border-text bg-bg hover:bg-surface text-text text-sm font-bold transition-colors"
-              >
-                {c.serviceCta}
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
             </section>
 
             <section className="mt-16">

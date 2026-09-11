@@ -30,8 +30,6 @@ Every event you add must serve at least one of those three questions. If an even
 - **Auto-collected events** (already firing): `page_view`, `scroll`, `click` (outbound), `file_download`, `video_*`, `form_*`, `session_start`, `first_visit`, `user_engagement` — all from GA4 Enhanced Measurement.
 - **Custom events shipped to date** (read code to verify current state):
   - `product_page_whatsapp_click` — fired from `src/app/posters/[slug]/PosterCustomizer.tsx`. Params: `poster_slug`, `product_type`, `size`.
-  - `design_service_book_a_free_consult_click` — fired from `src/app/services/gallery-wall-design/page.tsx` via `TrackedAnchor`. Params: `cta_location` (`hero`, `final_cta`).
-  - `design_service_whatsapp_click` — same page, three instances. Params: `cta_location` (`hero`, `section_7`, `final_cta`).
 - **No GTM**. Direct `gtag.js` only.
 - **No consent banner** at the time of writing. If you propose one, flag the regional rules (EU/UK = required, US = mostly optional).
 
@@ -95,7 +93,7 @@ import { sendGAEvent } from "@next/third-parties/google";
 
 ### Server components with trackable children
 
-Don't convert the whole page to a client component just for one event. Create a **local** tiny wrapper inside the same route folder (see `src/app/services/gallery-wall-design/TrackedAnchor.tsx` for the canonical example). The wrapper is a one-file client component and only used by that page — it does not move to `src/components/` because **the codebase deliberately avoids shared components for these standalone cases** (see project memory note on `No shared components in design_wall`).
+Don't convert the whole page to a client component just for one event. Create a **local** tiny wrapper inside the same route folder. The wrapper is a one-file client component and only used by that page — it does not move to `src/components/` because **the codebase deliberately avoids shared components for these standalone cases** (see project memory note on `No shared components in design_wall`).
 
 ```tsx
 // src/app/<route>/TrackedAnchor.tsx

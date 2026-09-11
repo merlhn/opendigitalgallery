@@ -35,11 +35,6 @@ export default function SiteHeader() {
   const navLinks: { href: string; match: string; label: string }[] = [
     { href: "/", match: "/", label: t("landingNavHome") },
     { href: "/posters", match: "/posters", label: t("landingNavPosters") },
-    {
-      href: "/services/gallery-wall-design",
-      match: "/services/gallery-wall-design",
-      label: t("landingNavDesignService"),
-    },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 

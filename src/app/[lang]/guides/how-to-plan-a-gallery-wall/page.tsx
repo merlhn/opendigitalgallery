@@ -144,10 +144,6 @@ const CONTENT: Record<
     ctaPlannerTitle: string;
     ctaPlannerBody: string;
     ctaPlannerButton: string;
-    ctaServiceEyebrow: string;
-    ctaServiceTitle: string;
-    ctaServiceBody: string;
-    ctaServiceButton: string;
     relatedHeading: string;
     relatedCouchEyebrow: string;
     relatedCouchTitle: string;
@@ -303,11 +299,6 @@ const CONTENT: Record<
     ctaPlannerBody:
       "Our free gallery wall designer previews the layout at real wall-scale centimeters in your browser. Upload your prints, drag them into place, frame them, and export a layout you can hang from. No signup, runs entirely in your browser.",
     ctaPlannerButton: "Open the gallery wall designer",
-    ctaServiceEyebrow: "Custom design service",
-    ctaServiceTitle: "Don't want to plan it yourself?",
-    ctaServiceBody:
-      "A real designer takes your brief, photo, and dimensions and ships two to-scale layouts with a measured hanging-guide PDF and a curated frame list. Free 20-minute consult before any commitment.",
-    ctaServiceButton: "See the design service",
     relatedHeading: "Related guides",
     relatedCouchEyebrow: "Above the couch",
     relatedCouchTitle: "Sizing, spacing, and 5 layouts that work",
@@ -462,11 +453,6 @@ const CONTENT: Record<
     ctaPlannerBody:
       "Ücretsiz galeri duvarı tasarlayıcımız, düzeni tarayıcında gerçek duvar ölçeğindeki santimetrelerle önizler. Baskılarını yükle, yerlerine sürükle, çerçevele ve asarken izleyebileceğin bir düzeni dışa aktar. Kayıt yok, tamamen tarayıcında çalışır.",
     ctaPlannerButton: "Galeri duvarı tasarlayıcısını aç",
-    ctaServiceEyebrow: "Özel tasarım hizmeti",
-    ctaServiceTitle: "Kendin planlamak istemiyor musun?",
-    ctaServiceBody:
-      "Gerçek bir tasarımcı; brifingini, fotoğrafını ve ölçülerini alır, ölçekli iki düzeni ölçülü bir asma kılavuzu PDF'i ve özenle seçilmiş bir çerçeve listesiyle teslim eder. Herhangi bir bağlayıcılık öncesi ücretsiz 20 dakikalık görüşme.",
-    ctaServiceButton: "Tasarım hizmetini gör",
     relatedHeading: "İlgili rehberler",
     relatedCouchEyebrow: "Koltuğun üstü",
     relatedCouchTitle: "Boyutlandırma, aralık ve işe yarayan 5 düzen",
@@ -706,35 +692,6 @@ export default async function HowToPlanAGalleryWallPage({
                 className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
               >
                 {c.ctaPlannerButton}
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            </section>
-
-            <section className="mt-12 rounded-xl border border-border bg-surface p-8 md:p-10">
-              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
-                {c.ctaServiceEyebrow}
-              </p>
-              <h2 className="mt-3 text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
-                {c.ctaServiceTitle}
-              </h2>
-              <p className="mt-3 text-text-muted leading-relaxed">
-                {c.ctaServiceBody}
-              </p>
-              <Link
-                href={localePath(locale, "/services/gallery-wall-design")}
-                className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full border border-border-strong hover:border-text bg-bg hover:bg-surface text-text text-sm font-bold transition-colors"
-              >
-                {c.ctaServiceButton}
                 <svg
                   viewBox="0 0 16 16"
                   className="h-3.5 w-3.5"

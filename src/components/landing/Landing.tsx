@@ -159,18 +159,6 @@ function MarketingHero() {
             {t("landingPreHeroSecondary")}
           </a>
         </div>
-
-        {/* Service upsell — small text below the primary CTA pair, sized to
-            stay subordinate to the free-tool CTAs above. */}
-        <p className="mt-5 text-[13px] text-text-muted">
-          {t("landingDesignerPrompt")}{" "}
-          <Link
-            href={localePath(locale, "/services/gallery-wall-design")}
-            className="font-semibold text-text underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
-          >
-            {t("landingDesignerCta")}
-          </Link>
-        </p>
       </div>
     </section>
   );

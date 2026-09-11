@@ -200,7 +200,6 @@ const en = {
   landingHeaderCta: "Open Full Screen",
   landingNavHome: "Home",
   landingNavWallDesigner: "Wall Designer",
-  landingNavDesignService: "Design Service",
   landingNavPosters: "Posters",
   navInspiration: "Inspiration",
   navStyleQuiz: "Style Quiz",
@@ -278,8 +277,6 @@ const en = {
   landingPostersIntro:
     "Here you can browse the different designs we've curated for you.",
   landingPostersViewAll: "View all posters",
-  landingDesignerPrompt: "Want a designer to do it for you?",
-  landingDesignerCta: "Have a designer plan it for you →",
 
   // Viewport gate
   mobileBlockTitle: "Wall Designer isn't available on mobile",
@@ -563,7 +560,6 @@ const tr: Record<keyof typeof en, string> = {
   landingHeaderCta: "Tam ekran aç",
   landingNavHome: "Ana Sayfa",
   landingNavWallDesigner: "Duvar Tasarlayıcı",
-  landingNavDesignService: "Tasarım Hizmeti",
   landingNavPosters: "Posterler",
   navInspiration: "İlham",
   navStyleQuiz: "Stil Testi",
@@ -641,8 +637,6 @@ const tr: Record<keyof typeof en, string> = {
   landingPostersIntro:
     "Sizler için seçtiğimiz farklı tasarımları burada görebilirsiniz.",
   landingPostersViewAll: "Tüm posterleri gör",
-  landingDesignerPrompt: "Bir tasarımcının yapmasını ister misiniz?",
-  landingDesignerCta: "Sizin için bir tasarımcı planlasın →",
 
   // Viewport gate
   mobileBlockTitle: "Duvar Tasarlayıcı mobilde kullanılamıyor",

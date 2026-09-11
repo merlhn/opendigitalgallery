@@ -108,10 +108,6 @@ type Content = {
   ctaTitle: string;
   ctaBody: string;
   ctaButton: string;
-  serviceEyebrow: string;
-  serviceTitle: string;
-  serviceBody: string;
-  serviceButton: string;
   keepPlanningTitle: string;
   related: { href: string; eyebrow: string; title: string }[];
   publishedLine: (d: string) => string;
@@ -200,11 +196,6 @@ const CONTENT: Record<Locale, Content> = {
     ctaBody:
       "Set the wall dimensions, drag prints onto the slope line, preview at real centimeters, and export the spacing measurements. Free, no signup, runs entirely in your browser.",
     ctaButton: "Open the gallery wall designer",
-    serviceEyebrow: "Custom design service",
-    serviceTitle: "Want a designer to plan your staircase wall?",
-    serviceBody:
-      "Stair walls are the trickiest to measure. Send a photo and your tread/riser dimensions; we design a step-aligned layout to the centimeter, with a measured hanging-guide PDF and a vendor-neutral frame list.",
-    serviceButton: "See the design service",
     keepPlanningTitle: "Keep planning",
     related: [
       {
@@ -338,11 +329,6 @@ const CONTENT: Record<Locale, Content> = {
     ctaBody:
       "Duvar ölçülerini ayarla, baskıları eğim çizgisine sürükle, gerçek santimetrelerde önizle ve aralık ölçülerini dışa aktar. Ücretsiz, kayıt yok, tümüyle tarayıcında çalışır.",
     ctaButton: "Galeri duvarı tasarlayıcısını aç",
-    serviceEyebrow: "Özel tasarım hizmeti",
-    serviceTitle: "Merdiven duvarını bir tasarımcı mı planlasın?",
-    serviceBody:
-      "Merdiven duvarları ölçülmesi en çetrefilli olanlardır. Bir fotoğraf ve basamak/rıht ölçülerini gönder; basamağa hizalı bir düzeni santimetresine kadar tasarlar, ölçülü bir asma kılavuzu PDF'i ve markadan bağımsız bir çerçeve listesi hazırlarız.",
-    serviceButton: "Tasarım hizmetini gör",
     keepPlanningTitle: "Planlamaya devam et",
     related: [
       {
@@ -548,35 +534,6 @@ export default async function StaircasePage({
                 className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-sm font-bold transition-colors"
               >
                 {c.ctaButton}
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            </section>
-
-            <section className="mt-12 rounded-xl border border-border bg-surface p-8 md:p-10">
-              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
-                {c.serviceEyebrow}
-              </p>
-              <h2 className="mt-3 text-[22px] md:text-[26px] font-bold tracking-tight leading-tight">
-                {c.serviceTitle}
-              </h2>
-              <p className="mt-3 text-text-muted leading-relaxed">
-                {c.serviceBody}
-              </p>
-              <Link
-                href={localePath(locale, "/services/gallery-wall-design")}
-                className="mt-6 inline-flex items-center gap-2 h-[36px] px-6 rounded-full border border-border-strong hover:border-text bg-bg hover:bg-surface text-text text-sm font-bold transition-colors"
-              >
-                {c.serviceButton}
                 <svg
                   viewBox="0 0 16 16"
                   className="h-3.5 w-3.5"

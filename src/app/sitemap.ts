@@ -173,10 +173,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ),
       },
     ),
-    ...bilingual(
-      "/services/gallery-wall-design",
-      mtimeOf("src/app/[lang]/services/gallery-wall-design/page.tsx"),
-      { changeFrequency: "monthly", priority: 0.9 },
-    ),
   ];
 }
