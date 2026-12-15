@@ -26,19 +26,18 @@ const MORE = POSTER_CATEGORY_ORDER.filter((c) => !FEATURED.includes(c));
 // Sticky floating header: a white pill that hovers over the page with the
 // logo and text nav. On desktop, "Posterler" opens a collections menu that
 // grows the pill into a card (hover or click; Escape / outside click close).
-export default function SiteHeader({
-  overlay = false,
-}: {
-  // When true (landing hero), the pill renders as frosted glass so the
-  // full-bleed hero image shows through, then turns solid once the page
-  // has scrolled past the top.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export default function SiteHeader(_props: {
+  // Marks pages whose hero pulls itself up under the header (the pill is
+  // frosted glass everywhere, so this no longer changes the header).
   overlay?: boolean;
 } = {}) {
   const t = useT();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  // Slides out of view while scrolling down, back in on any scroll up.
+  const [hidden, setHidden] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const closeTimer = useRef<number | null>(null);
 
@@ -108,35 +107,46 @@ export default function SiteHeader({
     };
   }, [shopOpen]);
 
+
   useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 120);
-    onScroll();
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      // Ignore tiny jitters (trackpads, iOS bounce) so it doesn't flicker.
+      if (Math.abs(dy) < 8) return;
+      setHidden(dy > 0 && y > 120);
+      lastY = y;
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
+  }, []);
 
-  const glass = overlay && !scrolled && !menuOpen && !shopOpen;
+  // Never hide while a menu is open or the header holds keyboard focus.
+  const tucked = hidden && !menuOpen && !shopOpen;
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 px-3 md:px-6 pt-3 pb-2 pointer-events-none">
+    <header
+      className={`sticky top-0 z-50 shrink-0 px-2 md:px-[var(--gutter)] pt-2 md:pt-4 pb-2 pointer-events-none transition-transform duration-300 ease-out motion-reduce:transition-none focus-within:translate-y-0 ${
+        tucked ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       {/* Fixed-height slot: the card below is absolutely positioned so the
           opening menu floats over the page instead of pushing it down. */}
-      <div className="relative pointer-events-auto max-w-[1380px] mx-auto h-[56px] md:h-[60px]">
+      <div className="relative pointer-events-auto h-[60px] md:h-[62px]">
         <div
           ref={wrapRef}
           onMouseLeave={scheduleCloseShop}
-          // 30px radius = a pill at the 60px row height; the same radius
-          // rounds the card's corners when the menu opens.
-          className={`absolute inset-x-0 top-0 rounded-[30px] transition-[background-color,box-shadow] duration-300 ${
-            glass
-              ? "bg-white/55 backdrop-blur-xl ring-1 ring-white/40"
-              : shopOpen
-                ? "bg-white shadow-[0_18px_50px_rgba(10,10,10,0.14)] ring-1 ring-black/[0.04]"
-                : "bg-white/90 backdrop-blur-md shadow-[0_6px_28px_rgba(10,10,10,0.08)] ring-1 ring-black/[0.04]"
+          // 31px radius = a pill at the 62px row height; the same radius
+          // rounds the card's corners when the menu opens. Frosted glass
+          // everywhere; solid white only while a menu is open.
+          className={`absolute inset-x-0 top-0 rounded-[31px] transition-[background-color,box-shadow] duration-300 ${
+            menuOpen || shopOpen
+              ? "bg-white shadow-[0_18px_50px_rgba(10,10,10,0.14)]"
+              : "bg-white/60 backdrop-blur-[12px]"
           }`}
         >
-        <div className="h-[56px] md:h-[60px] flex items-center gap-2 md:gap-5 lg:gap-8 pl-4 pr-2 md:pl-6 md:pr-3">
+        <div className="h-[60px] md:h-[62px] flex items-center gap-2 md:gap-5 lg:gap-8 pl-4 pr-2 md:pl-6 md:pr-3">
           <Link
             href="/"
             className="flex items-center gap-2 min-w-0"
@@ -148,7 +158,7 @@ export default function SiteHeader({
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-6 text-[14px] lg:text-[15px] xl:text-[16px] whitespace-nowrap">
+          <nav className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-6 text-[14px] lg:text-[16px] xl:text-[18px] whitespace-nowrap">
             {navLinks.map((link) => {
               const isActive = isActiveLink(link.match);
               const isDesigner = link.href === "/app";
@@ -161,8 +171,8 @@ export default function SiteHeader({
                     aria-controls="posters-menu"
                     onMouseEnter={openShop}
                     onClick={() => setShopOpen((v) => !v)}
-                    className={`inline-flex items-center gap-1 font-medium transition-colors ${
-                      isActive || shopOpen ? "text-text" : glass ? "text-text/75 hover:text-text" : "text-text/60 hover:text-text"
+                    className={`inline-flex items-center gap-1 transition-colors ${
+                      isActive || shopOpen ? "text-text" : "text-text/70 hover:text-text"
                     }`}
                   >
                     {link.label}
@@ -182,10 +192,8 @@ export default function SiteHeader({
                   // Six links don't fit at tablet width; the logo already links home.
                   className={`${link.href === "/" ? "hidden lg:inline " : ""}${
                     isDesigner
-                      ? "font-medium text-accent hover:text-accent-hover transition-colors"
-                      : `font-medium transition-colors ${
-                          isActive ? "text-text" : glass ? "text-text/75 hover:text-text" : "text-text/60 hover:text-text"
-                        }`
+                      ? "text-accent hover:text-accent-hover transition-colors"
+                      : `transition-colors ${isActive ? "text-text" : "text-text/70 hover:text-text"}`
                   }`}
                 >
                   {link.label}

@@ -146,7 +146,7 @@ export default async function PosterCategoryPage({ params }: Params) {
             cta={{ href: "#posterler", label: t("postersHubCta") }}
             image={posterImage(COLLECTION_COVER[category], "hero")}
           />
-          <section id="posterler" className="scroll-mt-24 max-w-[1380px] w-full mx-auto px-4 md:px-6 pt-6 pb-16 md:pb-24">
+          <section id="posterler" className="scroll-mt-24 site-container pt-6 pb-16 md:pb-24">
             <Breadcrumb items={breadcrumbItems} />
 
             <PostersFilter

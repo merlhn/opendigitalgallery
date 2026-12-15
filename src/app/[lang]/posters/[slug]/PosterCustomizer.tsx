@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { sendGAEvent } from "@next/third-parties/google";
 import { whatsappLink } from "@/lib/contact";
 import type { Poster, PosterText } from "@/lib/posters";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -521,13 +520,6 @@ export default function PosterCustomizer({
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() =>
-              sendGAEvent("event", "product_page_whatsapp_click", {
-                poster_slug: poster.slug,
-                product_type: type,
-                size: size.label,
-              })
-            }
             className="btn-pill btn-accent h-14 px-8 text-[16px]"
           >
             <svg
@@ -547,13 +539,6 @@ export default function PosterCustomizer({
               href={designerHref}
               target="_blank"
               rel="noopener"
-              onClick={() =>
-                sendGAEvent("event", "product_page_see_on_wall_click", {
-                  poster_slug: poster.slug,
-                  product_type: type,
-                  size: size.label,
-                })
-              }
               className="btn-pill btn-outline h-14 px-8 text-[16px] gap-2"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">

@@ -27,7 +27,7 @@ export function SplitHero({
   cta,
   image,
   focus = "50% 50%",
-  titleClassName = "text-[48px] md:text-[56px] lg:text-[76px]",
+  titleClassName = "text-[48px] md:text-[56px] lg:text-[72px]",
 }: {
   eyebrow?: string;
   title: string;
@@ -38,14 +38,14 @@ export function SplitHero({
   titleClassName?: string;
 }) {
   return (
-    <section className="relative -mt-[76px] md:-mt-[80px] grid md:grid-cols-2 md:h-[640px]">
-      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end px-6 pb-12 pt-12 md:px-12 md:pb-16 md:pt-32">
-        {eyebrow && <p className="mb-3 text-[14px] font-medium text-white/75">{eyebrow}</p>}
-        <h1 className={`display text-balance leading-[0.95] ${titleClassName}`}>{title}</h1>
-        {body && <p className="mt-5 max-w-[440px] text-[17px] md:text-[18px] text-white/85">{body}</p>}
+    <section className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-12 pt-12 md:pb-16 md:pt-32">
+        {eyebrow && <p className="mb-3 text-[14px] text-white/80">{eyebrow}</p>}
+        <h1 className={`display text-balance leading-[1] ${titleClassName}`}>{title}</h1>
+        {body && <p className="mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">{body}</p>}
         {cta && (
           <div className="mt-8">
-            <a href={cta.href} className="btn-pill btn-light h-12 px-8 text-[16px]">
+            <a href={cta.href} className="btn-pill btn-light h-12 px-10 text-[16px]">
               {cta.label}
             </a>
           </div>
@@ -66,25 +66,28 @@ export function SplitHero({
   );
 }
 
-// Centered section heading: large display title + one-line subtitle.
+// Section heading: large display title + one-line subtitle. Centred by
+// default; `align="left"` puts it on the page gutter (product rows).
 export function SectionHeading({
   title,
   subtitle,
   light = false,
+  align = "center",
 }: {
   title: string;
   subtitle?: string;
   light?: boolean;
+  align?: "center" | "left";
 }) {
   return (
-    <div className="text-center max-w-4xl mx-auto px-4">
-      <h2
-        className={`display text-balance text-[32px] sm:text-[38px] md:text-[56px] ${light ? "text-white" : "text-text"}`}
-      >
+    <div className={align === "left" ? "site-container" : "text-center max-w-4xl mx-auto px-4"}>
+      <h2 className={`display text-balance text-[32px] md:text-[56px] ${light ? "text-white" : "text-text"}`}>
         {title}
       </h2>
       {subtitle && (
-        <p className={`mt-4 text-[16px] md:text-[18px] ${light ? "text-white/80" : "text-text/85"}`}>
+        <p
+          className={`mt-3 md:mt-4 text-[16px] md:text-[20px] leading-[1.4] tracking-[-0.02em] ${light ? "text-white/90" : "text-text"}`}
+        >
           {subtitle}
         </p>
       )}
@@ -153,7 +156,7 @@ function ArrowButton({
       onClick={onClick}
       aria-label={label}
       className="hidden md:grid absolute top-1/2 -translate-y-1/2 z-10 h-11 w-11 place-items-center rounded-full bg-white text-text shadow-[0_4px_16px_rgba(0,0,0,0.12)] ring-1 ring-black/5 hover:bg-white/90 transition-colors"
-      style={dir === "left" ? { left: -6 } : { right: -6 }}
+      style={dir === "left" ? { left: "calc(var(--gutter) - 22px)" } : { right: "calc(var(--gutter) - 22px)" }}
     >
       <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {dir === "left" ? <path d="M10 3L5 8l5 5" /> : <path d="M6 3l5 5-5 5" />}
@@ -179,11 +182,12 @@ export function Carousel({
     el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
   };
   return (
-    <div className="relative max-w-[1840px] mx-auto">
+    <div className="relative">
       <ArrowButton dir="left" label={prevLabel} onClick={() => scroll(-1)} />
+      {/* Starts on the page gutter and bleeds off the right edge. */}
       <div
         ref={rowRef}
-        className="snap-row flex gap-4 overflow-x-auto px-5 md:px-12 scroll-px-5 md:scroll-px-12"
+        className="snap-row flex gap-4 overflow-x-auto px-[var(--gutter)] scroll-px-[var(--gutter)]"
       >
         {children}
       </div>

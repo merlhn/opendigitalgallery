@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { sendGAEvent } from "@next/third-parties/google";
 import { useWall } from "@/lib/store";
 import { useT } from "@/lib/settings";
 import { computeSnap, type Guide, type SpacingLabel } from "@/lib/snap";
@@ -1293,10 +1292,6 @@ export default function CanvasWall({
                     items,
                     unit,
                     framesLabel: `${items.length} ${t("exportFrames")}`,
-                  });
-                  sendGAEvent("event", "export_pdf", {
-                    frame_count: items.length,
-                    unit,
                   });
                 } finally {
                   setExporting(false);

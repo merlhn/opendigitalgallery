@@ -1,13 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { sendGAEvent } from "@next/third-parties/google";
 import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import { SectionHeading, SplitHero, posterHero } from "@/components/marketing";
 import { Chips, Field, FaqSection, inputClass } from "@/components/custom/formParts";
+import {
+  StepSendArt,
+  StepPrepareArt,
+  StepProduceArt,
+  CameraIcon,
+  PenIcon,
+  TypeIcon,
+  CalendarIcon,
+  FileIcon,
+  ArrowIcon,
+} from "@/components/custom/flowArt";
 
 // Custom request page (/ozel-istek): explains how a custom poster is made,
 // then collects the request. There is no upload backend — the form turns the
@@ -16,24 +26,27 @@ import { Chips, Field, FaqSection, inputClass } from "@/components/custom/formPa
 
 const STEPS = [
   {
+    Art: StepSendArt,
     title: "Tasarımını ve isteğini gönder",
     desc: "Formu doldur; WhatsApp açıldığında tasarım dosyanı sohbete ekle.",
   },
   {
+    Art: StepPrepareArt,
     title: "Baskıya hazırlayalım",
     desc: "Dosyanı kontrol eder, boyut, çerçeve ve fiyat önerimizi WhatsApp'tan iletiriz.",
   },
   {
+    Art: StepProduceArt,
     title: "Onayla, üretelim",
     desc: "Onayından sonra posterini senin için hazırlarız.",
   },
 ];
 
 const KINDS = [
-  { title: "Kendi fotoğrafın", desc: "Bir anı, bir manzara ya da sevdiğin bir kare." },
-  { title: "Çizim ve illüstrasyon", desc: "Dijital ya da elle yapılmış çizimlerin." },
-  { title: "Logo ve tipografi", desc: "Marka, alıntı ya da sevdiğin bir söz." },
-  { title: "Özel gün tasarımı", desc: "İsim, tarih ya da harita içeren tasarımlar." },
+  { Icon: CameraIcon, title: "Kendi fotoğrafın", desc: "Bir anı, bir manzara ya da sevdiğin bir kare." },
+  { Icon: PenIcon, title: "Çizim ve illüstrasyon", desc: "Dijital ya da elle yapılmış çizimlerin." },
+  { Icon: TypeIcon, title: "Logo ve tipografi", desc: "Marka, alıntı ya da sevdiğin bir söz." },
+  { Icon: CalendarIcon, title: "Özel gün tasarımı", desc: "İsim, tarih ya da harita içeren tasarımlar." },
 ];
 
 // Standard sizes (cm) offered across the catalog, smallest first.
@@ -62,7 +75,15 @@ function isoDateFromToday(days: number): string {
 
 const KIND_OPTIONS = ["Fotoğraf", "Çizim / illüstrasyon", "Logo / tipografi", "Diğer"];
 const SIZE_OPTIONS = [...SIZES.map((s) => `${s.w} × ${s.h} cm`), "Emin değilim"];
-const FRAME_OPTIONS = ["Çerçevesiz", "Siyah", "Beyaz", "Ceviz", "Meşe", "Emin değilim"];
+// Frames are wood only; colour is asked separately, once a frame is chosen.
+const FRAME_WOOD = "Ahşap";
+const FRAME_OPTIONS = [FRAME_WOOD, "Çerçevesiz", "Emin değilim"];
+const FRAME_COLOR_SWATCH: Record<string, string> = {
+  Siyah: "#1A1A1A",
+  Kahverengi: "#5C3A21",
+  "Açık kahverengi": "#B8875A",
+};
+const FRAME_COLOR_OPTIONS = [...Object.keys(FRAME_COLOR_SWATCH), "Emin değilim"];
 
 const FAQ = [
   {
@@ -90,8 +111,8 @@ export default function CustomRequest() {
         <SiteHeader overlay />
         <main>
           <Intro />
-          <Steps />
           <Kinds />
+          <Steps />
           <RequestForm />
           <FaqSection items={FAQ} />
         </main>
@@ -117,18 +138,35 @@ function Intro() {
 
 /* ---------------------------------- steps ---------------------------------- */
 
+// The flow as three drawn cards (gift-guide card: white art panel on a
+// neutral card), joined by arrows — down on phones, across on desktop.
 function Steps() {
   return (
     <section className="pt-20 md:pt-28">
       <SectionHeading title="Nasıl çalışır?" subtitle="Üç adımda tasarımından postere." />
-      <ol className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-4 md:grid-cols-3">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="rounded-[24px] bg-card p-7 md:p-8 min-h-[220px] flex flex-col">
-            <span className="display text-[56px] md:text-[72px] text-accent tabular-nums leading-none">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <h3 className="mt-auto pt-10 text-[21px] font-medium tracking-[-0.015em]">{s.title}</h3>
-            <p className="mt-2 text-[16px] leading-relaxed text-text/75">{s.desc}</p>
+      <ol className="mt-12 site-container grid gap-4 md:grid-cols-3">
+        {STEPS.map(({ Art, title, desc }, i) => (
+          <li key={title} className="relative rounded-[20px] bg-card p-3 md:p-4 flex flex-col">
+            <div className="rounded-[16px] bg-white aspect-[8/5] grid place-items-center px-4">
+              <Art className="w-full max-w-[320px] h-auto" />
+            </div>
+            <div className="px-3 pt-5 pb-4 md:px-4">
+              <h3 className="flex items-center gap-3 text-[20px] md:text-[21px] font-medium tracking-[-0.015em]">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-white text-[14px] font-semibold tabular-nums">
+                  {i + 1}
+                </span>
+                {title}
+              </h3>
+              <p className="mt-2 text-[16px] leading-relaxed text-text/75">{desc}</p>
+            </div>
+            {i < STEPS.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="absolute z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-accent shadow-[0_4px_14px_rgba(0,0,0,0.12)] left-1/2 -bottom-[26px] -translate-x-1/2 rotate-90 md:rotate-0 md:translate-x-0 md:left-auto md:bottom-auto md:-right-[26px] md:top-[calc(16px+(100%-32px)*0.3)]"
+              >
+                <ArrowIcon className="h-4 w-4" />
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -142,27 +180,44 @@ function Kinds() {
   return (
     <section className="pt-20 md:pt-28">
       <SectionHeading title="Neler üretebiliriz?" subtitle="Duvarına asmak istediğin her tasarım için." />
-      <ul className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {KINDS.map((k) => (
-          <li key={k.title} className="rounded-[22px] ring-1 ring-black/[0.07] p-6">
-            <h3 className="text-[19px] font-medium tracking-[-0.015em]">{k.title}</h3>
+      <ul className="mt-12 site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {KINDS.map(({ Icon, ...k }) => (
+          <li key={k.title} className="rounded-[16px] ring-1 ring-black/[0.07] p-6">
+            <h3 className="flex items-center gap-3 text-[19px] font-medium tracking-[-0.015em]">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card text-accent">
+                <Icon className="h-5 w-5" />
+              </span>
+              {k.title}
+            </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-text/70">{k.desc}</p>
           </li>
         ))}
       </ul>
 
-      <div className="mt-4 max-w-[1380px] mx-auto px-4 md:px-6">
-        <div className="rounded-[22px] bg-card p-6 md:p-8 grid gap-6 md:grid-cols-[1fr_1.4fr] md:items-center">
+      <div className="mt-4 site-container">
+        <div className="rounded-[16px] bg-card p-6 md:p-8 grid gap-6 md:grid-cols-[1fr_1.4fr] md:items-center">
           <div>
-            <h3 className="text-[19px] font-medium tracking-[-0.015em]">Dosyan için öneriler</h3>
+            <h3 className="flex items-center gap-3 text-[19px] font-medium tracking-[-0.015em]">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-accent">
+                <FileIcon className="h-5 w-5" />
+              </span>
+              Dosyan için öneriler
+            </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-text/70">
               JPG, PNG ya da PDF gönderebilirsin. Net bir baskı için önerilen en düşük çözünürlükler ({PRINT_DPI} DPI):
             </p>
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
             {SIZES.map((s) => (
-              <div key={s.w} className="rounded-[14px] bg-white px-3 py-3">
-                <dt className="text-[14px] font-medium">{s.w} × {s.h} cm</dt>
+              <div key={s.w} className="rounded-[14px] bg-white px-3 py-3 flex flex-col items-center">
+                {/* To scale: 60 × 90 cm fills the 36 px-tall slot. */}
+                <div className="h-9 flex items-end" aria-hidden="true">
+                  <span
+                    className="block rounded-[2px] border-[1.5px] border-text/80 bg-card"
+                    style={{ height: `${(s.h / 90) * 36}px`, width: `${(s.w / 90) * 36}px` }}
+                  />
+                </div>
+                <dt className="mt-2 text-[14px] font-medium">{s.w} × {s.h} cm</dt>
                 <dd className="mt-1 text-[13px] text-text/60 tabular-nums">
                   {cmToPx(s.w)} × {cmToPx(s.h)} px
                 </dd>
@@ -197,6 +252,11 @@ function RequestForm() {
   const [kind, setKind] = useState("");
   const [size, setSize] = useState("");
   const [frame, setFrame] = useState("");
+  const [frameColor, setFrameColor] = useState("");
+  const chooseFrame = (v: string) => {
+    setFrame(v);
+    if (v !== FRAME_WOOD) setFrameColor("");
+  };
   const [quantity, setQuantity] = useState(1);
   const [isGift, setIsGift] = useState(false);
   const [deadline, setDeadline] = useState("");
@@ -243,6 +303,7 @@ function RequestForm() {
       `- Tasarım türü: ${kind}`,
       `- Boyut: ${size || "Emin değilim"}`,
       `- Çerçeve: ${frame || "Emin değilim"}`,
+      ...(frame === FRAME_WOOD ? [`- Çerçeve rengi: ${frameColor || "Emin değilim"}`] : []),
       `- Adet: ${quantity}`,
     ];
     if (isGift) lines.push("- Hediye olarak hazırlanacak");
@@ -271,12 +332,6 @@ function RequestForm() {
     }
     setError("");
     const href = whatsappLink(buildMessage());
-    sendGAEvent("event", "custom_request_whatsapp_click", {
-      kind,
-      size: size || "unsure",
-      frame: frame || "unsure",
-      is_gift: isGift,
-    });
     window.open(href, "_blank", "noopener,noreferrer");
     setSentHref(href);
   };
@@ -289,7 +344,7 @@ function RequestForm() {
       />
       <div className="mt-12 max-w-[820px] mx-auto px-4">
         {sentHref ? (
-          <div className="rounded-[28px] bg-card p-8 md:p-12 text-center">
+          <div className="rounded-[20px] bg-card p-8 md:p-12 text-center">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-white">
               <svg viewBox="0 0 16 16" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3.5 8.5l3 3 6-7" />
@@ -300,16 +355,16 @@ function RequestForm() {
               WhatsApp&apos;ta mesajını gönder ve tasarım dosyanı aynı sohbete ekle. İsteğini inceleyip sana oradan dönüş yapacağız.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={sentHref} target="_blank" rel="noopener noreferrer" className="btn-pill btn-accent h-12 px-8 text-[16px]">
+              <a href={sentHref} target="_blank" rel="noopener noreferrer" className="btn-pill btn-accent h-12 px-10 text-[16px]">
                 WhatsApp&apos;ı tekrar aç
               </a>
-              <button type="button" onClick={() => setSentHref(null)} className="btn-pill btn-outline h-12 px-8 text-[16px]">
+              <button type="button" onClick={() => setSentHref(null)} className="btn-pill btn-outline h-12 px-10 text-[16px]">
                 Yeni istek oluştur
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={onSubmit} noValidate className="rounded-[28px] ring-1 ring-black/[0.07] p-6 md:p-10 flex flex-col gap-8">
+          <form onSubmit={onSubmit} noValidate className="rounded-[20px] ring-1 ring-black/[0.07] p-6 md:p-10 flex flex-col gap-8">
             <Field label="Ad soyad">
               <input
                 className={inputClass}
@@ -328,9 +383,21 @@ function RequestForm() {
               <Chips name="Boyut" options={SIZE_OPTIONS} value={size} onChange={setSize} />
             </Field>
 
-            <Field label="Çerçeve" hint="İsteğe bağlı">
-              <Chips name="Çerçeve" options={FRAME_OPTIONS} value={frame} onChange={setFrame} />
+            <Field label="Çerçeve malzemesi" hint="İsteğe bağlı">
+              <Chips name="Çerçeve malzemesi" options={FRAME_OPTIONS} value={frame} onChange={chooseFrame} />
             </Field>
+
+            {frame === FRAME_WOOD && (
+              <Field label="Çerçeve rengi">
+                <Chips
+                  name="Çerçeve rengi"
+                  options={FRAME_COLOR_OPTIONS}
+                  value={frameColor}
+                  onChange={setFrameColor}
+                  swatches={FRAME_COLOR_SWATCH}
+                />
+              </Field>
+            )}
 
             <div className="grid gap-8 sm:grid-cols-2">
               <Field label="Adet">

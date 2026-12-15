@@ -11,11 +11,14 @@ export function Chips({
   options,
   value,
   onChange,
+  swatches,
 }: {
   name: string;
   options: string[];
   value: string;
   onChange: (v: string) => void;
+  // Optional colour dot shown before an option's label (keyed by option).
+  swatches?: Record<string, string>;
 }) {
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
@@ -28,10 +31,17 @@ export function Chips({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o)}
-            className={`h-10 rounded-full px-4 text-[14px] font-medium transition-colors ${
+            className={`h-10 rounded-full px-4 text-[14px] font-medium transition-colors inline-flex items-center gap-2 ${
               active ? "bg-text text-white" : "bg-card text-text hover:bg-[#E9E8E5]"
             }`}
           >
+            {swatches?.[o] && (
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 rounded-full ring-1 ring-black/10"
+                style={{ background: swatches[o] }}
+              />
+            )}
             {o}
           </button>
         );
@@ -63,11 +73,11 @@ export function Field({
 export function FaqSection({ items }: { items: { q: string; a: string }[] }) {
   return (
     <section className="mt-20 md:mt-28 bg-card py-20 md:py-28">
-      <h2 className="display text-center text-[40px] md:text-[56px]">Sıkça sorulan sorular</h2>
+      <h2 className="display text-center text-[32px] md:text-[56px]">Sıkça sorulan sorular</h2>
       <div className="mt-12 max-w-[896px] mx-auto px-4 flex flex-col gap-5">
         {items.map(({ q, a }) => (
-          <details key={q} className="faq group rounded-[18px] bg-white">
-            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-6 text-[17px] md:text-[19px] font-medium">
+          <details key={q} className="faq group rounded-[24px] bg-white">
+            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-[26px] text-[16px] md:text-[18px] font-semibold tracking-[-0.01em]">
               {q}
               <svg viewBox="0 0 16 16" className="faq-chevron h-4 w-4 shrink-0 text-accent transition-transform" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3.5 6l4.5 4.5L12.5 6" />

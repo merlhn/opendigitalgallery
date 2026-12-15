@@ -137,17 +137,16 @@ export default async function PostersListingPage({
             body={t("postersHubIntro")}
             cta={{ href: "#tum-posterler", label: t("postersHubCta") }}
             image={posterImage("city-on-the-move", "hero")}
-            titleClassName="text-[48px] md:text-[64px] lg:text-[84px]"
           />
 
-          <div className="max-w-[1380px] mx-auto px-4 md:px-6 pt-6">
+          <div className="site-container pt-6">
             <Breadcrumb items={breadcrumbItems} />
           </div>
 
           {/* Browse by category: gift-guide idea cards. */}
           <section className="pt-14 md:pt-20">
-            <SectionHeading title={t("postersHubCategoriesTitle")} subtitle={t("postersHubCategoriesSubtitle")} />
-            <ul className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-x-4 gap-y-8 grid-cols-2 lg:grid-cols-4">
+            <SectionHeading align="left" title={t("postersHubCategoriesTitle")} subtitle={t("postersHubCategoriesSubtitle")} />
+            <ul className="mt-8 md:mt-10 site-container grid gap-x-4 gap-y-8 grid-cols-2 lg:grid-cols-4">
               {POSTER_CATEGORY_ORDER.map((category) => {
                 const count = postersInCategory(category).length;
                 if (count === 0) return null;
@@ -155,7 +154,7 @@ export default async function PostersListingPage({
                 return (
                   <li key={category} className="flex flex-col">
                     <Link href={href} className="group block">
-                      <div className="relative aspect-[4/3] rounded-[22px] bg-card overflow-hidden flex items-center justify-center">
+                      <div className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center">
                         <Image
                           src={posterImage(COLLECTION_COVER[category], "tile")}
                           alt=""
@@ -182,8 +181,8 @@ export default async function PostersListingPage({
           </section>
 
           <section id="tum-posterler" className="scroll-mt-24 pt-20 md:pt-28 pb-20 md:pb-28">
-            <SectionHeading title={t("postersHubAllTitle")} subtitle={t("postersHubAllSubtitle")} />
-            <div className="max-w-[1380px] mx-auto px-4 md:px-6">
+            <SectionHeading align="left" title={t("postersHubAllTitle")} subtitle={t("postersHubAllSubtitle")} />
+            <div className="site-container">
             <PostersFilter
               items={POSTERS.map((p) => {
                 const text = localizedPoster(p, locale);

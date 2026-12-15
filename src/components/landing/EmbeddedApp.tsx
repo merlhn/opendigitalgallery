@@ -103,7 +103,7 @@ export default function EmbeddedApp() {
   }, [items.length, loadDesign, locale]);
 
   return (
-    <div className="rounded-[28px] bg-card p-3 md:p-4">
+    <div className="rounded-[20px] bg-card p-3 md:p-4">
       <div
         className="w-full flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:min-h-0"
         style={rowHeight ? { height: rowHeight } : undefined}

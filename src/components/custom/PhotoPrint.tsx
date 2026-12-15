@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { sendGAEvent } from "@next/third-parties/google";
 import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
 import SiteHeader from "@/components/SiteHeader";
@@ -212,16 +211,16 @@ function HeroFrames() {
 // composition on the right. On phones the headline comes first.
 function Hero() {
   return (
-    <section className="relative -mt-[76px] md:-mt-[80px] grid md:grid-cols-2 md:h-[640px]">
-      <div className="relative bg-brand-red text-white flex flex-col justify-end px-6 pt-[128px] pb-12 md:px-12 md:pt-32 md:pb-16">
-        <h1 className="display text-balance text-[44px] sm:text-[56px] md:text-[48px] lg:text-[64px] xl:text-[76px] leading-[0.95]">
+    <section className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]">
+      <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pt-[128px] pb-12 md:pt-32 md:pb-16">
+        <h1 className="display text-balance text-[44px] sm:text-[56px] md:text-[48px] lg:text-[64px] xl:text-[72px] leading-[1]">
           Fotoğrafını çerçeveli bir tasarıma dönüştür.
         </h1>
-        <p className="mt-5 max-w-[460px] text-[17px] md:text-[18px] text-white/85">
+        <p className="mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">
           Özel anlarını, sevdiğin tasarımları ve seyahat fotoğraflarını kendin ve sevdiklerin için duvara yakışan bir ürüne dönüştür. Fotoğrafını yükle, aşağıdaki editörde kendi ürününü tasarla.
         </p>
         <div className="mt-8">
-          <a href="#baski" className="btn-pill btn-light h-12 px-8 text-[16px]">
+          <a href="#baski" className="btn-pill btn-light h-12 px-10 text-[16px]">
             Fotoğrafını yükle
           </a>
         </div>
@@ -237,7 +236,7 @@ function Hero() {
 function UsesBand() {
   return (
     <section className="pt-20 md:pt-28">
-      <div className="relative max-w-[1840px] mx-3 md:mx-10 2xl:mx-auto rounded-[28px] overflow-hidden">
+      <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("tennis-match-by-the-sea")}
           alt=""
@@ -252,7 +251,7 @@ function UsesBand() {
           </h2>
           <ul className="mt-10 grid md:grid-cols-3 gap-4">
             {USES.map((u) => (
-              <li key={u.title} className="glass rounded-[20px] p-6 md:p-7">
+              <li key={u.title} className="glass rounded-[20px] p-6 md:p-8">
                 <div className="flex items-center gap-3">
                   <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-white" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {u.icon}
@@ -263,7 +262,7 @@ function UsesBand() {
               </li>
             ))}
           </ul>
-          <a href="#baski" className="mt-8 btn-pill btn-light h-12 px-8 text-[16px]">
+          <a href="#baski" className="mt-8 btn-pill btn-light h-12 px-10 text-[16px]">
             Fotoğrafını yükle
           </a>
         </div>
@@ -350,7 +349,7 @@ function UploadInfoDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) close(); // click on the backdrop
       }}
-      className="m-auto w-[min(560px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[28px] bg-white p-0 text-text shadow-2xl backdrop:bg-black/50"
+      className="m-auto w-[min(560px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[20px] bg-white p-0 text-text shadow-2xl backdrop:bg-black/50"
     >
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
@@ -535,12 +534,6 @@ function Studio() {
     if (!name.trim()) return setError("Lütfen adını yaz.");
     setError("");
     const href = whatsappLink(buildMessage());
-    sendGAEvent("event", "photo_print_whatsapp_click", {
-      size,
-      color,
-      dpi: dpi ?? undefined,
-      quality: quality ?? "unknown",
-    });
     window.open(href, "_blank", "noopener,noreferrer");
     setSentHref(href);
   };
@@ -553,10 +546,10 @@ function Studio() {
         onSizeChange={setSize}
         onPick={() => fileRef.current?.click()}
       />
-      <div className="max-w-[1380px] mx-auto px-4 md:px-6">
-      <div className="rounded-[28px] bg-card p-3 md:p-4 grid gap-6 lg:gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <div className="site-container">
+      <div className="rounded-[20px] bg-card p-3 md:p-4 grid gap-6 lg:gap-12 lg:grid-cols-[1.1fr_1fr]">
         {/* Stretches to the form's height; the viewer stays in view while the form scrolls. */}
-        <div ref={previewRef} className="min-w-0 rounded-[22px] bg-white p-4 sm:p-6 md:p-8">
+        <div ref={previewRef} className="min-w-0 rounded-[16px] bg-white p-4 sm:p-6 md:p-8">
           <div className="lg:sticky lg:top-28">
             <BoxFrame3D
               size={size}
@@ -820,10 +813,10 @@ function Sent({ href, onReset }: { href: string; onReset: () => void }) {
         WhatsApp&apos;ta mesajını gönder ve fotoğrafını aynı sohbete belge olarak ekle. Fiyatı ve teslim bilgisini oradan iletiriz.
       </p>
       <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-        <a href={href} target="_blank" rel="noopener noreferrer" className="btn-pill btn-accent h-12 px-8 text-[16px]">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="btn-pill btn-accent h-12 px-10 text-[16px]">
           WhatsApp&apos;ı tekrar aç
         </a>
-        <button type="button" onClick={onReset} className="btn-pill btn-outline h-12 px-8 text-[16px]">
+        <button type="button" onClick={onReset} className="btn-pill btn-outline h-12 px-10 text-[16px]">
           Yeni sipariş
         </button>
       </div>
@@ -881,7 +874,7 @@ function ProductDetails() {
     <section className="pt-20 md:pt-28">
       <SectionHeading title="Ürün detayları" subtitle="Çerçeve, baskı ve teslimat hakkında bilmen gerekenler." />
       <div className="mt-10 md:mt-12 max-w-[820px] mx-auto px-4 md:px-6">
-        <div className="rounded-[28px] bg-card px-4 py-6 sm:px-6 md:px-10 md:py-10">
+        <div className="rounded-[20px] bg-card px-4 py-6 sm:px-6 md:px-10 md:py-10">
           <h3 className="text-[16px] font-semibold tracking-tight">Ölçüler</h3>
           <div className="mt-3 overflow-hidden rounded-[14px] bg-white">
             <table className="w-full text-left text-[12px] sm:text-[14px] tabular-nums">

@@ -12,9 +12,18 @@
   --accent-hover: #1238E0;
   /* The one neutral surface colour: section backgrounds and cards on white.
      No warm beige anywhere. */
-  --card: #F3F2F0;
+  --card: #F0EFEE;
   /* Deep brand red for the footer band. */
   --brand-red: #7A1016;
+  /* Page gutter: content sits in a centred 1376px column with at least
+     16px (phones) / 40px (tablet+) of side space. Header, headings, cards,
+     photo bands and carousels all start from this same left edge. */
+  --gutter: max(16px, calc((100vw - 1376px) / 2));
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: max(40px, calc((100vw - 1376px) / 2));
+  }
 }
 
 @theme inline {
@@ -102,9 +111,18 @@ input[type="range"] {
 
 /* Display headings — large, tight, medium weight. */
 .display {
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* Full-width wrapper whose content starts at the page gutter. */
+.site-container {
+  padding-inline: var(--gutter);
+}
+/* Contained block (photo bands) aligned to the page gutter. */
+.site-band {
+  margin-inline: var(--gutter);
 }
 
 /* Pill buttons. Filled (accent), outline (accent border) and light (white,
@@ -116,6 +134,7 @@ input[type="range"] {
   gap: 0.5rem;
   border-radius: 9999px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   transition: background-color 150ms, color 150ms, border-color 150ms;
 }
@@ -147,7 +166,6 @@ input[type="range"] {
   background: rgba(255, 255, 255, 0.16);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 .glass-light {
   background: rgba(255, 255, 255, 0.72);

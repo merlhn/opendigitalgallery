@@ -54,11 +54,11 @@ function ClosingBand({ image }: { image: string }) {
       />
       {/* On phones the copy spans the full width, so dim the whole frame. */}
       <div aria-hidden className="absolute inset-0 bg-black/30 md:hidden" />
-      <div className="relative max-w-[1180px] mx-auto px-5 md:px-8 py-20 md:py-28 min-h-[440px] md:min-h-[540px] flex flex-col justify-center">
-        <h2 className="display text-balance text-[44px] md:text-[64px] max-w-[620px] leading-[0.98]">
+      <div className="relative site-container py-20 md:py-28 min-h-[440px] md:min-h-[540px] flex flex-col justify-center">
+        <h2 className="display text-balance text-[40px] md:text-[72px] max-w-[700px] leading-[1]">
           {t("footerBandTitle")}
         </h2>
-        <p className="mt-5 max-w-[460px] text-[17px] md:text-[18px] text-white/90">{t("footerBandBody")}</p>
+        <p className="mt-5 max-w-[520px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">{t("footerBandBody")}</p>
         <a
           href={GOOGLE_REVIEWS_URL}
           target="_blank"
@@ -93,25 +93,25 @@ export default function Footer() {
     <>
     <ClosingBand image="summer-people" />
     <footer className="bg-brand-red text-white">
-      <div className="max-w-[1180px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-10">
+      <div className="site-container pt-10 md:pt-10 pb-10">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-          <h2 className="display text-[38px] md:text-[52px]">
+          <h2 className="display font-[350] text-[40px] md:text-[56px]">
             {t("footerHeadline")}
           </h2>
-          <div className="flex items-center justify-between gap-4 rounded-full bg-white/10 pl-6 pr-2 py-2 w-full lg:w-auto lg:min-w-[520px]">
-            <span className="text-[15px] md:text-[17px] text-white/85">
+          <div className="flex items-center justify-between gap-4 rounded-full bg-white/10 pl-6 md:pl-10 pr-2 py-2 min-h-16 w-full lg:w-[48%]">
+            <span className="text-[15px] md:text-[18px] text-white/85">
               {t("footerCtaNote")}
             </span>
-            <Link href="/posters" className="btn-pill btn-accent h-11 px-6 text-[14px]">
+            <Link href="/posters" className="btn-pill btn-accent h-[42px] px-6 md:px-10 text-[15px] font-normal">
               {t("footerCtaButton")}
             </Link>
           </div>
         </div>
 
-        <div className="mt-14 md:mt-20 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="mt-16 md:mt-32 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div className="sm:col-span-2">
-            <h3 className="text-[13px] text-white/55">{t("footerCollectionsHeading")}</h3>
-            <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 text-[14px]">
+            <h3 className="text-[14px] text-white/60">{t("footerCollectionsHeading")}</h3>
+            <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 text-[15px]">
               {POSTER_CATEGORY_ORDER.map((c) => (
                 <li key={c}>
                   <Link href={`/posters/c/${c}`} className="hover:text-white/75 transition-colors">
@@ -122,8 +122,8 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h3 className="text-[13px] text-white/55">{t("footerContactHeading")}</h3>
-            <ul className="mt-5 space-y-4 text-[14px]">
+            <h3 className="text-[14px] text-white/60">{t("footerContactHeading")}</h3>
+            <ul className="mt-5 space-y-4 text-[15px]">
               <li>
                 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white/75 transition-colors">
                   {CONTACT_EMAIL}
@@ -147,8 +147,8 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h3 className="text-[13px] text-white/55">{t("footerLegalHeading")}</h3>
-            <ul className="mt-5 space-y-4 text-[14px]">
+            <h3 className="text-[14px] text-white/60">{t("footerLegalHeading")}</h3>
+            <ul className="mt-5 space-y-4 text-[15px]">
               {LEGAL_LINKS.map((link) => (
                 <li key={link.key}>
                   <Link href={link.href} className="hover:text-white/75 transition-colors">

@@ -253,7 +253,7 @@ export default function PostersFilter({
                 {/* Gift-guide card: the whole poster on a neutral mat. */}
                 <div
                   data-no-save
-                  className="relative aspect-[4/5] rounded-[22px] bg-card overflow-hidden flex items-center justify-center"
+                  className="relative aspect-[4/5] rounded-[16px] bg-card overflow-hidden flex items-center justify-center"
                 >
                   <Image
                     src={posterImage(p.slug, "tile")}

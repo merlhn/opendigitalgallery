@@ -95,11 +95,11 @@ function AnnouncementBar() {
   const locale = useLocale();
   const handoff = useDesignerHandoff();
   return (
-    <div className="bg-brand-red text-white text-center px-4 py-1.5">
+    <div className="bg-brand-red text-white text-center px-4 py-3">
       <Link
         href={localePath(locale, "/app")}
         onClick={handoff}
-        className="text-[12px] md:text-[13px] underline underline-offset-2 hover:text-white/85"
+        className="text-[13px] md:text-[14px] underline underline-offset-2 hover:text-white/85"
       >
         {t("announcementText")} →
       </Link>
@@ -156,7 +156,7 @@ function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label={t("heroCarouselLabel")}
-      className="relative -mt-[76px] md:-mt-[80px] grid md:grid-cols-2 md:h-[640px]"
+      className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]"
     >
       {/* Visible headlines are the slides' h2s; this keeps one stable page
           heading for assistive tech / SEO. */}
@@ -164,7 +164,7 @@ function HeroSlider() {
 
       {/* Copy panel: every slide sits in the same grid cell, so the panel
           keeps the tallest slide's height and the copy crossfades in place. */}
-      <div className="relative order-2 md:order-1 bg-brand-red text-white px-6 pb-12 pt-12 md:px-12 md:pb-16 md:pt-32 grid items-end">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-12 pt-12 md:pb-16 md:pt-32 grid items-end">
         {SLIDES.map((slide, i) => {
           const active = i === index;
           return (
@@ -175,10 +175,10 @@ function HeroSlider() {
               aria-hidden={!active}
               className={`[grid-area:1/1] transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             >
-              <h2 className="display text-balance leading-[0.95] text-[48px] md:text-[56px] lg:text-[76px]">
+              <h2 className="display text-balance leading-[1] text-[48px] md:text-[56px] lg:text-[72px]">
                 {t(slide.titleKey)}
               </h2>
-              <p className="mt-5 max-w-[440px] text-[17px] md:text-[18px] text-white/85">
+              <p className="mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">
                 {t(slide.bodyKey)}
               </p>
               <div className="mt-8">
@@ -190,7 +190,7 @@ function HeroSlider() {
                       e.preventDefault();
                       document.getElementById(slide.href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className="btn-pill btn-light h-12 px-8 text-[16px]"
+                    className="btn-pill btn-light h-12 px-10 text-[16px]"
                   >
                     {t(slide.ctaKey)}
                   </a>
@@ -199,7 +199,7 @@ function HeroSlider() {
                     href={localePath(locale, slide.href)}
                     tabIndex={active ? 0 : -1}
                     onClick={slide.href === "/app" ? handoff : undefined}
-                    className="btn-pill btn-light h-12 px-8 text-[16px]"
+                    className="btn-pill btn-light h-12 px-10 text-[16px]"
                   >
                     {t(slide.ctaKey)}
                   </Link>
@@ -222,7 +222,7 @@ function HeroSlider() {
                 active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
               }`}
             >
-              <div className={`absolute inset-x-0 bottom-0 ${slide.clearHeader ? "top-[84px] md:top-[92px]" : "top-0"}`}>
+              <div className={`absolute inset-x-0 bottom-0 ${slide.clearHeader ? "top-[84px] md:top-[96px]" : "top-0"}`}>
                 <Image
                   src={posterHero(slide.slug)}
                   alt=""
@@ -347,9 +347,9 @@ function PhotoPrintSection() {
   return (
     <section className="pt-20 md:pt-28 pb-20 md:pb-28">
       <SectionHeading title={t("landingPhotoTitle")} subtitle={t("landingPhotoSubtitle")} />
-      <div className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6">
-        <div className="rounded-[28px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
-          <div aria-hidden="true" className="relative aspect-[4/3] rounded-[22px] bg-white overflow-hidden">
+      <div className="mt-12 site-container">
+        <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
+          <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
             <BoxFrame3D
               still={{ rx: -6, ry: 24 }}
               size="21x30"
@@ -396,8 +396,8 @@ function CustomRequestSection() {
   return (
     <section className="pb-20 md:pb-28">
       <SectionHeading title={t("landingCustomTitle")} subtitle={t("landingCustomSubtitle")} />
-      <div className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6">
-        <div className="rounded-[28px] bg-card px-6 py-12 md:py-16">
+      <div className="mt-12 site-container">
+        <div className="rounded-[20px] bg-card px-6 py-12 md:py-16">
           <div className="max-w-[520px] mx-auto">
             <p className="text-[14px] text-text/60">{t("landingCustomEyebrow")}</p>
             <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
@@ -470,9 +470,9 @@ function EmbedSection() {
   }, [viewportOk]);
 
   return (
-    <div className="mt-10 md:mt-12 max-w-[1380px] mx-auto px-3 md:px-6">
+    <div className="mt-10 md:mt-12 site-container">
       {!viewportOk && (
-        <div className="rounded-[22px] bg-card p-8 flex flex-col items-center text-center gap-5">
+        <div className="rounded-[16px] bg-card p-8 flex flex-col items-center text-center gap-5">
           <div className="h-14 w-14 rounded-2xl bg-white grid place-items-center text-text/70">
             <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -510,7 +510,7 @@ function ValueBand() {
   ];
   return (
     <section>
-      <div className="relative max-w-[1840px] mx-3 md:mx-10 2xl:mx-auto rounded-[28px] overflow-hidden">
+      <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("winter-people")}
           alt=""
@@ -525,7 +525,7 @@ function ValueBand() {
           </h2>
           <ul className="mt-10 md:mt-12 grid sm:grid-cols-3 gap-4">
             {values.map((v) => (
-              <li key={v.titleKey} className="glass rounded-[20px] p-6 md:p-7 flex flex-col gap-3">
+              <li key={v.titleKey} className="glass rounded-[20px] p-6 md:p-8 flex flex-col gap-3">
                 <span className="text-white text-[26px] md:text-[28px] font-medium tracking-[-0.02em] leading-tight">
                   {t(v.titleKey)}
                 </span>
@@ -547,8 +547,8 @@ function Collections() {
   const locale = useLocale();
   return (
     <section className="pb-20 md:pb-28">
-      <SectionHeading title={t("landingCollectionsTitle")} subtitle={t("landingCollectionsSubtitle")} />
-      <div className="mt-12">
+      <SectionHeading align="left" title={t("landingCollectionsTitle")} subtitle={t("landingCollectionsSubtitle")} />
+      <div className="mt-8 md:mt-10">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
           {POSTER_CATEGORY_ORDER.map((c) => (
             <Link
@@ -557,7 +557,7 @@ function Collections() {
               className="group shrink-0 w-[60vw] sm:w-[288px] md:w-[320px]"
             >
               {/* Whole poster, uncropped, on a neutral mat (gift-guide card). */}
-              <div className="aspect-[4/3] rounded-[22px] bg-card flex items-center justify-center overflow-hidden">
+              <div className="aspect-[4/3] rounded-[16px] bg-card flex items-center justify-center overflow-hidden">
                 <Image
                   src={posterTile(COLLECTION_COVER[c])}
                   alt=""
@@ -596,7 +596,7 @@ function PostersBanner() {
   const locale = useLocale();
   const strip = ["killing-of-a-sacred-deer", "equality", "montreux-jazz-festival-10th", "melancholia", "colorful-energy", "anatomy-of-a-fall", "womens-day-march-1975"];
   return (
-    <section className="relative max-w-[1840px] mx-3 md:mx-10 2xl:mx-auto rounded-[28px] h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
+    <section className="relative site-band rounded-[24px] md:rounded-[40px] h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
       <div className="absolute inset-y-0 left-[18%] md:left-[30%] right-0 flex gap-3 rotate-[-4deg] scale-[1.15] origin-left">
         {strip.map((s) => (
           <div key={s} className="relative h-full aspect-[2/3] shrink-0">
@@ -605,11 +605,11 @@ function PostersBanner() {
         ))}
       </div>
       <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/80 to-transparent" />
-      <div className="relative h-full max-w-[1840px] mx-auto px-6 md:px-10 flex flex-col justify-center items-start">
+      <div className="relative h-full px-6 md:px-10 flex flex-col justify-center items-start">
         <p className="display text-white text-[44px] md:text-[72px] max-w-[680px]">
           {t("landingBannerTitle")}
         </p>
-        <p className="mt-4 text-white/90 text-[17px] max-w-[440px]">
+        <p className="mt-4 text-white/95 text-[16px] md:text-[18px] leading-[1.6] max-w-[480px]">
           {t("landingBannerBody")}
         </p>
         <Link
@@ -645,11 +645,8 @@ function PostersCarousel() {
   );
   return (
     <section className="pt-20 md:pt-28 pb-20 md:pb-28">
-      <SectionHeading title={t("landingPostersHeading")} />
-      <p className="mt-4 text-center text-[16px] md:text-[18px] text-text/85">
-        {t("landingPostersIntro")}
-      </p>
-      <div className="mt-12">
+      <SectionHeading align="left" title={t("landingPostersHeading")} subtitle={t("landingPostersIntro")} />
+      <div className="mt-8 md:mt-10">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
           {featured.map((p) => {
             const text = localizedPoster(p, locale);
@@ -659,7 +656,7 @@ function PostersCarousel() {
                 href={localePath(locale, `/posters/${p.slug}`)}
                 className="group shrink-0 w-[44vw] sm:w-[200px] md:w-[230px]"
               >
-                <div className="aspect-[4/5] rounded-[22px] bg-card flex items-center justify-center overflow-hidden">
+                <div className="aspect-[4/5] rounded-[16px] bg-card flex items-center justify-center overflow-hidden">
                   <Image
                     src={posterTile(p.slug)}
                     alt={text.alt}
@@ -679,7 +676,7 @@ function PostersCarousel() {
       <div className="mt-12 flex justify-center">
         <Link
           href={localePath(locale, "/posters")}
-          className="btn-pill btn-outline h-14 w-[300px] md:w-[344px] text-[17px]"
+          className="btn-pill btn-outline h-16 px-14 text-[18px] font-normal"
         >
           {t("landingPostersViewAll")}
         </Link>
@@ -730,7 +727,7 @@ function Reviews() {
           {REVIEWS.map((r) => (
             <figure
               key={r.name + r.text.slice(0, 12)}
-              className="shrink-0 w-[80vw] sm:w-[340px] md:w-[380px] rounded-[22px] bg-card p-6 md:p-7 flex flex-col"
+              className="shrink-0 w-[80vw] sm:w-[340px] md:w-[380px] rounded-[16px] bg-card p-6 md:p-7 flex flex-col"
             >
               <Stars count={r.rating} className="text-[16px]" />
               <blockquote className="mt-4 flex-1 text-[16px] md:text-[17px] leading-relaxed text-text/90">
@@ -749,7 +746,7 @@ function Reviews() {
           href={GOOGLE_REVIEWS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-pill btn-outline h-14 w-[300px] md:w-[344px] text-[17px]"
+          className="btn-pill btn-outline h-16 px-14 text-[18px] font-normal"
         >
           {t("landingReviewsAll")}
         </a>
@@ -773,11 +770,11 @@ function Faq() {
   const t = useT();
   return (
     <section className="bg-card py-20 md:py-28">
-      <h2 className="display text-center text-[40px] md:text-[56px]">{t("faqTitle")}</h2>
+      <h2 className="display text-center text-[32px] md:text-[56px]">{t("faqTitle")}</h2>
       <div className="mt-12 max-w-[896px] mx-auto px-4 flex flex-col gap-5">
         {FAQ_KEYS.map(({ q, a }) => (
-          <details key={q} className="faq group rounded-[18px] bg-white">
-            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-6 text-[17px] md:text-[19px] font-medium">
+          <details key={q} className="faq group rounded-[24px] bg-white">
+            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-[26px] text-[16px] md:text-[18px] font-semibold tracking-[-0.01em]">
               {t(q)}
               <svg viewBox="0 0 16 16" className="faq-chevron h-4 w-4 shrink-0 text-accent transition-transform" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3.5 6l4.5 4.5L12.5 6" />

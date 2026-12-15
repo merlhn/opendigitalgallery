@@ -105,7 +105,6 @@ function Hero() {
       body="Sevdiklerinin ilgi alanına uygun posteri seç; hediye etmeden önce duvarında nasıl duracağını gör."
       cta={{ href: "#hediye-fikirleri", label: "Hediye fikirlerini keşfet" }}
       image={posterHero("winter-people")}
-      titleClassName="text-[56px] md:text-[96px]"
     />
   );
 }
@@ -130,9 +129,9 @@ function FeaturedGift() {
     setIndex((i) => (i + dir + FEATURED_SLIDES.length) % FEATURED_SLIDES.length);
 
   return (
-    <div className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6">
-      <div className="rounded-[28px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
-        <div className="relative aspect-[4/3] rounded-[22px] bg-white overflow-hidden">
+    <div className="mt-12 site-container">
+      <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
+        <div className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
           {FEATURED_SLIDES.map((slug, i) => (
             <div
               key={slug}
@@ -201,11 +200,11 @@ function SlideArrow({ dir, onClick }: { dir: "left" | "right"; onClick: () => vo
 
 function IdeasGrid() {
   return (
-    <ul className="mt-6 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-6 site-container grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {IDEAS.map((idea) => (
         <li key={idea.category} className="flex flex-col">
           <Link href={`/posters/c/${idea.category}`} className="group block">
-            <div className="relative aspect-[4/3] rounded-[22px] bg-card overflow-hidden flex items-center justify-center">
+            <div className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center">
               <Image
                 src={posterTile(idea.slug)}
                 alt=""
@@ -235,8 +234,8 @@ function IdeasGrid() {
 
 function CustomGiftCard() {
   return (
-    <div className="mt-16 md:mt-20 max-w-[1380px] mx-auto px-4 md:px-6">
-      <div className="rounded-[28px] bg-card px-6 py-12 md:py-16">
+    <div className="mt-16 md:mt-20 site-container">
+      <div className="rounded-[20px] bg-card px-6 py-12 md:py-16">
         <div className="max-w-[520px] mx-auto">
           <p className="text-[14px] text-text/60">Kişiye özel</p>
           <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
@@ -278,7 +277,7 @@ function GiftValueBand() {
   ];
   return (
     <section className="py-16 md:py-24">
-      <div className="relative max-w-[1840px] mx-3 md:mx-10 2xl:mx-auto rounded-[28px] overflow-hidden">
+      <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("summer-people")}
           alt=""
@@ -293,7 +292,7 @@ function GiftValueBand() {
           </h2>
           <ul className="mt-10 grid md:grid-cols-3 gap-4">
             {values.map((v) => (
-              <li key={v.title} className="glass rounded-[20px] p-6 md:p-7">
+              <li key={v.title} className="glass rounded-[20px] p-6 md:p-8">
                 <span className="block text-white text-[22px] md:text-[24px] font-medium tracking-[-0.02em]">
                   {v.title}
                 </span>
