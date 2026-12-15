@@ -46,13 +46,14 @@ export type PosterPreview3DProps = {
   /** How far the print sits behind the frame face. */
   recessCm: number;
   frameColor: string;
-  matCm: number;
-  matColor: string;
+  /** Optional mat inside the frame (none on the poster product). */
+  matCm?: number;
+  matColor?: string;
   label: string;
 };
 
 export default function PosterPreview3D(props: PosterPreview3DProps) {
-  const { image, framed, outerW, outerH, mouldingCm, frameColor, matCm, matColor, label } = props;
+  const { image, framed, outerW, outerH, mouldingCm, frameColor, matCm = 0, matColor = "#FFFFFF", label } = props;
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasHost = useRef<HTMLDivElement | null>(null);
   const imgHost = useRef<HTMLDivElement | null>(null);
@@ -465,11 +466,12 @@ function printCanvas(
   c.height = Math.round(hCm * ppc);
   const ctx = c.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = p.matCm > 0 ? p.matColor : PAPER;
+  const matCm = p.matCm ?? 0;
+  ctx.fillStyle = matCm > 0 ? p.matColor ?? "#FFFFFF" : PAPER;
   ctx.fillRect(0, 0, c.width, c.height);
 
   // Window the artwork sits in (inside the mat, if any).
-  const inset = (tuckCm + Math.max(0, p.matCm)) * ppc;
+  const inset = (tuckCm + matCm) * ppc;
   const ww = c.width - 2 * inset;
   const wh = c.height - 2 * inset;
   const a = p.artAspect;
@@ -500,7 +502,7 @@ function printCanvas(
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.globalAlpha = 1;
 
-  if (p.matCm > 0) {
+  if (matCm > 0) {
     // Mat window: a thin shadow on the art's top and left edge.
     edgeShade(ctx, ax, ay, aw, ah, ppc, [0.22, 0.16, 0.05, 0.05], 0.35);
   }

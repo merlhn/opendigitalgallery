@@ -17,20 +17,14 @@ const frameColorName = (hex: string) => frameFinish(hex)?.name ?? hex;
 
 // The framed product is one fixed frame: 52 × 72 cm outside, a 1 cm
 // moulding around a 50 × 70 cm print, 3 cm deep, with the print set 1 cm
-// back from the frame's front face. Only the finish and the mat are
-// chosen; a mat, when picked, is a fixed 5 cm border inside the frame.
+// back from the frame's front face. Only the finish is chosen; there is
+// no mat.
 export const FRAME_OUTER_W_CM = 52;
 export const FRAME_OUTER_H_CM = 72;
 const FRAME_MOULDING_CM = 1;
 const FRAME_DEPTH_CM = 3;
 const PRINT_RECESS_CM = 1;
-const MAT_CM = 5;
 const FRAMED_SIZE_LABEL = "50 × 70 cm baskı · 52 × 72 cm çerçeve";
-
-// Mat palette — white only for the current generation of poster prints.
-// Future palette extensions land here and propagate automatically to the
-// swatch row in the customizer.
-const MAT_PALETTE = ["#FFFFFF"] as const;
 
 type ProductType = "digital" | "print" | "framed";
 
@@ -60,9 +54,7 @@ const UI = {
     digitalPixelsLabel: "Dijital sürüm pikselleri",
     sizeLabel: "Boyut",
     frameColour: "Çerçeve rengi",
-    matColour: "Paspartu rengi",
     noFrame: "Çerçeve yok",
-    noMat: "Paspartu yok",
     order: "Sipariş için iletişime geç",
     seeOnWall: "Duvarında gör",
   },
@@ -82,8 +74,6 @@ export default function PosterCustomizer({
   const [sizeIdx, setSizeIdx] = useState(0); // sizes[0] = largest
   const [frameWidth, setFrameWidth] = useState<number>(0);
   const [frameColor, setFrameColor] = useState<string>(DEFAULT_FRAME_COLOR);
-  const [matWidth, setMatWidth] = useState<number>(0);
-  const [matColor, setMatColor] = useState<string>(MAT_PALETTE[0]);
 
   const size = poster.sizes[sizeIdx];
   const isAvailable = type === "digital";
@@ -95,20 +85,14 @@ export default function PosterCustomizer({
   const sourceAspect = poster.digitalPixels.width / poster.digitalPixels.height;
   const REFERENCE_W = REFERENCE_H * sourceAspect;
 
-  // Type switch — Framed is the fixed frame with no mat; Digital and
+  // Type switch — Framed is the fixed frame; Digital and
   // Print are bare (no chrome).
   // No-op when the same tab is clicked (preserve any tweaks the user
   // made on the current type).
   const handleTypeChange = (next: ProductType) => {
     if (next === type) return;
     setType(next);
-    if (next === "framed") {
-      setFrameWidth(FRAME_MOULDING_CM);
-      setMatWidth(0);
-    } else {
-      setFrameWidth(0);
-      setMatWidth(0);
-    }
+    setFrameWidth(next === "framed" ? FRAME_MOULDING_CM : 0);
   };
 
   // Outer size in cm: the fixed frame when framed, else the bare print
@@ -127,7 +111,6 @@ export default function PosterCustomizer({
       `- Tür: ${typeLabel(type)}`,
       `- Boyut: ${framed ? FRAMED_SIZE_LABEL : size.label}`,
       framed ? `- Çerçeve: ${frameColorName(frameColor)}` : `- Çerçeve: yok`,
-      matWidth > 0 ? `- Paspartu: beyaz, ${MAT_CM} cm` : `- Paspartu: yok`,
     ];
     if (!isAvailable) {
       lines.push(``, `(Bu ürün türü henüz genel satışta değil — lütfen seçenekleri ve teslim süresini teyit eder misiniz?)`);
@@ -142,17 +125,16 @@ export default function PosterCustomizer({
     isAvailable,
     framed,
     frameColor,
-    matWidth,
   ]);
 
-  // Wall designer with this poster and the current size/frame/mat choice.
+  // Wall designer with this poster and the current size/frame choice.
   const designerHref = `${localePath(locale, "/app")}${posterHandoffQuery({
     slug: poster.slug,
     sizeIdx,
     frameColor,
     frameWidth,
-    matColor,
-    matWidth,
+    matColor: "#FFFFFF",
+    matWidth: 0,
   })}`;
 
   return (
@@ -160,7 +142,7 @@ export default function PosterCustomizer({
       {/* Preview stage — a square grey panel like the reference product
           gallery; the framed poster is centred inside a 2:3 box sized to
           the stage height. Depth recipe mirrors src/components/FramedItem.tsx
-          (frame bevel + drop shadow + mat inset + inner well + glass). */}
+          (frame bevel + drop shadow + inner well). */}
       <div className="lg:sticky lg:top-24">
         <div
           data-no-save
@@ -175,8 +157,6 @@ export default function PosterCustomizer({
             depthCm={FRAME_DEPTH_CM}
             recessCm={PRINT_RECESS_CM}
             frameColor={frameColor}
-            matCm={matWidth}
-            matColor={matColor}
             label={`${text.title}: döndürmek için sürükle`}
             image={
               <Image
@@ -273,18 +253,15 @@ export default function PosterCustomizer({
           </div>
         )}
 
-        {/* Frame and mat. A colour pick implies a framed product, so it
-            seeds the defaults and flips the type to Framed; "none"
-            cascades back. Two columns; the frame column sizes to its swatches so they
-            never wrap. Frame size and mat width are fixed. */}
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-5">
-        <ControlBlock label={ui.frameColour} className="">
+        {/* Frame finish. A colour pick implies a framed product and flips
+            the type to Framed; "none" goes back to Print. The frame size
+            is fixed. */}
+        <ControlBlock label={ui.frameColour} className="mt-5">
           <div className="flex flex-wrap items-center gap-1.5">
             <NonePill
               active={frameWidth === 0}
               onClick={() => {
                 setFrameWidth(0);
-                setMatWidth(0);
                 if (type === "framed") setType("print");
               }}
               label={ui.noFrame}
@@ -307,37 +284,6 @@ export default function PosterCustomizer({
             ))}
           </div>
         </ControlBlock>
-        <ControlBlock label={ui.matColour} className="">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <NonePill
-              active={matWidth === 0}
-              onClick={() => setMatWidth(0)}
-              label={ui.noMat}
-            />
-            {MAT_PALETTE.map((color) => (
-              <Swatch
-                key={color}
-                color={color}
-                selected={
-                  matWidth > 0 &&
-                  matColor.toUpperCase() === color.toUpperCase()
-                }
-                onClick={() => {
-                  setMatColor(color);
-                  // Seed the canonical frame only when coming from no
-                  // frame, so an existing frame choice is kept.
-                  setMatWidth(MAT_CM);
-                  if (frameWidth === 0) {
-                    setFrameColor(DEFAULT_FRAME_COLOR);
-                    setFrameWidth(FRAME_MOULDING_CM);
-                  }
-                  if (type !== "framed") setType("framed");
-                }}
-              />
-            ))}
-          </div>
-        </ControlBlock>
-        </div>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-2">
           <a
