@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useWall, WallProvider } from "@/lib/store";
-import { useT } from "@/lib/settings";
+import { useT, useLocale } from "@/lib/settings";
 import { decodeShare, readShareFromHash } from "@/lib/share";
+import { readPosterHandoff } from "@/lib/posterHandoff";
 import Link from "next/link";
 import Sidebar from "./Sidebar";
 import PropertiesPanel from "./PropertiesPanel";
@@ -20,6 +21,7 @@ export default function App() {
 
 function AppShell() {
   const t = useT();
+  const locale = useLocale();
   const {
     loadShared,
     loadDesign,
@@ -90,6 +92,15 @@ function AppShell() {
   };
 
   useEffect(() => {
+    // 0) Poster product page → /app in a new tab: the poster and its
+    //    size/frame/mat choice arrive in the query string.
+    const fromPoster = readPosterHandoff(window.location.search, locale);
+    if (fromPoster) {
+      loadDesign(fromPoster);
+      history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
     // 1) Transfer from landing → /app via sessionStorage. Set by the
     //    "Open Full Screen" CTA inside the embedded canvas and by the
     //    top-nav "Wall Designer" link, so the in-progress design carries
@@ -139,7 +150,7 @@ function AppShell() {
     setImportToast(true);
     const id = setTimeout(() => setImportToast(false), 3500);
     return () => clearTimeout(id);
-  }, [loadShared, loadDesign]);
+  }, [loadShared, loadDesign, locale]);
 
   return (
     // Full-viewport tool shell with NO page scroll. /app used to append

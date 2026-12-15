@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { CATEGORY_NAME_KEY } from "@/lib/collections";
+import Image from "next/image";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER } from "@/lib/collections";
+import { SectionHeading, SplitHero } from "@/components/marketing";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
@@ -40,7 +42,6 @@ const COLOR_LABEL_KEY: Record<PosterColor, TranslationKey> = {
   black: "postersFilterColorBlack",
 };
 
-// Category → display-name translation key, for the "browse by category" row.
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -128,45 +129,61 @@ export default async function PostersListingPage({
       />
       <ImageSaveGuard />
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
-        <SiteHeader />
+        <SiteHeader overlay />
         <main className="flex-1 w-full">
-          <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-16 md:pb-24">
+          <SplitHero
+            eyebrow={t("postersHubEyebrow")}
+            title={t("postersHubTitle")}
+            body={t("postersHubIntro")}
+            cta={{ href: "#tum-posterler", label: t("postersHubCta") }}
+            image={posterImage("city-on-the-move", "hero")}
+            titleClassName="text-[48px] md:text-[64px] lg:text-[84px]"
+          />
+
+          <div className="max-w-[1380px] mx-auto px-4 md:px-6 pt-6">
             <Breadcrumb items={breadcrumbItems} />
+          </div>
 
-            <p className="mt-6 text-[14px] font-medium text-text/55">
-              {t("postersHubEyebrow")}
-            </p>
-            <h1 className="mt-2 display text-[40px] md:text-[60px] max-w-3xl">
-              {t("postersHubTitle")}
-            </h1>
-            <p className="mt-3 max-w-5xl text-[14px] md:text-[15px] leading-relaxed text-text/75">
-              {t("postersHubIntro")}
-            </p>
-
-            {/* Browse by category */}
-            <nav aria-label={t("postersHubCategoriesTitle")} className="mt-8">
-              <p className="text-[14px] font-medium text-text/55">
-                {t("postersHubCategoriesTitle")}
-              </p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {POSTER_CATEGORY_ORDER.map((category) => {
-                  const count = postersInCategory(category).length;
-                  if (count === 0) return null;
-                  return (
-                    <li key={category}>
-                      <Link
-                        href={localePath(locale, `/posters/c/${category}`)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-2 text-[14px] font-medium text-text transition-colors hover:bg-[#E9E8E5]"
-                      >
+          {/* Browse by category: gift-guide idea cards. */}
+          <section className="pt-14 md:pt-20">
+            <SectionHeading title={t("postersHubCategoriesTitle")} subtitle={t("postersHubCategoriesSubtitle")} />
+            <ul className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-x-4 gap-y-8 grid-cols-2 lg:grid-cols-4">
+              {POSTER_CATEGORY_ORDER.map((category) => {
+                const count = postersInCategory(category).length;
+                if (count === 0) return null;
+                const href = localePath(locale, `/posters/c/${category}`);
+                return (
+                  <li key={category} className="flex flex-col">
+                    <Link href={href} className="group block">
+                      <div className="relative aspect-[4/3] rounded-[22px] bg-card overflow-hidden flex items-center justify-center">
+                        <Image
+                          src={posterImage(COLLECTION_COVER[category], "tile")}
+                          alt=""
+                          width={300}
+                          height={430}
+                          sizes="160px"
+                          className="h-[78%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+                        />
+                      </div>
+                      <p className="mt-4 text-[13px] text-text/60 tabular-nums">
+                        {count} {t("postersHubPosterCount")}
+                      </p>
+                      <h3 className="mt-1 text-[18px] md:text-[20px] font-medium tracking-[-0.015em] group-hover:text-accent transition-colors">
                         {t(CATEGORY_NAME_KEY[category])}
-                        <span className="text-text-muted">{count}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+                      </h3>
+                      <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-2">
+                        {t(CATEGORY_DESC_KEY[category])}
+                      </p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
+          <section id="tum-posterler" className="scroll-mt-24 pt-20 md:pt-28 pb-20 md:pb-28">
+            <SectionHeading title={t("postersHubAllTitle")} subtitle={t("postersHubAllSubtitle")} />
+            <div className="max-w-[1380px] mx-auto px-4 md:px-6">
             <PostersFilter
               items={POSTERS.map((p) => {
                 const text = localizedPoster(p, locale);
@@ -212,7 +229,9 @@ export default async function PostersListingPage({
                 empty: t("postersFilterEmpty"),
               }}
             />
+            </div>
           </section>
+
         </main>
         <Footer />
       </div>

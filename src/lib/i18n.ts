@@ -130,6 +130,7 @@ const tr = {
   landingNavPosters: "Posterler",
   navGifts: "Hediye",
   navCustom: "Özel İstek",
+  navPhotoPrint: "Fotoğrafını Bastır",
   headerMoreCollections: "Diğer koleksiyonlar",
 
   // Landing — hero headline
@@ -151,8 +152,30 @@ const tr = {
   // Landing — marketing hero
 
   // Landing — one-line tagline
-  landingHeroTagline: "Posterleri ya da kendi görsellerini duvarının gerçek ölçüsünde yerleştir; boyutu ve çerçeveyi seç, sonucu önceden gör.",
-  landingToolTitle: "Satın almadan önce duvarında dene.",
+  landingHeroTagline: "Posterleri ya da kendi görsellerini duvarının gerçek ölçüsünde yerleştir, çerçeveyi seç; fikrini somut bir tasarıma dönüştür ve PDF olarak indir.",
+  landingToolTitle: "Duvarını tasarla.",
+
+  // Landing — print your photo
+  landingPhotoTitle: "Fotoğrafını bastır",
+  landingPhotoSubtitle: "Kendi fotoğrafını derin çerçevede, beyaz paspartuyla duvara hazır bir ürüne dönüştür.",
+  landingPhotoEyebrow: "Fotoğrafını Bastır",
+  landingPhotoCardTitle: "Yükle, kadrajını ayarla, sipariş ver",
+  landingPhotoCardBody: "Fotoğrafını yükle ve çerçevede nasıl duracağını 3D önizlemede gör. Baskıya uygun olup olmadığını yükler yüklemez gösteririz.",
+  landingPhotoPoint1: "25 × 25 ya da 21 × 30 cm derin çerçeve",
+  landingPhotoPoint2: "Siyah ya da beyaz çerçeve, beyaz paspartu dahil",
+  landingPhotoPoint3: "Siparişini WhatsApp üzerinden ilet",
+  landingPhotoCta: "Fotoğrafını yükle",
+
+  // Landing — custom request
+  landingCustomTitle: "Özel istek",
+  landingCustomSubtitle: "Aklındaki fikri anlat; senin için projelendirelim.",
+  landingCustomEyebrow: "Kişiye özel",
+  landingCustomCardTitle: "İsteğin ne olursa olsun",
+  landingCustomCardBody: "Boyut, adet, malzeme ya da tasarım; isteğini olduğu gibi anlat. İnceleyip seçenekleri ve fiyat teklifini sana iletelim.",
+  landingCustomPoint1: "Fotoğraf, illüstrasyon, logo, tipografi ya da yepyeni bir tasarım",
+  landingCustomPoint2: "Tek bir parçadan bütün bir duvara",
+  landingCustomPoint3: "Teklifini WhatsApp üzerinden iletiriz",
+  landingCustomCta: "Özel istek gönder",
 
   // Landing — how it works
   landingHowHeading: "Nasıl çalışır?",
@@ -164,13 +187,13 @@ const tr = {
   landingHowPosterStep3Desc: "Boyutu, çerçeveyi ve paspartuyu seç; siparişini WhatsApp üzerinden birkaç adımda ilet.",
 
   // Landing — stats band
-  landingStatsTitle: "Duvarın için doğru poster.",
-  landingValueCuratedTitle: "Özenle seçilmiş",
-  landingValueCuratedDesc: "Her poster; kompozisyonu, renkleri ve yaşam alanlarıyla uyumu düşünülerek seçkiye eklenir.",
-  landingValueTryTitle: "Önce duvarında gör",
-  landingValueTryDesc: "Posteri duvarının gerçek ölçüsünde dene, hangi boyutun yakıştığını sipariş vermeden bil.",
-  landingValueOrderTitle: "Kolay sipariş",
-  landingValueOrderDesc: "Boyutu, çerçeveyi ve paspartuyu seç; siparişini WhatsApp üzerinden birkaç adımda ilet.",
+  landingStatsTitle: "Duvarların için en estetik kompozisyonu birlikte tasarlayalım.",
+  landingValueCuratedTitle: "Özenle seçilmiş tasarımlar",
+  landingValueCuratedDesc: "Her tasarım; kompozisyonu, renkleri ve yaşam alanlarıyla uyumu düşünülerek seçkiye eklenir.",
+  landingValueTryTitle: "Kaliteli baskı",
+  landingValueTryDesc: "Tasarımın net çizgiler ve canlı renklerle, kaliteli kağıda basılır.",
+  landingValueOrderTitle: "7/24 destek",
+  landingValueOrderDesc: "Sorularını WhatsApp üzerinden istediğin zaman ilet; seçiminden siparişine kadar yanındayız.",
   landingBannerTitle: "Yaşam alanını daha estetik kıl.",
   landingBannerBody: "Sinemadan müziğe, şehirlerden soyut sanata; evinin tarzına uyan posteri seç.",
 
@@ -204,7 +227,7 @@ const tr = {
 
   // Landing — posters teaser section
   landingPostersHeading: "Seçkiden öne çıkanlar",
-  landingPostersIntro: "Koleksiyona son eklenen posterler.",
+  landingPostersIntro: "Seçkimizden en sevdiğimiz posterler.",
   landingPostersViewAll: "Tüm posterleri keşfet",
   landingReviewsTitle: "Müşterilerimiz ne diyor?",
   landingReviewsSubtitle: "Posterlerimizi duvarına asanların Google’daki yorumları.",
@@ -223,7 +246,12 @@ const tr = {
   footerTermsOfUse: "Kullanım Koşulları",
 
   // Footer — band
-  footerHeadline: "Evini posterlerle yenile.",
+  footerHeadline: "Yaşam alanına renk kat.",
+  footerBandTitle: "Duvarını birlikte tasarlayalım.",
+  footerBandBody: "Posterleri duvarının gerçek ölçüsünde dene; sana en çok yakışanı birlikte seçelim.",
+  footerBandRating: "Google'da {score} puan · {count} değerlendirme",
+  footerBandCtaDesigner: "Duvar tasarlayıcıyı dene",
+  footerBandCtaPosters: "Posterleri keşfet",
   footerCtaNote: "Seçkiyi keşfet, duvarında dene.",
   footerContactHeading: "İletişim",
   footerLegalHeading: "Yasal",
@@ -232,8 +260,13 @@ const tr = {
 
   // Posters hub (Phase 1 surface)
   postersHubEyebrow: "Posterler",
-  postersHubTitle: "Özenle seçilmiş galeri duvarı posterleri.",
+  postersHubTitle: "Özenle seçilmiş posterler.",
   postersHubIntro: "Sizler için seçtiğimiz farklı tasarımları burada görebilirsiniz.",
+  postersHubCta: "Posterleri keşfet",
+  postersHubCategoriesSubtitle: "Tarzına uygun posteri kategoriye göre bul.",
+  postersHubPosterCount: "poster",
+  postersHubAllTitle: "Tüm posterler",
+  postersHubAllSubtitle: "Renge ve boyuta göre filtrele, sana en uygun posteri seç.",
   postersBreadcrumbHome: "Ana Sayfa",
   postersBreadcrumbPosters: "Posterler",
 

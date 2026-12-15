@@ -8,6 +8,7 @@ import { whatsappLink } from "@/lib/contact";
 import type { Poster, PosterText } from "@/lib/posters";
 import { localePath, type Locale } from "@/lib/i18n";
 import { posterImage } from "@/lib/posters";
+import { posterHandoffQuery } from "@/lib/posterHandoff";
 
 // shiftColor — lightens / darkens a hex colour by adding `amount` to
 // each RGB channel. Mirrors the helper in src/components/FramedItem.tsx
@@ -82,6 +83,7 @@ const UI = {
     noFrame: "Çerçeve yok",
     noMat: "Paspartu yok",
     order: "Sipariş için iletişime geç",
+    seeOnWall: "Duvarında gör",
     backToPosters: "Tüm posterlere dön",
     frameThicknessAria: "Santimetre cinsinden çerçeve kalınlığı",
     matThicknessAria: "Santimetre cinsinden paspartu genişliği",
@@ -207,6 +209,16 @@ export default function PosterCustomizer({
     matColor,
     matWidth,
   ]);
+
+  // Wall designer with this poster and the current size/frame/mat choice.
+  const designerHref = `${localePath(locale, "/app")}${posterHandoffQuery({
+    slug: poster.slug,
+    sizeIdx,
+    frameColor,
+    frameWidth,
+    matColor,
+    matWidth,
+  })}`;
 
   return (
     <div className="mt-8 grid grid-cols-1 lg:grid-cols-[420px_minmax(0,1fr)] gap-10 lg:gap-14 items-start">
@@ -528,6 +540,29 @@ export default function PosterCustomizer({
             </svg>
             {ui.order}
           </a>
+          {/* The wall designer needs a tablet/desktop screen (768 × 600), so
+              phones don't get the link. Always opens in a new tab. */}
+          <div className="hidden md:flex flex-col">
+            <a
+              href={designerHref}
+              target="_blank"
+              rel="noopener"
+              onClick={() =>
+                sendGAEvent("event", "product_page_see_on_wall_click", {
+                  poster_slug: poster.slug,
+                  product_type: type,
+                  size: size.label,
+                })
+              }
+              className="btn-pill btn-outline h-14 px-8 text-[16px] gap-2"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="1.5" />
+                <rect x="8" y="6.5" width="8" height="11" />
+              </svg>
+              {ui.seeOnWall}
+            </a>
+          </div>
           <Link
             href={localePath(locale, "/posters")}
             className="inline-flex items-center justify-center gap-2 h-[36px] text-[12px] font-semibold text-text-muted hover:text-text transition-colors"

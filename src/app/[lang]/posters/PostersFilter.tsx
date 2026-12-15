@@ -246,14 +246,14 @@ export default function PostersFilter({
       {visible.length === 0 ? (
         <p className="mt-10 text-[14px] text-text-muted">{labels.empty}</p>
       ) : (
-        <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8 items-start">
+        <ul className="mt-8 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-8 md:gap-y-10 items-start">
           {visible.map((p) => (
             <li key={p.slug}>
-              <Link href={p.href} className="group block sm:max-w-[280px]">
+              <Link href={p.href} className="group block">
+                {/* Gift-guide card: the whole poster on a neutral mat. */}
                 <div
                   data-no-save
-                  style={{ aspectRatio: p.aspect }}
-                  className="relative overflow-hidden rounded-[18px] bg-card"
+                  className="relative aspect-[4/5] rounded-[22px] bg-card overflow-hidden flex items-center justify-center"
                 >
                   <Image
                     src={posterImage(p.slug, "tile")}
@@ -261,9 +261,10 @@ export default function PostersFilter({
                     width={600}
                     height={900}
                     quality={70}
-                    sizes="(max-width: 640px) 45vw, 280px"
+                    sizes="(max-width: 640px) 40vw, 300px"
                     draggable={false}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    style={{ aspectRatio: p.aspect }}
+                    className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                   />
                 </div>
                 <div className="mt-4">

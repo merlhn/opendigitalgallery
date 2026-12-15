@@ -70,6 +70,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     }),
+    ...entry("/fotografini-bastir", mtimeOf("src/components/custom/PhotoPrint.tsx"), {
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
     ...entry("/hediye", mtimeOf("src/components/gifts/GiftGuide.tsx"), {
       changeFrequency: "monthly",
       priority: 0.7,

@@ -12,8 +12,9 @@ import { WallProvider, useWall } from "@/lib/store";
 import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster } from "@/lib/posters";
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import SiteHeader from "@/components/SiteHeader";
-import { posterTile, posterHero, SectionHeading, FramedPrint, CheckBadge, Carousel } from "@/components/marketing";
+import { posterTile, posterHero, SectionHeading, Carousel } from "@/components/marketing";
 import Footer from "@/components/Footer";
+import BoxFrame3D from "@/components/custom/BoxFrame3D";
 
 // Editor (Sidebar + CanvasWall + PropertiesPanel) is the largest chunk on
 // landing — keep it out of the initial bundle and mount only when the user
@@ -42,7 +43,8 @@ export default function Landing() {
             <PostersCarousel />
             <Collections />
             <PostersBanner />
-            <HowItWorks />
+            <PhotoPrintSection />
+            <CustomRequestSection />
             <ToolSection />
             <ValueBand />
             <Reviews />
@@ -120,15 +122,16 @@ type Slide = {
 };
 
 const SLIDES: Slide[] = [
-  { slug: "vintage-pool-day", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 40%" },
+  { slug: "chicago-jazz-festival", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 50%" },
   { slug: "killing-of-a-sacred-deer", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 30%" },
   { slug: "city-on-the-move", titleKey: "heroSlide3Title", bodyKey: "heroSlide3Body", ctaKey: "heroCtaTry", href: "#tool", focus: "50% 50%" },
 ];
 
-// Full-bleed hero slider. The header floats over it (negative top margin
-// equal to the sticky header's height). Each slide crossfades; a ring on
-// the pause button shows the remaining time and advances the slide when
-// its animation ends, so pausing freezes both together.
+// Split hero slider in the site-wide gift-guide style: brand-red copy panel
+// on the left, crossfading artwork on the right (artwork first on phones).
+// The header floats over it (negative top margin = sticky header height).
+// A ring on the pause button shows the remaining time and advances the slide
+// when its animation ends, so pausing freezes both together.
 function HeroSlider() {
   const t = useT();
   const locale = useLocale();
@@ -149,46 +152,32 @@ function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label={t("heroCarouselLabel")}
-      className="relative -mt-[76px] md:-mt-[80px] h-[600px] md:h-[640px] overflow-hidden bg-[#1b1b1b]"
+      className="relative -mt-[76px] md:-mt-[80px] grid md:grid-cols-2 md:h-[640px]"
     >
-      {SLIDES.map((slide, i) => {
-        const active = i === index;
-        return (
-          <div
-            key={slide.slug}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} / ${SLIDES.length}`}
-            aria-hidden={!active}
-            className={`absolute inset-0 transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-          >
-            <Image
-              src={posterHero(slide.slug)}
-              alt=""
-              fill
-              priority={i === 0}
-              sizes="100vw"
-              style={{ objectPosition: slide.focus }}
-              className={`object-cover transition-transform duration-[7000ms] ease-out ${active ? "scale-100" : "scale-[1.06]"}`}
-            />
-            {/* Legibility: darken the left (copy) side and the top (header) band. */}
+      {/* Visible headlines are the slides' h2s; this keeps one stable page
+          heading for assistive tech / SEO. */}
+      <h1 className="sr-only">{t("landingHeroTitle")}</h1>
+
+      {/* Copy panel: every slide sits in the same grid cell, so the panel
+          keeps the tallest slide's height and the copy crossfades in place. */}
+      <div className="relative order-2 md:order-1 bg-brand-red text-white px-6 pb-12 pt-12 md:px-12 md:pb-16 md:pt-32 grid items-end">
+        {SLIDES.map((slide, i) => {
+          const active = i === index;
+          return (
             <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(90deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.38) 38%, rgba(0,0,0,0.05) 70%), linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 25%)",
-              }}
-            />
-            {/* On phones the copy spans the full width, so dim the whole frame. */}
-            <div aria-hidden className="absolute inset-0 bg-black/25 md:hidden" />
-            <div className="relative h-full max-w-[1380px] mx-auto px-6 md:px-12 flex flex-col justify-center pt-16">
-              <h2 className="display text-balance text-white text-[48px] sm:text-[64px] md:text-[88px] max-w-[820px]">
+              key={slide.slug}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} / ${SLIDES.length}`}
+              aria-hidden={!active}
+              className={`[grid-area:1/1] transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+            >
+              <h2 className="display text-balance leading-[0.95] text-[48px] md:text-[56px] lg:text-[76px]">
                 {t(slide.titleKey)}
               </h2>
-              <p className="mt-6 max-w-[360px] text-[16px] md:text-[17px] leading-relaxed text-white/90">
+              <p className="mt-5 max-w-[440px] text-[17px] md:text-[18px] text-white/85">
                 {t(slide.bodyKey)}
               </p>
-              <div className="mt-6">
+              <div className="mt-8">
                 {slide.href.startsWith("#") ? (
                   <a
                     href={slide.href}
@@ -197,7 +186,7 @@ function HeroSlider() {
                       e.preventDefault();
                       document.getElementById(slide.href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className="btn-pill btn-accent h-12 px-8 text-[16px]"
+                    className="btn-pill btn-light h-12 px-8 text-[16px]"
                   >
                     {t(slide.ctaKey)}
                   </a>
@@ -206,72 +195,88 @@ function HeroSlider() {
                     href={localePath(locale, slide.href)}
                     tabIndex={active ? 0 : -1}
                     onClick={slide.href === "/app" ? handoff : undefined}
-                    className="btn-pill btn-accent h-12 px-8 text-[16px]"
+                    className="btn-pill btn-light h-12 px-8 text-[16px]"
                   >
                     {t(slide.ctaKey)}
                   </Link>
                 )}
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
 
-      {/* Visible h1 lives in the first slide's copy for sighted users; this
-          one keeps a single stable page heading for assistive tech / SEO. */}
-      <h1 className="sr-only">{t("landingHeroTitle")}</h1>
-
-      <div className="absolute right-4 md:right-6 bottom-6 flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? t("heroPlay") : t("heroPause")}
-          className="relative h-11 w-11 grid place-items-center rounded-full bg-black/35 backdrop-blur-md text-white hover:bg-black/50 transition-colors"
-        >
-          <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
-            <circle
-              key={index}
-              cx="22"
-              cy="22"
-              r="19"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-              strokeDasharray="119.4"
-              className="hero-ring"
-              style={{
-                animationDuration: `${SLIDE_MS}ms`,
-                animationPlayState: paused ? "paused" : "running",
-              }}
-              onAnimationEnd={() => go(1)}
+      {/* Artwork panel with the slider controls. */}
+      <div className="relative order-1 md:order-2 h-[420px] md:h-auto overflow-hidden bg-[#1b1b1b]">
+        {SLIDES.map((slide, i) => {
+          const active = i === index;
+          return (
+            <Image
+              key={slide.slug}
+              src={posterHero(slide.slug)}
+              alt=""
+              fill
+              priority={i === 0}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              style={{ objectPosition: slide.focus }}
+              className={`object-cover transition-[opacity,transform] duration-700 ${
+                active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
+              }`}
             />
-          </svg>
-          <svg viewBox="0 0 16 16" className="relative h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
-            {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
-          </svg>
-        </button>
-        <div className="flex items-center h-11 rounded-full bg-black/35 backdrop-blur-md text-white">
+          );
+        })}
+        <div className="absolute right-4 md:right-6 bottom-5 md:bottom-6 flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => go(-1)}
-            aria-label={t("carouselPrev")}
-            className="h-11 w-11 grid place-items-center rounded-full hover:bg-white/10 transition-colors"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? t("heroPlay") : t("heroPause")}
+            className="relative h-11 w-11 grid place-items-center rounded-full bg-black/35 backdrop-blur-md text-white hover:bg-black/50 transition-colors"
           >
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M10 3L5 8l5 5" />
+            <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
+              <circle
+                key={index}
+                cx="22"
+                cy="22"
+                r="19"
+                fill="none"
+                stroke="white"
+                strokeWidth="2"
+                strokeDasharray="119.4"
+                className="hero-ring"
+                style={{
+                  animationDuration: `${SLIDE_MS}ms`,
+                  animationPlayState: paused ? "paused" : "running",
+                }}
+                onAnimationEnd={() => go(1)}
+              />
+            </svg>
+            <svg viewBox="0 0 16 16" className="relative h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+              {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
             </svg>
           </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label={t("carouselNext")}
-            className="h-11 w-11 grid place-items-center rounded-full hover:bg-white/10 transition-colors"
-          >
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 3l5 5-5 5" />
-            </svg>
-          </button>
+          <div className="flex items-center h-11 rounded-full bg-black/35 backdrop-blur-md text-white">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label={t("carouselPrev")}
+              className="h-11 w-11 grid place-items-center rounded-full hover:bg-white/10 transition-colors"
+            >
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10 3L5 8l5 5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label={t("carouselNext")}
+              className="h-11 w-11 grid place-items-center rounded-full hover:bg-white/10 transition-colors"
+            >
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -310,206 +315,97 @@ function CategoryMarquee() {
   );
 }
 
-/* ------------------------------- how it works ------------------------------ */
+/* ----------------------- print your photo / custom request ----------------------- */
 
-type StepVisual = "pick" | "try" | "order";
+function CheckItem({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-text" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+        <circle cx="10" cy="10" r="8.25" />
+        <path d="M6.5 10.2l2.4 2.4 4.6-5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span>{children}</span>
+    </li>
+  );
+}
 
-const STEPS: { visual: StepVisual; titleKey: TranslationKey; descKey: TranslationKey }[] = [
-  { visual: "pick", titleKey: "landingHowPosterStep1Title", descKey: "landingHowPosterStep1Desc" },
-  { visual: "try", titleKey: "landingHowPosterStep2Title", descKey: "landingHowPosterStep2Desc" },
-  { visual: "order", titleKey: "landingHowPosterStep3Title", descKey: "landingHowPosterStep3Desc" },
-];
-
-function HowItWorks() {
+// Limited custom product: fixed frame options, ordered from its own page.
+function PhotoPrintSection() {
   const t = useT();
   const locale = useLocale();
   return (
-    <section id="how-it-works" className="scroll-mt-20 pt-20 md:pt-28 pb-16 md:pb-24">
-      <SectionHeading title={t("landingHowHeading")} subtitle={t("landingHowTitle")} />
-
-      <ol className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-10 md:gap-8 md:grid-cols-3">
-        {STEPS.map((step, i) => (
-          <li key={step.visual}>
-            <div className="relative aspect-[4/3] rounded-[24px] overflow-hidden bg-card">
-              <StepArt visual={step.visual} />
-            </div>
-            <div className="mt-6 px-1 max-w-[380px]">
-              <span className="text-[14px] font-medium text-accent tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-1.5 text-[21px] font-medium tracking-[-0.015em]">
-                {t(step.titleKey)}
-              </h3>
-              <p className="mt-2 text-[16px] leading-relaxed text-text/75">
-                {t(step.descKey)}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-12 flex justify-center">
-        <Link
-          href={localePath(locale, "/posters")}
-          className="btn-pill btn-accent h-14 px-10 text-[17px]"
-        >
-          {t("landingPostersViewAll")}
-        </Link>
+    <section className="pt-20 md:pt-28 pb-20 md:pb-28">
+      <SectionHeading title={t("landingPhotoTitle")} subtitle={t("landingPhotoSubtitle")} />
+      <div className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6">
+        <div className="rounded-[28px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
+          <div aria-hidden="true" className="relative aspect-[4/3] rounded-[22px] bg-white overflow-hidden">
+            <BoxFrame3D
+              still={{ rx: -6, ry: 24 }}
+              size="21x30"
+              color="white"
+              photoUrl={posterTile("hot-dog-spot-london")}
+              rootClassName="absolute left-[8%] top-[10%] h-[80%] w-[48%]"
+              className="h-full"
+            />
+            <BoxFrame3D
+              still={{ rx: -6, ry: -22 }}
+              size="25x25"
+              color="black"
+              photoUrl={posterTile("wait-in-the-tube")}
+              pos={{ x: 50, y: 40 }}
+              rootClassName="absolute right-[6%] top-[22%] h-[56%] w-[44%]"
+              className="h-full"
+            />
+          </div>
+          <div className="px-3 pb-6 md:px-0 md:pb-0 md:pr-10">
+            <p className="text-[14px] text-text/60">{t("landingPhotoEyebrow")}</p>
+            <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
+              {t("landingPhotoCardTitle")}
+            </h3>
+            <p className="mt-3 text-[16px] leading-relaxed text-text/75">{t("landingPhotoCardBody")}</p>
+            <ul className="mt-6 flex flex-col gap-2.5 text-[15px]">
+              <CheckItem>{t("landingPhotoPoint1")}</CheckItem>
+              <CheckItem>{t("landingPhotoPoint2")}</CheckItem>
+              <CheckItem>{t("landingPhotoPoint3")}</CheckItem>
+            </ul>
+            <Link href={localePath(locale, "/fotografini-bastir")} className="mt-8 btn-pill btn-accent h-12 w-full text-[16px]">
+              {t("landingPhotoCta")}
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-// Text-free step illustrations: every panel shares the same warm wall and
-// shows only the object that changes in that step.
-const FRAME_SWATCHES = ["#1A1A1A", "#8B5A3C", "#FFFFFF", "#C9B79C"];
-
-function Swatches({ active = 0 }: { active?: number }) {
+// Open-ended custom work: no limits, every request is scoped as a project.
+function CustomRequestSection() {
+  const t = useT();
+  const locale = useLocale();
   return (
-    <span className="flex items-center gap-2">
-      {FRAME_SWATCHES.map((c, i) => (
-        <span
-          key={c}
-          className={`h-5 w-5 rounded-full ring-1 ring-black/10 ${i === active ? "outline outline-2 outline-offset-2 outline-accent" : ""}`}
-          style={{ background: c }}
-        />
-      ))}
-    </span>
-  );
-}
-
-// Measured wall drawing for the "try on your wall" step. Widths are true to
-// scale: a 200 cm wall holding three 50 × 70 cm frames with 12 cm gaps and
-// 13 cm side margins (13 + 50 + 12 + 50 + 12 + 50 + 13 = 200), so every
-// segment's width below is its share of the wall in percent.
-const WALL_SEGMENTS: { kind: "margin" | "frame" | "gap"; cm: number }[] = [
-  { kind: "margin", cm: 13 },
-  { kind: "frame", cm: 50 },
-  { kind: "gap", cm: 12 },
-  { kind: "frame", cm: 50 },
-  { kind: "gap", cm: 12 },
-  { kind: "frame", cm: 50 },
-  { kind: "margin", cm: 13 },
-];
-const WALL_CM = 200;
-const TRY_SLUGS = ["madrid-1982", "chicago-jazz-festival", "london-olympics"];
-
-function Tick({ className = "" }: { className?: string }) {
-  return <span className={`absolute bg-text/40 ${className}`} />;
-}
-
-function MeasuredWall() {
-  let frameIndex = 0;
-  return (
-    <div className="absolute inset-x-[7%] top-[9%] bottom-[8%] flex flex-col text-[10px] md:text-[11px] leading-none tabular-nums text-text/60" aria-hidden="true">
-      {/* Overall wall width */}
-      <div className="relative h-4 shrink-0">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-text/40" />
-        <Tick className="left-0 top-[3px] h-2.5 w-px" />
-        <Tick className="right-0 top-[3px] h-2.5 w-px" />
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-1.5">
-          {WALL_CM} cm
-        </span>
-      </div>
-
-      {/* Frames, with a height dimension in the left margin. */}
-      <div className="relative mt-[7%] flex items-stretch">
-        {WALL_SEGMENTS.map((seg, i) => {
-          const width = `${(seg.cm / WALL_CM) * 100}%`;
-          if (seg.kind === "frame") {
-            const idx = frameIndex++;
-            const selected = idx === 1;
-            return (
-              <div key={i} className="relative" style={{ width }}>
-                <FramedPrint
-                  slug={TRY_SLUGS[idx]}
-                  frame={4}
-                  mat={6}
-                  className={`w-full ${selected ? "outline outline-[1.5px] outline-offset-[3px] outline-accent" : ""}`}
-                />
-                {selected &&
-                  ["-left-2 -top-2", "-right-2 -top-2", "-left-2 -bottom-2", "-right-2 -bottom-2"].map((pos) => (
-                    <span key={pos} className={`absolute ${pos} h-2 w-2 bg-white ring-[1.5px] ring-accent`} />
-                  ))}
-              </div>
-            );
-          }
-          if (i === 0) {
-            // Frame height, drawn just left of the first frame.
-            return (
-              <div key={i} className="relative" style={{ width }}>
-                <span className="absolute right-[30%] inset-y-0 w-px bg-text/40" />
-                <Tick className="right-[30%] top-0 h-px w-2.5 translate-x-[5px]" />
-                <Tick className="right-[30%] bottom-0 h-px w-2.5 translate-x-[5px]" />
-                <span className="absolute right-[30%] top-1/2 -translate-y-1/2 translate-x-1/2 -rotate-90 bg-card px-1">
-                  70
-                </span>
-              </div>
-            );
-          }
-          return <div key={i} style={{ width }} />;
-        })}
-      </div>
-
-      {/* Chain dimension: margin, frame, gap … across the whole wall. */}
-      <div className="relative mt-auto flex">
-        <span className="absolute inset-x-0 top-0 h-px bg-text/40" />
-        {WALL_SEGMENTS.map((seg, i) => (
-          <div key={i} className="relative pt-2 text-center" style={{ width: `${(seg.cm / WALL_CM) * 100}%` }}>
-            <Tick className="left-0 -top-[4px] h-2.5 w-px" />
-            {i === WALL_SEGMENTS.length - 1 && <Tick className="right-0 -top-[4px] h-2.5 w-px" />}
-            <span className={seg.kind === "frame" ? "text-text/75" : ""}>{seg.cm}</span>
+    <section className="pb-20 md:pb-28">
+      <SectionHeading title={t("landingCustomTitle")} subtitle={t("landingCustomSubtitle")} />
+      <div className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6">
+        <div className="rounded-[28px] bg-card px-6 py-12 md:py-16">
+          <div className="max-w-[520px] mx-auto">
+            <p className="text-[14px] text-text/60">{t("landingCustomEyebrow")}</p>
+            <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
+              {t("landingCustomCardTitle")}
+            </h3>
+            <p className="mt-3 text-[16px] leading-relaxed text-text/75">{t("landingCustomCardBody")}</p>
+            <ul className="mt-6 flex flex-col gap-2.5 text-[15px]">
+              <CheckItem>{t("landingCustomPoint1")}</CheckItem>
+              <CheckItem>{t("landingCustomPoint2")}</CheckItem>
+              <CheckItem>{t("landingCustomPoint3")}</CheckItem>
+            </ul>
+            <Link href={localePath(locale, "/ozel-istek")} className="mt-8 btn-pill btn-accent h-12 w-full text-[16px]">
+              {t("landingCustomCta")}
+            </Link>
           </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function StepArt({ visual }: { visual: StepVisual }) {
-  switch (visual) {
-    case "pick":
-      return (
-        <div className="absolute inset-[8%] grid grid-cols-4 gap-3">
-          {["equality", "now-is-now", "max-bill", "parasite", "lavventura", "climax", "how-long-is-now", "gloria"].map(
-            (s, i) => (
-              <div
-                key={s}
-                className={`relative rounded-lg overflow-hidden aspect-[2/3] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.25)] ${
-                  i === 1 ? "ring-2 ring-accent ring-offset-2 ring-offset-card" : ""
-                }`}
-              >
-                <Image src={posterTile(s)} alt="" fill sizes="100px" className="object-cover" />
-                {i === 1 && <CheckBadge className="absolute right-1.5 top-1.5 scale-90" />}
-              </div>
-            )
-          )}
         </div>
-      );
-    case "try":
-      return <MeasuredWall />;
-    case "order":
-      return (
-        <>
-          <div className="absolute inset-0 flex items-center justify-center pb-[14%]">
-            <FramedPrint
-              slug="montreux-jazz-1983"
-              frame={8}
-              mat={14}
-              className="w-[34%]"
-            />
-          </div>
-          <div className="glass-light absolute left-1/2 -translate-x-1/2 bottom-[8%] rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.12)] flex items-center gap-4">
-            <Swatches />
-            <span className="h-8 w-8 rounded-full bg-accent text-white grid place-items-center" aria-hidden="true">
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
-            </span>
-          </div>
-        </>
-      );
-  }
+      </div>
+    </section>
+  );
 }
 
 /* ---------------------------------- tool ----------------------------------- */
@@ -602,23 +498,23 @@ function ValueBand() {
     { titleKey: "landingValueOrderTitle", descKey: "landingValueOrderDesc" },
   ];
   return (
-    <section className="bg-[#F4F4F4] py-10 md:py-16">
+    <section>
       <div className="relative max-w-[1840px] mx-3 md:mx-10 2xl:mx-auto rounded-[28px] overflow-hidden">
         <Image
-          src={posterHero("vintage-pool-day")}
+          src={posterHero("winter-people")}
           alt=""
           fill
           sizes="100vw"
-          className="object-cover scale-125 blur-[28px]"
+          className="object-cover"
         />
         <div className="absolute inset-0 bg-black/35" />
-        <div className="relative px-6 py-14 md:px-12 md:py-24 grid lg:grid-cols-[1fr_auto] gap-10 items-center">
-          <h2 className="display text-white text-[40px] md:text-[56px] max-w-[440px]">
+        <div className="relative px-6 pt-40 pb-8 md:px-10 md:pt-64 md:pb-10">
+          <h2 className="display text-balance text-white text-[36px] md:text-[56px] max-w-[860px]">
             {t("landingStatsTitle")}
           </h2>
-          <ul className="grid sm:grid-cols-3 gap-4">
+          <ul className="mt-10 md:mt-12 grid sm:grid-cols-3 gap-4">
             {values.map((v) => (
-              <li key={v.titleKey} className="glass rounded-[20px] p-7 md:w-[290px] md:min-h-[210px] flex flex-col gap-4">
+              <li key={v.titleKey} className="glass rounded-[20px] p-6 md:p-7 flex flex-col gap-3">
                 <span className="text-white text-[26px] md:text-[28px] font-medium tracking-[-0.02em] leading-tight">
                   {t(v.titleKey)}
                 </span>
@@ -639,7 +535,7 @@ function Collections() {
   const t = useT();
   const locale = useLocale();
   return (
-    <section className="bg-card pt-20 md:pt-28 pb-20 md:pb-28">
+    <section className="pb-20 md:pb-28">
       <SectionHeading title={t("landingCollectionsTitle")} subtitle={t("landingCollectionsSubtitle")} />
       <div className="mt-12">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
@@ -647,10 +543,10 @@ function Collections() {
             <Link
               key={c}
               href={localePath(locale, `/posters/c/${c}`)}
-              className="group shrink-0 w-[60vw] sm:w-[288px] md:w-[348px] rounded-[20px] bg-white p-2.5 md:p-3 pb-6 md:pb-6"
+              className="group shrink-0 w-[60vw] sm:w-[288px] md:w-[320px]"
             >
-              {/* Whole poster, uncropped, on a neutral mat. */}
-              <div className="aspect-[4/5] rounded-[14px] bg-card flex items-center justify-center overflow-hidden">
+              {/* Whole poster, uncropped, on a neutral mat (gift-guide card). */}
+              <div className="aspect-[4/3] rounded-[22px] bg-card flex items-center justify-center overflow-hidden">
                 <Image
                   src={posterTile(COLLECTION_COVER[c])}
                   alt=""
@@ -660,13 +556,13 @@ function Collections() {
                   className="h-[82%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                 />
               </div>
-              <h3 className="mt-4 px-1.5 display text-[22px] md:text-[26px]">
+              <h3 className="mt-4 text-[20px] font-medium tracking-[-0.015em]">
                 {t(CATEGORY_NAME_KEY[c])}
               </h3>
-              <p className="mt-2 px-1.5 text-[14px] md:text-[15px] leading-relaxed text-text/80 line-clamp-2">
+              <p className="mt-1 text-[15px] text-text/70 line-clamp-2">
                 {t(CATEGORY_DESC_KEY[c])}
               </p>
-              <span className="mt-3 px-1.5 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent">
+              <span className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent">
                 {t("landingCollectionsCta")}
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 8h10M9 4l4 4-4 4" />
@@ -689,7 +585,7 @@ function PostersBanner() {
   const locale = useLocale();
   const strip = ["killing-of-a-sacred-deer", "equality", "montreux-jazz-festival-10th", "melancholia", "colorful-energy", "anatomy-of-a-fall", "womens-day-march-1975"];
   return (
-    <section className="relative h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
+    <section className="relative max-w-[1840px] mx-3 md:mx-10 2xl:mx-auto rounded-[28px] h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
       <div className="absolute inset-y-0 left-[18%] md:left-[30%] right-0 flex gap-3 rotate-[-4deg] scale-[1.15] origin-left">
         {strip.map((s) => (
           <div key={s} className="relative h-full aspect-[2/3] shrink-0">
@@ -718,11 +614,24 @@ function PostersBanner() {
 
 /* ----------------------------- posters carousel ---------------------------- */
 
+// Hand-picked order for the home page's featured carousel.
+const FEATURED_SLUGS = [
+  "tokyo-film-festival-26th",
+  "colorful-energy",
+  "city-on-the-move",
+  "tragedy-of-macbeth",
+  "new-york-book-country",
+  "max-bill",
+  "gloria",
+  "climax",
+];
+
 function PostersCarousel() {
   const t = useT();
   const locale = useLocale();
-  // POSTERS is newest-first, so the first eight are the latest additions.
-  const featured = POSTERS.slice(0, 8);
+  const featured = FEATURED_SLUGS.map((slug) => POSTERS.find((p) => p.slug === slug)).filter(
+    (p): p is (typeof POSTERS)[number] => Boolean(p)
+  );
   return (
     <section className="pt-20 md:pt-28 pb-20 md:pb-28">
       <SectionHeading title={t("landingPostersHeading")} />
@@ -737,19 +646,20 @@ function PostersCarousel() {
               <Link
                 key={p.slug}
                 href={localePath(locale, `/posters/${p.slug}`)}
-                className="group shrink-0 w-[76vw] sm:w-[360px] md:w-[440px] relative rounded-[20px] overflow-hidden aspect-[2/3] bg-card"
+                className="group shrink-0 w-[44vw] sm:w-[200px] md:w-[230px]"
               >
-                <Image
-                  src={posterTile(p.slug)}
-                  alt={text.alt}
-                  fill
-                  sizes="(max-width: 640px) 76vw, 440px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="absolute left-4 right-4 bottom-4 rounded-[16px] bg-white/90 backdrop-blur-md p-5">
-                  <p className="text-[17px] font-medium tracking-[-0.01em]">{text.title}</p>
-                  <p className="mt-1 text-[14px] text-text/75 line-clamp-2">{text.tileCaption}</p>
+                <div className="aspect-[4/5] rounded-[22px] bg-card flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={posterTile(p.slug)}
+                    alt={text.alt}
+                    width={300}
+                    height={430}
+                    sizes="(max-width: 640px) 36vw, 190px"
+                    className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+                  />
                 </div>
+                <p className="mt-3 text-[15px] md:text-[16px] font-medium leading-snug tracking-[-0.01em] line-clamp-1">{text.title}</p>
+                <p className="mt-0.5 text-[13px] text-text/65 line-clamp-1">{text.tileCaption}</p>
               </Link>
             );
           })}

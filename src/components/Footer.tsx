@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { posterImage } from "@/lib/posters";
+import { GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import { useT, type TranslationKey } from "@/lib/settings";
 import { POSTER_CATEGORY_ORDER } from "@/lib/posters";
@@ -35,13 +38,60 @@ const SOCIAL_LINKS: { href: string; label: string; icon: React.ReactNode }[] = [
   },
 ];
 
-// Site footer: a deep-red band with a large headline + posters CTA, link
-// columns (collections, contact, legal), and the oversized wordmark with
-// social links and copyright along the bottom.
+// Full-bleed closing band that sits directly on top of the red footer on
+// every page: photo, one line, real Google rating, one CTA. The wall
+// designer needs a tablet/desktop screen, so phones get the posters CTA.
+function ClosingBand({ image }: { image: string }) {
+  const t = useT();
+  const score = GOOGLE_RATING.score.toLocaleString("tr-TR", { minimumFractionDigits: 1 });
+  return (
+    <section className="relative overflow-hidden bg-[#1b1b1b] text-white">
+      <Image src={posterImage(image, "hero")} alt="" fill sizes="100vw" className="object-cover" />
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.1) 80%)" }}
+      />
+      {/* On phones the copy spans the full width, so dim the whole frame. */}
+      <div aria-hidden className="absolute inset-0 bg-black/30 md:hidden" />
+      <div className="relative max-w-[1180px] mx-auto px-5 md:px-8 py-20 md:py-28 min-h-[440px] md:min-h-[540px] flex flex-col justify-center">
+        <h2 className="display text-balance text-[44px] md:text-[64px] max-w-[620px] leading-[0.98]">
+          {t("footerBandTitle")}
+        </h2>
+        <p className="mt-5 max-w-[460px] text-[17px] md:text-[18px] text-white/90">{t("footerBandBody")}</p>
+        <a
+          href={GOOGLE_REVIEWS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex w-fit items-center gap-2 text-[14px] md:text-[15px] text-white/85 hover:text-white transition-colors"
+        >
+          <span className="text-[#F5B400]" aria-hidden="true">★★★★★</span>
+          {t("footerBandRating").replace("{score}", score).replace("{count}", String(GOOGLE_RATING.count))}
+        </a>
+        <div className="mt-8 hidden md:block">
+          <Link href="/app" className="btn-pill btn-accent h-12 px-10 text-[16px]">
+            {t("footerBandCtaDesigner")}
+          </Link>
+        </div>
+        <div className="mt-8 md:hidden">
+          <Link href="/posters" className="btn-pill btn-accent h-12 px-10 text-[16px]">
+            {t("footerBandCtaPosters")}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Site footer: the closing band, then a deep-red band with a large headline
+// + posters CTA, link columns (collections, contact, legal), and the
+// oversized wordmark with social links and copyright along the bottom.
 export default function Footer() {
   const t = useT();
 
   return (
+    <>
+    <ClosingBand image="summer-people" />
     <footer className="bg-brand-red text-white">
       <div className="max-w-[1180px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-10">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
@@ -78,6 +128,11 @@ export default function Footer() {
                 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white/75 transition-colors">
                   {CONTACT_EMAIL}
                 </a>
+              </li>
+              <li>
+                <Link href="/fotografini-bastir" className="hover:text-white/75 transition-colors">
+                  {t("navPhotoPrint")}
+                </Link>
               </li>
               <li>
                 <Link href="/ozel-istek" className="hover:text-white/75 transition-colors">
@@ -135,5 +190,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

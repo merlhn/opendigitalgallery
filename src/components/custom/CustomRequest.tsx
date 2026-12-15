@@ -6,7 +6,8 @@ import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
-import { SectionHeading } from "@/components/marketing";
+import { SectionHeading, SplitHero, posterHero } from "@/components/marketing";
+import { Chips, Field, FaqSection, inputClass } from "@/components/custom/formParts";
 
 // Custom request page (/ozel-istek): explains how a custom poster is made,
 // then collects the request. There is no upload backend — the form turns the
@@ -86,13 +87,13 @@ export default function CustomRequest() {
   return (
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-        <SiteHeader />
+        <SiteHeader overlay />
         <main>
           <Intro />
           <Steps />
           <Kinds />
           <RequestForm />
-          <Faq />
+          <FaqSection items={FAQ} />
         </main>
         <Footer />
       </div>
@@ -104,20 +105,13 @@ export default function CustomRequest() {
 
 function Intro() {
   return (
-    <section className="pt-14 md:pt-24 text-center px-4">
-      <p className="text-[14px] font-medium text-accent">Özel istek</p>
-      <h1 className="mt-3 display text-balance text-[44px] sm:text-[56px] md:text-[80px] max-w-[980px] mx-auto">
-        Tasarımını gönder, senin için üretelim.
-      </h1>
-      <p className="mt-5 max-w-[620px] mx-auto text-[17px] md:text-[18px] text-text/80">
-        Kendi fotoğrafını, çizimini ya da aklındaki tasarımı bize ilet; baskıya hazırlayıp istediğin boyutta poster olarak üretelim.
-      </p>
-      <div className="mt-8 flex justify-center">
-        <a href="#istek-formu" className="btn-pill btn-accent h-14 px-10 text-[17px]">
-          İsteğini gönder
-        </a>
-      </div>
-    </section>
+    <SplitHero
+      eyebrow="Özel istek"
+      title="Tasarımını gönder, senin için üretelim."
+      body="Kendi fotoğrafını, çizimini ya da aklındaki tasarımı bize ilet; baskıya hazırlayıp istediğin boyutta poster olarak üretelim."
+      cta={{ href: "#istek-formu", label: "İsteğini gönder" }}
+      image={posterHero("sketch-of-manhattan")}
+    />
   );
 }
 
@@ -197,63 +191,6 @@ function largestPrintable(width: number, height: number) {
   }
   return best;
 }
-
-function Chips({
-  name,
-  options,
-  value,
-  onChange,
-}: {
-  name: string;
-  options: string[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
-      {options.map((o) => {
-        const active = value === o;
-        return (
-          <button
-            key={o}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o)}
-            className={`h-10 rounded-full px-4 text-[14px] font-medium transition-colors ${
-              active ? "bg-text text-white" : "bg-card text-text hover:bg-[#E9E8E5]"
-            }`}
-          >
-            {o}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="text-[15px] font-medium">{label}</span>
-        {hint && <span className="text-[13px] text-text/50">{hint}</span>}
-      </div>
-      <div className="mt-2.5">{children}</div>
-    </div>
-  );
-}
-
-const inputClass =
-  "w-full h-12 rounded-[14px] bg-card px-4 text-[16px] outline-none ring-1 ring-transparent focus:ring-accent transition-shadow placeholder:text-text/40";
 
 function RequestForm() {
   const [name, setName] = useState("");
@@ -473,29 +410,6 @@ function RequestForm() {
             </button>
           </form>
         )}
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------- faq ----------------------------------- */
-
-function Faq() {
-  return (
-    <section className="mt-20 md:mt-28 bg-card py-20 md:py-28">
-      <h2 className="display text-center text-[40px] md:text-[56px]">Sıkça sorulan sorular</h2>
-      <div className="mt-12 max-w-[896px] mx-auto px-4 flex flex-col gap-5">
-        {FAQ.map(({ q, a }) => (
-          <details key={q} className="faq group rounded-[18px] bg-white">
-            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-6 text-[17px] md:text-[19px] font-medium">
-              {q}
-              <svg viewBox="0 0 16 16" className="faq-chevron h-4 w-4 shrink-0 text-accent transition-transform" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3.5 6l4.5 4.5L12.5 6" />
-              </svg>
-            </summary>
-            <p className="px-6 pb-6 -mt-1 text-[16px] leading-relaxed text-text/80 max-w-[760px]">{a}</p>
-          </details>
-        ))}
       </div>
     </section>
   );

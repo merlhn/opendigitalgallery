@@ -7,7 +7,7 @@ import { WallProvider } from "@/lib/store";
 import type { PosterCategory } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
-import { posterHero, posterTile, SectionHeading, FramedPrint } from "@/components/marketing";
+import { posterHero, posterTile, SectionHeading, FramedPrint, SplitHero } from "@/components/marketing";
 
 // Gift guide (/hediye): split hero, a featured gift idea, gift ideas by
 // interest, a custom-design card and a value band. Every claim here mirrors
@@ -100,29 +100,13 @@ export default function GiftGuide() {
 
 function Hero() {
   return (
-    <section className="relative -mt-[76px] md:-mt-[80px] grid md:grid-cols-2 md:h-[640px]">
-      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end px-6 pb-12 pt-12 md:px-12 md:pb-16 md:pt-32">
-        <h1 className="display text-[56px] md:text-[96px] leading-[0.95]">Hediye rehberi</h1>
-        <p className="mt-5 max-w-[420px] text-[17px] md:text-[18px] text-white/85">
-          Sevdiklerinin ilgi alanına uygun posteri seç; hediye etmeden önce duvarında nasıl duracağını gör.
-        </p>
-        <div className="mt-8">
-          <a href="#hediye-fikirleri" className="btn-pill btn-light h-12 px-8 text-[16px]">
-            Hediye fikirlerini keşfet
-          </a>
-        </div>
-      </div>
-      <div className="relative order-1 md:order-2 h-[420px] md:h-auto bg-[#1b1b1b]">
-        <Image
-          src={posterHero("winter-people")}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="object-cover"
-        />
-      </div>
-    </section>
+    <SplitHero
+      title="Hediye rehberi"
+      body="Sevdiklerinin ilgi alanına uygun posteri seç; hediye etmeden önce duvarında nasıl duracağını gör."
+      cta={{ href: "#hediye-fikirleri", label: "Hediye fikirlerini keşfet" }}
+      image={posterHero("winter-people")}
+      titleClassName="text-[56px] md:text-[96px]"
+    />
   );
 }
 

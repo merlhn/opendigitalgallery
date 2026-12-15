@@ -56,6 +56,7 @@ export default function SiteHeader({
   const navLinks: { href: string; match: string; label: string }[] = [
     { href: "/", match: "/", label: t("landingNavHome") },
     { href: "/posters", match: "/posters", label: t("landingNavPosters") },
+    { href: "/fotografini-bastir", match: "/fotografini-bastir", label: t("navPhotoPrint") },
     { href: "/hediye", match: "/hediye", label: t("navGifts") },
     { href: "/ozel-istek", match: "/ozel-istek", label: t("navCustom") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
@@ -147,7 +148,7 @@ export default function SiteHeader({
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-[15px] lg:text-[16px] whitespace-nowrap">
+          <nav className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-6 text-[14px] lg:text-[15px] xl:text-[16px] whitespace-nowrap">
             {navLinks.map((link) => {
               const isActive = isActiveLink(link.match);
               const isDesigner = link.href === "/app";
@@ -178,13 +179,14 @@ export default function SiteHeader({
                   onMouseEnter={scheduleCloseShop}
                   onClick={() => onNavLinkClick(link.href)}
                   aria-current={isActive ? "page" : undefined}
-                  className={
+                  // Six links don't fit at tablet width; the logo already links home.
+                  className={`${link.href === "/" ? "hidden lg:inline " : ""}${
                     isDesigner
                       ? "font-medium text-accent hover:text-accent-hover transition-colors"
                       : `font-medium transition-colors ${
                           isActive ? "text-text" : glass ? "text-text/75 hover:text-text" : "text-text/60 hover:text-text"
                         }`
-                  }
+                  }`}
                 >
                   {link.label}
                 </Link>
@@ -261,7 +263,7 @@ export default function SiteHeader({
         {/* Mobile dropdown — a floating card under the pill. */}
         {menuOpen && (
           <div className="md:hidden absolute left-0 right-0 top-full mt-2 rounded-3xl bg-white shadow-[0_12px_40px_rgba(10,10,10,0.12)] ring-1 ring-black/[0.04] p-2">
-            <nav className="flex flex-col">
+            <nav className="flex flex-col gap-1">
               {navLinks.map((link) => {
                 const isActive = isActiveLink(link.match);
                 const row = (
@@ -277,7 +279,7 @@ export default function SiteHeader({
                         ? "text-accent"
                         : isActive
                           ? "text-text bg-card"
-                          : "text-text/70 hover:bg-card"
+                          : "text-text/70 hover:bg-card/60 hover:text-text"
                     }`}
                   >
                     {link.label}

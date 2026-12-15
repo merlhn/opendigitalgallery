@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY } from "@/lib/collections";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER } from "@/lib/collections";
+import { SplitHero } from "@/components/marketing";
 import { notFound } from "next/navigation";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -136,20 +137,17 @@ export default async function PosterCategoryPage({ params }: Params) {
       />
       <ImageSaveGuard />
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
-        <SiteHeader />
+        <SiteHeader overlay />
         <main className="flex-1 w-full">
-          <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-16 md:pb-24">
+          <SplitHero
+            eyebrow={t("postersCategoryEyebrow")}
+            title={name}
+            body={description}
+            cta={{ href: "#posterler", label: t("postersHubCta") }}
+            image={posterImage(COLLECTION_COVER[category], "hero")}
+          />
+          <section id="posterler" className="scroll-mt-24 max-w-[1380px] w-full mx-auto px-4 md:px-6 pt-6 pb-16 md:pb-24">
             <Breadcrumb items={breadcrumbItems} />
-
-            <p className="mt-6 text-[14px] font-medium text-text/55">
-              {t("postersCategoryEyebrow")}
-            </p>
-            <h1 className="mt-2 display text-[40px] md:text-[60px] max-w-3xl">
-              {name}
-            </h1>
-            <p className="mt-3 max-w-3xl text-[14px] md:text-[15px] leading-relaxed text-text/75">
-              {description}
-            </p>
 
             <PostersFilter
               items={posters.map((p) => {

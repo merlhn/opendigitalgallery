@@ -1,8 +1,8 @@
 "use client";
 
 // Shared marketing-page building blocks (landing, gift guide, custom
-// requests): poster image paths, section heading, framed print, check
-// badge and the snap carousel.
+// requests, posters): poster image paths, split hero, section heading,
+// framed print, check badge and the snap carousel.
 
 import { useRef } from "react";
 import Image from "next/image";
@@ -14,6 +14,56 @@ export function posterTile(slug: string) {
 
 export function posterHero(slug: string) {
   return posterImage(slug, "hero");
+}
+
+// Site-wide split hero (gift-guide style): brand-red panel with the page
+// headline on the left, full-bleed artwork on the right. The header floats
+// over it (negative top margin = sticky header height), so pages that use it
+// render <SiteHeader overlay />. On phones the artwork comes first.
+export function SplitHero({
+  eyebrow,
+  title,
+  body,
+  cta,
+  image,
+  focus = "50% 50%",
+  titleClassName = "text-[48px] md:text-[56px] lg:text-[76px]",
+}: {
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  cta?: { href: string; label: string };
+  image: string;
+  focus?: string;
+  titleClassName?: string;
+}) {
+  return (
+    <section className="relative -mt-[76px] md:-mt-[80px] grid md:grid-cols-2 md:h-[640px]">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end px-6 pb-12 pt-12 md:px-12 md:pb-16 md:pt-32">
+        {eyebrow && <p className="mb-3 text-[14px] font-medium text-white/75">{eyebrow}</p>}
+        <h1 className={`display text-balance leading-[0.95] ${titleClassName}`}>{title}</h1>
+        {body && <p className="mt-5 max-w-[440px] text-[17px] md:text-[18px] text-white/85">{body}</p>}
+        {cta && (
+          <div className="mt-8">
+            <a href={cta.href} className="btn-pill btn-light h-12 px-8 text-[16px]">
+              {cta.label}
+            </a>
+          </div>
+        )}
+      </div>
+      <div className="relative order-1 md:order-2 h-[420px] md:h-auto bg-[#1b1b1b]">
+        <Image
+          src={image}
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 768px) 50vw, 100vw"
+          style={{ objectPosition: focus }}
+          className="object-cover"
+        />
+      </div>
+    </section>
+  );
 }
 
 // Centered section heading: large display title + one-line subtitle.
