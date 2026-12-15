@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WallProvider } from "@/lib/store";
-import SiteHeader from "@/components/SiteHeader";
-import Footer from "@/components/Footer";
+import LegalPage, { LegalSection } from "@/components/legal/LegalPage";
+import { LEGAL_LAST_UPDATED, SELLER } from "@/lib/legal";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 
 const PATH = "/terms";
@@ -14,7 +13,6 @@ const CONTENT: Record<
     metaDescription: string;
     eyebrow: string;
     h1: string;
-    lastUpdated: string;
     whatTitle: string;
     whatBody: React.ReactNode;
     contentTitle: string;
@@ -34,8 +32,6 @@ const CONTENT: Record<
     contactTitle: string;
     contactBefore: string;
     contactAfter: string;
-    seeAlso: string;
-    seeAlsoLink: string;
   }
 > = {
   tr: {
@@ -44,7 +40,6 @@ const CONTENT: Record<
       "opendigitalgallery'yi kullanırken geçerli olan koşullar. Ücretsiz, hesapsız, olduğu gibi sunulur.",
     eyebrow: "Kullanım Koşulları",
     h1: "Ücretsiz bir araç için yalın kurallar.",
-    lastUpdated: "Son güncelleme: 6 Mayıs 2026",
     whatTitle: "Bu nedir",
     whatBody: (
       <p>
@@ -122,8 +117,6 @@ const CONTENT: Record<
     contactTitle: "İletişim",
     contactBefore: "Bu koşullar hakkında sorularınız mı var? Bize ",
     contactAfter: " adresinden yazın.",
-    seeAlso: "Ayrıca bakınız: ",
-    seeAlsoLink: "Gizlilik Politikası",
   },
 };
 
@@ -154,77 +147,68 @@ export default async function TermsPage({
   const locale: Locale = isLocale(lang) ? lang : "tr";
   const c = CONTENT[locale];
   return (
-    <WallProvider>
-      <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
-        <SiteHeader />
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-12 md:py-20 text-[15px] leading-relaxed text-text">
-          <p className="text-[14px] font-medium text-text/55">
-            {c.eyebrow}
-          </p>
-          <h1 className="mt-2 display text-[40px] md:text-[60px]">
-            {c.h1}
-          </h1>
-          <p className="mt-3 text-text-muted text-[13px]">{c.lastUpdated}</p>
+    <LegalPage
+      locale={locale}
+      path={PATH}
+      eyebrow={c.eyebrow}
+      title={c.h1}
+      lastUpdated={LEGAL_LAST_UPDATED}
+    >
+      <LegalSection title={c.whatTitle}>{c.whatBody}</LegalSection>
 
-          <Section title={c.whatTitle}>{c.whatBody}</Section>
+      <LegalSection title="Satışlar">
+        <p>
+          Poster, baskı, çerçeveli baskı, fotoğraf baskısı ve kişiye özel
+          tasarım siparişleri WhatsApp ya da e-posta üzerinden alınır; site
+          üzerinden ödeme alınmaz. Bu siparişler{" "}
+          <Link href={localePath(locale, "/mesafeli-satis-sozlesmesi")} className={linkClass}>
+            Mesafeli Satış Sözleşmesi
+          </Link>
+          ,{" "}
+          <Link href={localePath(locale, "/on-bilgilendirme-formu")} className={linkClass}>
+            Ön Bilgilendirme Formu
+          </Link>{" "}
+          ve{" "}
+          <Link href={localePath(locale, "/iade-ve-cayma")} className={linkClass}>
+            İade ve Cayma
+          </Link>{" "}
+          koşullarına tabidir.
+        </p>
+      </LegalSection>
 
-          <Section title={c.contentTitle}>
-            {c.contentBody1}
-            {c.contentBody2}
-          </Section>
+      <LegalSection title={c.contentTitle}>
+        {c.contentBody1}
+        {c.contentBody2}
+      </LegalSection>
 
-          <Section title={c.useTitle}>
-            <p>{c.useIntro}</p>
-            <ul className="list-disc pl-5 space-y-1.5 mt-2">
-              {c.useItems.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </Section>
+      <LegalSection title={c.useTitle}>
+        <p>{c.useIntro}</p>
+        <ul>
+          {c.useItems.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
+      </LegalSection>
 
-          <Section title={c.warrantyTitle}>{c.warrantyBody}</Section>
+      <LegalSection title={c.warrantyTitle}>{c.warrantyBody}</LegalSection>
 
-          <Section title={c.liabilityTitle}>{c.liabilityBody}</Section>
+      <LegalSection title={c.liabilityTitle}>{c.liabilityBody}</LegalSection>
 
-          <Section title={c.changesToolTitle}>{c.changesToolBody}</Section>
+      <LegalSection title={c.changesToolTitle}>{c.changesToolBody}</LegalSection>
 
-          <Section title={c.changesTermsTitle}>{c.changesTermsBody}</Section>
+      <LegalSection title={c.changesTermsTitle}>{c.changesTermsBody}</LegalSection>
 
-          <Section title={c.contactTitle}>
-            <p>
-              {c.contactBefore}
-              <a
-                href="mailto:opendigitalgallery@gmail.com"
-                className="font-semibold underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
-              >
-                opendigitalgallery@gmail.com
-              </a>
-              {c.contactAfter}
-            </p>
-          </Section>
-
-          <p className="mt-10 text-text-muted text-[13px]">
-            {c.seeAlso}
-            <Link
-              href={localePath(locale, "/privacy")}
-              className="underline decoration-text-muted/40 underline-offset-4 hover:decoration-text hover:text-text"
-            >
-              {c.seeAlsoLink}
-            </Link>
-            .
-          </p>
-        </main>
-        <Footer />
-      </div>
-    </WallProvider>
+      <LegalSection title={c.contactTitle}>
+        <p>
+          {c.contactBefore}
+          <a href={`mailto:${SELLER.email}`} className={linkClass}>
+            {SELLER.email}
+          </a>
+          {c.contactAfter}
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-10">
-      <h2 className="text-[20px] font-medium tracking-[-0.015em] leading-tight">{title}</h2>
-      <div className="mt-3 text-text/90">{children}</div>
-    </section>
-  );
-}
+const linkClass = "underline decoration-text/25 underline-offset-4 hover:decoration-text";

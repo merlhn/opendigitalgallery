@@ -203,6 +203,7 @@ export default function CanvasWall({
           : `${barCm} cm`;
   const barPx = pxPerCmVisual ? barCm * pxPerCmVisual : null;
 
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -644,6 +645,9 @@ export default function CanvasWall({
   // gutter to exactly 48 px, the clusters land on the pill's row, and
   // the centred pill collides with the Edit wall button.
   const PILL_ROW_RESERVE = 36;
+  // Rendered wall width as a CSS expression. Shared by the wall itself and
+  // the scale pill, which lines up with the wall's left edge.
+  const wallWidthCss = `min(calc(100cqw - 96px), calc((100cqh - ${toolbarReserve} - ${96 + PILL_ROW_RESERVE}px) * ${wall.width / wall.height}))`;
 
   // Option-key distance readout — for the selected frame, one label per
   // direction: the gap to the nearest frame whose outer bbox overlaps the
@@ -810,7 +814,7 @@ export default function CanvasWall({
             // The wall itself never scales — zoom only affects the inner
             // content layer (wallContentRef) so items grow/shrink while
             // the wall, dim labels, and zoom widget stay anchored.
-            width: `min(calc(100cqw - 96px), calc((100cqh - ${toolbarReserve} - ${96 + PILL_ROW_RESERVE}px) * ${wall.width / wall.height}))`,
+            width: wallWidthCss,
             height: `min(calc(100cqh - ${toolbarReserve} - ${96 + PILL_ROW_RESERVE}px), calc((100cqw - 96px) / ${wall.width / wall.height}))`,
             backgroundColor: wallColor,
             borderRadius: 16,
@@ -1322,7 +1326,7 @@ export default function CanvasWall({
                   e.stopPropagation();
                   setWallEditOpen(true);
                 }}
-                className="h-8 w-[107px] flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
+                className="h-8 flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold bg-surface border border-border shadow-sm text-text hover:bg-bg transition-colors"
                 title={t("editWall")}
               >
                 <svg
@@ -1388,92 +1392,86 @@ export default function CanvasWall({
             </button>
           </div>
 
-          {/* Scale pill — anchored to the bottom-CENTER of the WALL, one
-              row below the corner clusters (which hang 36 px under the
-              wall edge, visually ending at 36 px). bottom: -72 puts the
-              28 px pill at 44–72 px below the wall — a constant 8 px gap
-              to the button row in EVERY layout. Card-anchored (its old
-              home) it drifted to the card's far bottom whenever the wall
-              was width-limited. PILL_ROW_RESERVE guarantees the bottom
-              gutter always fits this row. The explanation text from the
-              old external row appears as a hover tooltip on this pill. */}
+          {/* Second row under the wall, 8 px below the corner clusters
+              (which end 36 px under the wall): the scale pill left-aligned
+              with the zoom pill, and in the embed the "Open full screen" CTA
+              right-aligned with "Show measurements". PILL_ROW_RESERVE keeps
+              room for this row in the card's bottom gutter. Hover the scale
+              pill for the explanation tooltip. */}
           {barPx != null && ratioDenom != null && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-10 group"
-              style={{ bottom: -72 }}
-            >
-            <div className="h-7 flex items-center gap-2 bg-surface/90 backdrop-blur border border-border rounded-full px-3 text-[11px] font-semibold text-text whitespace-nowrap cursor-help shadow-sm">
-              <span
-                style={{ width: barPx, height: 3, background: "currentColor", borderRadius: 1 }}
-              />
-              <span>{barLabel}</span>
-              <span className="text-text-muted opacity-50">·</span>
-              <span>scale 1 : {ratioDenom}</span>
-            </div>
-            <div
-              role="tooltip"
-              className="absolute bottom-full left-0 mb-2 z-50 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 bg-text text-bg text-[10px] leading-snug rounded-md shadow-lg w-[260px] px-3 py-2"
-            >
-              <p>
-                {t("scaleExplanation1")}{" "}
-                <strong className="font-semibold">{barLabel}</strong>
-                {t("scaleExplanation2")}
-              </p>
-              <p className="mt-1">
-                1:{ratioDenom}
-                {t(
-                  unit === "in"
-                    ? "scaleExplanation3In"
-                    : unit === "ft"
-                      ? "scaleExplanation3Ft"
-                      : "scaleExplanation3"
-                )}{" "}
-                <strong className="font-semibold">
-                  {ratioDenom}{" "}
+              <div className="absolute left-3 z-10 group" style={{ bottom: -72 }}>
+              <div className="h-7 flex items-center gap-2 bg-surface/90 backdrop-blur border border-border rounded-full px-3 text-[11px] font-semibold text-text whitespace-nowrap cursor-help shadow-sm">
+                <span
+                  style={{ width: barPx, height: 3, background: "currentColor", borderRadius: 1 }}
+                />
+                <span>{barLabel}</span>
+                <span className="text-text-muted opacity-50">·</span>
+                <span>scale 1 : {ratioDenom}</span>
+              </div>
+              <div
+                role="tooltip"
+                className="absolute bottom-full left-0 mb-2 z-50 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 bg-text text-bg text-[10px] leading-snug rounded-md shadow-lg w-[260px] px-3 py-2"
+              >
+                <p>
+                  {t("scaleExplanation1")}{" "}
+                  <strong className="font-semibold">{barLabel}</strong>
+                  {t("scaleExplanation2")}
+                </p>
+                <p className="mt-1">
+                  1:{ratioDenom}
                   {t(
                     unit === "in"
-                      ? "scaleExplanation4In"
+                      ? "scaleExplanation3In"
                       : unit === "ft"
-                        ? "scaleExplanation4Ft"
-                        : "scaleExplanation4"
-                  )}
-                </strong>
-              </p>
+                        ? "scaleExplanation3Ft"
+                        : "scaleExplanation3"
+                  )}{" "}
+                  <strong className="font-semibold">
+                    {ratioDenom}{" "}
+                    {t(
+                      unit === "in"
+                        ? "scaleExplanation4In"
+                        : unit === "ft"
+                          ? "scaleExplanation4Ft"
+                          : "scaleExplanation4"
+                    )}
+                  </strong>
+                </p>
+              </div>
             </div>
-          </div>
-        )}
-        </div>
+          )}
 
-        {/* Embed-only: Open Full Screen CTA pinned to the bottom-right corner
-            of the canvas. Snapshots the in-progress design into
-            sessionStorage so /app picks it up editable on mount. */}
-        {embed && (
-          <Link
-            href="/app"
-            onClick={() => {
-              try {
-                sessionStorage.setItem(
-                  "design-wall:transfer",
-                  JSON.stringify({ wall, wallColor, items, uploads })
-                );
-              } catch {}
-            }}
-            className="absolute bottom-3 right-3 z-10 pointer-events-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-accent hover:bg-accent-hover text-white text-[11px] font-medium transition-colors"
-          >
-            {t("landingHeaderCta")}
-            <svg
-              viewBox="0 0 16 16"
-              className="h-3 w-3"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {/* Embed-only CTA: snapshots the in-progress design into
+              sessionStorage so /app picks it up editable on mount. */}
+          {embed && (
+            <Link
+              href="/app"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem(
+                    "design-wall:transfer",
+                    JSON.stringify({ wall, wallColor, items, uploads })
+                  );
+                } catch {}
+              }}
+              style={{ bottom: -72 }}
+              className="absolute right-3 z-10 pointer-events-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-accent hover:bg-accent-hover text-white text-[11px] font-medium transition-colors"
             >
-              <path d="M3 8h10M9 4l4 4-4 4" />
-            </svg>
-          </Link>
-        )}
+              {t("landingHeaderCta")}
+              <svg
+                viewBox="0 0 16 16"
+                className="h-3 w-3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </Link>
+          )}
+        </div>
 
         {/* Drag-drop hint — appears when the user has uploads but no items
             yet, nudging them to drag a thumbnail onto the wall. Decorative

@@ -194,7 +194,7 @@ const tr = {
   landingValueTryDesc: "Posterlerin 300\u00a0gram mat kuşe kağıda basılır; yüzeyi parlamaz, renkler net ve canlı görünür.",
   landingValueOrderTitle: "WhatsApp'ta hızlı destek",
   landingValueOrderDesc: "Sorularını WhatsApp üzerinden istediğin zaman ilet; seçiminden siparişine kadar yanındayız.",
-  landingBannerTitle: "Yaşam alanını daha estetik kıl.",
+  landingBannerTitle: "Yaşam alanını yaratıcı tasarımlarla estetikleştir.",
   landingBannerBody: "Sinemadan müziğe, şehirlerden soyut sanata; evinin tarzına uyan posteri seç.",
 
   // Landing — posters banner
@@ -242,8 +242,6 @@ const tr = {
   mobileBlockBack: "Ana sayfaya dön",
 
   // Footer — secondary banner
-  footerPrivacyPolicy: "Gizlilik Politikası",
-  footerTermsOfUse: "Kullanım Koşulları",
 
   // Footer — band
   footerHeadline: "Yaşam alanına renk kat.",
@@ -255,6 +253,8 @@ const tr = {
   footerCtaNote: "Seçkiyi keşfet, duvarında dene.",
   footerContactHeading: "İletişim",
   footerLegalHeading: "Yasal",
+  footerLanguageLabel: "Dil",
+  footerLanguageSoon: "Yakında",
   footerCollectionsHeading: "Koleksiyonlar",
   footerCtaButton: "Posterleri keşfet",
 

@@ -8,11 +8,14 @@ import type { PosterCategory } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import { posterHero, posterTile, SectionHeading, FramedPrint, SplitHero } from "@/components/marketing";
+import BoxFrame3D from "@/components/custom/BoxFrame3D";
 
-// Gift guide (/hediye): split hero, a featured gift idea, gift ideas by
-// interest, a custom-design card and a value band. Every claim here mirrors
-// what the site actually offers (free wall preview, WhatsApp ordering,
-// custom requests). Delivery times are stated on product pages only.
+// Gift guide (/hediye): not a product of its own, but every product
+// presented as a gift: posters (featured idea + ideas by interest), a print
+// of your own photo, a custom design, and the gift packaging that comes with
+// any of them. Claims mirror what the site offers (free wall preview,
+// WhatsApp ordering, custom requests). Delivery times are stated on product
+// pages only.
 
 const FEATURED_SLIDES = [
   "punch-drunk-love",
@@ -86,6 +89,13 @@ export default function GiftGuide() {
             />
             <FeaturedGift />
             <IdeasGrid />
+          </section>
+          <section className="pt-20 md:pt-28">
+            <SectionHeading
+              title="Ya da tamamen kişisel bir hediye"
+              subtitle="Birlikte çekilmiş bir fotoğraf ya da yalnızca ona ait bir tasarım."
+            />
+            <PhotoGiftCard />
             <CustomGiftCard />
           </section>
           <GiftValueBand />
@@ -102,7 +112,7 @@ function Hero() {
   return (
     <SplitHero
       title="Hediye rehberi"
-      body="Sevdiklerinin ilgi alanına uygun posteri seç; hediye etmeden önce duvarında nasıl duracağını gör."
+      body="Poster, fotoğraf baskısı ya da kişiye özel tasarım; sevdiklerin için seç, hediye paketiyle gönderelim."
       cta={{ href: "#hediye-fikirleri", label: "Hediye fikirlerini keşfet" }}
       image={posterHero("winter-people")}
     />
@@ -230,11 +240,58 @@ function IdeasGrid() {
   );
 }
 
+/* -------------------------------- photo gift -------------------------------- */
+
+function PhotoGiftCard() {
+  return (
+    <div className="mt-12 site-container">
+      <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
+        <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
+          <BoxFrame3D
+            still={{ rx: -6, ry: 24 }}
+            size="21x30"
+            color="white"
+            photoUrl={posterTile("vintage-pool-day")}
+            rootClassName="absolute left-[8%] top-[10%] h-[80%] w-[48%]"
+            className="h-full"
+          />
+          <BoxFrame3D
+            still={{ rx: -6, ry: -22 }}
+            size="25x25"
+            color="black"
+            photoUrl={posterTile("city-on-the-move")}
+            pos={{ x: 50, y: 40 }}
+            rootClassName="absolute right-[6%] top-[22%] h-[56%] w-[44%]"
+            className="h-full"
+          />
+        </div>
+        <div className="px-3 pb-6 md:px-0 md:pb-0 md:pr-10">
+          <p className="text-[14px] text-text/60">Fotoğrafını Bastır</p>
+          <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
+            Bir fotoğrafı hediye et
+          </h3>
+          <p className="mt-3 text-[16px] leading-relaxed text-text/75">
+            Sevdiğin bir fotoğrafı yükle, derin çerçevede nasıl duracağını önizlemede gör; duvara ya da rafa hazır olarak gönderelim.
+          </p>
+          <ul className="mt-6 flex flex-col gap-2.5 text-[15px]">
+            <CheckItem>25 × 25 ya da 21 × 30 cm derin çerçeve</CheckItem>
+            <CheckItem>Siyah ya da beyaz çerçeve, beyaz paspartu dahil</CheckItem>
+            <CheckItem>Siparişte hediye olduğunu belirt, hediye paketiyle hazırlayalım</CheckItem>
+          </ul>
+          <Link href="/fotografini-bastir" className="mt-8 btn-pill btn-accent h-12 w-full text-[16px]">
+            Fotoğrafını yükle
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------- custom gift ------------------------------- */
 
 function CustomGiftCard() {
   return (
-    <div className="mt-16 md:mt-20 site-container">
+    <div className="mt-4 site-container">
       <div className="rounded-[20px] bg-card px-6 py-12 md:py-16">
         <div className="max-w-[520px] mx-auto">
           <p className="text-[14px] text-text/60">Kişiye özel</p>
@@ -263,23 +320,23 @@ function CustomGiftCard() {
 function GiftValueBand() {
   const values = [
     {
+      title: "Hediye paketiyle",
+      desc: "Siparişini verirken hediye olduğunu belirt; poster, baskı ya da özel tasarım fark etmez, hediye paketiyle hazırlayalım.",
+    },
+    {
       title: "Önce duvarında gör",
-      desc: "Posteri hediye etmeden önce duvar tasarlayıcıda gerçek ölçekte dene.",
+      desc: "Hediye etmeden önce duvar tasarlayıcıda gerçek ölçekte dene.",
     },
     {
-      title: "Seçilmiş koleksiyon",
-      desc: "Sinemadan soyut sanata, özenle seçilmiş posterler.",
-    },
-    {
-      title: "Kişiye özel üretim",
-      desc: "Kendi tasarımını gönder, senin için poster olarak üretelim.",
+      title: "WhatsApp'tan sipariş",
+      desc: "Ne istediğini yaz, seçenekleri ve fiyatı sana iletelim.",
     },
   ];
   return (
     <section className="py-16 md:py-24">
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
-          src={posterHero("summer-people")}
+          src={posterHero("lure-of-the-underground")}
           alt=""
           fill
           sizes="100vw"

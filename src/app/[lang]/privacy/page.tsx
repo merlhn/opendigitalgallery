@@ -1,120 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WallProvider } from "@/lib/store";
-import SiteHeader from "@/components/SiteHeader";
-import Footer from "@/components/Footer";
+import LegalPage, { LegalSection, legalMetadata } from "@/components/legal/LegalPage";
+import { LEGAL_LAST_UPDATED, SELLER } from "@/lib/legal";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 
 const PATH = "/privacy";
-
-const CONTENT: Record<
-  Locale,
-  {
-    metaTitle: string;
-    metaDescription: string;
-    eyebrow: string;
-    h1: string;
-    lastUpdated: string;
-    shortTitle: string;
-    shortBody: React.ReactNode;
-    browserTitle: string;
-    browserItems: React.ReactNode[];
-    collectTitle: string;
-    collectBody1: React.ReactNode;
-    collectBody2: React.ReactNode;
-    cookiesTitle: string;
-    cookiesBody: React.ReactNode;
-    childrenTitle: string;
-    childrenBody: React.ReactNode;
-    changesTitle: string;
-    changesBody: React.ReactNode;
-    contactTitle: string;
-    contactBefore: string;
-    contactAfter: string;
-    seeAlso: string;
-    seeAlsoLink: string;
-  }
-> = {
-  tr: {
-    metaTitle: "Gizlilik Politikası",
-    metaDescription:
-      "opendigitalgallery verilerinizi nasıl ele alıyor? Kısacası: görselleriniz ve tasarımlarınız tarayıcınızda kalır; biz yalnızca anonim kullanım istatistikleri toplarız.",
-    eyebrow: "Gizlilik Politikası",
-    h1: "Duvarın senin, verin senin.",
-    lastUpdated: "Son güncelleme: 6 Mayıs 2026",
-    shortTitle: "Kısa özet",
-    shortBody: (
-      <p>
-        opendigitalgallery, ücretsiz ve tarayıcı tabanlı bir araçtır.
-        Yüklediğiniz görseller ve oluşturduğunuz tasarımlar tarayıcınızdan asla
-        çıkmaz. Hesap açmanızı istemiyoruz. Yalnızca hangi özelliklerin
-        kullanıldığını görebilmek için anonim kullanım istatistikleri topluyoruz.
-      </p>
-    ),
-    browserTitle: "Tarayıcınızda kalanlar",
-    browserItems: [
-      <>
-        Yüklediğiniz her görsel tarayıcınız tarafından yerel olarak okunur.
-        Sunucularımıza iletilmez ve biz onu hiçbir zaman görmeyiz.
-      </>,
-      <>
-        Üzerinde çalıştığınız tasarım (hangi görseller, nerede durdukları, hangi
-        çerçevelere sahip oldukları) tarayıcınızın belleğinde ve yerel
-        depolamasında durur. Hiçbir yere eşitlenmez.
-      </>,
-      <>
-        Bir paylaşım bağlantısı oluşturduğunuzda tasarımın tamamı doğrudan
-        bağlantının içine kodlanır. Bağlantıyı veya içeriğini bir sunucuda
-        saklamayız. Bağlantıya sahip olan herkes o tasarımı görüntüleyebilir —
-        tasarım yalnızca bu yolla yayılır.
-      </>,
-    ],
-    collectTitle: "Topladıklarımız",
-    collectBody1: (
-      <p>
-        Toplam kullanımı anlamak için Google Analytics 4 kullanıyoruz — sayfa
-        görüntülemeleri, buton tıklamaları, tarayıcı türü, ülke/bölge düzeyinde
-        yaklaşık konum ve benzeri, kimliği belirlemeyen sinyaller. Google
-        Analytics bu amaçla tarayıcınıza çerez yerleştirebilir.
-      </p>
-    ),
-    collectBody2: (
-      <p className="mt-3">
-        Ad, e-posta adresi veya herhangi bir hesap verisi toplamıyoruz; çünkü
-        hesap diye bir şey yok. Verileri reklamverenlere satmaz, kiralamaz ya da
-        paylaşmayız. Üçüncü taraf reklam izleyicileri çalıştırmayız.
-      </p>
-    ),
-    cookiesTitle: "Çerezler",
-    cookiesBody: (
-      <p>
-        Bu sitenin yerleştirdiği tek çerezler Google Analytics&apos;ten gelir.
-        Aracın çalışmasını etkilemeden bunları tarayıcı ayarlarınızdan veya bir
-        çerez engelleyiciyle engelleyebilirsiniz.
-      </p>
-    ),
-    childrenTitle: "Çocuklar",
-    childrenBody: (
-      <p>
-        opendigitalgallery genel kitleye yönelik bir tasarım aracıdır ve 13 yaş
-        altı çocuklara yönelik değildir. Çocuklardan bilerek veri toplamayız.
-      </p>
-    ),
-    changesTitle: "Bu politikadaki değişiklikler",
-    changesBody: (
-      <p>
-        Aracın verileri ele alma biçimini değiştirirsek bu sayfayı günceller ve
-        yukarıdaki &ldquo;son güncelleme&rdquo; tarihini yenileriz. Önemli
-        değişiklikler ana sayfada duyurulur.
-      </p>
-    ),
-    contactTitle: "İletişim",
-    contactBefore: "Sorularınız, talepleriniz ya da başka bir şey için bize ",
-    contactAfter: " adresinden yazın.",
-    seeAlso: "Ayrıca bakınız: ",
-    seeAlsoLink: "Kullanım Koşulları",
-  },
-};
 
 export async function generateMetadata({
   params,
@@ -123,16 +13,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : "tr";
-  const c = CONTENT[locale];
-  return {
-    title: c.metaTitle,
-    description: c.metaDescription,
-    alternates: {
-      canonical: localePath(locale, PATH),
-    },
-    robots: { index: false, follow: true },
-  };
+  return legalMetadata(
+    locale,
+    PATH,
+    "Gizlilik Politikası",
+    "opendigitalgallery verilerinizi nasıl ele alıyor: görselleriniz tarayıcınızda kalır, site kullanımı anonim olarak ölçülür, sipariş bilgileriniz yalnızca siparişiniz için kullanılır.",
+  );
 }
+
+const linkClass = "underline decoration-text/25 underline-offset-4 hover:decoration-text";
 
 export default async function PrivacyPage({
   params,
@@ -141,76 +30,113 @@ export default async function PrivacyPage({
 }) {
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : "tr";
-  const c = CONTENT[locale];
   return (
-    <WallProvider>
-      <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
-        <SiteHeader />
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-12 md:py-20 text-[15px] leading-relaxed text-text">
-          <p className="text-[14px] font-medium text-text/55">
-            {c.eyebrow}
-          </p>
-          <h1 className="mt-2 display text-[40px] md:text-[60px]">
-            {c.h1}
-          </h1>
-          <p className="mt-3 text-text-muted text-[13px]">{c.lastUpdated}</p>
+    <LegalPage
+      locale={locale}
+      path={PATH}
+      eyebrow="Gizlilik Politikası"
+      title="Duvarın senin, verin senin."
+      lastUpdated={LEGAL_LAST_UPDATED}
+    >
+      <LegalSection title="Kısa özet">
+        <p>
+          Duvar tasarlayıcıya ve fotoğraf baskısı editörüne yüklediğin görseller
+          tarayıcından çıkmaz. Hesap açmanı istemiyoruz. Sitenin genel kullanımını
+          Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel istek
+          için bize WhatsApp veya e-postayla yazdığında paylaştığın bilgileri
+          yalnızca o talep için kullanıyoruz.
+        </p>
+      </LegalSection>
 
-          <Section title={c.shortTitle}>{c.shortBody}</Section>
+      <LegalSection title="Tarayıcında kalanlar">
+        <ul>
+          <li>
+            Duvar tasarlayıcıya ve &ldquo;Fotoğrafını Bastır&rdquo; editörüne
+            yüklediğin görseller tarayıcında yerel olarak işlenir. Sunucularımıza
+            iletilmez.
+          </li>
+          <li>
+            Üzerinde çalıştığın duvar tasarımı ve birim gibi tercihler
+            tarayıcının belleğinde ve yerel depolamasında durur; hiçbir yere
+            eşitlenmez.
+          </li>
+          <li>
+            Bir paylaşım bağlantısı oluşturduğunda tasarım bağlantının içine
+            kodlanır. Bağlantıyı bir sunucuda saklamayız; bağlantıya sahip olan
+            herkes tasarımı görüntüleyebilir.
+          </li>
+        </ul>
+      </LegalSection>
 
-          <Section title={c.browserTitle}>
-            <ul className="list-disc pl-5 space-y-1.5">
-              {c.browserItems.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </Section>
+      <LegalSection title="Site kullanımı">
+        <p>
+          Sitenin nasıl kullanıldığını genel olarak anlamak için Google Analytics
+          4 kullanıyoruz. Sayfa görüntülemeleri, tarayıcı ve cihaz türü, ülke ya
+          da bölge düzeyinde yaklaşık konum gibi kimliğini belirlemeyen bilgiler
+          toplanır. Google Analytics standart ayarlarıyla sayfada kaydırma ve
+          siteden dışarı giden bağlantılara tıklama gibi genel etkileşimleri de
+          kaydedebilir. Bunların dışında özel bir ölçüm eklemiyoruz.
+        </p>
+        <p>
+          Verileri reklamverenlere satmaz, kiralamaz ya da paylaşmayız. Üçüncü
+          taraf reklam izleyicileri kullanmayız.
+        </p>
+      </LegalSection>
 
-          <Section title={c.collectTitle}>
-            {c.collectBody1}
-            {c.collectBody2}
-          </Section>
+      <LegalSection title="Sipariş ve talepler">
+        <p>
+          Site üzerinden ödeme alınmaz. Sipariş vermek, özel istek göndermek ya
+          da fotoğraf baskısı için bize WhatsApp veya e-postayla yazdığında adın,
+          telefon numaran, e-posta adresin, teslimat adresin ve gönderdiğin
+          görseller gibi bilgileri bizimle kendin paylaşırsın. Bu bilgileri
+          yalnızca talebini yanıtlamak, siparişini hazırlamak, teslim etmek ve
+          yasal yükümlülüklerimizi yerine getirmek için kullanırız.
+        </p>
+        <p>
+          Hangi verileri hangi amaçla ve hangi hukuki sebeple işlediğimizi,
+          kimlerle paylaştığımızı ve haklarını{" "}
+          <Link href={localePath(locale, "/kvkk-aydinlatma-metni")} className={linkClass}>
+            KVKK Aydınlatma Metni
+          </Link>
+          &apos;nde ayrıntılı olarak anlatıyoruz.
+        </p>
+      </LegalSection>
 
-          <Section title={c.cookiesTitle}>{c.cookiesBody}</Section>
+      <LegalSection title="Çerezler">
+        <p>
+          Bu sitenin yerleştirdiği çerezler Google Analytics&apos;ten gelir.
+          Siteyi ve araçları kullanmaya engel olmadan bunları tarayıcı
+          ayarlarından ya da bir çerez engelleyiciyle engelleyebilirsin.
+        </p>
+      </LegalSection>
 
-          <Section title={c.childrenTitle}>{c.childrenBody}</Section>
+      <LegalSection title="Çocuklar">
+        <p>
+          opendigitalgallery 13 yaş altı çocuklara yönelik değildir. Çocuklardan
+          bilerek veri toplamayız.
+        </p>
+      </LegalSection>
 
-          <Section title={c.changesTitle}>{c.changesBody}</Section>
+      <LegalSection title="Bu politikadaki değişiklikler">
+        <p>
+          Verileri ele alma biçimimizi değiştirirsek bu sayfayı günceller ve
+          yukarıdaki tarihi yenileriz.
+        </p>
+      </LegalSection>
 
-          <Section title={c.contactTitle}>
-            <p>
-              {c.contactBefore}
-              <a
-                href="mailto:opendigitalgallery@gmail.com"
-                className="font-semibold underline decoration-text-muted/40 underline-offset-4 hover:decoration-text"
-              >
-                opendigitalgallery@gmail.com
-              </a>
-              {c.contactAfter}
-            </p>
-          </Section>
-
-          <p className="mt-10 text-text-muted text-[13px]">
-            {c.seeAlso}
-            <Link
-              href={localePath(locale, "/terms")}
-              className="underline decoration-text-muted/40 underline-offset-4 hover:decoration-text hover:text-text"
-            >
-              {c.seeAlsoLink}
-            </Link>
-            .
-          </p>
-        </main>
-        <Footer />
-      </div>
-    </WallProvider>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-10">
-      <h2 className="text-[20px] font-medium tracking-[-0.015em] leading-tight">{title}</h2>
-      <div className="mt-3 text-text/90">{children}</div>
-    </section>
+      <LegalSection title="İletişim">
+        <p>
+          Sorularını ve taleplerini{" "}
+          <a href={`mailto:${SELLER.email}`} className={linkClass}>
+            {SELLER.email}
+          </a>{" "}
+          adresine ya da{" "}
+          <a href={SELLER.whatsapp} target="_blank" rel="noopener noreferrer" className={linkClass}>
+            WhatsApp
+          </a>{" "}
+          üzerinden iletebilirsin.
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }

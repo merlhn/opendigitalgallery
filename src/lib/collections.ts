@@ -37,3 +37,29 @@ export const COLLECTION_COVER: Record<PosterCategory, string> = {
   culture: "womens-day-march-1975",
   typography: "now-is-now",
 };
+
+// Category hero art, where it differs from the plain centred cover crop.
+// - slug: a different poster than the card cover.
+// - focus: CSS object-position for the cover crop.
+// - zoom: enlarge the cover around `focus`, pushing a poster's own white
+//   paper margin out of the frame.
+// - band: [top, bottom] fractions of the poster's height to fit the panel
+//   height exactly (e.g. a title or motif near the top); with `bg` (the
+//   poster's paper colour) the art also starts below the floating header
+//   and the rest of the panel is filled seamlessly.
+export type CollectionHero = {
+  slug?: string;
+  focus?: string;
+  zoom?: number;
+  band?: [number, number];
+  bg?: string;
+};
+export const COLLECTION_HERO: Partial<Record<PosterCategory, CollectionHero>> = {
+  "film-posters": { slug: "zorba-the-greek", band: [0.03, 0.8], bg: "#FFFFFF" },
+  "abstract-art": { band: [0.02, 0.62], bg: "#ECE8DC" },
+  culture: { focus: "50% 100%", zoom: 1.13 },
+  // Lower part of the dancer plus the "MONTREUX 1983 / JAZZ FESTIVAL" lines
+  // (88–97 % of the height); the sides fill with the poster's own yellow.
+  music: { band: [0.38, 0.985], bg: "#FEEA07" },
+  typography: { focus: "50% 100%" },
+};

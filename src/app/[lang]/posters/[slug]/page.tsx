@@ -164,26 +164,26 @@ export default async function PosterDetailPage({ params }: Params) {
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">
-          <section className="site-container pt-12 pb-12 md:pt-20 md:pb-20">
+          <section className="site-container pt-4 pb-20 md:pt-5 md:pb-28">
             <Breadcrumb items={breadcrumbItems} />
 
             <PosterCustomizer poster={poster} locale={locale} text={text} />
 
             {recommendations.length > 0 && (
-              <section className="mt-16 md:mt-24 border-t border-border pt-10 md:pt-14">
+              <section className="mt-20 md:mt-32">
                 <div className="flex items-end justify-between gap-4">
-                  <h2 className="display text-[30px] md:text-[40px]">
+                  <h2 className="display text-balance text-[32px] md:text-[56px]">
                     {t("postersRecommendTitle")}
                   </h2>
                   <Link
                     href={categoryHref}
-                    className="shrink-0 text-[13px] md:text-[14px] font-medium text-text underline underline-offset-4 transition-colors hover:text-text-muted"
+                    className="shrink-0 mb-1 md:mb-2 text-[15px] md:text-[18px] text-text underline underline-offset-4 transition-colors hover:text-text/70"
                   >
                     {t("postersViewAll")}
                   </Link>
                 </div>
 
-                <ul className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8 items-start">
+                <ul className="mt-8 md:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 items-start">
                   {recommendations.map((p) => {
                     const recText = localizedPoster(p, locale);
                     return (
@@ -194,10 +194,7 @@ export default async function PosterDetailPage({ params }: Params) {
                         >
                           <div
                             data-no-save
-                            style={{
-                              aspectRatio: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
-                            }}
-                            className="relative overflow-hidden rounded-[18px] bg-card"
+                            className="aspect-[4/5] rounded-[16px] bg-card flex items-center justify-center overflow-hidden"
                           >
                             <Image
                               src={posterImage(p.slug, "tile")}
@@ -205,16 +202,16 @@ export default async function PosterDetailPage({ params }: Params) {
                               width={600}
                               height={900}
                               quality={70}
-                              sizes="(max-width: 640px) 45vw, 240px"
+                              sizes="(max-width: 1024px) 36vw, 240px"
                               draggable={false}
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                              className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                             />
                           </div>
                           <div className="mt-3">
-                            <h3 className="text-[15px] md:text-[16px] font-medium tracking-[-0.01em] text-text">
+                            <h3 className="text-[15px] md:text-[16px] font-medium leading-snug tracking-[-0.01em] text-text line-clamp-1">
                               {recText.title}
                             </h3>
-                            <p className="mt-1 text-[12px] md:text-[13px] text-text-muted leading-snug">
+                            <p className="mt-0.5 text-[13px] text-text/65 line-clamp-1">
                               {recText.tileCaption}
                             </p>
                           </div>

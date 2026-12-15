@@ -43,6 +43,7 @@ a{text-decoration:none}
 
 // Permanently-removed legacy content (old Shopify store + the deleted
 // blue-winter poster). Returns 410 Gone regardless of locale handling below.
+// (/mesafeli-satis-sozlesmesi was here too; it is a live page again.)
 const GONE_PREFIXES = ["/products", "/product-page", "/collections", "/pages"];
 const GONE_EXACT = new Set([
   "/all-products",
@@ -50,7 +51,6 @@ const GONE_EXACT = new Set([
   "/printyournft",
   "/sports-posters",
   "/ll-strasyon",
-  "/mesafeli-satis-sozlesmesi",
   "/posters/blue-winter",
 ]);
 

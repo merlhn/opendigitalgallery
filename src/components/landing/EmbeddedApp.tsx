@@ -8,12 +8,18 @@ import Sidebar from "@/components/Sidebar";
 import CanvasWall from "@/components/CanvasWall";
 import PropertiesPanel from "@/components/PropertiesPanel";
 
-// Row height = canvas_col_width × this ratio. Sidebar / CanvasWall /
-// PropertiesPanel all stretch to this height, so all three cards stay the
-// same height. The wall inside the canvas is aspect-fitted to wall.width /
-// wall.height (cm) with a gutter on every side, so this ratio only
-// controls how tall the embed FRAME feels — the wall itself self-sizes.
-const EMBED_ROW_HEIGHT_RATIO = 0.957;
+// Row height: just tall enough for the wall plus its chrome, so the canvas
+// has no empty band under the button rows. Sidebar / CanvasWall /
+// PropertiesPanel all stretch to this height. CanvasWall fits the wall
+// inside the card with a 48 px gutter on the sides and top, and 48 + 36 px
+// at the bottom (the two button rows under the wall), so a width-limited
+// wall needs (colWidth − 96) × h / w + 132 px. Capped at colWidth × 0.957
+// (the old fixed ratio) for tall walls, which then fit by height instead,
+// and floored so the side panels' content always fits.
+const EMBED_ROW_HEIGHT_MAX_RATIO = 0.957;
+const EMBED_CANVAS_CHROME_X = 96;
+const EMBED_CANVAS_CHROME_Y = 132;
+const EMBED_ROW_MIN_HEIGHT = 600;
 
 // Sidebar + CanvasWall + PropertiesPanel — three columns at a shared height
 // derived from the canvas column's width. The scale pill / tooltip renders
@@ -39,22 +45,32 @@ const DEFAULT_FRAME = {
 } as const;
 
 export default function EmbeddedApp() {
-  const { items, loadDesign } = useWall();
+  const { items, loadDesign, wall } = useWall();
   const locale = useLocale();
   const canvasColRef = useRef<HTMLDivElement | null>(null);
-  const [rowHeight, setRowHeight] = useState<number | null>(null);
+  const [colWidth, setColWidth] = useState<number | null>(null);
   useEffect(() => {
     const el = canvasColRef.current;
     if (!el) return;
     const update = () => {
       const w = el.getBoundingClientRect().width;
-      if (w > 0) setRowHeight(w * EMBED_ROW_HEIGHT_RATIO);
+      if (w > 0) setColWidth(w);
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const rowHeight =
+    colWidth == null
+      ? null
+      : Math.max(
+          EMBED_ROW_MIN_HEIGHT,
+          Math.min(
+            colWidth * EMBED_ROW_HEIGHT_MAX_RATIO,
+            ((colWidth - EMBED_CANVAS_CHROME_X) * wall.height) / wall.width + EMBED_CANVAS_CHROME_Y,
+          ),
+        );
 
   // Seed the landing-page tool on first mount with the three-poster
   // triptych (DEFAULT_TRIPTYCH), into both the wall and the Library, so the

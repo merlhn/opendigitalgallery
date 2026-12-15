@@ -10,9 +10,9 @@ export async function generateMetadata({
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : "tr";
   return {
-    title: "Hediye Rehberi — Hediyelik Poster Fikirleri",
+    title: "Hediye Rehberi — Poster, Fotoğraf Baskısı ve Özel Tasarım",
     description:
-      "Sinemaseverden gezgine, sevdiklerinin ilgi alanına göre seçilmiş hediyelik poster fikirleri. Hediye etmeden önce duvarında ücretsiz dene ya da kendi tasarımını özel ürettir.",
+      "Sevdiklerin için poster, çerçeveli fotoğraf baskısı ya da kişiye özel tasarım; hepsi hediye paketiyle. Hediye etmeden önce duvarında ücretsiz dene.",
     alternates: { canonical: localePath(locale, "/hediye") },
   };
 }

@@ -26,10 +26,11 @@ const MORE = POSTER_CATEGORY_ORDER.filter((c) => !FEATURED.includes(c));
 // Sticky floating header: a white pill that hovers over the page with the
 // logo and text nav. On desktop, "Posterler" opens a collections menu that
 // grows the pill into a card (hover or click; Escape / outside click close).
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function SiteHeader(_props: {
-  // Marks pages whose hero pulls itself up under the header (the pill is
-  // frosted glass everywhere, so this no longer changes the header).
+export default function SiteHeader({
+  overlay = false,
+}: {
+  // Pages whose hero pulls itself up under the header: the pill is frosted
+  // glass over the hero while the page is at the top.
   overlay?: boolean;
 } = {}) {
   const t = useT();
@@ -38,6 +39,7 @@ export default function SiteHeader(_props: {
   const [shopOpen, setShopOpen] = useState(false);
   // Slides out of view while scrolling down, back in on any scroll up.
   const [hidden, setHidden] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const closeTimer = useRef<number | null>(null);
 
@@ -110,8 +112,10 @@ export default function SiteHeader(_props: {
 
   useEffect(() => {
     let lastY = window.scrollY;
+    setAtTop(lastY < 10);
     const onScroll = () => {
       const y = window.scrollY;
+      setAtTop(y < 10);
       const dy = y - lastY;
       // Ignore tiny jitters (trackpads, iOS bounce) so it doesn't flicker.
       if (Math.abs(dy) < 8) return;
@@ -138,27 +142,32 @@ export default function SiteHeader(_props: {
           ref={wrapRef}
           onMouseLeave={scheduleCloseShop}
           // 31px radius = a pill at the 62px row height; the same radius
-          // rounds the card's corners when the menu opens. Frosted glass
-          // everywhere; solid white only while a menu is open.
+          // rounds the card's corners when the menu opens. As on the
+          // reference: no pill at the top of a page (frosted glass over a
+          // hero), a solid white pill with a soft shadow once scrolled.
           className={`absolute inset-x-0 top-0 rounded-[31px] transition-[background-color,box-shadow] duration-300 ${
             menuOpen || shopOpen
               ? "bg-white shadow-[0_18px_50px_rgba(10,10,10,0.14)]"
-              : "bg-white/60 backdrop-blur-[12px]"
+              : !atTop
+                ? "bg-white shadow-[0_0_24px_rgba(0,0,0,0.08)]"
+                : overlay
+                  ? "bg-white/60 backdrop-blur-[12px]"
+                  : "bg-transparent"
           }`}
         >
-        <div className="h-[60px] md:h-[62px] flex items-center gap-2 md:gap-5 lg:gap-8 pl-4 pr-2 md:pl-6 md:pr-3">
+        <div className="h-[60px] md:h-[62px] flex items-center gap-2 md:gap-5 lg:gap-[30px] pl-4 pr-2 md:pl-6 md:pr-3">
           <Link
             href="/"
             className="flex items-center gap-2 min-w-0"
             aria-label="opendigitalgallery"
           >
-            <Logo size={26} />
-            <span className="font-bold text-text text-[14px] md:text-[17px] tracking-[-0.03em] whitespace-nowrap">
+            <Logo size={28} />
+            <span className="font-bold text-text text-[15px] md:text-[17px] lg:text-[20px] tracking-[-0.03em] whitespace-nowrap">
               opendigitalgallery
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-6 text-[14px] lg:text-[16px] xl:text-[18px] whitespace-nowrap">
+          <nav className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-7 text-[14px] lg:text-[16px] xl:text-[18px] text-[#181818] whitespace-nowrap">
             {navLinks.map((link) => {
               const isActive = isActiveLink(link.match);
               const isDesigner = link.href === "/app";
@@ -172,7 +181,7 @@ export default function SiteHeader(_props: {
                     onMouseEnter={openShop}
                     onClick={() => setShopOpen((v) => !v)}
                     className={`inline-flex items-center gap-1 transition-colors ${
-                      isActive || shopOpen ? "text-text" : "text-text/70 hover:text-text"
+                      isActive || shopOpen ? "" : "hover:opacity-70"
                     }`}
                   >
                     {link.label}
@@ -193,7 +202,7 @@ export default function SiteHeader(_props: {
                   className={`${link.href === "/" ? "hidden lg:inline " : ""}${
                     isDesigner
                       ? "text-accent hover:text-accent-hover transition-colors"
-                      : `transition-colors ${isActive ? "text-text" : "text-text/70 hover:text-text"}`
+                      : `transition-opacity ${isActive ? "" : "hover:opacity-70"}`
                   }`}
                 >
                   {link.label}

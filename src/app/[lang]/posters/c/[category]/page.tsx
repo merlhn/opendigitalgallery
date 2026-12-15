@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER } from "@/lib/collections";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER, COLLECTION_HERO } from "@/lib/collections";
 import { SplitHero } from "@/components/marketing";
 import { notFound } from "next/navigation";
 import { WallProvider } from "@/lib/store";
@@ -144,7 +144,11 @@ export default async function PosterCategoryPage({ params }: Params) {
             title={name}
             body={description}
             cta={{ href: "#posterler", label: t("postersHubCta") }}
-            image={posterImage(COLLECTION_COVER[category], "hero")}
+            image={posterImage(COLLECTION_HERO[category]?.slug ?? COLLECTION_COVER[category], "hero")}
+            focus={COLLECTION_HERO[category]?.focus}
+            zoom={COLLECTION_HERO[category]?.zoom}
+            band={COLLECTION_HERO[category]?.band}
+            imageBg={COLLECTION_HERO[category]?.bg}
           />
           <section id="posterler" className="scroll-mt-24 site-container pt-6 pb-16 md:pb-24">
             <Breadcrumb items={breadcrumbItems} />

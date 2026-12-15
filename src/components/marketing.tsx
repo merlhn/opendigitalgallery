@@ -27,6 +27,9 @@ export function SplitHero({
   cta,
   image,
   focus = "50% 50%",
+  zoom,
+  band,
+  imageBg,
   titleClassName = "text-[48px] md:text-[56px] lg:text-[72px]",
 }: {
   eyebrow?: string;
@@ -35,8 +38,17 @@ export function SplitHero({
   cta?: { href: string; label: string };
   image: string;
   focus?: string;
+  // Enlarge the cover crop around `focus` (pushes paper margins out).
+  zoom?: number;
+  // Fit this vertical slice [top, bottom] (fractions of the image height)
+  // to the panel height, centred, instead of a plain cover crop.
+  band?: [number, number];
+  // Paper colour of the art: the image then starts below the floating
+  // header and this colour fills the rest of the panel.
+  imageBg?: string;
   titleClassName?: string;
 }) {
+  const bandH = band ? band[1] - band[0] : 1;
   return (
     <section className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]">
       <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-12 pt-12 md:pb-16 md:pt-32">
@@ -51,16 +63,44 @@ export function SplitHero({
           </div>
         )}
       </div>
-      <div className="relative order-1 md:order-2 h-[420px] md:h-auto bg-[#1b1b1b]">
-        <Image
-          src={image}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 768px) 50vw, 100vw"
-          style={{ objectPosition: focus }}
-          className="object-cover"
-        />
+      <div
+        className="relative order-1 md:order-2 h-[420px] md:h-auto overflow-hidden bg-[#1b1b1b]"
+        style={imageBg ? { background: imageBg } : undefined}
+      >
+        <div className={`absolute inset-x-0 bottom-0 overflow-hidden ${imageBg ? "top-[84px] md:top-[96px]" : "top-0"}`}>
+          {band ? (
+            <Image
+              src={image}
+              alt=""
+              width={1920}
+              height={2880}
+              priority
+              sizes="(min-width: 768px) 50vw, 120vw"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: `${(-band[0] / bandH) * 100}%`,
+                height: `${100 / bandH}%`,
+                width: "auto",
+                maxWidth: "none",
+                transform: "translateX(-50%)",
+              }}
+            />
+          ) : (
+            <Image
+              src={image}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+              style={{
+                objectPosition: focus,
+                ...(zoom ? { transform: `scale(${zoom})`, transformOrigin: focus } : null),
+              }}
+              className="object-cover"
+            />
+          )}
+        </div>
       </div>
     </section>
   );
@@ -73,14 +113,18 @@ export function SectionHeading({
   subtitle,
   light = false,
   align = "center",
+  aside,
 }: {
   title: string;
   subtitle?: string;
   light?: boolean;
   align?: "center" | "left";
+  // Left-aligned headings only: content on the right of the title block
+  // (e.g. a rating or a "see all" link); drops below it on small screens.
+  aside?: React.ReactNode;
 }) {
-  return (
-    <div className={align === "left" ? "site-container" : "text-center max-w-4xl mx-auto px-4"}>
+  const text = (
+    <>
       <h2 className={`display text-balance text-[32px] md:text-[56px] ${light ? "text-white" : "text-text"}`}>
         {title}
       </h2>
@@ -91,6 +135,19 @@ export function SectionHeading({
           {subtitle}
         </p>
       )}
+    </>
+  );
+  if (align === "left" && aside) {
+    return (
+      <div className="site-container flex flex-col md:flex-row md:items-end md:justify-between gap-5 md:gap-10">
+        <div>{text}</div>
+        <div className="shrink-0">{aside}</div>
+      </div>
+    );
+  }
+  return (
+    <div className={align === "left" ? "site-container" : "text-center max-w-4xl mx-auto px-4"}>
+      {text}
     </div>
   );
 }
@@ -184,10 +241,11 @@ export function Carousel({
   return (
     <div className="relative">
       <ArrowButton dir="left" label={prevLabel} onClick={() => scroll(-1)} />
-      {/* Starts on the page gutter and bleeds off the right edge. */}
+      {/* Clipped to the page column (gutter to gutter) so its edges line
+          up with the bands and cards above and below it. */}
       <div
         ref={rowRef}
-        className="snap-row flex gap-4 overflow-x-auto px-[var(--gutter)] scroll-px-[var(--gutter)]"
+        className="snap-row flex gap-4 overflow-x-auto mx-[var(--gutter)]"
       >
         {children}
       </div>

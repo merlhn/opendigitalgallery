@@ -25,7 +25,7 @@ export default function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <nav aria-label="Breadcrumb" className="text-[12px] text-text-muted">
+      <nav aria-label="Breadcrumb" className="text-[14px] text-text/60">
         <ol className="flex flex-wrap items-center gap-1.5">
           {items.map((item, idx) => {
             const isLast = idx === items.length - 1;

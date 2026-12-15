@@ -123,11 +123,14 @@ type Slide = {
   // floating header and fill the strip above it with the poster's margin
   // colour, so the headline isn't hidden behind the header.
   clearHeader?: string;
+  // Enlarge the art (around `focus`) to push a poster's own white margin
+  // and border line out of the frame.
+  zoom?: number;
 };
 
 const SLIDES: Slide[] = [
   { slug: "new-york-book-country", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 0%", clearHeader: "#F4F3F1" },
-  { slug: "killing-of-a-sacred-deer", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 30%" },
+  { slug: "killing-of-a-sacred-deer", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 30%", zoom: 1.1 },
   { slug: "city-on-the-move", titleKey: "heroSlide3Title", bodyKey: "heroSlide3Body", ctaKey: "heroCtaTry", href: "#tool", focus: "50% 50%" },
 ];
 
@@ -229,7 +232,10 @@ function HeroSlider() {
                   fill
                   priority={i === 0}
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  style={{ objectPosition: slide.focus }}
+                  style={{
+                    objectPosition: slide.focus,
+                    ...(slide.zoom ? { transform: `scale(${slide.zoom})`, transformOrigin: slide.focus } : null),
+                  }}
                   className="object-cover"
                 />
               </div>
@@ -308,7 +314,7 @@ function CategoryMarquee() {
           <Link
             href={localePath(locale, `/posters/c/${c}`)}
             tabIndex={copy ? -1 : undefined}
-            className="display whitespace-nowrap text-[24px] md:text-[28px] text-text/85 hover:text-accent transition-colors"
+            className="display whitespace-nowrap text-[20px] md:text-[24px] text-text/85 hover:text-accent transition-colors"
           >
             {t(CATEGORY_NAME_KEY[c])}
           </Link>
@@ -490,7 +496,7 @@ function EmbedSection() {
       {viewportOk && (
         // Desktop slot — reserves vertical space (≈ canvas card aspect)
         // so the page doesn't shift when the lazy editor chunk mounts.
-        <div ref={slotRef} className="min-h-[640px]">
+        <div ref={slotRef} className="min-h-[632px]">
           {mountEditor && <EmbeddedApp />}
         </div>
       )}
@@ -654,20 +660,21 @@ function PostersCarousel() {
               <Link
                 key={p.slug}
                 href={localePath(locale, `/posters/${p.slug}`)}
-                className="group shrink-0 w-[44vw] sm:w-[200px] md:w-[230px]"
+                className="group shrink-0 w-[60vw] sm:w-[288px] md:w-[320px]"
               >
-                <div className="aspect-[4/5] rounded-[16px] bg-card flex items-center justify-center overflow-hidden">
+                {/* Same card size as the collection cards above. */}
+                <div className="aspect-[4/3] rounded-[16px] bg-card flex items-center justify-center overflow-hidden">
                   <Image
                     src={posterTile(p.slug)}
                     alt={text.alt}
                     width={300}
                     height={430}
-                    sizes="(max-width: 640px) 36vw, 190px"
-                    className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+                    sizes="(max-width: 640px) 45vw, 260px"
+                    className="h-[82%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                   />
                 </div>
-                <p className="mt-3 text-[15px] md:text-[16px] font-medium leading-snug tracking-[-0.01em] line-clamp-1">{text.title}</p>
-                <p className="mt-0.5 text-[13px] text-text/65 line-clamp-1">{text.tileCaption}</p>
+                <h3 className="mt-4 text-[20px] font-medium tracking-[-0.015em] line-clamp-1">{text.title}</h3>
+                <p className="mt-1 text-[15px] text-text/70 line-clamp-1">{text.tileCaption}</p>
               </Link>
             );
           })}
@@ -699,57 +706,78 @@ function Stars({ count, className = "" }: { count: number; className?: string })
   );
 }
 
+// Google "G" mark — attribution on each review card.
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+      <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.63h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.8Z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24Z" />
+      <path fill="#FBBC05" d="M5.28 14.29a7.2 7.2 0 0 1 0-4.58V6.61H1.28a12 12 0 0 0 0 10.78l4-3.1Z" />
+      <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.28 6.61l4 3.1C6.22 6.88 8.87 4.77 12 4.77Z" />
+    </svg>
+  );
+}
+
 // Real customer reviews from the Google Maps listing (see lib/reviews.ts),
 // with the overall score linking back to the listing so visitors can check.
 function Reviews() {
   const t = useT();
   return (
     <section className="pt-20 md:pt-28 pb-6 md:pb-10">
-      <SectionHeading title={t("landingReviewsTitle")} subtitle={t("landingReviewsSubtitle")} />
-      <div className="mt-8 flex justify-center">
-        <a
-          href={GOOGLE_REVIEWS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-3 rounded-full bg-card pl-5 pr-6 py-3 hover:bg-[#E9E8E5] transition-colors"
-        >
-          <span className="text-[22px] font-medium tracking-[-0.02em] tabular-nums">
-            {GOOGLE_RATING.score.toLocaleString("tr-TR", { minimumFractionDigits: 1 })}
-          </span>
-          <Stars count={Math.round(GOOGLE_RATING.score)} className="text-[18px]" />
-          <span className="text-[15px] text-text/80">
-            {t("landingReviewsOnGoogle")} {GOOGLE_RATING.count} {t("landingReviewsCount")}
-          </span>
-        </a>
-      </div>
-      <div className="mt-12">
+      <SectionHeading
+        align="left"
+        title={t("landingReviewsTitle")}
+        subtitle={t("landingReviewsSubtitle")}
+        aside={
+          <div className="flex flex-col items-start md:items-end gap-2">
+            <p className="flex items-center gap-2.5">
+              <span className="text-[22px] font-medium tracking-[-0.02em] tabular-nums">
+                {GOOGLE_RATING.score.toLocaleString("tr-TR", { minimumFractionDigits: 1 })}
+              </span>
+              <Stars count={Math.round(GOOGLE_RATING.score)} className="text-[18px]" />
+              <span className="text-[15px] text-text/70">
+                {t("landingReviewsOnGoogle")} {GOOGLE_RATING.count} {t("landingReviewsCount")}
+              </span>
+            </p>
+            <a
+              href={GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 text-[15px] font-medium text-accent"
+            >
+              {t("landingReviewsAll")}
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </a>
+          </div>
+        }
+      />
+      <div className="mt-8 md:mt-10">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
           {REVIEWS.map((r) => (
             <figure
               key={r.name + r.text.slice(0, 12)}
-              className="shrink-0 w-[80vw] sm:w-[340px] md:w-[380px] rounded-[16px] bg-card p-6 md:p-7 flex flex-col"
+              className="shrink-0 w-[80vw] sm:w-[340px] md:w-[380px] rounded-[16px] bg-card p-6 flex flex-col"
             >
               <Stars count={r.rating} className="text-[16px]" />
-              <blockquote className="mt-4 flex-1 text-[16px] md:text-[17px] leading-relaxed text-text/90">
+              {/* Clamped so one long review doesn't stretch every card. */}
+              <blockquote title={r.text} className="mt-3 flex-1 text-[16px] leading-[1.55] text-text/90 line-clamp-5">
                 {r.text}
               </blockquote>
-              <figcaption className="mt-6 flex items-center justify-between gap-3 text-[14px]">
+              <figcaption className="mt-5 flex items-center gap-3 text-[14px]">
+                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[14px] font-medium text-text/80">
+                  {r.name.trim().charAt(0).toLocaleUpperCase("tr-TR")}
+                </span>
                 <span className="font-medium">{r.name}</span>
-                <span className="text-text/55">{t("landingReviewsSource")}</span>
+                <span className="ml-auto" title={t("landingReviewsSource")}>
+                  <GoogleMark />
+                  <span className="sr-only">{t("landingReviewsSource")}</span>
+                </span>
               </figcaption>
             </figure>
           ))}
         </Carousel>
-      </div>
-      <div className="mt-10 flex justify-center">
-        <a
-          href={GOOGLE_REVIEWS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-pill btn-outline h-16 px-14 text-[18px] font-normal"
-        >
-          {t("landingReviewsAll")}
-        </a>
       </div>
     </section>
   );
