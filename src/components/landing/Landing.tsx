@@ -119,10 +119,14 @@ type Slide = {
   href: string;
   // Object-position for the background crop.
   focus: string;
+  // For art whose headline sits at the very top: start the image below the
+  // floating header and fill the strip above it with the poster's margin
+  // colour, so the headline isn't hidden behind the header.
+  clearHeader?: string;
 };
 
 const SLIDES: Slide[] = [
-  { slug: "chicago-jazz-festival", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 50%" },
+  { slug: "new-york-book-country", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 0%", clearHeader: "#F4F3F1" },
   { slug: "killing-of-a-sacred-deer", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 30%" },
   { slug: "city-on-the-move", titleKey: "heroSlide3Title", bodyKey: "heroSlide3Body", ctaKey: "heroCtaTry", href: "#tool", focus: "50% 50%" },
 ];
@@ -211,18 +215,25 @@ function HeroSlider() {
         {SLIDES.map((slide, i) => {
           const active = i === index;
           return (
-            <Image
+            <div
               key={slide.slug}
-              src={posterHero(slide.slug)}
-              alt=""
-              fill
-              priority={i === 0}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              style={{ objectPosition: slide.focus }}
-              className={`object-cover transition-[opacity,transform] duration-700 ${
+              style={slide.clearHeader ? { background: slide.clearHeader } : undefined}
+              className={`absolute inset-0 transition-[opacity,transform] duration-700 ${
                 active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
               }`}
-            />
+            >
+              <div className={`absolute inset-x-0 bottom-0 ${slide.clearHeader ? "top-[84px] md:top-[92px]" : "top-0"}`}>
+                <Image
+                  src={posterHero(slide.slug)}
+                  alt=""
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  style={{ objectPosition: slide.focus }}
+                  className="object-cover"
+                />
+              </div>
+            </div>
           );
         })}
         <div className="absolute right-4 md:right-6 bottom-5 md:bottom-6 flex items-center gap-2.5">
