@@ -12,7 +12,7 @@ export type { Locale, TranslationKey };
 
 // Locale is supplied by the [lang] route layout (a server param) down into
 // this client context, so every "use client" component below the provider can
-// translate without prop-drilling. Defaults to English when no provider is
+// translate without prop-drilling. Defaults to Turkish when no provider is
 // present (e.g. isolated component tests).
 const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 

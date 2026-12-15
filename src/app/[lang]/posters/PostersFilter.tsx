@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { PosterColor } from "@/lib/posters";
+import { posterImage } from "@/lib/posters";
 
 // One poster as the listing needs it — already localized server-side. The tile
 // image path is derived from the slug at render time.
-export type FilterItem = {
+type FilterItem = {
   slug: string;
   href: string;
   title: string;
@@ -23,13 +24,13 @@ export type FilterItem = {
 
 // A selectable colour swatch: its bucket key, localized label (for a11y), and a
 // CSS background value for the swatch (flat hue or tint).
-export type ColorOption = {
+type ColorOption = {
   key: PosterColor;
   label: string;
   swatch: string;
 };
 
-export type FilterLabels = {
+type FilterLabels = {
   button: string;
   title: string;
   colorSection: string;
@@ -46,8 +47,8 @@ export type FilterLabels = {
 // on catalog order and title only. `items` arrive in the catalog's canonical
 // newest-first order, so both "featured" and "newest" are identity — the
 // default view leads with the most recently listed posters.
-export type SortKey = "featured" | "newest" | "az" | "za";
-export type SortOption = { key: SortKey; label: string };
+type SortKey = "featured" | "newest" | "az" | "za";
+type SortOption = { key: SortKey; label: string };
 
 function sortItems(
   list: FilterItem[],
@@ -252,10 +253,10 @@ export default function PostersFilter({
                 <div
                   data-no-save
                   style={{ aspectRatio: p.aspect }}
-                  className="relative overflow-hidden rounded-lg border border-border bg-surface"
+                  className="relative overflow-hidden rounded-[18px] bg-card"
                 >
                   <Image
-                    src={`/posters/${p.slug}/tile.jpg`}
+                    src={posterImage(p.slug, "tile")}
                     alt={p.alt}
                     width={600}
                     height={900}
@@ -266,7 +267,7 @@ export default function PostersFilter({
                   />
                 </div>
                 <div className="mt-4">
-                  <h2 className="text-[17px] md:text-[18px] font-bold tracking-tight text-text">
+                  <h2 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em] text-text">
                     {p.title}
                   </h2>
                   <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
@@ -412,7 +413,7 @@ export default function PostersFilter({
                               aria-hidden
                               className={`flex h-[18px] w-[18px] items-center justify-center rounded-[3px] border transition-colors ${
                                 on
-                                  ? "border-text bg-text text-bg"
+                                  ? "border-accent bg-accent text-white"
                                   : "border-border bg-transparent"
                               }`}
                             >
@@ -454,7 +455,7 @@ export default function PostersFilter({
               <button
                 type="button"
                 onClick={apply}
-                className="w-full bg-text py-3.5 text-[13px] font-bold uppercase tracking-[0.12em] text-bg transition-opacity hover:opacity-90"
+                className="btn-pill btn-accent w-full h-12 text-[15px]"
               >
                 {labels.apply}
               </button>

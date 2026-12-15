@@ -35,7 +35,6 @@ type WallStore = {
   wallColor: string;
   showMeasurements: boolean;
   aspectLocked: boolean;
-  uploadMenuOpen: boolean;
   viewOnly: boolean;
   // Display unit for every measurement shown in the UI (inputs, pills,
   // dimension labels, scale bar). The model itself stays cm — see
@@ -44,7 +43,6 @@ type WallStore = {
   setUnit: (u: Unit) => void;
   setWallSize: (size: WallSize) => void;
   setWallColor: (color: string) => void;
-  addItem: (src: string, naturalWidth?: number, naturalHeight?: number) => void;
   // Optional x/y in cm (top-left). When provided, skips the
   // center+overlap-avoidance auto-placement so drag-drop lands exactly
   // where the user dropped.
@@ -61,10 +59,6 @@ type WallStore = {
   updateItem: (id: string, patch: Partial<WallItem>) => void;
   removeItem: (id: string) => void;
   duplicateItem: (id: string) => void;
-  // Insert a full WallItem snapshot (frame, mat, rotation, size, position).
-  // Used by Cmd+C / Cmd+D to paste an exact copy of a previously selected
-  // item, which placeOnWall can't do because it strips frame/mat properties.
-  pasteItem: (item: Omit<WallItem, "id">) => void;
   // Place an empty FRAME on the wall — a regular WallItem without a src.
   // Used by the "Add Frame" CTA in PropertiesPanel; the user can later
   // drag an upload onto the frame to fill it.
@@ -79,7 +73,6 @@ type WallStore = {
   // run in beginGesture/endGesture so a single Cmd+Z undoes the whole
   // gesture instead of every intermediate frame.
   undo: () => void;
-  canUndo: boolean;
   beginGesture: () => void;
   endGesture: () => void;
   selectItem: (id: string | null) => void;
@@ -87,8 +80,6 @@ type WallStore = {
   // id in/out of it (shift-click).
   selectItems: (ids: string[]) => void;
   toggleInSelection: (id: string) => void;
-  bringForward: (id: string) => void;
-  sendBackward: (id: string) => void;
   clearAll: () => void;
   addUpload: (params: {
     src: string;
@@ -100,7 +91,6 @@ type WallStore = {
   renameUpload: (id: string, name: string) => void;
   toggleMeasurements: () => void;
   setAspectLocked: (v: boolean) => void;
-  setUploadMenuOpen: (v: boolean) => void;
   setViewOnly: (v: boolean) => void;
   loadShared: (params: {
     wall: WallSize;
@@ -149,9 +139,9 @@ export function WallProvider({ children }: { children: ReactNode }) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [showMeasurements, setShowMeasurements] = useState(false);
   const [aspectLocked, setAspectLocked] = useState(true);
-  const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
   const [viewOnly, setViewOnly] = useState(false);
-  const [history, setHistory] = useState<Snapshot[]>([]);
+  // Undo stack. Only ever read through setHistory's updater (see undo).
+  const [, setHistory] = useState<Snapshot[]>([]);
   // Starts as "cm" on both server and client, then syncs from
   // localStorage after mount — reading storage in the initializer would
   // make the first client render differ from SSR (hydration mismatch).
@@ -277,40 +267,6 @@ export function WallProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const addItem = useCallback<WallStore["addItem"]>(
-    (src, naturalWidth, naturalHeight) => {
-      snapshotForMutation();
-      const ratio =
-        naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 3 / 4;
-      const baseWidth = 50;
-      const width = baseWidth;
-      const height = Math.round(baseWidth / ratio);
-      const id = uid();
-      setItems((prev) => {
-        const x = Math.max(10, wall.width / 2 - width / 2);
-        const y = Math.max(10, wall.height / 2 - height / 2);
-        return [
-          ...prev,
-          {
-            id,
-            src,
-            x,
-            y,
-            width,
-            height,
-            rotation: 0,
-            frameColor: "#1A1A1A",
-            frameWidth: 0,
-            matColor: "#FFFFFF",
-            matWidth: 0,
-          },
-        ];
-      });
-      setSelectedId(id);
-    },
-    [wall.width, wall.height, snapshotForMutation]
-  );
-
   const placeOnWall = useCallback<WallStore["placeOnWall"]>(
     ({ src, width, height, name, naturalWidth, naturalHeight, x, y }) => {
       snapshotForMutation();
@@ -406,13 +362,6 @@ export function WallProvider({ children }: { children: ReactNode }) {
     );
   }, [snapshotForMutation]);
 
-  const pasteItem = useCallback<WallStore["pasteItem"]>((item) => {
-    snapshotForMutation();
-    const id = uid();
-    setItems((prev) => [...prev, { ...item, id }]);
-    setSelectedId(id);
-  }, [snapshotForMutation]);
-
   const addItems = useCallback<WallStore["addItems"]>((newItems) => {
     if (newItems.length === 0) return;
     snapshotForMutation();
@@ -505,28 +454,6 @@ export function WallProvider({ children }: { children: ReactNode }) {
     });
   }, [snapshotForMutation]);
 
-  const bringForward = useCallback<WallStore["bringForward"]>((id) => {
-    snapshotForMutation();
-    setItems((prev) => {
-      const idx = prev.findIndex((it) => it.id === id);
-      if (idx < 0 || idx === prev.length - 1) return prev;
-      const next = [...prev];
-      [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
-      return next;
-    });
-  }, [snapshotForMutation]);
-
-  const sendBackward = useCallback<WallStore["sendBackward"]>((id) => {
-    snapshotForMutation();
-    setItems((prev) => {
-      const idx = prev.findIndex((it) => it.id === id);
-      if (idx <= 0) return prev;
-      const next = [...prev];
-      [next[idx], next[idx - 1]] = [next[idx - 1], next[idx]];
-      return next;
-    });
-  }, [snapshotForMutation]);
-
   const clearAll = useCallback(() => {
     snapshotForMutation();
     setItems([]);
@@ -599,36 +526,29 @@ export function WallProvider({ children }: { children: ReactNode }) {
       wallColor,
       showMeasurements,
       aspectLocked,
-      uploadMenuOpen,
       viewOnly,
       unit,
       setUnit,
       setWallSize: setWallSizeWithHistory,
       setWallColor: setWallColorWithHistory,
-      addItem,
       placeOnWall,
       updateItem,
       removeItem,
       duplicateItem,
-      pasteItem,
       addFrame,
       addItems,
       undo,
-      canUndo: history.length > 0,
       beginGesture,
       endGesture,
       selectItem: setSelectedId,
       selectItems,
       toggleInSelection,
-      bringForward,
-      sendBackward,
       clearAll,
       addUpload,
       removeUpload,
       renameUpload,
       toggleMeasurements,
       setAspectLocked,
-      setUploadMenuOpen,
       setViewOnly,
       loadShared,
       loadDesign,
@@ -642,11 +562,9 @@ export function WallProvider({ children }: { children: ReactNode }) {
       wallColor,
       showMeasurements,
       aspectLocked,
-      uploadMenuOpen,
       viewOnly,
       unit,
       setUnit,
-      history.length,
       setWallSizeWithHistory,
       setWallColorWithHistory,
       undo,
@@ -655,16 +573,12 @@ export function WallProvider({ children }: { children: ReactNode }) {
       setSelectedId,
       selectItems,
       toggleInSelection,
-      addItem,
       placeOnWall,
       updateItem,
       removeItem,
       duplicateItem,
-      pasteItem,
       addFrame,
       addItems,
-      bringForward,
-      sendBackward,
       clearAll,
       addUpload,
       removeUpload,

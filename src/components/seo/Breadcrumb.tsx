@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
-export type BreadcrumbItem = { name: string; href?: string };
+type BreadcrumbItem = { name: string; href?: string };
 
 export default function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   const jsonLd = {

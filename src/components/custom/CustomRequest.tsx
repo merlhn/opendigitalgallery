@@ -1,0 +1,502 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { sendGAEvent } from "@next/third-parties/google";
+import { WallProvider } from "@/lib/store";
+import { whatsappLink } from "@/lib/contact";
+import SiteHeader from "@/components/SiteHeader";
+import Footer from "@/components/Footer";
+import { SectionHeading } from "@/components/marketing";
+
+// Custom request page (/ozel-istek): explains how a custom poster is made,
+// then collects the request. There is no upload backend — the form turns the
+// answers into a WhatsApp message to the order number, and the customer
+// attaches their design file in that chat. Files never touch our servers.
+
+const STEPS = [
+  {
+    title: "Tasarımını ve isteğini gönder",
+    desc: "Formu doldur; WhatsApp açıldığında tasarım dosyanı sohbete ekle.",
+  },
+  {
+    title: "Baskıya hazırlayalım",
+    desc: "Dosyanı kontrol eder, boyut, çerçeve ve fiyat önerimizi WhatsApp'tan iletiriz.",
+  },
+  {
+    title: "Onayla, üretelim",
+    desc: "Onayından sonra posterini senin için hazırlarız.",
+  },
+];
+
+const KINDS = [
+  { title: "Kendi fotoğrafın", desc: "Bir anı, bir manzara ya da sevdiğin bir kare." },
+  { title: "Çizim ve illüstrasyon", desc: "Dijital ya da elle yapılmış çizimlerin." },
+  { title: "Logo ve tipografi", desc: "Marka, alıntı ya da sevdiğin bir söz." },
+  { title: "Özel gün tasarımı", desc: "İsim, tarih ya da harita içeren tasarımlar." },
+];
+
+// Standard sizes (cm) offered across the catalog, smallest first.
+const SIZES = [
+  { w: 20, h: 30 },
+  { w: 30, h: 42 },
+  { w: 40, h: 60 },
+  { w: 50, h: 70 },
+  { w: 60, h: 90 },
+];
+const PRINT_DPI = 150;
+const cmToPx = (cm: number) => Math.round((cm / 2.54) * PRINT_DPI);
+
+// Earliest selectable "needed by" date: production needs at least a week.
+const MIN_LEAD_DAYS = 7;
+
+// Local calendar date `days` from today as YYYY-MM-DD (the <input type="date">
+// value format). Built from local parts, not toISOString(), so the date
+// doesn't shift by a day around midnight in UTC+ time zones.
+function isoDateFromToday(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const KIND_OPTIONS = ["Fotoğraf", "Çizim / illüstrasyon", "Logo / tipografi", "Diğer"];
+const SIZE_OPTIONS = [...SIZES.map((s) => `${s.w} × ${s.h} cm`), "Emin değilim"];
+const FRAME_OPTIONS = ["Çerçevesiz", "Siyah", "Beyaz", "Ceviz", "Meşe", "Emin değilim"];
+
+const FAQ = [
+  {
+    q: "Özel üretimin fiyatı ne kadar?",
+    a: "Fiyat tasarıma, boyuta ve çerçeveye göre değişir. İsteğini aldıktan sonra fiyat teklifimizi WhatsApp üzerinden iletiriz.",
+  },
+  {
+    q: "Tasarım dosyam size nasıl ulaşıyor?",
+    a: "Form, bilgilerini düzenli bir WhatsApp mesajına dönüştürür; dosyanı o sohbete sen eklersin. Sitemize hiçbir dosya yüklenmez.",
+  },
+  {
+    q: "Hangi görselleri gönderebilirim?",
+    a: "Kendi çektiğin fotoğrafları, kendi tasarımlarını ya da kullanım hakkına sahip olduğun görselleri gönderebilirsin.",
+  },
+  {
+    q: "Dosyam baskı için yeterli mi?",
+    a: "Formda dosyanı seçersen çözünürlüğüne göre hangi boyuta kadar net basılabileceğini hemen gösteririz. Emin olamazsan dosyanı yine de gönder; kontrol edip sana söyleriz.",
+  },
+];
+
+export default function CustomRequest() {
+  return (
+    <WallProvider>
+      <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
+        <SiteHeader />
+        <main>
+          <Intro />
+          <Steps />
+          <Kinds />
+          <RequestForm />
+          <Faq />
+        </main>
+        <Footer />
+      </div>
+    </WallProvider>
+  );
+}
+
+/* ---------------------------------- intro ---------------------------------- */
+
+function Intro() {
+  return (
+    <section className="pt-14 md:pt-24 text-center px-4">
+      <p className="text-[14px] font-medium text-accent">Özel istek</p>
+      <h1 className="mt-3 display text-balance text-[44px] sm:text-[56px] md:text-[80px] max-w-[980px] mx-auto">
+        Tasarımını gönder, senin için üretelim.
+      </h1>
+      <p className="mt-5 max-w-[620px] mx-auto text-[17px] md:text-[18px] text-text/80">
+        Kendi fotoğrafını, çizimini ya da aklındaki tasarımı bize ilet; baskıya hazırlayıp istediğin boyutta poster olarak üretelim.
+      </p>
+      <div className="mt-8 flex justify-center">
+        <a href="#istek-formu" className="btn-pill btn-accent h-14 px-10 text-[17px]">
+          İsteğini gönder
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------- steps ---------------------------------- */
+
+function Steps() {
+  return (
+    <section className="pt-20 md:pt-28">
+      <SectionHeading title="Nasıl çalışır?" subtitle="Üç adımda tasarımından postere." />
+      <ol className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-4 md:grid-cols-3">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="rounded-[24px] bg-card p-7 md:p-8 min-h-[220px] flex flex-col">
+            <span className="display text-[56px] md:text-[72px] text-accent tabular-nums leading-none">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <h3 className="mt-auto pt-10 text-[21px] font-medium tracking-[-0.015em]">{s.title}</h3>
+            <p className="mt-2 text-[16px] leading-relaxed text-text/75">{s.desc}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* ---------------------------------- kinds ---------------------------------- */
+
+function Kinds() {
+  return (
+    <section className="pt-20 md:pt-28">
+      <SectionHeading title="Neler üretebiliriz?" subtitle="Duvarına asmak istediğin her tasarım için." />
+      <ul className="mt-12 max-w-[1380px] mx-auto px-4 md:px-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {KINDS.map((k) => (
+          <li key={k.title} className="rounded-[22px] ring-1 ring-black/[0.07] p-6">
+            <h3 className="text-[19px] font-medium tracking-[-0.015em]">{k.title}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-text/70">{k.desc}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 max-w-[1380px] mx-auto px-4 md:px-6">
+        <div className="rounded-[22px] bg-card p-6 md:p-8 grid gap-6 md:grid-cols-[1fr_1.4fr] md:items-center">
+          <div>
+            <h3 className="text-[19px] font-medium tracking-[-0.015em]">Dosyan için öneriler</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-text/70">
+              JPG, PNG ya da PDF gönderebilirsin. Net bir baskı için önerilen en düşük çözünürlükler ({PRINT_DPI} DPI):
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+            {SIZES.map((s) => (
+              <div key={s.w} className="rounded-[14px] bg-white px-3 py-3">
+                <dt className="text-[14px] font-medium">{s.w} × {s.h} cm</dt>
+                <dd className="mt-1 text-[13px] text-text/60 tabular-nums">
+                  {cmToPx(s.w)} × {cmToPx(s.h)} px
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------- form ----------------------------------- */
+
+type FileInfo = { name: string; width?: number; height?: number };
+
+// Largest standard size the image can print sharply at PRINT_DPI, matching
+// orientation-agnostically (a landscape image is checked against w × h
+// swapped). Returns null when even the smallest size is too large.
+function largestPrintable(width: number, height: number) {
+  const long = Math.max(width, height);
+  const short = Math.min(width, height);
+  let best: (typeof SIZES)[number] | null = null;
+  for (const s of SIZES) {
+    if (cmToPx(s.h) <= long && cmToPx(s.w) <= short) best = s;
+  }
+  return best;
+}
+
+function Chips({
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  name: string;
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const active = value === o;
+        return (
+          <button
+            key={o}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(o)}
+            className={`h-10 rounded-full px-4 text-[14px] font-medium transition-colors ${
+              active ? "bg-text text-white" : "bg-card text-text hover:bg-[#E9E8E5]"
+            }`}
+          >
+            {o}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="text-[15px] font-medium">{label}</span>
+        {hint && <span className="text-[13px] text-text/50">{hint}</span>}
+      </div>
+      <div className="mt-2.5">{children}</div>
+    </div>
+  );
+}
+
+const inputClass =
+  "w-full h-12 rounded-[14px] bg-card px-4 text-[16px] outline-none ring-1 ring-transparent focus:ring-accent transition-shadow placeholder:text-text/40";
+
+function RequestForm() {
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState("");
+  const [size, setSize] = useState("");
+  const [frame, setFrame] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [isGift, setIsGift] = useState(false);
+  const [deadline, setDeadline] = useState("");
+  // Computed after mount: the page is statically prerendered, so a value
+  // computed during render would be frozen at build time.
+  const [minDate, setMinDate] = useState("");
+  useEffect(() => setMinDate(isoDateFromToday(MIN_LEAD_DAYS)), []);
+  const [details, setDetails] = useState("");
+  const [file, setFile] = useState<FileInfo | null>(null);
+  const [error, setError] = useState("");
+  const [sentHref, setSentHref] = useState<string | null>(null);
+
+  const onFile = (f: File | undefined) => {
+    if (!f) {
+      setFile(null);
+      return;
+    }
+    if (!f.type.startsWith("image/")) {
+      setFile({ name: f.name });
+      return;
+    }
+    const url = URL.createObjectURL(f);
+    const img = new window.Image();
+    img.onload = () => {
+      setFile({ name: f.name, width: img.naturalWidth, height: img.naturalHeight });
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      setFile({ name: f.name });
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+
+  const printable = file?.width && file.height ? largestPrintable(file.width, file.height) : null;
+
+  const buildMessage = () => {
+    const lines = [
+      "Merhaba,",
+      "",
+      "Özel poster üretimi için istek göndermek istiyorum.",
+      "",
+      `- Ad soyad: ${name.trim()}`,
+      `- Tasarım türü: ${kind}`,
+      `- Boyut: ${size || "Emin değilim"}`,
+      `- Çerçeve: ${frame || "Emin değilim"}`,
+      `- Adet: ${quantity}`,
+    ];
+    if (isGift) lines.push("- Hediye olarak hazırlanacak");
+    if (deadline) {
+      const [y, m, d] = deadline.split("-");
+      lines.push(`- İhtiyaç tarihi: ${d}.${m}.${y}`);
+    }
+    if (file) {
+      const px = file.width && file.height ? ` (${file.width} × ${file.height} px)` : "";
+      lines.push(`- Dosya: ${file.name}${px}`);
+    }
+    lines.push("", "İsteğim:", details.trim(), "", "Tasarım dosyamı bu mesajın ardından ekliyorum.");
+    return lines.join("\n");
+  };
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !kind || !details.trim()) {
+      setError("Lütfen adını, tasarım türünü ve isteğini doldur.");
+      return;
+    }
+    // ISO dates compare correctly as strings.
+    if (deadline && minDate && deadline < minDate) {
+      setError(`Teslim tarihi en erken ${MIN_LEAD_DAYS} gün sonrası olabilir.`);
+      return;
+    }
+    setError("");
+    const href = whatsappLink(buildMessage());
+    sendGAEvent("event", "custom_request_whatsapp_click", {
+      kind,
+      size: size || "unsure",
+      frame: frame || "unsure",
+      is_gift: isGift,
+    });
+    window.open(href, "_blank", "noopener,noreferrer");
+    setSentHref(href);
+  };
+
+  return (
+    <section id="istek-formu" className="scroll-mt-24 pt-20 md:pt-28">
+      <SectionHeading
+        title="İsteğini gönder"
+        subtitle="Formu doldur; isteğin WhatsApp mesajı olarak hazırlanır, tasarım dosyanı sohbete eklersin."
+      />
+      <div className="mt-12 max-w-[820px] mx-auto px-4">
+        {sentHref ? (
+          <div className="rounded-[28px] bg-card p-8 md:p-12 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-white">
+              <svg viewBox="0 0 16 16" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-7" />
+              </svg>
+            </span>
+            <h3 className="mt-6 text-[26px] md:text-[30px] font-medium tracking-[-0.02em]">İsteğin hazır</h3>
+            <p className="mt-3 max-w-[460px] mx-auto text-[16px] leading-relaxed text-text/75">
+              WhatsApp&apos;ta mesajını gönder ve tasarım dosyanı aynı sohbete ekle. İsteğini inceleyip sana oradan dönüş yapacağız.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <a href={sentHref} target="_blank" rel="noopener noreferrer" className="btn-pill btn-accent h-12 px-8 text-[16px]">
+                WhatsApp&apos;ı tekrar aç
+              </a>
+              <button type="button" onClick={() => setSentHref(null)} className="btn-pill btn-outline h-12 px-8 text-[16px]">
+                Yeni istek oluştur
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} noValidate className="rounded-[28px] ring-1 ring-black/[0.07] p-6 md:p-10 flex flex-col gap-8">
+            <Field label="Ad soyad">
+              <input
+                className={inputClass}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                placeholder="Adın ve soyadın"
+              />
+            </Field>
+
+            <Field label="Tasarım türü">
+              <Chips name="Tasarım türü" options={KIND_OPTIONS} value={kind} onChange={setKind} />
+            </Field>
+
+            <Field label="Boyut" hint="İsteğe bağlı">
+              <Chips name="Boyut" options={SIZE_OPTIONS} value={size} onChange={setSize} />
+            </Field>
+
+            <Field label="Çerçeve" hint="İsteğe bağlı">
+              <Chips name="Çerçeve" options={FRAME_OPTIONS} value={frame} onChange={setFrame} />
+            </Field>
+
+            <div className="grid gap-8 sm:grid-cols-2">
+              <Field label="Adet">
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  className={inputClass}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.min(99, Math.max(1, Number(e.target.value) || 1)))}
+                />
+              </Field>
+              <Field label="Ne zamana lazım?" hint={`En erken ${MIN_LEAD_DAYS} gün sonrası`}>
+                <input
+                  type="date"
+                  className={inputClass}
+                  min={minDate || undefined}
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                />
+              </Field>
+            </div>
+
+            <label className="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={isGift}
+                onChange={(e) => setIsGift(e.target.checked)}
+                className="h-5 w-5 accent-[var(--accent)]"
+              />
+              <span className="text-[15px]">Bu bir hediye</span>
+            </label>
+
+            <Field label="İsteğin">
+              <textarea
+                className={`${inputClass} h-auto min-h-[140px] py-3 resize-y`}
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Tasarımı nasıl istediğini anlat: renkler, eklenecek yazı, yerleşim, notların…"
+              />
+            </Field>
+
+            <Field label="Tasarım dosyan" hint="İsteğe bağlı">
+              <label className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-[14px] bg-card p-4 cursor-pointer">
+                <span className="btn-pill btn-outline h-10 px-5 text-[14px] bg-white shrink-0">Dosya seç</span>
+                <span className="text-[14px] text-text/70 min-w-0 truncate">
+                  {file ? file.name : "JPG, PNG ya da PDF — çözünürlüğünü kontrol edelim"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  className="sr-only"
+                  onChange={(e) => onFile(e.target.files?.[0])}
+                />
+              </label>
+              {file?.width && file.height && (
+                <p className={`mt-2.5 text-[14px] ${printable ? "text-text/75" : "text-brand-red"}`}>
+                  {file.width} × {file.height} px ·{" "}
+                  {printable
+                    ? `${printable.w} × ${printable.h} cm'ye kadar net basılabilir.`
+                    : "Bu çözünürlük net baskı için düşük; daha büyük bir dosya göndermeni öneririz."}
+                </p>
+              )}
+              <p className="mt-2.5 text-[13px] text-text/55">
+                Dosyan sitemize yüklenmez; WhatsApp sohbetinde bize sen gönderirsin.
+              </p>
+            </Field>
+
+            {error && (
+              <p role="alert" className="text-[14px] text-brand-red">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className="btn-pill btn-accent h-14 w-full text-[17px]">
+              WhatsApp&apos;ta isteğini gönder
+            </button>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------- faq ----------------------------------- */
+
+function Faq() {
+  return (
+    <section className="mt-20 md:mt-28 bg-card py-20 md:py-28">
+      <h2 className="display text-center text-[40px] md:text-[56px]">Sıkça sorulan sorular</h2>
+      <div className="mt-12 max-w-[896px] mx-auto px-4 flex flex-col gap-5">
+        {FAQ.map(({ q, a }) => (
+          <details key={q} className="faq group rounded-[18px] bg-white">
+            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-6 text-[17px] md:text-[19px] font-medium">
+              {q}
+              <svg viewBox="0 0 16 16" className="faq-chevron h-4 w-4 shrink-0 text-accent transition-transform" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3.5 6l4.5 4.5L12.5 6" />
+              </svg>
+            </summary>
+            <p className="px-6 pb-6 -mt-1 text-[16px] leading-relaxed text-text/80 max-w-[760px]">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}

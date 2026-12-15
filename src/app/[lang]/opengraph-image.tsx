@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "opendigitalgallery — A visual playground for your wall";
+export const alt = "opendigitalgallery — Galeri duvarları için seçilmiş posterler";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -57,7 +57,7 @@ export default function Image() {
             color: "#525252",
           }}
         >
-          A visual playground for your wall
+          Galeri duvarları için seçilmiş posterler
         </div>
       </div>
     ),

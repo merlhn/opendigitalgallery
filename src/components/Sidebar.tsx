@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useWall, type Upload } from "@/lib/store";
 import { useT, useLocale, type TranslationKey } from "@/lib/settings";
-import { POSTERS, localizedPoster, type Poster } from "@/lib/posters";
+import { POSTERS, localizedPoster, type Poster, posterImage } from "@/lib/posters";
 import type { Locale } from "@/lib/i18n";
 import Logo from "./Logo";
 
@@ -41,8 +41,6 @@ export default function Sidebar({
     removeUpload,
     renameUpload,
     uploads,
-    uploadMenuOpen,
-    setUploadMenuOpen,
     viewOnly,
   } = useWall();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -70,7 +68,7 @@ export default function Sidebar({
       // hero.jpg renders crisply on the wall; the picker grid itself uses
       // the lighter tile.jpg. digitalPixels feeds the real print-resolution
       // DPI readout in the PropertiesPanel.
-      src: `/posters/${poster.slug}/hero.jpg`,
+      src: posterImage(poster.slug, "hero"),
       name: localizedPoster(poster, locale).title,
       naturalWidth: poster.digitalPixels.width,
       naturalHeight: poster.digitalPixels.height,
@@ -99,17 +97,7 @@ export default function Sidebar({
     };
   }, [pickFileRef]);
 
-  useEffect(() => {
-    if (!uploadMenuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setUploadMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [uploadMenuOpen, setUploadMenuOpen]);
-
   const pickFromComputer = () => {
-    setUploadMenuOpen(false);
     fileRef.current?.click();
   };
 
@@ -222,11 +210,11 @@ export default function Sidebar({
       onDragOver={onPanelDragOver}
       onDragLeave={onPanelDragLeave}
       onDrop={onPanelDrop}
-      className={`w-full shrink-0 bg-surface border rounded-lg md:rounded-xl flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-colors border-r-[0.5px] border-r-[var(--color-border-tertiary)] ${
+      className={`w-full shrink-0 bg-card rounded-[18px] md:rounded-[22px] flex flex-col gap-4 md:gap-5 max-h-[32vh] md:max-h-none md:min-h-0 overflow-hidden transition-colors ${
         collapsed
           ? "md:w-0 md:p-0 md:border-transparent md:-mr-3"
           : "md:w-60 p-3 md:p-4"
-      } ${panelDragOver ? "border-text bg-bg/40" : "border-border"}`}
+      } ${panelDragOver ? "ring-2 ring-accent bg-white" : ""}`}
     >
       <div className="flex items-center justify-between gap-2 shrink-0">
         <h3 className="text-base font-bold text-text truncate leading-none">
@@ -477,13 +465,6 @@ export default function Sidebar({
           </div>
         )}
       </div>
-
-      {uploadMenuOpen && (
-        <UploadSourceModal
-          onComputer={pickFromComputer}
-          onClose={() => setUploadMenuOpen(false)}
-        />
-      )}
 
       {galleryOpen && (
         <GalleryPickerModal
@@ -742,7 +723,7 @@ function RenameUploadModal({
           <button
             onClick={submit}
             disabled={!canSave}
-            className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-5 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t("save")}
           </button>
@@ -832,7 +813,7 @@ function ConfirmRemoveModal({
           </button>
           <button
             onClick={onConfirm}
-            className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors"
+            className="px-5 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-full transition-colors"
           >
             {t("remove")}
           </button>
@@ -842,143 +823,6 @@ function ConfirmRemoveModal({
   );
 }
 
-function UploadSourceModal({
-  onComputer,
-  onClose,
-}: {
-  onComputer: () => void;
-  onClose: () => void;
-}) {
-  const t = useT();
-  const modalRef = useRef<HTMLDivElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement as HTMLElement;
-    const focusables = modalRef.current?.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    focusables?.[0]?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      previousFocusRef.current?.focus();
-    };
-  }, []);
-
-  return (
-    <div
-      className="fixed inset-0 z-[55] grid place-items-center bg-text/40 backdrop-blur-sm p-4"
-      onClick={onClose}
-    >
-      <div
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="bg-surface rounded-lg border border-border max-w-md w-full shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <h2 id={titleId} className="text-base font-bold text-text">{t("uploadModalTitle")}</h2>
-          <button
-            onClick={onClose}
-            className="h-7 w-7 grid place-items-center rounded-full text-text-muted hover:text-text hover:bg-bg transition-colors"
-          >
-            <svg
-              viewBox="0 0 20 20"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-            >
-              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
-            </svg>
-          </button>
-        </header>
-
-        <div className="p-3 flex flex-col gap-1">
-          <button
-            onClick={onComputer}
-            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-md text-sm font-medium text-text hover:bg-bg transition-colors text-left"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5 shrink-0 text-text-muted"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H12M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125" />
-              <path d="M17.5 21L17.5 15M17.5 15L20 17.5M17.5 15L15 17.5" />
-            </svg>
-            <span>{t("fromComputer")}</span>
-          </button>
-          <button
-            disabled
-            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-md text-sm font-medium text-text-muted text-left cursor-not-allowed"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.6}
-            >
-              <rect x="3" y="3" width="18" height="18" rx="5" />
-              <circle cx="12" cy="12" r="4" />
-              <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
-            </svg>
-            <span className="flex-1">{t("fromInstagram")}</span>
-            <span className="text-[9px] uppercase tracking-wider font-bold bg-bg text-text-muted px-2 py-0.5 rounded-full">
-              {t("comingSoon")}
-            </span>
-          </button>
-          <button
-            disabled
-            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-md text-sm font-medium text-text-muted text-left cursor-not-allowed"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5 shrink-0"
-            >
-              <path d="M12 12V2a10 10 0 0 1 10 10z" fill="#EA4335" />
-              <path d="M12 12h10a10 10 0 0 1-10 10z" fill="#FBBC04" />
-              <path d="M12 12v10A10 10 0 0 1 2 12z" fill="#34A853" />
-              <path d="M12 12H2A10 10 0 0 1 12 2z" fill="#4285F4" />
-            </svg>
-            <span className="flex-1">{t("fromGooglePhotos")}</span>
-            <span className="text-[9px] uppercase tracking-wider font-bold bg-bg text-text-muted px-2 py-0.5 rounded-full">
-              {t("comingSoon")}
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Open Digital Gallery picker — a grid of our own poster catalogue. Clicking
-// a tile drops that poster into the library as an upload (hero.jpg src +
-// true print pixels). Stays open for multi-add; already-added posters show an
-// "Added" state instead of re-inserting. Mirrors the focus-trap / Escape /
-// backdrop conventions of the other modals in this file.
 function GalleryPickerModal({
   t,
   locale,
@@ -1086,7 +930,7 @@ function GalleryPickerModal({
                   <div className="relative aspect-[2/3] overflow-hidden rounded-t-lg bg-bg">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/posters/${poster.slug}/tile.jpg`}
+                      src={posterImage(poster.slug, "tile")}
                       alt={text.alt}
                       loading="lazy"
                       className={`w-full h-full object-cover transition-transform duration-300 ${
@@ -1128,7 +972,7 @@ function GalleryPickerModal({
         <footer className="flex justify-end px-6 py-3.5 border-t border-border shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors"
+            className="px-5 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-full transition-colors"
           >
             {t("done")}
           </button>

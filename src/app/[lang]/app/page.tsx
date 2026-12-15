@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import App from "@/components/App";
-import { hreflangFor, isLocale, localePath, type Locale } from "@/lib/i18n";
+import { isLocale, localePath, type Locale } from "@/lib/i18n";
 
 const META: Record<Locale, { title: string; description: string }> = {
-  en: {
-    title: "Wall Designer — opendigitalgallery",
-    description:
-      "Open the full-screen gallery wall designer. Upload prints, drag frames into place, and share the layout.",
-  },
   tr: {
     title: "Duvar Tasarlayıcı — opendigitalgallery",
     description:
@@ -21,14 +16,13 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   return {
     title: { absolute: META[locale].title },
     description: META[locale].description,
     robots: { index: false, follow: true },
     alternates: {
       canonical: localePath(locale, "/app"),
-      languages: hreflangFor("/app"),
     },
   };
 }

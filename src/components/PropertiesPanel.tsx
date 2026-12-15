@@ -6,8 +6,6 @@ import type { WallItem } from "@/lib/types";
 import { PRESETS } from "@/lib/layouts";
 import { displayValue, formatLength, unitToCm } from "@/lib/units";
 
-const FRAME_DEFAULT_COLOR = "#1A1A1A";
-
 type PropertiesPanelProps = {
   // Optional collapse toggle — mirror of the Sidebar's. When `collapsed`
   // is true the aside snaps to width 0 (md+ only; the stacked mobile
@@ -32,7 +30,6 @@ export default function PropertiesPanel({
     setAspectLocked,
     addFrame,
     addItems,
-    removeItem,
   } = useWall();
   const t = useT();
   const item = items.find((i) => i.id === selectedId) ?? null;
@@ -63,7 +60,7 @@ export default function PropertiesPanel({
   if (!item) {
     return (
       <aside
-        className={`hidden md:flex shrink-0 bg-surface border rounded-xl flex-col gap-4 overflow-hidden border-l-[0.5px] border-l-[var(--color-border-tertiary)] ${
+        className={`hidden md:flex shrink-0 bg-card rounded-[22px] flex-col gap-4 overflow-hidden ${
           collapsed
             ? "md:w-0 md:p-0 md:border-transparent md:-ml-3"
             : "md:w-60 md:p-4 border-border"
@@ -127,7 +124,7 @@ export default function PropertiesPanel({
             </div>
             <button
               onClick={addFrame}
-              className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-text text-bg text-[13px] font-bold hover:bg-text/85 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-accent text-white text-[13px] font-medium hover:bg-accent-hover transition-colors"
             >
               <svg
                 viewBox="0 0 20 20"
@@ -167,7 +164,7 @@ export default function PropertiesPanel({
 
   return (
     <aside
-      className={`w-full shrink-0 bg-surface border border-border p-3 rounded-lg md:rounded-xl flex flex-col gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh] border-l-[0.5px] border-l-[var(--color-border-tertiary)] ${
+      className={`w-full shrink-0 bg-card p-3 rounded-[18px] md:rounded-[22px] flex flex-col gap-4 overflow-y-auto thin-scroll md:max-h-none max-h-[40vh] ${
         collapsed
           ? "md:w-0 md:p-0 md:border-transparent md:-ml-3 md:overflow-hidden"
           : "md:w-60 md:p-4"
@@ -568,7 +565,7 @@ function PrintQualityRow({ item }: { item: WallItem }) {
         <>
           <div className="flex items-baseline justify-between gap-2">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold font-mono text-text leading-none tabular-nums">
+              <span className="text-2xl font-bold text-text leading-none tabular-nums">
                 {score}
               </span>
               <span className="text-xs text-text-muted">/ 100</span>
@@ -587,67 +584,6 @@ function PrintQualityRow({ item }: { item: WallItem }) {
         </p>
       )}
     </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-[11px] text-text-muted">{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function ColorSwatch({
-  color,
-  selected,
-  onClick,
-}: {
-  color: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`h-7 w-7 rounded-full border transition-all ${
-        selected
-          ? "border-text scale-110 ring-2 ring-text/20"
-          : "border-border hover:border-border-strong"
-      }`}
-      style={{ background: color }}
-      title={color}
-    />
-  );
-}
-
-function ColorPickerSwatch({
-  color,
-  onChange,
-}: {
-  color: string;
-  onChange: (c: string) => void;
-}) {
-  return (
-    <label
-      className="h-7 w-7 rounded-full border border-border-strong overflow-hidden cursor-pointer relative"
-      title="Custom color"
-    >
-      <span
-        className="absolute inset-0"
-        style={{
-          background:
-            "conic-gradient(from 0deg, #ef4444, #f59e0b, #84cc16, #06b6d4, #6366f1, #ec4899, #ef4444)",
-        }}
-      />
-      <input
-        type="color"
-        value={color}
-        onChange={(e) => onChange(e.target.value)}
-        className="absolute inset-0 opacity-0 cursor-pointer"
-      />
-    </label>
   );
 }
 

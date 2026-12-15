@@ -6,12 +6,12 @@ import { NextResponse, type NextRequest } from "next/server";
 // Self-contained inline CSS — proxy runs before the app, so it can't reach the
 // Tailwind bundle or React components. Colors mirror globals.css.
 const GONE_HTML = `<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Page no longer available — opendigitalgallery</title>
+<title>Sayfa artık mevcut değil — opendigitalgallery</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#FFFFFF;color:#0A0A0A;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;line-height:1.5}
@@ -30,12 +30,12 @@ a{text-decoration:none}
 </head>
 <body>
 <main class="card">
-<p class="eyebrow">Gone</p>
-<h1>This page is no longer available</h1>
-<p>The page you were looking for has been permanently removed. Browse the current collection instead.</p>
+<p class="eyebrow">Kaldırıldı</p>
+<h1>Bu sayfa artık mevcut değil</h1>
+<p>Aradığın sayfa kalıcı olarak kaldırıldı. Bunun yerine güncel koleksiyona göz atabilirsin.</p>
 <div class="actions">
-<a class="btn btn-primary" href="/posters">Browse posters</a>
-<a class="btn btn-ghost" href="/">Back home</a>
+<a class="btn btn-primary" href="/posters">Posterlere göz at</a>
+<a class="btn btn-ghost" href="/">Ana sayfaya dön</a>
 </div>
 </main>
 </body>
@@ -61,24 +61,45 @@ function isGone(pathname: string): boolean {
   );
 }
 
+// Content sections removed when the site went Turkish-only (Dec 2026): the
+// English SEO guides/ideas/styles/templates pages and the old services page.
+// They had inbound links and rankings, so 301 them to the home page (the
+// designer landing) instead of letting them 404.
+const REMOVED_SECTION_PREFIXES = [
+  "/guides",
+  "/ideas",
+  "/styles",
+  "/templates",
+  "/services",
+];
+
+function isRemovedSection(pathname: string): boolean {
+  return REMOVED_SECTION_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+// Strip a legacy /tr or /en locale prefix: "/tr/posters" -> "/posters",
+// "/tr" -> "/". Returns null when the path has no such prefix.
+function stripLocalePrefix(pathname: string): string | null {
+  const m = pathname.match(/^\/(tr|en)(\/.*)?$/);
+  if (!m) return null;
+  return m[2] || "/";
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get("host")?.split(":")[0] ?? "";
 
-  // 0. Orphan tr. subdomain → 301 to the canonical path-based locale. Turkish
-  //    lives at opendigitalgallery.com/tr (the [lang] tree), not on its own
-  //    host; collapse the duplicate so link equity and crawl budget land on
-  //    the apex. tr.opendigitalgallery.com/posters → opendigitalgallery.com/tr/posters
+  // 0. Orphan tr. subdomain → 301 to the apex. The site is Turkish-only and
+  //    unprefixed, so tr.opendigitalgallery.com/tr/posters and
+  //    tr.opendigitalgallery.com/posters both land on /posters.
   if (host === "tr.opendigitalgallery.com") {
     const url = request.nextUrl.clone();
     url.protocol = "https:";
     url.port = "";
     url.host = "opendigitalgallery.com";
-    url.pathname = pathname.startsWith("/tr")
-      ? pathname
-      : pathname === "/"
-        ? "/tr"
-        : `/tr${pathname}`;
+    url.pathname = stripLocalePrefix(pathname) ?? pathname;
     return NextResponse.redirect(url, 301);
   }
 
@@ -105,31 +126,34 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  // 2. Turkish locale — serve the [lang]=tr tree as-is. Untranslated routes
-  //    are gated per-page (their generateStaticParams returns en only with
-  //    dynamicParams = false), so /tr/<untranslated> 404s natively. Phase 2
-  //    drops the gate from each page as it gets a Turkish version.
-  if (pathname === "/tr" || pathname.startsWith("/tr/")) {
-    return NextResponse.next();
-  }
-
-  // 3. English is unprefixed in the URL bar. Strip any explicit /en prefix so
-  //    /en/posters can't become an indexable duplicate of /posters.
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
+  // 2. Legacy locale prefixes. Turkish used to live under /tr and English at
+  //    the root (with /en as an internal alias). The site is now Turkish-only
+  //    at the root, so /tr/x and /en/x both 301 to /x. Removed sections are
+  //    checked on the stripped path so /tr/guides/... goes straight home.
+  const stripped = stripLocalePrefix(pathname);
+  if (stripped !== null) {
     const url = request.nextUrl.clone();
-    url.pathname = pathname.slice(3) || "/";
-    return NextResponse.redirect(url, 308);
+    url.pathname = isRemovedSection(stripped) ? "/" : stripped;
+    return NextResponse.redirect(url, 301);
   }
 
-  // 4. Default English — rewrite the clean URL onto the internal /en tree so
-  //    the [lang] route renders while the address stays prefix-free.
+  // 3. Removed content sections → 301 home.
+  if (isRemovedSection(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url, 301);
+  }
+
+  // 4. Rewrite the clean URL onto the internal /tr tree so the [lang] route
+  //    renders while the address stays prefix-free.
   const url = request.nextUrl.clone();
-  url.pathname = pathname === "/" ? "/en" : `/en${pathname}`;
+  url.pathname = pathname === "/" ? "/tr" : `/tr${pathname}`;
   return NextResponse.rewrite(url);
 }
 
 export const config = {
-  // Run on everything except Next internals, the SVG asset route, and any path
-  // with a file extension (static assets, sitemap.xml, robots.txt, icon.svg).
-  matcher: ["/((?!_next|api|seo|.*\\..*).*)"],
+  // Run on everything except Next internals and any path with a file
+  // extension (static assets, sitemap.xml, robots.txt, icon.svg).
+  matcher: ["/((?!_next|api|.*\\..*).*)"],
 };

@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useWall } from "@/lib/store";
-import { LAYOUTS } from "@/lib/layouts";
-import { POSTERS, localizedPoster } from "@/lib/posters";
+import { POSTERS, localizedPoster, posterImage } from "@/lib/posters";
 import { useLocale } from "@/lib/settings";
 import Sidebar from "@/components/Sidebar";
 import CanvasWall from "@/components/CanvasWall";
@@ -57,15 +56,10 @@ export default function EmbeddedApp() {
     return () => ro.disconnect();
   }, []);
 
-  // Seed the landing-page tool on first mount. Priority:
-  //   1) URL ?template={slug} — explicit deep link from the templates
-  //      page (or external link). Pre-populates with the matching
-  //      LAYOUTS seed, then cleans the URL so refresh doesn't re-seed
-  //      over the visitor's edits.
-  //   2) Default — drop the three-poster triptych (DEFAULT_TRIPTYCH) into
-  //      both the wall and the Library so the visitor lands on a finished,
-  //      populated gallery wall rather than blank frames.
-  // Guarded on items.length so neither path overwrites anything already
+  // Seed the landing-page tool on first mount with the three-poster
+  // triptych (DEFAULT_TRIPTYCH), into both the wall and the Library, so the
+  // visitor lands on a finished, populated gallery wall rather than blank
+  // frames. Guarded on items.length so it never overwrites anything already
   // placed (e.g. via an upstream share-hash route on Landing.tsx).
   const seededRef = useRef(false);
   useEffect(() => {
@@ -75,16 +69,6 @@ export default function EmbeddedApp() {
       return;
     }
     seededRef.current = true;
-
-    const params = new URLSearchParams(window.location.search);
-    const templateSlug = params.get("template");
-    if (templateSlug && LAYOUTS[templateSlug]) {
-      loadDesign(LAYOUTS[templateSlug]);
-      const url = new URL(window.location.href);
-      url.searchParams.delete("template");
-      history.replaceState(null, "", url.pathname + url.search + url.hash);
-      return;
-    }
 
     // Default triptych of our own posters — framed on the wall and mirrored
     // into the Library. Coords are IMAGE positions (item.x / item.y = print
@@ -100,7 +84,7 @@ export default function EmbeddedApp() {
       wallColor: "#FFFFFF",
       items: seeds.map(({ slot, poster }) => ({
         ...DEFAULT_FRAME,
-        src: `/posters/${poster!.slug}/hero.jpg`,
+        src: posterImage(poster!.slug, "hero"),
         name: localizedPoster(poster!, locale).title,
         x: slot.x,
         y: 59,
@@ -110,7 +94,7 @@ export default function EmbeddedApp() {
         naturalHeight: poster!.digitalPixels.height,
       })),
       uploads: seeds.map(({ poster }) => ({
-        src: `/posters/${poster!.slug}/hero.jpg`,
+        src: posterImage(poster!.slug, "hero"),
         name: localizedPoster(poster!, locale).title,
         naturalWidth: poster!.digitalPixels.width,
         naturalHeight: poster!.digitalPixels.height,
@@ -119,7 +103,7 @@ export default function EmbeddedApp() {
   }, [items.length, loadDesign, locale]);
 
   return (
-    <div className="rounded-xl bg-surface border border-border p-3 md:p-4 shadow-sm">
+    <div className="rounded-[28px] bg-card p-3 md:p-4">
       <div
         className="w-full flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:min-h-0"
         style={rowHeight ? { height: rowHeight } : undefined}

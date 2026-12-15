@@ -1,56 +1,74 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useT, useLocale } from "@/lib/settings";
+import { useT } from "@/lib/settings";
 import { useWall } from "@/lib/store";
+import { POSTER_CATEGORY_ORDER, type PosterCategory, posterImage } from "@/lib/posters";
+import { CATEGORY_DESC_KEY, CATEGORY_NAME_KEY } from "@/lib/collections";
 import Logo from "@/components/Logo";
 
-// Sticky page header used by both / (landing) and /app. The logo sits on the
-// far left, a pill-shaped nav floats in the centre, and the right edge holds
-// the language switcher.
-export default function SiteHeader() {
+// Collections shown as cards in the "Posterler" menu; the rest are listed
+// as text links under them.
+const FEATURED: PosterCategory[] = ["film-posters", "music", "cities-travel", "abstract-art"];
+// Two uncropped posters per featured card — picked to differ from the
+// landing page's collection covers so the menu doesn't repeat them.
+const MENU_POSTERS: Record<string, [string, string]> = {
+  "film-posters": ["jules-and-jim", "tragedy-of-macbeth"],
+  music: ["brubeck-and-basie", "montreux-jazz-festival-10th"],
+  "cities-travel": ["sketch-of-manhattan", "lure-of-the-underground"],
+  "abstract-art": ["max-bill", "colorful-energy"],
+};
+const MORE = POSTER_CATEGORY_ORDER.filter((c) => !FEATURED.includes(c));
+
+// Sticky floating header: a white pill that hovers over the page with the
+// logo and text nav. On desktop, "Posterler" opens a collections menu that
+// grows the pill into a card (hover or click; Escape / outside click close).
+export default function SiteHeader({
+  overlay = false,
+}: {
+  // When true (landing hero), the pill renders as frosted glass so the
+  // full-bleed hero image shows through, then turns solid once the page
+  // has scrolled past the top.
+  overlay?: boolean;
+} = {}) {
   const t = useT();
-  const locale = useLocale();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const langRef = useRef<HTMLDivElement>(null);
+  const [shopOpen, setShopOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const closeTimer = useRef<number | null>(null);
+
+  const openShop = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    setShopOpen(true);
+  };
+  const scheduleCloseShop = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setShopOpen(false), 160);
+  };
   const { wall, wallColor, items, uploads } = useWall();
 
-  // Base path with any /tr prefix stripped, so links and the switcher reason
-  // about the unprefixed route ("/posters", not "/tr/posters").
-  const basePath =
-    locale === "tr" ? pathname.replace(/^\/tr(?=\/|$)/, "") || "/" : pathname;
-
-  // Prefix an unprefixed route for the active locale ("/" -> "/tr").
-  const localized = (href: string) => {
-    if (locale !== "tr") return href;
-    return href === "/" ? "/tr" : `/tr${href}`;
-  };
-
-  // Nav links — every route now has a Turkish version, so the same set shows
-  // in both locales (hrefs get localized below).
+  // Nav links.
   const navLinks: { href: string; match: string; label: string }[] = [
     { href: "/", match: "/", label: t("landingNavHome") },
     { href: "/posters", match: "/posters", label: t("landingNavPosters") },
+    { href: "/hediye", match: "/hediye", label: t("navGifts") },
+    { href: "/ozel-istek", match: "/ozel-istek", label: t("navCustom") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 
   const isActiveLink = (match: string) => {
-    if (match === "/" || match === "/app") return basePath === match;
-    return basePath.startsWith(match);
+    if (match === "/" || match === "/app") return pathname === match;
+    return pathname.startsWith(match);
   };
-
-  // Language switcher targets — every route is bilingual, so just toggle the
-  // /tr prefix on the current base path.
-  const enHref = basePath;
-  const trHref = basePath === "/" ? "/tr" : `/tr${basePath}`;
 
   // Snapshot in-progress wall state so /app can resume editing it on mount.
   const onNavLinkClick = (href: string) => {
-    if (href !== "/app" || basePath === "/app") return;
+    if (href !== "/app" || pathname === "/app") return;
     try {
       sessionStorage.setItem(
         "design-wall:transfer",
@@ -60,166 +78,235 @@ export default function SiteHeader() {
   };
 
   useEffect(() => {
-    if (!menuOpen && !langOpen) return;
+    if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        setLangOpen(false);
-      }
+      if (e.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen, langOpen]);
+  }, [menuOpen]);
 
   useEffect(() => {
     setMenuOpen(false);
-    setLangOpen(false);
+    setShopOpen(false);
   }, [pathname]);
 
-  // Close the language dropdown on outside click.
   useEffect(() => {
-    if (!langOpen) return;
-    const onClick = (e: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) {
-        setLangOpen(false);
-      }
+    if (!shopOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShopOpen(false);
     };
-    window.addEventListener("mousedown", onClick);
-    return () => window.removeEventListener("mousedown", onClick);
-  }, [langOpen]);
+    const onDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setShopOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onDown);
+    };
+  }, [shopOpen]);
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overlay]);
+
+  const glass = overlay && !scrolled && !menuOpen && !shopOpen;
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 bg-bg pt-2.5 border-b-[0.5px] border-b-[var(--color-border-tertiary)]">
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center gap-2 md:gap-4">
-        <button
-          type="button"
-          aria-label="Menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-          className="md:hidden h-[28px] w-[28px] grid place-items-center rounded-full text-text hover:bg-text/5 transition-colors -ml-1"
+    <header className="sticky top-0 z-50 shrink-0 px-3 md:px-6 pt-3 pb-2 pointer-events-none">
+      {/* Fixed-height slot: the card below is absolutely positioned so the
+          opening menu floats over the page instead of pushing it down. */}
+      <div className="relative pointer-events-auto max-w-[1380px] mx-auto h-[56px] md:h-[60px]">
+        <div
+          ref={wrapRef}
+          onMouseLeave={scheduleCloseShop}
+          // 30px radius = a pill at the 60px row height; the same radius
+          // rounds the card's corners when the menu opens.
+          className={`absolute inset-x-0 top-0 rounded-[30px] transition-[background-color,box-shadow] duration-300 ${
+            glass
+              ? "bg-white/55 backdrop-blur-xl ring-1 ring-white/40"
+              : shopOpen
+                ? "bg-white shadow-[0_18px_50px_rgba(10,10,10,0.14)] ring-1 ring-black/[0.04]"
+                : "bg-white/90 backdrop-blur-md shadow-[0_6px_28px_rgba(10,10,10,0.08)] ring-1 ring-black/[0.04]"
+          }`}
         >
-          <svg viewBox="0 0 20 20" className="h-[28px] w-[28px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-            {menuOpen ? (
-              <path d="M5 5l10 10M15 5L5 15" />
-            ) : (
-              <path d="M3 6h14M3 10h14M3 14h14" />
-            )}
-          </svg>
-        </button>
+        <div className="h-[56px] md:h-[60px] flex items-center gap-2 md:gap-5 lg:gap-8 pl-4 pr-2 md:pl-6 md:pr-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 min-w-0"
+            aria-label="opendigitalgallery"
+          >
+            <Logo size={26} />
+            <span className="font-bold text-text text-[14px] md:text-[17px] tracking-[-0.03em] whitespace-nowrap">
+              opendigitalgallery
+            </span>
+          </Link>
 
-        <Link
-          href={localized("/")}
-          className="flex h-[28px] md:h-[33px] items-center gap-1.5 md:gap-2.5 min-w-0"
-        >
-          <Logo size={28} />
-          <span className="font-bold text-text text-[12.5px] md:text-[15px] leading-tight tracking-tight whitespace-nowrap">
-            opendigitalgallery
-          </span>
-        </Link>
-
-        <nav className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[33px] items-center gap-0.5 rounded-full bg-text px-1 text-[13px]">
-          {navLinks.map((link, i) => {
-            const isActive = isActiveLink(link.match);
-            const className = `px-3 py-1 rounded-full font-medium transition-colors ${
-              isActive ? "bg-bg/15 text-bg" : "text-bg/70 hover:text-bg"
-            }`;
-            return (
-              <Link
-                key={i}
-                href={localized(link.href)}
-                onClick={() => onNavLinkClick(link.href)}
-                className={className}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Right-side cluster — language switcher. */}
-        <div className="hidden md:flex items-center gap-2 ml-auto" ref={langRef}>
-          <div className="relative">
-            <button
-              type="button"
-              aria-label={t("languageLabel")}
-              aria-expanded={langOpen}
-              onClick={() => setLangOpen((v) => !v)}
-              className="h-8 px-3 inline-flex items-center gap-1.5 rounded-full border border-border text-[13px] font-medium text-text-muted hover:text-text hover:bg-bg transition-colors"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18" />
-              </svg>
-              <span className="uppercase">{locale}</span>
-            </button>
-            {langOpen && (
-              <div className="absolute right-0 mt-2 w-40 rounded-xl border border-border bg-bg shadow-lg overflow-hidden py-1">
-                <Link
-                  href={enHref}
-                  className={`block px-3 py-2 text-[13px] transition-colors ${
-                    locale === "en" ? "font-bold text-text bg-text/5" : "text-text-muted hover:text-text hover:bg-text/5"
-                  }`}
-                >
-                  {t("languageEnglish")}
-                </Link>
-                <Link
-                  href={trHref}
-                  className={`block px-3 py-2 text-[13px] transition-colors ${
-                    locale === "tr" ? "font-bold text-text bg-text/5" : "text-text-muted hover:text-text hover:bg-text/5"
-                  }`}
-                >
-                  {t("languageTurkish")}
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile dropdown */}
-      {menuOpen && (
-        <div className="md:hidden border-t border-border bg-bg">
-          <nav className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
-            {navLinks.map((link, i) => {
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-[15px] lg:text-[16px] whitespace-nowrap">
+            {navLinks.map((link) => {
               const isActive = isActiveLink(link.match);
-              const className = `px-3 py-2.5 rounded text-[14px] font-semibold transition-colors ${
-                isActive ? "bg-text text-bg" : "text-text hover:bg-text/5"
-              }`;
+              const isDesigner = link.href === "/app";
+              if (link.href === "/posters") {
+                return (
+                  <button
+                    key={link.href}
+                    type="button"
+                    aria-expanded={shopOpen}
+                    aria-controls="posters-menu"
+                    onMouseEnter={openShop}
+                    onClick={() => setShopOpen((v) => !v)}
+                    className={`inline-flex items-center gap-1 font-medium transition-colors ${
+                      isActive || shopOpen ? "text-text" : glass ? "text-text/75 hover:text-text" : "text-text/60 hover:text-text"
+                    }`}
+                  >
+                    {link.label}
+                    <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform ${shopOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 6l4 4 4-4" />
+                    </svg>
+                  </button>
+                );
+              }
               return (
                 <Link
-                  key={i}
-                  href={localized(link.href)}
-                  onClick={() => {
-                    onNavLinkClick(link.href);
-                    setMenuOpen(false);
-                  }}
-                  className={className}
+                  key={link.href}
+                  href={link.href}
+                  onMouseEnter={scheduleCloseShop}
+                  onClick={() => onNavLinkClick(link.href)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={
+                    isDesigner
+                      ? "font-medium text-accent hover:text-accent-hover transition-colors"
+                      : `font-medium transition-colors ${
+                          isActive ? "text-text" : glass ? "text-text/75 hover:text-text" : "text-text/60 hover:text-text"
+                        }`
+                  }
                 >
                   {link.label}
                 </Link>
               );
             })}
-            <div className="mt-1 pt-2 border-t border-border flex gap-1">
-              <Link
-                href={enHref}
-                className={`flex-1 text-center px-3 py-2 rounded text-[13px] font-semibold transition-colors ${
-                  locale === "en" ? "bg-text text-bg" : "text-text hover:bg-text/5"
-                }`}
-              >
-                {t("languageEnglish")}
-              </Link>
-              <Link
-                href={trHref}
-                className={`flex-1 text-center px-3 py-2 rounded text-[13px] font-semibold transition-colors ${
-                  locale === "tr" ? "bg-text text-bg" : "text-text hover:bg-text/5"
-                }`}
-              >
-                {t("languageTurkish")}
-              </Link>
-            </div>
           </nav>
+
+          <button
+            type="button"
+            aria-label="Menü"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+            className="md:hidden ml-auto h-10 w-10 grid place-items-center rounded-full text-text hover:bg-text/5 transition-colors"
+          >
+            <svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden="true">
+              {menuOpen ? (
+                <path d="M5 5l10 10M15 5L5 15" />
+              ) : (
+                <path d="M3 6h14M3 10h14M3 14h14" />
+              )}
+            </svg>
+          </button>
         </div>
-      )}
+
+        {shopOpen && (
+          <div id="posters-menu" onMouseEnter={openShop} className="hidden md:block px-6 pb-6 pt-1">
+            <ul className="grid grid-cols-4 gap-4">
+              {FEATURED.map((c) => (
+                <li key={c}>
+                  <Link href={`/posters/c/${c}`} className="group block">
+                    <div className="aspect-[4/3] rounded-[16px] bg-card flex items-center justify-center gap-[6%] overflow-hidden">
+                      {MENU_POSTERS[c].map((slug) => (
+                        <Image
+                          key={slug}
+                          src={posterImage(slug, "tile")}
+                          alt=""
+                          width={300}
+                          height={430}
+                          sizes="140px"
+                          className="h-[80%] w-auto shadow-[0_6px_18px_rgba(10,10,10,0.18)] transition-transform duration-500 group-hover:-translate-y-1"
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[17px] font-medium tracking-[-0.01em] text-text">
+                      {t(CATEGORY_NAME_KEY[c])}
+                    </p>
+                    <p className="mt-1 text-[13px] leading-snug text-text/65 line-clamp-2">
+                      {t(CATEGORY_DESC_KEY[c])}
+                    </p>
+                    <span className="mt-1.5 inline-block text-[13px] font-medium text-accent group-hover:text-accent-hover">
+                      {t("landingCollectionsCta")}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex items-center gap-8">
+              <Link href="/posters" className="btn-pill btn-outline h-11 px-8 text-[15px] shrink-0">
+                {t("landingPostersViewAll")}
+              </Link>
+              <div className="flex items-center gap-5 text-[14px] min-w-0">
+                <span className="text-text/50 whitespace-nowrap">{t("headerMoreCollections")}</span>
+                {MORE.map((c) => (
+                  <Link key={c} href={`/posters/c/${c}`} className="font-medium text-text/80 hover:text-accent whitespace-nowrap transition-colors">
+                    {t(CATEGORY_NAME_KEY[c])}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        </div>
+
+        {/* Mobile dropdown — a floating card under the pill. */}
+        {menuOpen && (
+          <div className="md:hidden absolute left-0 right-0 top-full mt-2 rounded-3xl bg-white shadow-[0_12px_40px_rgba(10,10,10,0.12)] ring-1 ring-black/[0.04] p-2">
+            <nav className="flex flex-col">
+              {navLinks.map((link) => {
+                const isActive = isActiveLink(link.match);
+                const row = (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => {
+                      onNavLinkClick(link.href);
+                      setMenuOpen(false);
+                    }}
+                    className={`block px-4 py-3 rounded-2xl text-[16px] font-medium transition-colors ${
+                      link.href === "/app"
+                        ? "text-accent"
+                        : isActive
+                          ? "text-text bg-card"
+                          : "text-text/70 hover:bg-card"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+                if (link.href !== "/posters") return row;
+                return (
+                  <div key={link.href}>
+                    {row}
+                    <ul className="grid grid-cols-2 gap-x-2 px-2 pb-2">
+                      {POSTER_CATEGORY_ORDER.map((c) => (
+                        <li key={c}>
+                          <Link
+                            href={`/posters/c/${c}`}
+                            onClick={() => setMenuOpen(false)}
+                            className="block px-2 py-2 rounded-xl text-[14px] text-text/65 hover:bg-card transition-colors"
+                          >
+                            {t(CATEGORY_NAME_KEY[c])}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+        )}
+      </div>
     </header>
   );
 }

@@ -8,8 +8,13 @@
   --border: #E7E5E4;
   --border-strong: #D4D4D8;
   --border-tertiary: #EFEEEC;
-  --accent: #5B5FE9;
-  --accent-hover: #4A4FD8;
+  --accent: #1F4BFF;
+  --accent-hover: #1238E0;
+  /* The one neutral surface colour: section backgrounds and cards on white.
+     No warm beige anywhere. */
+  --card: #F3F2F0;
+  /* Deep brand red for the footer band. */
+  --brand-red: #7A1016;
 }
 
 @theme inline {
@@ -22,6 +27,8 @@
   --color-border-tertiary: var(--border-tertiary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-card: var(--card);
+  --color-brand-red: var(--brand-red);
   --font-sans: var(--font-inter);
 }
 
@@ -68,3 +75,105 @@ input[type="range"] {
   -webkit-touch-callout: none;
 }
 
+
+/* Infinite horizontal marquee: the track holds two copies of the content
+   and slides by half its width. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* Hero slider countdown ring: dash offset runs from full to empty. */
+@keyframes hero-ring {
+  from { stroke-dashoffset: 119.4; }
+  to { stroke-dashoffset: 0; }
+}
+.hero-ring {
+  animation-name: hero-ring;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Display headings — large, tight, medium weight. */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+/* Pill buttons. Filled (accent), outline (accent border) and light (white,
+   for dark/photo backgrounds). Sizes come from the call site. */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+}
+.btn-outline {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+}
+.btn-outline:hover {
+  background: rgba(31, 75, 255, 0.06);
+}
+.btn-light {
+  background: #fff;
+  color: var(--accent);
+}
+.btn-light:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+/* Frosted glass chip/card for text over photography. */
+.glass {
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.glass-light {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Horizontal snap carousel without a visible scrollbar. */
+.snap-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+.snap-row > * {
+  scroll-snap-align: start;
+}
+
+/* FAQ accordion: hide the default disclosure marker, rotate our chevron. */
+.faq summary {
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq[open] .faq-chevron {
+  transform: rotate(180deg);
+}

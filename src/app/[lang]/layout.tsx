@@ -6,9 +6,11 @@ import "../globals.css";
 import { LocaleProvider } from "@/lib/settings";
 import { LOCALES, isLocale, type Locale } from "@/lib/i18n";
 
+// latin-ext carries the Turkish letters (ğ, ş, ı, İ …); without it those
+// glyphs fall back to a system font.
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -16,16 +18,10 @@ const SITE_URL = "https://opendigitalgallery.com";
 const SITE_NAME = "opendigitalgallery";
 
 const DEFAULTS: Record<Locale, { title: string; description: string; ogLocale: string }> = {
-  en: {
-    title: "Free Gallery Wall Designer — Plan Your Wall Online",
-    description:
-      "Free gallery wall designer. Upload prints, set room scale, drag frames into place, and share — runs entirely in your browser, no signup.",
-    ogLocale: "en_US",
-  },
   tr: {
-    title: "Ücretsiz Galeri Duvarı Tasarlayıcı — Duvarını Çevrimiçi Planla",
+    title: "Seçilmiş Posterler ve Galeri Duvarı Baskıları — opendigitalgallery",
     description:
-      "Ücretsiz galeri duvarı tasarlayıcı. Baskılarını yükle, oda ölçeğini ayarla, çerçeveleri yerine sürükle ve paylaş — tamamen tarayıcında çalışır, kayıt gerektirmez.",
+      "Sinema, müzik, spor, şehir ve soyut sanattan özenle seçilmiş posterler. Ücretsiz duvar tasarlayıcıyla posterini satın almadan önce duvarında gerçek ölçekte gör.",
     ogLocale: "tr_TR",
   },
 };
@@ -40,7 +36,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   const d = DEFAULTS[locale];
   return {
     metadataBase: new URL(SITE_URL),

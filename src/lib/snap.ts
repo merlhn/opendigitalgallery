@@ -1,7 +1,7 @@
 // Smart-guide snapping for drag operations.
 // All inputs/outputs are in wall cm coordinates.
 
-export type Box = {
+type Box = {
   x: number;
   y: number;
   width: number;
@@ -25,7 +25,7 @@ export type SpacingLabel = {
   endY: number;
 };
 
-export type SnapResult = {
+type SnapResult = {
   x: number;
   y: number;
   guides: Guide[];

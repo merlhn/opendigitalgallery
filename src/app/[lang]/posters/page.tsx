@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
@@ -13,8 +14,8 @@ import {
   POSTER_CATEGORY_ORDER,
   POSTER_COLOR_ORDER,
   POSTER_COLOR_SWATCH,
-  type PosterCategory,
   type PosterColor,
+  posterImage,
 } from "@/lib/posters";
 import {
   getTranslator,
@@ -40,25 +41,10 @@ const COLOR_LABEL_KEY: Record<PosterColor, TranslationKey> = {
 };
 
 // Category → display-name translation key, for the "browse by category" row.
-const CATEGORY_NAME_KEY: Record<PosterCategory, TranslationKey> = {
-  "film-posters": "postersCatFilmPosters",
-  music: "postersCatMusic",
-  sports: "postersCatSports",
-  "cities-travel": "postersCatCitiesTravel",
-  "abstract-art": "postersCatAbstractArt",
-  illustration: "postersCatIllustration",
-  culture: "postersCatCulture",
-  typography: "postersCatTypography",
-};
 
 const SITE_URL = "https://opendigitalgallery.com";
 
 const META: Record<Locale, { title: string; description: string }> = {
-  en: {
-    title: "Posters — limited-edition gallery wall prints",
-    description:
-      "A small, hand-curated collection of gallery wall posters from opendigitalgallery — quiet, narrative prints designed to anchor a wall.",
-  },
   tr: {
     title: "Posterler — sınırlı sayıda galeri duvarı baskıları",
     description:
@@ -72,15 +58,14 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
-  const path = locale === "tr" ? "/tr/posters" : "/posters";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
+  const path = localePath(locale, "/posters");
   const m = META[locale];
   return {
     title: { absolute: m.title },
     description: m.description,
     alternates: {
       canonical: path,
-      languages: { en: "/posters", tr: "/tr/posters" },
     },
     openGraph: {
       title: m.title,
@@ -102,10 +87,10 @@ export default async function PostersListingPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   const t = getTranslator(locale);
-  const homeHref = locale === "tr" ? "/tr" : "/";
-  const postersUrl = locale === "tr" ? "/tr/posters" : "/posters";
+  const homeHref = localePath(locale, "/");
+  const postersUrl = localePath(locale, "/posters");
 
   const breadcrumbItems = [
     { name: t("postersBreadcrumbHome"), href: homeHref },
@@ -128,7 +113,7 @@ export default async function PostersListingPage({
         position: idx + 1,
         url: `${SITE_URL}${localePath(locale, `/posters/${p.slug}`)}`,
         name: localizedPoster(p, locale).title,
-        image: `${SITE_URL}/posters/${p.slug}/hero.jpg`,
+        image: `${SITE_URL}${posterImage(p.slug, "hero")}`,
       })),
     },
   };
@@ -148,10 +133,10 @@ export default async function PostersListingPage({
           <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-16 md:pb-24">
             <Breadcrumb items={breadcrumbItems} />
 
-            <p className="mt-6 text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+            <p className="mt-6 text-[14px] font-medium text-text/55">
               {t("postersHubEyebrow")}
             </p>
-            <h1 className="mt-2 text-[30px] md:text-[40px] font-bold leading-[1.05] tracking-tight max-w-3xl">
+            <h1 className="mt-2 display text-[40px] md:text-[60px] max-w-3xl">
               {t("postersHubTitle")}
             </h1>
             <p className="mt-3 max-w-5xl text-[14px] md:text-[15px] leading-relaxed text-text/75">
@@ -160,7 +145,7 @@ export default async function PostersListingPage({
 
             {/* Browse by category */}
             <nav aria-label={t("postersHubCategoriesTitle")} className="mt-8">
-              <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+              <p className="text-[14px] font-medium text-text/55">
                 {t("postersHubCategoriesTitle")}
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -171,7 +156,7 @@ export default async function PostersListingPage({
                     <li key={category}>
                       <Link
                         href={localePath(locale, `/posters/c/${category}`)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[13px] font-medium text-text transition-colors hover:border-text/40"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-2 text-[14px] font-medium text-text transition-colors hover:bg-[#E9E8E5]"
                       >
                         {t(CATEGORY_NAME_KEY[category])}
                         <span className="text-text-muted">{count}</span>

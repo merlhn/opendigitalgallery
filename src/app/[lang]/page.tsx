@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Landing from "@/components/landing/Landing";
-import { hreflangFor, isLocale, localePath, type Locale } from "@/lib/i18n";
+import { isLocale, localePath, type Locale } from "@/lib/i18n";
 
 export async function generateMetadata({
   params,
@@ -8,11 +8,10 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   return {
     alternates: {
       canonical: localePath(locale, "/"),
-      languages: hreflangFor("/"),
     },
   };
 }
@@ -32,7 +31,7 @@ const jsonLd = {
         url: `${SITE_URL}/icon.svg`,
       },
       description:
-        "Free, browser-based gallery wall designer. Plan a gallery wall at real wall scale, no signup required.",
+        "Galeri duvarları için seçilmiş posterler sunan çevrimiçi galeri. Sinema, müzik, spor, şehir ve soyut sanat posterleri.",
       sameAs: [
         "https://github.com/merlhn/opendigitalgallery",
         "https://www.instagram.com/opendigitalgallery/",
@@ -46,9 +45,9 @@ const jsonLd = {
       url: SITE_URL,
       name: "opendigitalgallery",
       description:
-        "Free gallery wall designer. Upload prints, set room scale, drag frames into place, and share the layout.",
+        "Sinema, müzik, spor, şehir ve soyut sanattan özenle seçilmiş posterler. Ücretsiz duvar tasarlayıcıyla posterini satın almadan önce duvarında gerçek ölçekte gör.",
       publisher: { "@id": `${SITE_URL}/#organization` },
-      inLanguage: ["en-US", "tr-TR"],
+      inLanguage: "tr-TR",
     },
     {
       "@type": "SoftwareApplication",
@@ -58,13 +57,13 @@ const jsonLd = {
       operatingSystem: "Web",
       url: SITE_URL,
       description:
-        "Free, browser-based gallery wall designer. Upload prints, set room scale, drag frames into place, and share the layout.",
+        "Ücretsiz, tarayıcı tabanlı galeri duvarı tasarlayıcı. Posterleri ya da kendi görsellerini duvarının gerçek ölçüsünde yerleştir, düzeni PDF olarak indir.",
       offers: {
         "@type": "Offer",
         price: "0",
         priceCurrency: "USD",
       },
-      browserRequirements: "Requires modern browser with JavaScript enabled",
+      browserRequirements: "JavaScript etkin modern bir tarayıcı gerektirir",
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
   ],

@@ -4,8 +4,10 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { sendGAEvent } from "@next/third-parties/google";
+import { whatsappLink } from "@/lib/contact";
 import type { Poster, PosterText } from "@/lib/posters";
 import { localePath, type Locale } from "@/lib/i18n";
+import { posterImage } from "@/lib/posters";
 
 // shiftColor — lightens / darkens a hex colour by adding `amount` to
 // each RGB channel. Mirrors the helper in src/components/FramedItem.tsx
@@ -21,10 +23,6 @@ function shiftColor(hex: string, amount: number): string {
   const b = clamp((n & 0xff) + amount);
   return "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
 }
-
-// Order channel — WhatsApp number (digits only, no + or spaces) used in
-// the wa.me deep link below.
-const WHATSAPP_NUMBER = "905073202363";
 
 // Frame palette — curated subset of the wall designer's PropertiesPanel
 // palette (FramedItem.tsx). Trimmed to 4 finishes that read as actual
@@ -63,31 +61,6 @@ const STAGE_H = 630;
 // poster's editorial text (title/description/alt) arrives pre-localized via
 // the `text` prop; this table covers everything else rendered in here.
 const UI = {
-  en: {
-    eyebrow: "Poster",
-    typeLabel: "Type",
-    typeDigital: "Digital",
-    typePrint: "Print",
-    typeFramed: "Framed",
-    availableNow: "Available now",
-    comingSoon: "Coming soon",
-    noticeDigital:
-      "Your order delivers a high-resolution digital file of the poster, emailed within 24 hours for personal printing at any size you like.",
-    noticeInquiry:
-      "Inquiry-only. Share your configuration; we'll email pricing + lead time.",
-    digitalPixelsLabel: "Digital version pixels",
-    sizeLabel: "Size",
-    frameColour: "Frame colour",
-    frameThickness: "Frame thickness",
-    matColour: "Mat colour",
-    matThickness: "Mat thickness",
-    noFrame: "No frame",
-    noMat: "No mat",
-    order: "Get in touch to order",
-    backToPosters: "Back to all posters",
-    frameThicknessAria: "Frame thickness in centimetres",
-    matThicknessAria: "Mat thickness in centimetres",
-  },
   tr: {
     eyebrow: "Poster",
     typeLabel: "Tür",
@@ -204,26 +177,26 @@ export default function PosterCustomizer({
 
   const whatsappHref = useMemo(() => {
     const lines = [
-      `Hi,`,
+      `Merhaba,`,
       ``,
-      `I'd like to order "${text.title}" (${typeLabel(type)}).`,
+      `"${text.title}" posterini (${typeLabel(type)}) sipariş etmek istiyorum.`,
       ``,
-      `Configuration:`,
-      `- Type: ${typeLabel(type)}`,
-      `- Size: ${size.label}`,
+      `Seçimlerim:`,
+      `- Tür: ${typeLabel(type)}`,
+      `- Boyut: ${size.label}`,
       frameWidth > 0
-        ? `- Frame: ${frameColor}, ${frameWidth.toFixed(1)} cm`
-        : `- Frame: none`,
+        ? `- Çerçeve: ${frameColor}, ${frameWidth.toFixed(1)} cm`
+        : `- Çerçeve: yok`,
       matWidth > 0
-        ? `- Mat: ${matColor}, ${matWidth.toFixed(1)} cm`
-        : `- Mat: none`,
+        ? `- Paspartu: ${matColor}, ${matWidth.toFixed(1)} cm`
+        : `- Paspartu: yok`,
     ];
     if (!isAvailable) {
-      lines.push(``, `(This product type is not yet generally available — please confirm options + lead time.)`);
+      lines.push(``, `(Bu ürün türü henüz genel satışta değil — lütfen seçenekleri ve teslim süresini teyit eder misiniz?)`);
     }
-    lines.push(``, `Please send pricing and shipping options.`, ``, `Thanks.`);
+    lines.push(``, `Fiyat ve kargo seçeneklerini iletebilir misiniz?`, ``, `Teşekkürler.`);
     const message = lines.join("\n");
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    return whatsappLink(message);
   }, [
     text.title,
     type,
@@ -277,7 +250,7 @@ export default function PosterCustomizer({
           >
             <div className="relative w-full h-full">
               <Image
-                src={`/posters/${poster.slug}/hero.jpg`}
+                src={posterImage(poster.slug, "hero")}
                 alt={text.alt}
                 width={1000}
                 height={1500}
@@ -319,10 +292,10 @@ export default function PosterCustomizer({
           controls below cap at 360px so type tabs / swatches / sliders
           stay compact and don't stretch awkwardly. */}
       <aside className="lg:sticky lg:top-8">
-        <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+        <p className="text-[14px] font-medium text-text/55">
           {ui.eyebrow}
         </p>
-        <h1 className="mt-2 text-[28px] md:text-[36px] font-bold leading-[1.05] tracking-tight">
+        <h1 className="display mt-2 text-[34px] md:text-[48px]">
           {text.title}
         </h1>
         <p className="mt-[15px] text-[13px] md:text-[14px] leading-relaxed text-text/80">
@@ -414,7 +387,7 @@ export default function PosterCustomizer({
               {/* Frame column */}
               <div className="flex-1 min-w-0 flex flex-col gap-5">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
+                  <p className="text-[14px] font-medium text-text/55">
                     {ui.frameColour}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -457,7 +430,7 @@ export default function PosterCustomizer({
                   </div>
                 </div>
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
+                  <p className="text-[14px] font-medium text-text/55">
                     {ui.frameThickness}
                   </p>
                   <div className="mt-3">
@@ -475,7 +448,7 @@ export default function PosterCustomizer({
               {/* Mat column */}
               <div className="flex-1 min-w-0 flex flex-col gap-5">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
+                  <p className="text-[14px] font-medium text-text/55">
                     {ui.matColour}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -513,7 +486,7 @@ export default function PosterCustomizer({
                   </div>
                 </div>
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
+                  <p className="text-[14px] font-medium text-text/55">
                     {ui.matThickness}
                   </p>
                   <div className="mt-3">
@@ -543,7 +516,7 @@ export default function PosterCustomizer({
                 size: size.label,
               })
             }
-            className="inline-flex items-center justify-center gap-2 h-[44px] px-6 rounded-full bg-text hover:bg-text/85 text-bg text-[14px] font-bold transition-colors"
+            className="btn-pill btn-accent h-14 px-8 text-[16px]"
           >
             <svg
               viewBox="0 0 24 24"
@@ -594,7 +567,7 @@ function ControlBlock({
 }) {
   return (
     <div className={className ?? "mt-6"}>
-      <p className="text-[12px] uppercase tracking-[0.14em] font-bold text-text-muted">
+      <p className="text-[14px] font-medium text-text/55">
         {label}
       </p>
       <div className="mt-3">{children}</div>
@@ -639,7 +612,7 @@ function pillClass(active: boolean): string {
   return [
     "inline-flex items-center h-7 px-3 rounded-full border text-[12px] transition-colors",
     active
-      ? "border-text bg-text text-bg"
+      ? "border-accent bg-accent text-white"
       : "border-border bg-surface text-text/85 hover:border-text",
   ].join(" ");
 }
@@ -660,7 +633,7 @@ function NonePill({
       aria-pressed={active}
       className={`h-6 px-2.5 rounded text-[11px] font-semibold transition-all ${
         active
-          ? "bg-text text-bg ring-2 ring-accent ring-inset"
+          ? "bg-accent text-white"
           : "bg-surface text-text-muted ring-[0.5px] ring-border-strong hover:ring-text"
       }`}
     >
@@ -758,10 +731,10 @@ function SliderRow({
 function typeLabel(t: ProductType): string {
   switch (t) {
     case "digital":
-      return "Digital licence";
+      return "Dijital lisans";
     case "print":
-      return "Print";
+      return "Baskı";
     case "framed":
-      return "Framed print";
+      return "Çerçeveli baskı";
   }
 }

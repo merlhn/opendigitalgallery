@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,62 +13,43 @@ import {
   getPoster,
   localizedPoster,
   postersInCategory,
-  type PosterCategory,
+  posterImage,
 } from "@/lib/posters";
 import {
   getTranslator,
   isLocale,
   localePath,
-  hreflangFor,
   type Locale,
-  type TranslationKey,
 } from "@/lib/i18n";
 import PosterCustomizer from "./PosterCustomizer";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
 // Category → display-name translation key, for the breadcrumb trail.
-const CATEGORY_NAME_KEY: Record<PosterCategory, TranslationKey> = {
-  "film-posters": "postersCatFilmPosters",
-  music: "postersCatMusic",
-  sports: "postersCatSports",
-  "cities-travel": "postersCatCitiesTravel",
-  "abstract-art": "postersCatAbstractArt",
-  illustration: "postersCatIllustration",
-  culture: "postersCatCulture",
-  typography: "postersCatTypography",
-};
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  // Both locales render: English unprefixed (/posters/<slug>) and Turkish
-  // under /tr/posters/<slug>. dynamicParams stays false so any other lang 404s.
-  return POSTERS.flatMap((p) => [
-    { lang: "en", slug: p.slug },
-    { lang: "tr", slug: p.slug },
-  ]);
+  // Turkish only (internal /tr tree, served unprefixed). dynamicParams stays
+  // false so any other lang or unknown slug 404s.
+  return POSTERS.map((p) => ({ lang: "tr", slug: p.slug }));
 }
 
 type Params = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, slug } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   const poster = getPoster(slug);
   if (!poster) return {};
   const text = localizedPoster(poster, locale);
-  const title =
-    locale === "tr"
-      ? `${text.title} — galeri duvarı posteri`
-      : `${text.title} — gallery wall poster`;
+  const title = `${text.title} — galeri duvarı posteri`;
   const shortDescription = text.description.split(". ")[0] + ".";
   return {
     title: { absolute: title },
     description: shortDescription,
     alternates: {
       canonical: localePath(locale, `/posters/${poster.slug}`),
-      languages: hreflangFor(`/posters/${poster.slug}`),
     },
     openGraph: {
       title,
@@ -76,7 +58,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       type: "article",
       images: [
         {
-          url: `/posters/${poster.slug}/og.jpg`,
+          url: posterImage(poster.slug, "og"),
           width: 1200,
           height: 630,
           alt: text.alt,
@@ -93,7 +75,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PosterDetailPage({ params }: Params) {
   const { lang, slug } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   const poster = getPoster(slug);
   if (!poster) notFound();
 
@@ -101,8 +83,8 @@ export default async function PosterDetailPage({ params }: Params) {
   const t = getTranslator(locale);
   const homeHref = localePath(locale, "/");
   const postersHref = localePath(locale, "/posters");
-  const homeName = locale === "tr" ? "Ana Sayfa" : "Home";
-  const postersName = locale === "tr" ? "Posterler" : "Posters";
+  const homeName = t("postersBreadcrumbHome");
+  const postersName = t("postersBreadcrumbPosters");
 
   // Same-category recommendations — up to four other posters, catalog order.
   const recommendations = postersInCategory(poster.category)
@@ -123,7 +105,7 @@ export default async function PosterDetailPage({ params }: Params) {
     "@type": "Product",
     name: text.title,
     description: text.description,
-    image: `${SITE_URL}/posters/${poster.slug}/hero.jpg`,
+    image: `${SITE_URL}${posterImage(poster.slug, "hero")}`,
     brand: {
       "@type": "Brand",
       name: "opendigitalgallery",
@@ -190,7 +172,7 @@ export default async function PosterDetailPage({ params }: Params) {
             {recommendations.length > 0 && (
               <section className="mt-16 md:mt-24 border-t border-border pt-10 md:pt-14">
                 <div className="flex items-end justify-between gap-4">
-                  <h2 className="text-[20px] md:text-[26px] font-bold tracking-tight">
+                  <h2 className="display text-[30px] md:text-[40px]">
                     {t("postersRecommendTitle")}
                   </h2>
                   <Link
@@ -215,10 +197,10 @@ export default async function PosterDetailPage({ params }: Params) {
                             style={{
                               aspectRatio: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
                             }}
-                            className="relative overflow-hidden rounded-lg border border-border bg-surface"
+                            className="relative overflow-hidden rounded-[18px] bg-card"
                           >
                             <Image
-                              src={`/posters/${p.slug}/tile.jpg`}
+                              src={posterImage(p.slug, "tile")}
                               alt={recText.alt}
                               width={600}
                               height={900}
@@ -229,7 +211,7 @@ export default async function PosterDetailPage({ params }: Params) {
                             />
                           </div>
                           <div className="mt-3">
-                            <h3 className="text-[15px] md:text-[16px] font-bold tracking-tight text-text">
+                            <h3 className="text-[15px] md:text-[16px] font-medium tracking-[-0.01em] text-text">
                               {recText.title}
                             </h3>
                             <p className="mt-1 text-[12px] md:text-[13px] text-text-muted leading-snug">

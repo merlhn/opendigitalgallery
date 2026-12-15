@@ -7,7 +7,7 @@
 import type { WallItem, WallSize } from "./types";
 import { displayValue, formatLength, type Unit } from "./units";
 
-export type ExportWallParams = {
+type ExportWallParams = {
   wall: WallSize;
   wallColor: string;
   items: WallItem[];

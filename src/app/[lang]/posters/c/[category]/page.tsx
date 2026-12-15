@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY } from "@/lib/collections";
 import { notFound } from "next/navigation";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -13,8 +14,8 @@ import {
   POSTER_CATEGORY_ORDER,
   POSTER_COLOR_ORDER,
   POSTER_COLOR_SWATCH,
-  type PosterCategory,
   type PosterColor,
+  posterImage,
 } from "@/lib/posters";
 import {
   getTranslator,
@@ -27,27 +28,6 @@ import {
 const SITE_URL = "https://opendigitalgallery.com";
 
 // Category → localized name / description / colour-label translation keys.
-const CATEGORY_NAME_KEY: Record<PosterCategory, TranslationKey> = {
-  "film-posters": "postersCatFilmPosters",
-  music: "postersCatMusic",
-  sports: "postersCatSports",
-  "cities-travel": "postersCatCitiesTravel",
-  "abstract-art": "postersCatAbstractArt",
-  illustration: "postersCatIllustration",
-  culture: "postersCatCulture",
-  typography: "postersCatTypography",
-};
-
-const CATEGORY_DESC_KEY: Record<PosterCategory, TranslationKey> = {
-  "film-posters": "postersCatFilmPostersDesc",
-  music: "postersCatMusicDesc",
-  sports: "postersCatSportsDesc",
-  "cities-travel": "postersCatCitiesTravelDesc",
-  "abstract-art": "postersCatAbstractArtDesc",
-  illustration: "postersCatIllustrationDesc",
-  culture: "postersCatCultureDesc",
-  typography: "postersCatTypographyDesc",
-};
 
 const COLOR_LABEL_KEY: Record<PosterColor, TranslationKey> = {
   red: "postersFilterColorRed",
@@ -65,37 +45,27 @@ const COLOR_LABEL_KEY: Record<PosterColor, TranslationKey> = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  // Every category renders in both locales; dynamicParams stays false so an
-  // unknown category slug 404s rather than rendering an empty page.
-  return POSTER_CATEGORY_ORDER.flatMap((category) => [
-    { lang: "en", category },
-    { lang: "tr", category },
-  ]);
+  // Turkish only; dynamicParams stays false so an unknown category slug 404s
+  // rather than rendering an empty page.
+  return POSTER_CATEGORY_ORDER.map((category) => ({ lang: "tr", category }));
 }
 
 type Params = { params: Promise<{ lang: string; category: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, category } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   if (!isPosterCategory(category)) return {};
   const t = getTranslator(locale);
   const name = t(CATEGORY_NAME_KEY[category]);
   const description = t(CATEGORY_DESC_KEY[category]);
-  const title =
-    locale === "tr"
-      ? `${name} — galeri duvarı posterleri`
-      : `${name} — gallery wall posters`;
+  const title = `${name} — galeri duvarı posterleri`;
   const path = `/posters/c/${category}`;
   return {
     title: { absolute: title },
     description,
     alternates: {
       canonical: localePath(locale, path),
-      languages: {
-        en: localePath("en", path),
-        tr: localePath("tr", path),
-      },
     },
     openGraph: {
       title,
@@ -109,7 +79,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PosterCategoryPage({ params }: Params) {
   const { lang, category } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   if (!isPosterCategory(category)) notFound();
 
   const t = getTranslator(locale);
@@ -143,7 +113,7 @@ export default async function PosterCategoryPage({ params }: Params) {
         position: idx + 1,
         url: `${SITE_URL}${localePath(locale, `/posters/${p.slug}`)}`,
         name: localizedPoster(p, locale).title,
-        image: `${SITE_URL}/posters/${p.slug}/hero.jpg`,
+        image: `${SITE_URL}${posterImage(p.slug, "hero")}`,
       })),
     },
   };
@@ -171,10 +141,10 @@ export default async function PosterCategoryPage({ params }: Params) {
           <section className="max-w-6xl w-full mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-16 md:pb-24">
             <Breadcrumb items={breadcrumbItems} />
 
-            <p className="mt-6 text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+            <p className="mt-6 text-[14px] font-medium text-text/55">
               {t("postersCategoryEyebrow")}
             </p>
-            <h1 className="mt-2 text-[30px] md:text-[40px] font-bold leading-[1.05] tracking-tight max-w-3xl">
+            <h1 className="mt-2 display text-[40px] md:text-[60px] max-w-3xl">
               {name}
             </h1>
             <p className="mt-3 max-w-3xl text-[14px] md:text-[15px] leading-relaxed text-text/75">

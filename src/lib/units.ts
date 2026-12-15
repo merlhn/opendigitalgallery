@@ -4,15 +4,15 @@
 
 export type Unit = "cm" | "in" | "ft";
 
-export const CM_PER_IN = 2.54;
-export const CM_PER_FT = 30.48;
+const CM_PER_IN = 2.54;
+const CM_PER_FT = 30.48;
 
 function cmPerUnit(unit: Unit): number {
   return unit === "cm" ? 1 : unit === "in" ? CM_PER_IN : CM_PER_FT;
 }
 
 // cm → display-unit numeric value (unrounded).
-export function cmToUnit(cm: number, unit: Unit): number {
+function cmToUnit(cm: number, unit: Unit): number {
   return cm / cmPerUnit(unit);
 }
 

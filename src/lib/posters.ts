@@ -11,7 +11,7 @@
 
 import type { Locale } from "@/lib/i18n";
 
-export type PosterSize = {
+type PosterSize = {
   widthCm: number;
   heightCm: number;
   label: string;
@@ -47,7 +47,22 @@ export type PosterColor =
 // Single primary category per poster — drives the /posters/c/[category] pages
 // and the "same category" recommendations on the detail page. Slugs stay in
 // English for both locales (matching the /tr/posters route convention); the
-// display names are translated via i18n (see CATEGORY_NAME_KEY in the pages).
+// display names are translated via i18n (see CATEGORY_NAME_KEY in lib/collections).
+// Image-file version per poster. Bump a poster's number whenever its
+// tile/hero/og files are regenerated: the URL changes (?v=N), so browsers,
+// the Next image optimizer and Vercel's CDN fetch the new files instead of
+// serving stale copies for hours. Each version in use must also be allowed
+// in next.config.ts (images.localPatterns).
+const POSTER_IMAGE_VERSION: Record<string, number> = {
+  // Regenerated Dec 2026 after removing a baked-in white edge.
+  "tennis-match-by-the-sea": 2,
+};
+
+export function posterImage(slug: string, kind: "tile" | "hero" | "og"): string {
+  const v = POSTER_IMAGE_VERSION[slug];
+  return `/posters/${slug}/${kind}.jpg${v ? `?v=${v}` : ""}`;
+}
+
 export type PosterCategory =
   | "film-posters"
   | "music"
@@ -1024,16 +1039,3 @@ export function localizedPoster(poster: Poster, locale: Locale): PosterText {
     alt: poster.alt,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Editor preset surface — referenced by Sidebar's library section. Stays an
-// empty array for now since the catalog is small; once the gallery designer
-// gains a "Drop a poster onto your wall" flow, expose the entries here.
-
-export type PosterPreset = {
-  id: string;
-  src: string;
-  label: string;
-};
-
-export const POSTER_PRESETS: PosterPreset[] = [];

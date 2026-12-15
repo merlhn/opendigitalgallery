@@ -3,7 +3,7 @@ import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
-import { isLocale, localePath, hreflangFor, type Locale } from "@/lib/i18n";
+import { isLocale, localePath, type Locale } from "@/lib/i18n";
 
 const PATH = "/privacy";
 
@@ -35,84 +35,6 @@ const CONTENT: Record<
     seeAlsoLink: string;
   }
 > = {
-  en: {
-    metaTitle: "Privacy Policy",
-    metaDescription:
-      "How opendigitalgallery handles your data. Short version: your images and designs stay in your browser; we only collect anonymous usage analytics.",
-    eyebrow: "Privacy Policy",
-    h1: "Your wall, your data.",
-    lastUpdated: "Last updated: May 6, 2026",
-    shortTitle: "The short version",
-    shortBody: (
-      <p>
-        opendigitalgallery is a free, browser-based tool. The images you upload
-        and the designs you build never leave your browser. We don&apos;t
-        require an account. We collect only anonymous usage analytics so we can
-        see which features people use.
-      </p>
-    ),
-    browserTitle: "What stays in your browser",
-    browserItems: [
-      <>
-        Every image you upload is read locally by your browser. It is not
-        transmitted to our servers, and we never see it.
-      </>,
-      <>
-        Your in-progress design (which images, where they sit, which frames they
-        have) lives in your browser&apos;s memory and local storage. It is not
-        synced anywhere.
-      </>,
-      <>
-        When you create a share link, the entire design is encoded into the URL
-        itself. We do not store the link or its contents on a server. Whoever
-        has the link can view that design — that is the only way it travels.
-      </>,
-    ],
-    collectTitle: "What we do collect",
-    collectBody1: (
-      <p>
-        We use Google Analytics 4 to understand aggregate usage — page views,
-        button clicks, browser type, approximate location at the country/region
-        level, and similar non-identifying signals. Google Analytics may set
-        cookies in your browser for this purpose.
-      </p>
-    ),
-    collectBody2: (
-      <p className="mt-3">
-        We do not collect names, email addresses, or any account data, because
-        there are no accounts. We do not sell, rent, or share data with
-        advertisers. We do not run third-party ad trackers.
-      </p>
-    ),
-    cookiesTitle: "Cookies",
-    cookiesBody: (
-      <p>
-        The only cookies set by this site come from Google Analytics. You can
-        block them through your browser settings or a cookie blocker without
-        affecting how the tool works.
-      </p>
-    ),
-    childrenTitle: "Children",
-    childrenBody: (
-      <p>
-        opendigitalgallery is a general-audience design tool and is not directed
-        at children under 13. We do not knowingly collect data from children.
-      </p>
-    ),
-    changesTitle: "Changes to this policy",
-    changesBody: (
-      <p>
-        If we change how the tool handles data, we will update this page and
-        revise the &ldquo;last updated&rdquo; date above. Material changes will
-        be announced on the homepage.
-      </p>
-    ),
-    contactTitle: "Contact",
-    contactBefore: "Questions, requests, or anything else, write to ",
-    contactAfter: ".",
-    seeAlso: "See also: ",
-    seeAlsoLink: "Terms of Use",
-  },
   tr: {
     metaTitle: "Gizlilik Politikası",
     metaDescription:
@@ -200,14 +122,13 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   const c = CONTENT[locale];
   return {
     title: c.metaTitle,
     description: c.metaDescription,
     alternates: {
       canonical: localePath(locale, PATH),
-      languages: hreflangFor(PATH),
     },
     robots: { index: false, follow: true },
   };
@@ -219,17 +140,17 @@ export default async function PrivacyPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  const locale: Locale = isLocale(lang) ? lang : "tr";
   const c = CONTENT[locale];
   return (
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-12 md:py-20 text-[15px] leading-relaxed text-text">
-          <p className="text-[12px] uppercase tracking-[0.18em] font-bold text-text-muted">
+          <p className="text-[14px] font-medium text-text/55">
             {c.eyebrow}
           </p>
-          <h1 className="mt-2 text-[32px] md:text-[40px] font-bold leading-tight tracking-tight">
+          <h1 className="mt-2 display text-[40px] md:text-[60px]">
             {c.h1}
           </h1>
           <p className="mt-3 text-text-muted text-[13px]">{c.lastUpdated}</p>
@@ -288,7 +209,7 @@ export default async function PrivacyPage({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-[18px] font-bold leading-tight">{title}</h2>
+      <h2 className="text-[20px] font-medium tracking-[-0.015em] leading-tight">{title}</h2>
       <div className="mt-3 text-text/90">{children}</div>
     </section>
   );

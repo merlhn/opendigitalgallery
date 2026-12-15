@@ -17,11 +17,6 @@ const ZOOM_MIN = 25;
 const ZOOM_MAX = 300;
 const ZOOM_STEP = 10;
 
-// Distance (in px) between every wall-edge dimension label and its corresponding
-// edge. Top, right, (and any future bottom/left) dimension labels share this so
-// the layout stays symmetrical — change once, all sides update.
-const DIM_LABEL_OFFSET = 10;
-
 // Resize a frame so the IMAGE (print) inside matches the given source
 // image's aspect ratio — i.e. the photo fills its slot without
 // `object-fit: cover` cropping. Width is held constant; height is
@@ -42,7 +37,6 @@ function fitImageAspect(
   };
 }
 
-export type ScaleInfo = { barLabel: string; ratioDenom: number; barPx: number };
 
 type CanvasWallProps = {
   // When true, the bottom toolbar row (scale pill + explanation) collapses
@@ -52,21 +46,10 @@ type CanvasWallProps = {
   // wall's aspect allows. Used by the embedded landing-page preview where the
   // tool sits inside a constrained card.
   embed?: boolean;
-  // Fires whenever the bar/ratio is recomputed (i.e. the canvas resizes).
-  // Embedders can use this to render the scale explanation OUTSIDE the canvas
-  // — the values aren't otherwise reachable since wallPxWidth is a DOM
-  // measurement private to this component.
-  onScaleChange?: (info: ScaleInfo | null) => void;
-  // When provided (full-screen /app only — the embedded landing preview
-  // doesn't pass this), a Share button appears in the canvas top-right that
-  // calls back to open the share modal hosted in the parent.
-  onShareOpen?: () => void;
 };
 
 export default function CanvasWall({
   embed = false,
-  onScaleChange,
-  onShareOpen,
 }: CanvasWallProps) {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [wallEditOpen, setWallEditOpen] = useState(false);
@@ -103,7 +86,6 @@ export default function CanvasWall({
     removeItem,
     duplicateItem,
     toggleMeasurements,
-    setUploadMenuOpen,
     clearAll,
     setWallSize,
     setWallColor,
@@ -221,21 +203,6 @@ export default function CanvasWall({
           ? `${barCm / 100} m`
           : `${barCm} cm`;
   const barPx = pxPerCmVisual ? barCm * pxPerCmVisual : null;
-
-  // Push scale info out via the callback so embedders can render the
-  // explanation outside the canvas. Use a ref for the callback to avoid
-  // re-firing the effect when the consumer doesn't memoise it.
-  const onScaleChangeRef = useRef(onScaleChange);
-  onScaleChangeRef.current = onScaleChange;
-  useEffect(() => {
-    const cb = onScaleChangeRef.current;
-    if (!cb) return;
-    if (barPx != null && ratioDenom != null) {
-      cb({ barLabel, ratioDenom, barPx });
-    } else {
-      cb(null);
-    }
-  }, [barLabel, ratioDenom, barPx]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -790,7 +757,7 @@ export default function CanvasWall({
         style={{ containerType: "size" }}
       >
       <div
-        className="@container/card rounded-xl border border-border relative overflow-hidden flex items-center justify-center bg-bg"
+        className="@container/card rounded-[22px] border border-border relative overflow-hidden flex items-center justify-center bg-bg"
         onPointerDown={(e) => {
           // Marquee can start from the dotted studio area around the
           // wall too — sweeping in from empty space is the natural way
@@ -1400,7 +1367,7 @@ export default function CanvasWall({
                   aria-pressed={unit === u}
                   className={`h-6 px-2.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
                     unit === u
-                      ? "bg-text text-bg"
+                      ? "bg-accent text-white"
                       : "text-text-muted hover:text-text"
                   }`}
                 >
@@ -1415,7 +1382,7 @@ export default function CanvasWall({
               }}
               className={`h-8 w-[170px] flex items-center justify-center gap-2 rounded-full px-3 text-[11px] font-semibold transition-colors ${
                 showMeasurements
-                  ? "bg-text text-bg"
+                  ? "bg-accent text-white"
                   : "bg-surface border border-border shadow-sm text-text hover:bg-bg"
               }`}
             >
@@ -1496,7 +1463,7 @@ export default function CanvasWall({
                 );
               } catch {}
             }}
-            className="absolute bottom-3 right-3 z-10 pointer-events-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-text hover:bg-text/85 text-bg text-[11px] font-semibold transition-colors"
+            className="absolute bottom-3 right-3 z-10 pointer-events-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-accent hover:bg-accent-hover text-white text-[11px] font-medium transition-colors"
           >
             {t("landingHeaderCta")}
             <svg
@@ -1649,7 +1616,7 @@ function ConfirmClearModal({
           </button>
           <button
             onClick={onConfirm}
-            className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors"
+            className="px-5 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-full transition-colors"
           >
             {t("clear")}
           </button>

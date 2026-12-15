@@ -252,7 +252,7 @@ export default function WallEditModal({
           <button
             onClick={submit}
             disabled={!canSave}
-            className="px-5 py-2 text-sm font-bold text-bg bg-text hover:bg-text/85 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-5 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t("save")}
           </button>
