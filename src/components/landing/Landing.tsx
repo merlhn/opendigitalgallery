@@ -35,12 +35,10 @@ export default function Landing() {
       <ShareHashRedirect />
       <WallProvider>
         <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-          <AnnouncementBar />
           <SiteHeader overlay />
           <main>
             <HeroSlider />
-            <CategoryMarquee />
-            <PostersCarousel />
+            <FeaturedPosters />
             <Collections />
             <PostersBanner />
             <PhotoPrintSection />
@@ -88,44 +86,6 @@ function useDesignerHandoff() {
   };
 }
 
-/* ---------------------------- announcement bar ----------------------------- */
-
-function AnnouncementBar() {
-  const t = useT();
-  const locale = useLocale();
-  const handoff = useDesignerHandoff();
-  return (
-    <div className="bg-white text-center px-4 py-2.5">
-      {/* The wall designer needs a 768 px wide screen, so phones get a note
-          instead of a link they couldn't use. */}
-      <p className="md:hidden inline-flex items-center gap-2 text-[13px] text-accent text-balance">
-        <NewBadge label={t("announcementNew")} />
-        <span>{t("announcementMobile")}</span>
-      </p>
-      <Link
-        href={localePath(locale, "/app")}
-        onClick={handoff}
-        className="group hidden md:inline-flex items-center gap-3 text-[14px] text-accent"
-      >
-        <NewBadge label={t("announcementNew")} />
-        <span>{t("announcementText")}</span>
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-medium text-white transition-colors group-hover:bg-accent-hover">
-          {t("announcementCta")}
-          <span aria-hidden="true">→</span>
-        </span>
-      </Link>
-    </div>
-  );
-}
-
-function NewBadge({ label }: { label: string }) {
-  return (
-    <span className="shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 text-[12px] font-semibold text-accent">
-      {label}
-    </span>
-  );
-}
-
 /* ----------------------------------- hero ---------------------------------- */
 
 const SLIDE_MS = 6500;
@@ -142,14 +102,20 @@ type Slide = {
   // floating header and fill the strip above it with the poster's margin
   // colour, so the headline isn't hidden behind the header.
   clearHeader?: string;
+  // Desktop only: move that image up by this many px (into the blank
+  // paper strip behind the header).
+  liftPx?: number;
   // Enlarge the art (around `focus`) to push a poster's own white margin
   // and border line out of the frame.
   zoom?: number;
 };
 
 const SLIDES: Slide[] = [
-  { slug: "new-york-book-country", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 0%", clearHeader: "#F4F3F1" },
-  { slug: "killing-of-a-sacred-deer", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 30%", zoom: 1.1 },
+  // Top of the poster, below the header, on its own paper colour: the
+  // handwritten "max bill" title (7-15% down the sheet) stays whole.
+  { slug: "max-bill", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 0%", clearHeader: "#F5F4F0", liftPx: 50 },
+  // zoom 1.15: the file has a 5.6% white margin on every side.
+  { slug: "jules-and-jim", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 8%", zoom: 1.15 },
   { slug: "city-on-the-move", titleKey: "heroSlide3Title", bodyKey: "heroSlide3Body", ctaKey: "heroCtaTry", href: "#tool", focus: "50% 50%" },
 ];
 
@@ -235,7 +201,7 @@ function HeroSlider() {
       </div>
 
       {/* Artwork panel with the slider controls. */}
-      <div className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-440px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
+      <div className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-380px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
         {SLIDES.map((slide, i) => {
           const active = i === index;
           return (
@@ -246,7 +212,10 @@ function HeroSlider() {
                 active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
               }`}
             >
-              <div className={`absolute inset-x-0 bottom-0 ${slide.clearHeader ? "top-[84px] md:top-[96px]" : "top-0"}`}>
+              <div
+                style={{ "--lift": `${slide.liftPx ?? 0}px` } as React.CSSProperties}
+                className={`absolute inset-x-0 bottom-0 ${slide.clearHeader ? "top-[84px] md:top-[calc(96px-var(--lift))]" : "top-0"}`}
+              >
                 <Image
                   src={posterHero(slide.slug)}
                   alt=""
@@ -322,36 +291,6 @@ function HeroSlider() {
 }
 
 /* ----------------------------- category marquee ---------------------------- */
-
-// Endless strip of poster categories under the hero. The list is rendered
-// twice so the -50% marquee loop is seamless; the copy is hidden from AT.
-function CategoryMarquee() {
-  const t = useT();
-  const locale = useLocale();
-  const row = (copy: boolean) => (
-    <ul aria-hidden={copy || undefined} className="flex shrink-0 items-center">
-      {POSTER_CATEGORY_ORDER.map((c) => (
-        <li key={c} className="px-7 md:px-10">
-          <Link
-            href={localePath(locale, `/posters/c/${c}`)}
-            tabIndex={copy ? -1 : undefined}
-            className="display whitespace-nowrap text-[20px] md:text-[24px] text-text/85 hover:text-accent transition-colors"
-          >
-            {t(CATEGORY_NAME_KEY[c])}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-  return (
-    <nav aria-label={t("postersHubCategoriesTitle")} className="overflow-hidden border-b border-border py-6 md:py-7">
-      <div className="marquee-track flex w-max hover:[animation-play-state:paused]">
-        {row(false)}
-        {row(true)}
-      </div>
-    </nav>
-  );
-}
 
 /* ----------------------- print your photo / custom request ----------------------- */
 
@@ -653,6 +592,7 @@ function PostersBanner() {
 /* ----------------------------- posters carousel ---------------------------- */
 
 // Hand-picked order for the home page's featured carousel.
+// The eight posters under the hero (four in view at a time on desktop).
 const FEATURED_SLUGS = [
   "tokyo-film-festival-26th",
   "colorful-energy",
@@ -664,43 +604,45 @@ const FEATURED_SLUGS = [
   "climax",
 ];
 
-function PostersCarousel() {
+function FeaturedPosters() {
   const t = useT();
   const locale = useLocale();
   const featured = FEATURED_SLUGS.map((slug) => POSTERS.find((p) => p.slug === slug)).filter(
     (p): p is (typeof POSTERS)[number] => Boolean(p)
   );
   return (
-    <section className="pt-20 md:pt-28 pb-20 md:pb-28">
-      <SectionHeading align="left" title={t("landingPostersHeading")} subtitle={t("landingPostersIntro")} />
-      <div className="mt-8 md:mt-10">
-        <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
-          {featured.map((p) => {
-            const text = localizedPoster(p, locale);
-            return (
-              <Link
-                key={p.slug}
-                href={localePath(locale, `/posters/${p.slug}`)}
-                className="group shrink-0 w-[60vw] sm:w-[288px] md:w-[320px]"
-              >
-                {/* Same card size as the collection cards above. */}
-                <div className="aspect-[4/3] rounded-[16px] bg-card flex items-center justify-center overflow-hidden">
-                  <Image
-                    src={posterTile(p.slug)}
-                    alt={text.alt}
-                    width={300}
-                    height={430}
-                    sizes="(max-width: 640px) 45vw, 260px"
-                    className="h-[82%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
-                  />
-                </div>
-                <h3 className="mt-4 text-[20px] font-medium tracking-[-0.015em] line-clamp-1">{text.title}</h3>
-                <p className="mt-1 text-[15px] text-text/70 line-clamp-1">{text.tileCaption}</p>
-              </Link>
-            );
-          })}
-        </Carousel>
-      </div>
+    // No heading: the posters speak for themselves under the hero. A row
+    // that scrolls sideways: four in view across the page column on
+    // desktop (two and a bit on phones), all at one height: each sits in a
+    // 5:7 box, so 2:3 posters are a little narrower, centred.
+    <section aria-label="Öne çıkan posterler" className="pt-14 md:pt-20 pb-20 md:pb-28">
+      <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")} gapClassName="gap-5 md:gap-10">
+        {featured.map((p) => {
+          const text = localizedPoster(p, locale);
+          return (
+            <Link
+              key={p.slug}
+              href={localePath(locale, `/posters/${p.slug}`)}
+              // pt/pb: room for the shadow and the hover lift inside the
+              // scrolling row.
+              className="group block shrink-0 w-[42%] md:w-[calc((100%-120px)/4)] pt-2 pb-4"
+            >
+              <div className="aspect-[5/7] flex justify-center">
+                <Image
+                  src={posterTile(p.slug)}
+                  alt={text.alt}
+                  width={720}
+                  height={1008}
+                  sizes="(max-width: 768px) 42vw, 25vw"
+                  className="h-full w-auto shadow-[0_1px_3px_rgba(0,0,0,0.08),0_14px_32px_-12px_rgba(0,0,0,0.28)] transition-transform duration-500 group-hover:-translate-y-1"
+                />
+              </div>
+              <h3 className="mt-4 md:mt-5 text-[17px] md:text-[20px] leading-snug font-medium tracking-[-0.015em] line-clamp-2">{text.title}</h3>
+              <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-1">{text.tileCaption}</p>
+            </Link>
+          );
+        })}
+      </Carousel>
       <div className="mt-12 flex justify-center">
         <Link
           href={localePath(locale, "/posters")}

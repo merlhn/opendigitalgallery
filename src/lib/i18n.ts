@@ -136,10 +136,6 @@ const tr = {
 
   // Landing — hero headline
   landingHeroTitle: "Open Digital Gallery — galeri duvarları için seçilmiş posterler",
-  announcementText: "Satın almadan önce posterini duvarında ücretsiz dene",
-  announcementNew: "Yeni",
-  announcementCta: "Duvar tasarlayıcıyı keşfet",
-  announcementMobile: "Duvar tasarlayıcıyla posterini duvarında dene; bilgisayarından aç.",
   heroCarouselLabel: "Öne çıkan seçkiler",
   heroPlay: "Oynat",
   heroPause: "Duraklat",
@@ -230,8 +226,6 @@ const tr = {
   // Landing — footer CTA
 
   // Landing — posters teaser section
-  landingPostersHeading: "Seçkiden öne çıkanlar",
-  landingPostersIntro: "Seçkimizden en sevdiğimiz posterler.",
   landingPostersViewAll: "Tüm posterleri keşfet",
   landingReviewsTitle: "Müşterilerimiz ne diyor?",
   landingReviewsSubtitle: "Posterlerimizi duvarına asanların Google’daki yorumları.",

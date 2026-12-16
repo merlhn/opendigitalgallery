@@ -229,16 +229,24 @@ export function Carousel({
   children,
   prevLabel,
   nextLabel,
+  gapClassName = "gap-4",
 }: {
   children: React.ReactNode;
   prevLabel: string;
   nextLabel: string;
+  gapClassName?: string;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const scroll = (dir: 1 | -1) => {
     const el = rowRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+    // One page at a time: as many whole items as are in view, so the
+    // next ones start right at the left edge.
+    const item = el.firstElementChild as HTMLElement | null;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    const step = item ? item.offsetWidth + gap : el.clientWidth;
+    const perPage = Math.max(1, Math.floor((el.clientWidth + gap) / step));
+    el.scrollBy({ left: dir * perPage * step, behavior: "smooth" });
   };
   return (
     <div className="relative">
@@ -247,7 +255,7 @@ export function Carousel({
           up with the bands and cards above and below it. */}
       <div
         ref={rowRef}
-        className="snap-row flex gap-4 overflow-x-auto mx-[var(--gutter)]"
+        className={`snap-row flex ${gapClassName} overflow-x-auto mx-[var(--gutter)]`}
       >
         {children}
       </div>
