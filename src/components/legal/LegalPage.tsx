@@ -95,12 +95,12 @@ export function SellerDetails() {
   );
 }
 
-// Same metadata for every legal page: canonical path, not indexed.
+// Same metadata for every legal page: canonical path (indexable, like every
+// page on the site).
 export function legalMetadata(locale: Locale, path: string, title: string, description: string) {
   return {
     title,
     description,
     alternates: { canonical: localePath(locale, path) },
-    robots: { index: false, follow: true },
   };
 }

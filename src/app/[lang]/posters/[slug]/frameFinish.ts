@@ -32,7 +32,7 @@ export type FrameFinish = {
 export const FRAME_FINISHES: readonly FrameFinish[] = [
   {
     hex: "#D2B791",
-    name: "Açık kahve",
+    name: "Naturel",
     // Oak: pale honey, soft growth lines, distinct pores.
     wood: {
       dark: [191, 161, 120],
@@ -64,6 +64,10 @@ export const FRAME_FINISHES: readonly FrameFinish[] = [
 ];
 
 export const DEFAULT_FRAME_COLOR = "#1A1A1A";
+
+/** The one framed size: outside of the frame (a 50 × 70 cm print). */
+export const FRAME_OUTER_W_CM = 52;
+export const FRAME_OUTER_H_CM = 72;
 
 export function frameFinish(hex: string): FrameFinish | undefined {
   return FRAME_FINISHES.find((f) => f.hex.toUpperCase() === hex.toUpperCase());
@@ -114,7 +118,7 @@ const smooth = (e0: number, e1: number, x: number) => {
 
 /**
  * RGBA pixels of a wood tile with the grain running along x. Pure (no
- * DOM), so it can also be rendered offline for comparison.
+ * DOM): scripts/image-variants.ts renders it to public/textures.
  */
 export function woodPixels(w: WoodSpec): { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> } {
   const width = WOOD_TILE_CM.along * WOOD_PPC;
@@ -168,18 +172,39 @@ export function woodPixels(w: WoodSpec): { width: number; height: number; data: 
   return { width, height, data };
 }
 
-const canvasCache = new Map<string, HTMLCanvasElement>();
+/**
+ * Where the pre-rendered wood tile of a finish is served. The tiles are
+ * built from woodPixels() by scripts/image-variants.ts, so the browser
+ * downloads a small image instead of computing ~460k texels (about a
+ * second on a phone) when a wood frame is picked.
+ */
+export function woodTextureUrl(finish: FrameFinish): string {
+  return `/textures/wood-${finish.hex.slice(1).toLowerCase()}.webp`;
+}
 
-/** The wood tile as a canvas (cached per finish), for a WebGL texture. */
-export function woodCanvas(finish: FrameFinish): HTMLCanvasElement | undefined {
-  if (!finish.wood) return undefined;
-  const hit = canvasCache.get(finish.hex);
-  if (hit) return hit;
-  const { width, height, data } = woodPixels(finish.wood);
-  const c = document.createElement("canvas");
-  c.width = width;
-  c.height = height;
-  c.getContext("2d")!.putImageData(new ImageData(data, width, height), 0, 0);
-  canvasCache.set(finish.hex, c);
-  return c;
+const imageCache = new Map<string, Promise<HTMLImageElement | undefined>>();
+
+/** The wood tile image of a finish (loaded once), for a WebGL texture. */
+export function woodImage(finish: FrameFinish): Promise<HTMLImageElement | undefined> {
+  if (!finish.wood) return Promise.resolve(undefined);
+  let hit = imageCache.get(finish.hex);
+  if (!hit) {
+    hit = new Promise((resolve) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => resolve(im);
+      im.onerror = () => {
+        imageCache.delete(finish.hex);
+        resolve(undefined);
+      };
+      im.src = woodTextureUrl(finish);
+    });
+    imageCache.set(finish.hex, hit);
+  }
+  return hit;
+}
+
+/** Start loading every wood tile, so picking a finish is instant. */
+export function preloadWoodImages(): void {
+  for (const f of FRAME_FINISHES) void woodImage(f);
 }

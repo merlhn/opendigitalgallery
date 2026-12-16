@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import type * as THREE_NS from "three";
-import { WOOD_TILE_CM, frameFinish, woodCanvas } from "./frameFinish";
+import { WOOD_TILE_CM, frameFinish, preloadWoodImages, woodImage } from "./frameFinish";
 
 // Turnable 3D preview of a poster, framed or bare, drawn with WebGL
 // (three.js, loaded on demand) so every edge is antialiased at any angle
 // and screen density. The framed product is four mitred mouldings with
 // real depth, the print set back from the frame face, and a backing board
-// behind; a bare print is a thin sheet. Drag to turn it; preset buttons
-// jump to the front, an angled view, the side and the back.
+// behind; a bare print is a thin sheet. Drag to turn it. Under the square
+// stage a strip of thumbnails (rendered from the same 3D scene) jumps to
+// the front, an angled view, the side and the back.
 //
 // Until WebGL is ready (and for crawlers / no-JS) a flat front view built
 // from the poster <Image> sits in the same place; the 3D view replaces it.
@@ -21,16 +22,21 @@ const VIEWS: Record<View, { rx: number; ry: number; label: string }> = {
   side: { rx: 4, ry: -72, label: "Yandan" },
   back: { rx: 6, ry: 160, label: "Arkadan" },
 };
+const VIEW_KEYS = Object.keys(VIEWS) as View[];
 
-// Fit: the front view fills at most this much of the stage.
-const FIT_H = 0.78;
-const FIT_W = 0.72;
-const CENTER_Y = 0.46; // object centre, as a fraction of stage height
+// Fit: the front view fills at most this much of the (square) stage.
+const FIT_H = 0.84;
+const FIT_W = 0.8;
+const CENTER_Y = 0.48; // object centre, as a fraction of stage height
 const FOV = 18;
 const PAPER = "#FAFAF8";
 const PAPER_EDGE = "#EDECE8";
 const SHEET_CM = 0.15; // a bare print, drawn just thick enough to read
-const TEX_LONG_PX = 2048;
+// Long side of the print texture: about the poster image's own resolution
+// (more adds no detail), within 1024–2048. A phone gets a 640px image, so
+// it builds and uploads a quarter of the desktop texture.
+const texLongPx = (art: HTMLImageElement) =>
+  Math.min(2048, Math.max(1024, Math.round(Math.max(art.naturalWidth, art.naturalHeight) * 1.25)));
 
 export type PosterPreview3DProps = {
   /** The poster <Image>; shown flat until the 3D view is ready and used as the texture source. */
@@ -59,6 +65,8 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
   const imgHost = useRef<HTMLDivElement | null>(null);
   const gl = useRef<GL | null>(null);
   const [ready, setReady] = useState(false);
+  const [noGL, setNoGL] = useState(false);
+  const thumbs = useRef<(HTMLCanvasElement | null)[]>([]);
   const [view, setView] = useState<View | null>("angle");
   const [dragging, setDragging] = useState(false);
   const target = useRef({ rx: VIEWS.angle.rx, ry: VIEWS.angle.ry });
@@ -76,26 +84,59 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
     if (!g || !img) return;
     const go = () => {
       if (gl.current !== g) return;
-      g.build(latest.current, img).then((ok) => ok && setReady(true));
+      g.build(latest.current, img).then((ok) => {
+        if (!ok) return;
+        setReady(true);
+        g.snapshot(VIEW_KEYS.map((v) => VIEWS[v]), thumbs.current);
+      });
     };
     if (img.complete && img.naturalWidth > 0) go();
     else img.addEventListener("load", go, { once: true });
   };
 
-  // Boot WebGL once: renderer, camera, lights, render loop.
+  // Boot WebGL once: renderer, camera, lights, render loop. three.js is
+  // ~190 KB compressed and slow to parse on a phone, so it waits until the
+  // poster image has loaded and the browser is idle: the flat view shows
+  // the poster first and the 3D view takes over when it is ready.
   useEffect(() => {
     let cancelled = false;
     let cleanup = () => {};
-    import("three").then((THREE) => {
-      if (cancelled || !canvasHost.current || !stageRef.current) return;
-      const g = createGL(THREE, canvasHost.current, stageRef.current, target);
-      if (!g) return; // no WebGL: the flat view stays
-      gl.current = g;
-      cleanup = () => g.dispose();
-      buildRef.current();
-    });
+    let cancelIdle = () => {};
+    const boot = () => {
+      import("three").then((THREE) => {
+        if (cancelled || !canvasHost.current || !stageRef.current) return;
+        const g = createGL(THREE, canvasHost.current, stageRef.current, target);
+        if (!g) {
+          setNoGL(true); // no WebGL: the flat view stays, without views
+          return;
+        }
+        gl.current = g;
+        cleanup = () => g.dispose();
+        buildRef.current();
+        preloadWoodImages(); // so picking a wood finish is instant
+      });
+    };
+    const whenIdle = () => {
+      if (cancelled) return;
+      if ("requestIdleCallback" in window) {
+        const id = requestIdleCallback(boot, { timeout: 2000 });
+        cancelIdle = () => cancelIdleCallback(id);
+      } else {
+        const id = setTimeout(boot, 300);
+        cancelIdle = () => clearTimeout(id);
+      }
+    };
+    const img = imgHost.current?.querySelector("img");
+    if (!img || img.complete) whenIdle();
+    else {
+      img.addEventListener("load", whenIdle, { once: true });
+      img.addEventListener("error", whenIdle, { once: true });
+    }
     return () => {
       cancelled = true;
+      img?.removeEventListener("load", whenIdle);
+      img?.removeEventListener("error", whenIdle);
+      cancelIdle();
       cleanup();
       gl.current = null;
     };
@@ -142,6 +183,8 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
   const matPct = matCm > 0 ? (matCm / openingW) * 100 : 0;
 
   return (
+    <div>
+    <div data-no-save className="relative aspect-square rounded-[20px] bg-card overflow-hidden">
     <div
       ref={stageRef}
       // pan-y: a vertical swipe on a phone still scrolls the page;
@@ -190,21 +233,34 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
       </div>
       <div ref={canvasHost} className="absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-      <div role="group" aria-label="Görünüm" className="absolute bottom-3 md:bottom-4 inset-x-0 flex flex-wrap justify-center gap-1.5">
-        {(Object.keys(VIEWS) as View[]).map((v) => (
+    </div>
+    </div>
+
+    {/* Views: thumbnails of the 3D scene from each preset angle. */}
+    {!noGL && (
+      <div role="group" aria-label="Görünüm" className="mt-3 flex justify-center gap-2">
+        {VIEW_KEYS.map((v, i) => (
           <button
             key={v}
             type="button"
             onClick={() => goTo(v)}
             aria-pressed={view === v}
-            className={`h-[28px] rounded-full px-3 text-[12px] font-medium transition-colors ${
-              view === v ? "bg-text text-white" : "bg-white text-text hover:bg-white/80"
+            aria-label={`${VIEWS[v].label} görünüm`}
+            title={VIEWS[v].label}
+            className={`h-16 w-16 md:h-[72px] md:w-[72px] overflow-hidden rounded-[10px] bg-card transition-shadow ${
+              view === v ? "ring-2 ring-text" : "ring-1 ring-transparent hover:ring-black/20"
             }`}
           >
-            {VIEWS[v].label}
+            <canvas
+              ref={(el) => {
+                thumbs.current[i] = el;
+              }}
+              className="block h-full w-full"
+            />
           </button>
         ))}
       </div>
+    )}
     </div>
   );
 }
@@ -213,6 +269,8 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
 
 type GL = {
   build: (p: PosterPreview3DProps, img: HTMLImageElement) => Promise<boolean>;
+  /** Draw the current object from each view into the given canvases. */
+  snapshot: (views: { rx: number; ry: number }[], outs: (HTMLCanvasElement | null)[]) => void;
   wake: () => void;
   dispose: () => void;
 };
@@ -296,9 +354,16 @@ function createGL(
     if (!raf && !disposed) raf = requestAnimationFrame(render);
   };
 
-  const ro = new ResizeObserver(() => {
+  const measure = () => {
     size = { ...size, w: stage.clientWidth, h: stage.clientHeight };
     fit();
+  };
+  // Measure now, not only when the observer first fires: with the poster
+  // image cached, build() can finish before that callback, and snapshot()
+  // (which needs the size) would then skip the view thumbnails for good.
+  measure();
+  const ro = new ResizeObserver(() => {
+    measure();
     wake();
   });
   ro.observe(stage);
@@ -311,8 +376,8 @@ function createGL(
     owned.push(o);
     return o;
   };
-  const tex = (canvas: HTMLCanvasElement, repeat = false) => {
-    const t = own(new THREE.CanvasTexture(canvas));
+  const tex = (canvas: HTMLCanvasElement | HTMLImageElement, repeat = false) => {
+    const t = own(new THREE.CanvasTexture<HTMLCanvasElement | HTMLImageElement>(canvas));
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = maxAniso;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -320,7 +385,7 @@ function createGL(
   };
   // Wood: one tile per finish (120 × 15 cm, grain along x). Each moulding
   // gets its own window into it, so the four pieces don't repeat.
-  const woodTexture = (tile: HTMLCanvasElement, along: number, across: number) => {
+  const woodTexture = (tile: HTMLImageElement, along: number, across: number) => {
     const t = tex(tile, true);
     t.repeat.set(1 / WOOD_TILE_CM.along, 1 / WOOD_TILE_CM.across);
     t.offset.set(along, across);
@@ -330,8 +395,10 @@ function createGL(
   const build = async (p: PosterPreview3DProps, img: HTMLImageElement) => {
     const id = ++buildId;
     const finish = p.framed ? frameFinish(p.frameColor) : undefined;
-    const grain = finish ? woodCanvas(finish) : undefined;
-    const source = await loadImage(img.currentSrc || img.src);
+    const [grain, source] = await Promise.all([
+      finish ? woodImage(finish) : undefined,
+      loadImage(img.currentSrc || img.src),
+    ]);
     if (disposed || id !== buildId || !source) return false;
     clear();
 
@@ -436,7 +503,35 @@ function createGL(
     renderer.domElement.remove();
   };
 
-  return { build, wake, dispose };
+  // Render each view and copy it straight away (the drawing buffer is only
+  // valid until the frame is presented), then put the live view back.
+  const snapshot = (views: { rx: number; ry: number }[], outs: (HTMLCanvasElement | null)[]) => {
+    if (disposed || !size.w || !size.h) return;
+    const src = renderer.domElement;
+    views.forEach((v, i) => {
+      const out = outs[i];
+      if (!out) return;
+      const px = Math.round(out.clientWidth * Math.min(window.devicePixelRatio || 1, 2));
+      if (!px) return;
+      out.width = out.height = px;
+      group.rotation.set((v.rx * Math.PI) / 180, (v.ry * Math.PI) / 180, 0);
+      renderer.render(scene, camera);
+      // The stage is square, so the whole frame scales into the thumbnail.
+      const side = Math.min(src.width, src.height);
+      const ctx = out.getContext("2d")!;
+      ctx.clearRect(0, 0, px, px);
+      // A soft shadow from the object's outline, so a white sheet (the
+      // back of a bare print) still reads on the grey tile.
+      ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+      ctx.shadowBlur = px * 0.05;
+      ctx.shadowOffsetY = px * 0.015;
+      ctx.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, px, px);
+    });
+    group.rotation.set((cur.rx * Math.PI) / 180, (cur.ry * Math.PI) / 180, 0);
+    renderer.render(scene, camera);
+  };
+
+  return { build, snapshot, wake, dispose };
 }
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -460,7 +555,7 @@ function printCanvas(
   p: PosterPreview3DProps,
   framed: boolean,
 ): HTMLCanvasElement {
-  const ppc = TEX_LONG_PX / Math.max(wCm, hCm);
+  const ppc = texLongPx(art) / Math.max(wCm, hCm);
   const c = document.createElement("canvas");
   c.width = Math.round(wCm * ppc);
   c.height = Math.round(hCm * ppc);

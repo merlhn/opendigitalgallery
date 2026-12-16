@@ -193,7 +193,6 @@ export default async function PostersListingPage({
                   tileCaption: text.tileCaption,
                   alt: text.alt,
                   colors: p.colors,
-                  sizes: p.sizes.map((s) => s.label),
                   aspect: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
                 };
               })}
@@ -202,13 +201,6 @@ export default async function PostersListingPage({
                 label: t(COLOR_LABEL_KEY[key]),
                 swatch: POSTER_COLOR_SWATCH[key],
               }))}
-              sizeOptions={Array.from(
-                new Map(
-                  POSTERS.flatMap((p) => p.sizes).map((s) => [s.label, s]),
-                ).values(),
-              )
-                .sort((a, b) => b.widthCm * b.heightCm - a.widthCm * a.heightCm)
-                .map((s) => s.label)}
               sortOptions={[
                 { key: "featured", label: t("postersSortFeatured") },
                 { key: "newest", label: t("postersSortNewest") },
@@ -220,7 +212,6 @@ export default async function PostersListingPage({
                 button: t("postersFilterButton"),
                 title: t("postersFilterTitle"),
                 colorSection: t("postersFilterColorSection"),
-                sizeSection: t("postersFilterSizeSection"),
                 apply: t("postersFilterApply"),
                 clear: t("postersFilterClear"),
                 close: t("postersFilterClose"),

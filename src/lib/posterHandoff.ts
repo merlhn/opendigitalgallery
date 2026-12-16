@@ -2,9 +2,12 @@
 // designer in a NEW tab, so sessionStorage (per tab) can't carry the
 // choice; the poster and its options travel in the query string instead:
 //
-//   /app?poster=<slug>&size=<index>&fc=<hex>&fw=<cm>&mc=<hex>&mw=<cm>
+//   /app?poster=<slug>[&fc=<hex>&fw=<cm>]
 //
-// `size` indexes poster.sizes (0 = largest). Colours are hex without '#'.
+// The site offers no size or mat choice, so links carry only the poster and,
+// when framed, the frame colour (hex without '#') and moulding width. The
+// reader still accepts the older long form (size, mc, mw) so links already
+// shared keep working; missing values fall back to the defaults below.
 
 import { POSTERS, localizedPoster, posterImage } from "@/lib/posters";
 import type { Locale } from "@/lib/i18n";
@@ -12,11 +15,8 @@ import type { WallItem, WallSize } from "@/lib/types";
 
 export type PosterHandoff = {
   slug: string;
-  sizeIdx: number;
   frameColor: string;
   frameWidth: number;
-  matColor: string;
-  matWidth: number;
 };
 
 const hex = (c: string) => c.replace(/^#/, "");
@@ -24,14 +24,12 @@ const HEX_RE = /^[0-9a-fA-F]{6}$/;
 const clampCm = (v: number) => (Number.isFinite(v) ? Math.min(10, Math.max(0, Math.round(v * 2) / 2)) : 0);
 
 export function posterHandoffQuery(h: PosterHandoff): string {
-  const q = new URLSearchParams({
-    poster: h.slug,
-    size: String(h.sizeIdx),
-    fc: hex(h.frameColor),
-    fw: String(h.frameWidth),
-    mc: hex(h.matColor),
-    mw: String(h.matWidth),
-  });
+  const q = new URLSearchParams({ poster: h.slug });
+  // Without a frame the colour means nothing, so it is left out.
+  if (h.frameWidth > 0) {
+    q.set("fc", hex(h.frameColor));
+    q.set("fw", String(h.frameWidth));
+  }
   return `?${q.toString()}`;
 }
 

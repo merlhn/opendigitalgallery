@@ -9,6 +9,8 @@ import Footer from "@/components/Footer";
 import { SectionHeading, posterHero } from "@/components/marketing";
 import { Field, FaqSection, inputClass } from "@/components/custom/formParts";
 import { posterImage } from "@/lib/posters";
+import { DELIVERY_DETAIL, SAFE_SHIPPING_DETAIL, customDetail, frontDetail, printDetail, type Detail } from "@/lib/productInfo";
+import EstimatedDelivery from "@/components/EstimatedDelivery";
 import BoxFrame3D, { FRAME_SPECS, type FrameColor, type FrameSize } from "@/components/custom/BoxFrame3D";
 
 // Print-your-photo page (/fotografini-bastir). The product is fixed: a deep
@@ -211,7 +213,7 @@ function HeroFrames() {
 // composition on the right. On phones the headline comes first.
 function Hero() {
   return (
-    <section className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]">
+    <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
       <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pt-[128px] pb-12 md:pt-32 md:pb-16">
         <h1 className="display text-balance text-[44px] sm:text-[56px] md:text-[48px] lg:text-[64px] xl:text-[72px] leading-[1]">
           Fotoğrafını çerçeveli bir tasarıma dönüştür.
@@ -734,6 +736,7 @@ function Studio() {
               )}
 
               <div>
+                <EstimatedDelivery className="mb-3 text-center" />
                 <button
                   type="submit"
                   disabled={quality === "reject"}
@@ -824,19 +827,15 @@ function Sent({ href, onReset }: { href: string; onReset: () => void }) {
   );
 }
 
-const DETAILS: { title: string; desc: string }[] = [
+// Paper, front panel, made-to-order and delivery are shared with the
+// poster pages (lib/productInfo), so the two never disagree.
+const DETAILS: Detail[] = [
   {
     title: "Çerçeve",
     desc: "Siyah ya da beyaz boyalı lif levhadan, derin profilli bir çerçeve. Fotoğraf ön panelin gerisinde durur; çerçevenin derinliği çevresinde yumuşak gölgeler oluşturur.",
   },
-  {
-    title: "Ön yüz",
-    desc: "Cam yerine dayanıklı plastik koruma paneli kullanılır. Fotoğrafını tozdan ve dokunmadan korur, çerçeve güvenle kullanılır.",
-  },
-  {
-    title: "Baskı",
-    desc: "Fotoğrafın 300\u00a0gram mat kuşe kağıda basılır. Mat yüzeyi parlamaz, renkler yumuşak ve doğal görünür.",
-  },
+  frontDetail("fotoğrafını"),
+  printDetail("Fotoğrafın"),
   {
     title: "Paspartu",
     desc: "Her ürüne çerçevenin beyaz paspartusu dahildir. Fotoğrafı çerçeveden ayırarak öne çıkarır; pH nötr yapısı fotoğrafın renklerini bozmaz.",
@@ -853,14 +852,9 @@ const DETAILS: { title: string; desc: string }[] = [
     title: "Fotoğraf dosyası",
     desc: `JPG, PNG ya da HEIC formatında, en fazla ${MAX_MB}\u00a0MB. Telefonla çekilmiş orijinal fotoğraf iki boyut için de yeterlidir.`,
   },
-  {
-    title: "Sana özel üretim",
-    desc: "Her çerçeve, gönderdiğin fotoğraf ve seçtiğin kadrajla sana özel üretilir.",
-  },
-  {
-    title: "Teslimat",
-    desc: "Siparişin 7\u00a0gün içinde kargoya verilir, 2–3\u00a0gün içinde sana ulaşır.",
-  },
+  customDetail("Her çerçeve, gönderdiğin fotoğraf ve seçtiğin kadrajla sana özel üretilir."),
+  DELIVERY_DETAIL,
+  SAFE_SHIPPING_DETAIL,
 ];
 
 function ProductDetails() {

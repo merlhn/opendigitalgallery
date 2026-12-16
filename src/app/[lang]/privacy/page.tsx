@@ -42,7 +42,7 @@ export default async function PrivacyPage({
         <p>
           Duvar tasarlayıcıya ve fotoğraf baskısı editörüne yüklediğin görseller
           tarayıcından çıkmaz. Hesap açmanı istemiyoruz. Sitenin genel kullanımını
-          Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel istek
+          izin verirsen Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel istek
           için bize WhatsApp veya e-postayla yazdığında paylaştığın bilgileri
           yalnızca o talep için kullanıyoruz.
         </p>
@@ -104,9 +104,11 @@ export default async function PrivacyPage({
 
       <LegalSection title="Çerezler">
         <p>
-          Bu sitenin yerleştirdiği çerezler Google Analytics&apos;ten gelir.
-          Siteyi ve araçları kullanmaya engel olmadan bunları tarayıcı
-          ayarlarından ya da bir çerez engelleyiciyle engelleyebilirsin.
+          Bu sitenin yerleştirdiği isteğe bağlı çerezler Google Analytics&apos;ten
+          gelir ve yalnızca izin verirsen kullanılır. Siteye ilk girişte
+          tercihini sorarız; reddetmen siteyi ve araçları kullanmana engel
+          olmaz. Tercihini istediğin zaman sayfanın en altındaki &quot;Gizlilik
+          tercihlerin&quot; bağlantısından değiştirebilirsin.
         </p>
       </LegalSection>
 

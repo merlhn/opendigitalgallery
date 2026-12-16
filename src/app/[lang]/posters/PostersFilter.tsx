@@ -15,8 +15,6 @@ type FilterItem = {
   tileCaption: string;
   alt: string;
   colors: PosterColor[];
-  // cm size labels this poster prints at, e.g. "60 × 90 cm".
-  sizes: string[];
   // CSS aspect-ratio of the source sheet ("width / height"), so the tile
   // frame matches the poster and never crops it.
   aspect: string;
@@ -34,7 +32,6 @@ type FilterLabels = {
   button: string;
   title: string;
   colorSection: string;
-  sizeSection: string;
   apply: string;
   clear: string;
   close: string;
@@ -67,32 +64,27 @@ function sortItems(
 }
 
 // Standalone filter module for the posters listing: a count + "Filter" bar, a
-// slide-in modal with collapsible colour and size sections, and the filtered
-// grid. Within a section matching is OR (any selected value); across sections
-// it is AND (colour AND size). An empty selection imposes no constraint.
+// slide-in modal with a collapsible colour section, and the filtered grid.
+// Matching is OR (any selected colour); an empty selection imposes no
+// constraint. (No size filter: the site doesn't offer a size choice.)
 // Deliberately self-contained.
 export default function PostersFilter({
   items,
   colorOptions,
-  sizeOptions,
   sortOptions,
   locale,
   labels,
 }: {
   items: FilterItem[];
   colorOptions: ColorOption[];
-  sizeOptions: string[];
   sortOptions: SortOption[];
   locale: string;
   labels: FilterLabels;
 }) {
   const [appliedColors, setAppliedColors] = useState<PosterColor[]>([]);
-  const [appliedSizes, setAppliedSizes] = useState<string[]>([]);
   const [draftColors, setDraftColors] = useState<PosterColor[]>([]);
-  const [draftSizes, setDraftSizes] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(true);
-  const [sizeOpen, setSizeOpen] = useState(true);
   const [sort, setSort] = useState<SortKey>(sortOptions[0]?.key ?? "featured");
   const [sortOpen, setSortOpen] = useState(false);
 
@@ -113,7 +105,6 @@ export default function PostersFilter({
 
   const openModal = () => {
     setDraftColors(appliedColors);
-    setDraftSizes(appliedSizes);
     setOpen(true);
   };
 
@@ -122,26 +113,18 @@ export default function PostersFilter({
       cur.includes(key) ? cur.filter((c) => c !== key) : [...cur, key],
     );
 
-  const toggleSize = (label: string) =>
-    setDraftSizes((cur) =>
-      cur.includes(label) ? cur.filter((s) => s !== label) : [...cur, label],
-    );
-
   const apply = () => {
     setAppliedColors(draftColors);
-    setAppliedSizes(draftSizes);
     setOpen(false);
   };
 
-  const appliedCount = appliedColors.length + appliedSizes.length;
-  const draftCount = draftColors.length + draftSizes.length;
+  const appliedCount = appliedColors.length;
+  const draftCount = draftColors.length;
 
   const filtered = items.filter(
     (it) =>
-      (appliedColors.length === 0 ||
-        it.colors.some((c) => appliedColors.includes(c))) &&
-      (appliedSizes.length === 0 ||
-        it.sizes.some((s) => appliedSizes.includes(s))),
+      appliedColors.length === 0 ||
+      it.colors.some((c) => appliedColors.includes(c)),
   );
   const visible = sortItems(filtered, sort, locale);
   const currentSort =
@@ -366,78 +349,6 @@ export default function PostersFilter({
                   })}
                 </div>
               )}
-
-              {/* Size section */}
-              <div className="mt-7 border-t border-border pt-6">
-                <button
-                  type="button"
-                  onClick={() => setSizeOpen((v) => !v)}
-                  className="flex w-full items-center justify-between text-left"
-                  aria-expanded={sizeOpen}
-                >
-                  <span className="text-[13px] uppercase tracking-[0.14em] font-bold text-text">
-                    {labels.sizeSection}
-                  </span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden
-                    className={`text-text-muted transition-transform ${
-                      sizeOpen ? "" : "rotate-180"
-                    }`}
-                  >
-                    <path
-                      d="M6 15l6-6 6 6"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-
-                {sizeOpen && (
-                  <ul className="mt-3">
-                    {sizeOptions.map((label) => {
-                      const on = draftSizes.includes(label);
-                      return (
-                        <li key={label}>
-                          <button
-                            type="button"
-                            onClick={() => toggleSize(label)}
-                            aria-pressed={on}
-                            className="flex w-full items-center gap-3 py-2.5 text-left text-[15px] text-text transition-colors hover:opacity-70"
-                          >
-                            <span
-                              aria-hidden
-                              className={`flex h-[18px] w-[18px] items-center justify-center rounded-[3px] border transition-colors ${
-                                on
-                                  ? "border-accent bg-accent text-white"
-                                  : "border-border bg-transparent"
-                              }`}
-                            >
-                              {on && (
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                                  <path
-                                    d="M5 12l5 5L20 7"
-                                    stroke="currentColor"
-                                    strokeWidth="2.4"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                  />
-                                </svg>
-                              )}
-                            </span>
-                            {label}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
             </div>
 
             <footer className="space-y-2 border-t border-border p-4">
@@ -446,7 +357,6 @@ export default function PostersFilter({
                   type="button"
                   onClick={() => {
                     setDraftColors([]);
-                    setDraftSizes([]);
                   }}
                   className="w-full py-1 text-center text-[12px] text-text-muted underline underline-offset-2 transition-colors hover:text-text"
                 >

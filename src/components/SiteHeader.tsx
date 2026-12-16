@@ -60,6 +60,7 @@ export default function SiteHeader({
     { href: "/fotografini-bastir", match: "/fotografini-bastir", label: t("navPhotoPrint") },
     { href: "/hediye", match: "/hediye", label: t("navGifts") },
     { href: "/ozel-istek", match: "/ozel-istek", label: t("navCustom") },
+    { href: "/isletmeler", match: "/isletmeler", label: t("navBusiness") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
   ];
 

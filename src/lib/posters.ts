@@ -1,15 +1,18 @@
 // Poster catalog — drives the /posters listing and /posters/[slug] detail
 // pages. Each entry corresponds to a folder under public/posters/{slug}/
-// containing exactly three optimized variants:
+// containing these variants:
 //   tile.jpg  ~600 × 900   ~150 KB  listing thumbnail
-//   hero.jpg  ~1600 × 2400 ~1.4 MB  detail-page hero (next/image picks
-//                                    a per-viewport variant at serve time)
+//   hero.jpg  ~1600 × 2400 ~1.4 MB  large image (footer band, wall
+//                                    designer, structured data)
+//   hero-<w>.avif / .webp            product-page poster, pre-built at
+//                                    HERO_WIDTHS by `npm run image-variants`
 //   og.jpg    1200 × 630   ~280 KB  social share card (Facebook /
 //                                    Twitter / LinkedIn / Slack)
 // The master print-resolution PNG lives in /Poster/ at the repo root
 // (gitignored) and never ships.
 
 import type { Locale } from "@/lib/i18n";
+import { HERO_WIDTHS } from "@/lib/posterVariants";
 
 type PosterSize = {
   widthCm: number;
@@ -61,6 +64,21 @@ const POSTER_IMAGE_VERSION: Record<string, number> = {
 export function posterImage(slug: string, kind: "tile" | "hero" | "og"): string {
   const v = POSTER_IMAGE_VERSION[slug];
   return `/posters/${slug}/${kind}.jpg${v ? `?v=${v}` : ""}`;
+}
+
+/**
+ * srcset of the pre-built product-page poster files in one format
+ * (hero-<w>.avif / .webp, see lib/posterVariants). They are plain static
+ * files, so no visitor waits for the image optimizer.
+ */
+export function posterHeroSrcSet(slug: string, format: "avif" | "webp"): string {
+  const v = POSTER_IMAGE_VERSION[slug];
+  return HERO_WIDTHS.map((w) => `/posters/${slug}/hero-${w}.${format}${v ? `?v=${v}` : ""} ${w}w`).join(", ");
+}
+
+export function posterHeroFile(slug: string, width: (typeof HERO_WIDTHS)[number], format: "avif" | "webp"): string {
+  const v = POSTER_IMAGE_VERSION[slug];
+  return `/posters/${slug}/hero-${width}.${format}${v ? `?v=${v}` : ""}`;
 }
 
 export type PosterCategory =

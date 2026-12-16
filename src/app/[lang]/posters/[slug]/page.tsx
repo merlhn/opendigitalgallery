@@ -22,6 +22,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import PosterCustomizer from "./PosterCustomizer";
+import PosterDetails from "./PosterDetails";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -111,13 +112,8 @@ export default async function PosterDetailPage({ params }: Params) {
       name: "opendigitalgallery",
     },
     category: "Art print",
-    // Sizes available — surfaces as hasVariant in some validators; rich
-    // results require offers (price), which lands when commerce ships.
-    additionalProperty: poster.sizes.map((s) => ({
-      "@type": "PropertyValue",
-      name: "Print size",
-      value: s.label,
-    })),
+    // No print sizes: the site doesn't offer a size choice. Rich results
+    // need offers (price), which lands when commerce ships.
   };
 
   const breadcrumbJsonLd = {
@@ -165,9 +161,14 @@ export default async function PosterDetailPage({ params }: Params) {
         <SiteHeader />
         <main className="flex-1 w-full">
           <section className="site-container pt-4 pb-20 md:pt-5 md:pb-28">
+            {/* A narrower column than the site's 1376px, like a product
+                page: everything on it shares the same left and right edge. */}
+            <div className="mx-auto max-w-[1200px]">
             <Breadcrumb items={breadcrumbItems} />
 
             <PosterCustomizer poster={poster} locale={locale} text={text} />
+
+            <PosterDetails />
 
             {recommendations.length > 0 && (
               <section className="mt-20 md:mt-32">
@@ -222,6 +223,7 @@ export default async function PosterDetailPage({ params }: Params) {
                 </ul>
               </section>
             )}
+            </div>
           </section>
         </main>
         <Footer />

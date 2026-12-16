@@ -1,5 +1,7 @@
 // Contact channels shared across pages.
 
+export const CONTACT_EMAIL = "opendigitalgallery@gmail.com";
+
 // WhatsApp number for orders and custom requests (digits only, no + or
 // spaces) — used in wa.me deep links.
 export const WHATSAPP_NUMBER = "905073202363";

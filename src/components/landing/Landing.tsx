@@ -95,15 +95,34 @@ function AnnouncementBar() {
   const locale = useLocale();
   const handoff = useDesignerHandoff();
   return (
-    <div className="bg-brand-red text-white text-center px-4 py-3">
+    <div className="bg-white text-center px-4 py-2.5">
+      {/* The wall designer needs a 768 px wide screen, so phones get a note
+          instead of a link they couldn't use. */}
+      <p className="md:hidden inline-flex items-center gap-2 text-[13px] text-accent text-balance">
+        <NewBadge label={t("announcementNew")} />
+        <span>{t("announcementMobile")}</span>
+      </p>
       <Link
         href={localePath(locale, "/app")}
         onClick={handoff}
-        className="text-[13px] md:text-[14px] underline underline-offset-2 hover:text-white/85"
+        className="group hidden md:inline-flex items-center gap-3 text-[14px] text-accent"
       >
-        {t("announcementText")} →
+        <NewBadge label={t("announcementNew")} />
+        <span>{t("announcementText")}</span>
+        <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-medium text-white transition-colors group-hover:bg-accent-hover">
+          {t("announcementCta")}
+          <span aria-hidden="true">→</span>
+        </span>
       </Link>
     </div>
+  );
+}
+
+function NewBadge({ label }: { label: string }) {
+  return (
+    <span className="shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 text-[12px] font-semibold text-accent">
+      {label}
+    </span>
   );
 }
 
@@ -159,7 +178,7 @@ function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label={t("heroCarouselLabel")}
-      className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]"
+      className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]"
     >
       {/* Visible headlines are the slides' h2s; this keeps one stable page
           heading for assistive tech / SEO. */}

@@ -7,10 +7,10 @@ import { GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import { useT } from "@/lib/settings";
 import { POSTER_CATEGORY_ORDER } from "@/lib/posters";
-import { WHATSAPP_NUMBER } from "@/lib/contact";
+import { CONTACT_EMAIL, WHATSAPP_NUMBER } from "@/lib/contact";
 import { LEGAL_PAGES } from "@/lib/legal";
-
-const CONTACT_EMAIL = "opendigitalgallery@gmail.com";
+import { WhatsAppIcon } from "@/components/icons";
+import { openConsentPreferences } from "@/lib/consent";
 
 // Only Turkish is live; the rest are shown greyed out under a "soon" tag.
 // Phones show the short code so the row stays on one line.
@@ -21,12 +21,46 @@ const SOON_LANGUAGES = [
   { name: "Español", code: "ES" },
 ];
 
+// The footer's "Ürünler" column. WhatsApp and email live in the white
+// bottom bar's icons.
+const PRODUCT_LINKS = [
+  { href: "/posters", label: "Poster" },
+  { href: "/fotografini-bastir", label: "Fotoğraf baskı" },
+  { href: "/ozel-istek", label: "Özel istek" },
+  { href: "/hediye", label: "Hediye" },
+];
+
+// The footer's "İşletmeler için" column: sectors on the business page,
+// then its consultation form.
+const BUSINESS_LINKS = [
+  { href: "/isletmeler#mimarlik", label: "Mimarlık ofisleri" },
+  { href: "/isletmeler#otel", label: "Oteller" },
+  { href: "/isletmeler#kafe-restoran", label: "Kafe ve restoranlar" },
+  { href: "/isletmeler#danismanlik", label: "Ücretsiz danışmanlık" },
+];
+
+// Contact and social icons for the white bottom bar, left to right.
 const SOCIAL_LINKS: { href: string; label: string; icon: React.ReactNode }[] = [
+  {
+    href: `https://wa.me/${WHATSAPP_NUMBER}`,
+    label: "WhatsApp",
+    icon: <WhatsAppIcon />,
+  },
+  {
+    href: `mailto:${CONTACT_EMAIL}`,
+    label: "E-posta",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+        <path d="m4 7 8 6 8-6" />
+      </svg>
+    ),
+  },
   {
     href: "https://www.instagram.com/opendigitalgallery/",
     label: "Instagram",
     icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="5" />
         <circle cx="12" cy="12" r="4.2" />
         <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
@@ -37,12 +71,25 @@ const SOCIAL_LINKS: { href: string; label: string; icon: React.ReactNode }[] = [
     href: "https://tr.pinterest.com/opendigitalgallery/",
     label: "Pinterest",
     icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
         <path d="M12 2a10 10 0 0 0-3.64 19.31c-.09-.78-.17-1.98.03-2.83l1.17-4.97s-.3-.6-.3-1.48c0-1.39.8-2.42 1.8-2.42.85 0 1.26.64 1.26 1.4 0 .85-.54 2.13-.82 3.31-.24.99.5 1.8 1.47 1.8 1.77 0 3.13-1.87 3.13-4.56 0-2.38-1.71-4.05-4.16-4.05-2.83 0-4.5 2.13-4.5 4.33 0 .86.33 1.78.74 2.28.08.1.09.19.07.29l-.28 1.13c-.04.18-.15.22-.34.13-1.25-.58-2.03-2.41-2.03-3.88 0-3.16 2.3-6.06 6.62-6.06 3.47 0 6.17 2.47 6.17 5.78 0 3.45-2.18 6.23-5.2 6.23-1.01 0-1.97-.53-2.3-1.15l-.62 2.38c-.23.87-.84 1.96-1.25 2.62A10 10 0 1 0 12 2z" />
       </svg>
     ),
   },
 ];
+
+// The privacy-choices toggle: a blue pill, tick on the left, cross on the
+// right, as in the usual "privacy choices" link.
+function PrivacyChoicesIcon() {
+  return (
+    <svg viewBox="0 0 30 14" className="h-[14px] w-[30px] shrink-0" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="28.5" height="12.5" rx="6.25" fill="#fff" stroke="var(--accent)" strokeWidth="1.5" />
+      <path d="M15 0.75h7.75a6.25 6.25 0 0 1 0 12.5H11.5Z" fill="var(--accent)" />
+      <path d="M5.2 7.1l1.9 1.9 3.6-3.9" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19.6 4.6l4.4 4.4M24 4.6l-4.4 4.4" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 // Full-bleed closing band that sits directly on top of the red footer on
 // every page: photo, one line, real Google rating, one CTA. The wall
@@ -52,7 +99,9 @@ function ClosingBand({ image }: { image: string }) {
   const score = GOOGLE_RATING.score.toLocaleString("tr-TR", { minimumFractionDigits: 1 });
   return (
     <section className="relative overflow-hidden bg-[#1b1b1b] text-white">
-      <Image src={posterImage(image, "hero")} alt="" fill sizes="100vw" className="object-cover" />
+      {/* Low priority: on phones the lazy-load margin is wide enough that this
+          band starts loading with the page, so keep it behind the content. */}
+      <Image src={posterImage(image, "hero")} alt="" fill sizes="100vw" fetchPriority="low" className="object-cover" />
       <div
         aria-hidden
         className="absolute inset-0"
@@ -90,8 +139,9 @@ function ClosingBand({ image }: { image: string }) {
 }
 
 // Site footer: the closing band, then a deep-red band with a large headline
-// + posters CTA, link columns (collections, contact, legal), and the
-// oversized wordmark with social links and copyright along the bottom.
+// + posters CTA, link columns (collections, products, business, legal) and the
+// oversized wordmark, then a white bar with contact/social icons and the
+// copyright.
 export default function Footer() {
   const t = useT();
 
@@ -114,7 +164,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 md:mt-32 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="mt-16 md:mt-32 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="sm:col-span-2">
             <h3 className="text-[14px] text-white/60">{t("footerCollectionsHeading")}</h3>
             <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 text-[15px]">
@@ -128,41 +178,27 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h3 className="text-[14px] text-white/60">{t("footerContactHeading")}</h3>
+            <h3 className="text-[14px] text-white/60">{t("footerProductsHeading")}</h3>
             <ul className="mt-5 space-y-4 text-[15px]">
-              <li>
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-white/75 transition-colors"
-                >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="currentColor" aria-hidden="true">
-                    <path d="M12.05 2a9.9 9.9 0 0 0-8.53 14.9L2 22l5.24-1.38A9.9 9.9 0 1 0 12.05 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.82.83-3.03-.2-.31a8.2 8.2 0 1 1 6.95 3.85Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.71c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.06c0 1.21.88 2.38 1 2.55.13.16 1.74 2.66 4.21 3.73.59.25 1.05.4 1.4.52.6.19 1.13.16 1.56.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.06-.1-.23-.17-.47-.29Z" />
-                  </svg>
-                  WhatsApp
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white/75 transition-colors">
-                  {CONTACT_EMAIL}
-                </a>
-              </li>
-              <li>
-                <Link href="/fotografini-bastir" className="hover:text-white/75 transition-colors">
-                  {t("navPhotoPrint")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/ozel-istek" className="hover:text-white/75 transition-colors">
-                  {t("navCustom")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/hediye" className="hover:text-white/75 transition-colors">
-                  {t("navGifts")}
-                </Link>
-              </li>
+              {PRODUCT_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-white/75 transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-[14px] text-white/60">{t("footerBusinessHeading")}</h3>
+            <ul className="mt-5 space-y-4 text-[15px]">
+              {BUSINESS_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-white/75 transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
@@ -202,30 +238,43 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-8 md:mt-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-          <p
-            className="font-bold leading-[0.85] tracking-[-0.05em]"
-            style={{ fontSize: "clamp(2.6rem, 7.4vw, 6.4rem)" }}
-          >
-            opendigitalgallery
-          </p>
-          <div className="flex items-center justify-between lg:justify-end gap-8 lg:pb-2">
-            <ul className="flex items-center gap-5">
-              {SOCIAL_LINKS.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                    className="block text-white/85 hover:text-white transition-colors"
-                  >
-                    {s.icon}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="text-[12px] text-white/55 whitespace-nowrap">
+        <p
+          className="mt-8 md:mt-10 font-bold leading-[0.85] tracking-[-0.05em]"
+          style={{ fontSize: "clamp(2.6rem, 7.4vw, 6.4rem)" }}
+        >
+          opendigitalgallery
+        </p>
+      </div>
+
+      {/* White bottom bar: contact and social icons left, copyright right. */}
+      <div className="bg-white text-text">
+        <div className="site-container flex flex-col items-start gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <ul className="flex items-center gap-1">
+            {SOCIAL_LINKS.map((s) => (
+              <li key={s.label}>
+                <a
+                  href={s.href}
+                  {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  aria-label={s.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-text/80 transition-colors hover:bg-card hover:text-text"
+                >
+                  {s.icon}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {/* Phones: stacked under the icons, left-aligned, clear of the
+              help button. Wider: a right margin leaves the corner to it. */}
+          <div className="flex flex-col items-start gap-1.5 pl-2.5 sm:pl-0 sm:mr-[64px] md:mr-[124px] sm:flex-row sm:items-center sm:gap-6">
+            <button
+              type="button"
+              onClick={openConsentPreferences}
+              className="inline-flex items-center gap-2 text-[13px] text-text-muted hover:text-text transition-colors whitespace-nowrap"
+            >
+              <PrivacyChoicesIcon />
+              {t("footerPrivacyChoices")}
+            </button>
+            <p className="text-[13px] text-text-muted whitespace-nowrap">
               © {new Date().getFullYear()} opendigitalgallery
             </p>
           </div>

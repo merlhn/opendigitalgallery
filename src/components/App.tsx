@@ -157,7 +157,7 @@ function AppShell() {
     // the site Footer below the 100 vh editor, which made the document
     // scrollable — easy to scroll into and (with the canvas swallowing
     // touch drags for marquee/frame moves) hard to scroll back out of.
-    // /app is noindex; the footer lives on every content page instead.
+    // The footer lives on every content page instead.
     <div className="h-screen w-screen flex flex-col bg-bg overflow-hidden">
       <div className="h-full flex flex-col overflow-hidden">
         <SiteHeader />

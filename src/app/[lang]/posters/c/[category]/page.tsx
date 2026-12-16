@@ -119,14 +119,6 @@ export default async function PosterCategoryPage({ params }: Params) {
     },
   };
 
-  // Size options for the filter — distinct cm labels across this category,
-  // largest first (matches the hub's logic, scoped to the category).
-  const sizeOptions = Array.from(
-    new Map(posters.flatMap((p) => p.sizes).map((s) => [s.label, s])).values(),
-  )
-    .sort((a, b) => b.widthCm * b.heightCm - a.widthCm * a.heightCm)
-    .map((s) => s.label);
-
   return (
     <WallProvider>
       <script
@@ -163,7 +155,6 @@ export default async function PosterCategoryPage({ params }: Params) {
                   tileCaption: text.tileCaption,
                   alt: text.alt,
                   colors: p.colors,
-                  sizes: p.sizes.map((s) => s.label),
                   aspect: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
                 };
               })}
@@ -172,7 +163,6 @@ export default async function PosterCategoryPage({ params }: Params) {
                 label: t(COLOR_LABEL_KEY[key]),
                 swatch: POSTER_COLOR_SWATCH[key],
               }))}
-              sizeOptions={sizeOptions}
               sortOptions={[
                 { key: "featured", label: t("postersSortFeatured") },
                 { key: "newest", label: t("postersSortNewest") },
@@ -184,7 +174,6 @@ export default async function PosterCategoryPage({ params }: Params) {
                 button: t("postersFilterButton"),
                 title: t("postersFilterTitle"),
                 colorSection: t("postersFilterColorSection"),
-                sizeSection: t("postersFilterSizeSection"),
                 apply: t("postersFilterApply"),
                 clear: t("postersFilterClear"),
                 close: t("postersFilterClose"),

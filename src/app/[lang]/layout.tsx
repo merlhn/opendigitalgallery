@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { LocaleProvider } from "@/lib/settings";
 import { LOCALES, isLocale, type Locale } from "@/lib/i18n";
+import SupportWidget from "@/components/SupportWidget";
+import ConsentManager from "@/components/consent/ConsentManager";
 
 // latin-ext carries the Turkish letters (ğ, ş, ı, İ …); without it those
 // glyphs fall back to a system font.
@@ -71,9 +72,13 @@ export default async function RootLayout({
   return (
     <html lang={lang} className={`${inter.variable} min-h-full`}>
       <body className="min-h-full">
-        <LocaleProvider locale={lang}>{children}</LocaleProvider>
+        <LocaleProvider locale={lang}>
+          {children}
+          <SupportWidget />
+          {/* Loads Google Analytics only after the visitor allows it. */}
+          <ConsentManager />
+        </LocaleProvider>
       </body>
-      <GoogleAnalytics gaId="G-Y5N639T7N8" />
     </html>
   );
 }

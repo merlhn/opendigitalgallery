@@ -134,7 +134,6 @@ export async function generateMetadata({
     alternates: {
       canonical: localePath(locale, PATH),
     },
-    robots: { index: false, follow: true },
   };
 }
 

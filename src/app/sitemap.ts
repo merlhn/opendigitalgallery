@@ -1,7 +1,8 @@
 import { execSync } from "node:child_process";
 import path from "node:path";
 import type { MetadataRoute } from "next";
-import { POSTERS, posterImage } from "@/lib/posters";
+import { POSTERS, POSTER_CATEGORY_ORDER, posterImage } from "@/lib/posters";
+import { LEGAL_PAGES } from "@/lib/legal";
 
 const SITE_URL = "https://opendigitalgallery.com";
 const PROJECT_ROOT = process.cwd();
@@ -61,6 +62,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ),
   );
 
+  const categoryTemplateLastMod = mtimeOf("src/app/[lang]/posters/c/[category]/page.tsx");
+  const legalLastMod = mtimeOf("src/lib/legal.ts");
+
   return [
     ...entry("/", mtimeOf("src/app/[lang]/page.tsx"), {
       changeFrequency: "weekly",
@@ -82,12 +86,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     }),
+    ...entry("/isletmeler", mtimeOf("src/components/business/BusinessPage.tsx"), {
+      changeFrequency: "monthly",
+      priority: 0.6,
+    }),
+    ...entry("/app", mtimeOf("src/components/App.tsx"), {
+      changeFrequency: "monthly",
+      priority: 0.5,
+    }),
+    // A category page changes with its template or with its newest poster.
+    ...POSTER_CATEGORY_ORDER.flatMap((c) =>
+      entry(
+        `/posters/c/${c}`,
+        new Date(
+          Math.max(
+            categoryTemplateLastMod.getTime(),
+            ...POSTERS.filter((p) => p.category === c).map((p) => posterLastMod.get(p.slug)!.getTime()),
+          ),
+        ),
+        { changeFrequency: "weekly", priority: 0.7 },
+      ),
+    ),
     ...POSTERS.flatMap((p) =>
       entry(`/posters/${p.slug}`, posterLastMod.get(p.slug)!, {
         changeFrequency: "monthly",
         priority: 0.7,
         images: [`${SITE_URL}${posterImage(p.slug, "hero")}`],
       }),
+    ),
+    // Legal pages share their seller details and date in src/lib/legal.ts.
+    ...LEGAL_PAGES.flatMap((l) =>
+      entry(l.href, legalLastMod, { changeFrequency: "monthly", priority: 0.3 }),
     ),
   ];
 }

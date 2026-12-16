@@ -20,7 +20,6 @@ export async function generateMetadata({
   return {
     title: { absolute: META[locale].title },
     description: META[locale].description,
-    robots: { index: false, follow: true },
     alternates: {
       canonical: localePath(locale, "/app"),
     },

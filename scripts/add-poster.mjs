@@ -9,6 +9,8 @@
 //        public/posters/<slug>/hero.jpg   1500-max  q=72  ~400 KB
 //        public/posters/<slug>/tile.jpg    900-max  q=80  ~200 KB
 //        public/posters/<slug>/og.jpg     1200x630  q=85  ~270 KB
+//      then runs `npm run image-variants` for the product-page
+//      hero-<w>.avif / .webp files.
 //   4. Appends a typed POSTERS[] entry to src/lib/posters.ts with the
 //      standard three print sizes (70x100, 50x70, 30x40) and the
 //      master's native pixel dimensions copied into digitalPixels.
@@ -146,6 +148,13 @@ async function main() {
   console.log(`  hero ${hero.width}×${hero.height}`);
   console.log(`  tile ${tile.width}×${tile.height}`);
   console.log(`  og   ${og.width}×${og.height}`);
+
+  // Pre-built product-page files (hero-<w>.avif / .webp).
+  try {
+    execSync("npm run -s image-variants", { cwd: ROOT, stdio: "inherit" });
+  } catch (err) {
+    fail(`image-variants failed: ${err.message}`);
+  }
 
   // 5. Append catalog entry -------------------------------------------------
   const entry =

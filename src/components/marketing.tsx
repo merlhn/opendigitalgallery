@@ -50,7 +50,7 @@ export function SplitHero({
 }) {
   const bandH = band ? band[1] - band[0] : 1;
   return (
-    <section className="relative -mt-[76px] md:-mt-[84px] grid md:grid-cols-2 md:h-[640px]">
+    <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
       <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-12 pt-12 md:pb-16 md:pt-32">
         {eyebrow && <p className="mb-3 text-[14px] text-white/80">{eyebrow}</p>}
         <h1 className={`display text-balance leading-[1] ${titleClassName}`}>{title}</h1>

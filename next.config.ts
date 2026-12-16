@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
+    // Keep resized images for 31 days (default 4 hours), so a visitor rarely
+    // waits for the optimizer to resize a poster again. Poster files are
+    // versioned (?v=N); any other image must get a new file name when its
+    // content changes, or browsers may show the old one for up to a month.
+    minimumCacheTTL: 2678400,
     // Local images may be optimized only without a query string, except
     // poster files carrying a cache-busting version (see posterImage() in
     // src/lib/posters.ts). Add a "?v=N" entry for each version in use.
@@ -10,6 +15,22 @@ const nextConfig: NextConfig = {
       { pathname: "/**", search: "" },
       { pathname: "/posters/**", search: "?v=2" },
     ],
+  },
+  // Static poster files are versioned (?v=N in posterImage /
+  // posterHeroFile), so browsers may keep them for 30 days instead of
+  // revalidating on every visit. Wood tiles are not versioned: one day.
+  async headers() {
+    return [
+      {
+        // Image files only (hero*, tile, og) — not the /posters pages.
+        source: "/posters/:slug/:file((?:hero|tile|og)[^/]*\\.(?:jpg|webp|avif))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
+      {
+        source: "/textures/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
   },
   async redirects() {
     return [
