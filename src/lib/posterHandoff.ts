@@ -8,6 +8,12 @@
 // when framed, the frame colour (hex without '#') and moulding width. The
 // reader still accepts the older long form (size, mc, mw) so links already
 // shared keep working; missing values fall back to the defaults below.
+//
+// The cart sends several posters at once, side by side on one wall:
+//
+//   /app?cart=<slug>[.<hex>],<slug>[.<hex>],...
+//
+// where <hex> is the frame colour of a framed poster (fixed 1 cm moulding).
 
 import { POSTERS, localizedPoster, posterImage } from "@/lib/posters";
 import type { Locale } from "@/lib/i18n";
@@ -34,11 +40,75 @@ export function posterHandoffQuery(h: PosterHandoff): string {
 }
 
 const WALL: WallSize = { width: 400, height: 250 };
+const FRAMED_MOULDING_CM = 1;
+const GAP_CM = 15;
+
+export function cartHandoffQuery(lines: { slug: string; frameColor?: string }[]): string {
+  const value = lines.map((l) => (l.frameColor ? `${l.slug}.${hex(l.frameColor)}` : l.slug)).join(",");
+  return `?${new URLSearchParams({ cart: value }).toString()}`;
+}
+
+// Several posters in a row, centred on the wall. Every poster gets the
+// largest catalog size that lets the row fit; the wall widens if even the
+// smallest sizes don't.
+function readCartHandoff(value: string, locale: Locale) {
+  const picks = value
+    .split(",")
+    .map((part) => {
+      const [slug, fc = ""] = part.split(".");
+      const poster = POSTERS.find((p) => p.slug === slug);
+      return poster ? { poster, frameColor: HEX_RE.test(fc) ? `#${fc.toUpperCase()}` : null } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null)
+    .slice(0, 12);
+  if (picks.length === 0) return null;
+
+  const maxSizes = Math.max(...picks.map((p) => p.poster.sizes.length));
+  const sizeAt = (p: (typeof picks)[number], i: number) => p.poster.sizes[Math.min(i, p.poster.sizes.length - 1)];
+  const rowWidth = (i: number) =>
+    picks.reduce((w, p) => w + sizeAt(p, i).widthCm + (p.frameColor ? 2 * FRAMED_MOULDING_CM : 0), 0) +
+    GAP_CM * (picks.length - 1);
+  let sizeIdx = 0;
+  while (sizeIdx < maxSizes - 1 && rowWidth(sizeIdx) > WALL.width - 2 * GAP_CM) sizeIdx++;
+  const wall: WallSize = { width: Math.max(WALL.width, Math.ceil(rowWidth(sizeIdx) + 4 * GAP_CM)), height: WALL.height };
+
+  let cursor = (wall.width - rowWidth(sizeIdx)) / 2;
+  const items: Omit<WallItem, "id">[] = picks.map((p) => {
+    const size = sizeAt(p, sizeIdx);
+    const off = p.frameColor ? FRAMED_MOULDING_CM : 0;
+    const x = Math.round(cursor + off);
+    cursor += size.widthCm + 2 * off + GAP_CM;
+    return {
+      src: posterImage(p.poster.slug, "hero"),
+      name: localizedPoster(p.poster, locale).title,
+      width: size.widthCm,
+      height: size.heightCm,
+      x,
+      y: Math.max(off, Math.round((wall.height - size.heightCm) / 2)),
+      rotation: 0,
+      frameColor: p.frameColor ?? "#1A1A1A",
+      frameWidth: off,
+      matColor: "#FFFFFF",
+      matWidth: 0,
+      naturalWidth: p.poster.digitalPixels.width,
+      naturalHeight: p.poster.digitalPixels.height,
+    };
+  });
+  const uploads = [...new Map(picks.map((p) => [p.poster.slug, p.poster])).values()].map((poster) => ({
+    src: posterImage(poster.slug, "hero"),
+    name: localizedPoster(poster, locale).title,
+    naturalWidth: poster.digitalPixels.width,
+    naturalHeight: poster.digitalPixels.height,
+  }));
+  return { wall, wallColor: "#FFFFFF", items, uploads };
+}
 
 // Builds the design for /app from the query string, or null when the URL
 // carries no (valid) poster.
 export function readPosterHandoff(search: string, locale: Locale) {
   const q = new URLSearchParams(search);
+  const cart = q.get("cart");
+  if (cart) return readCartHandoff(cart, locale);
   const poster = POSTERS.find((p) => p.slug === q.get("poster"));
   if (!poster) return null;
   const sizeIdx = Math.min(poster.sizes.length - 1, Math.max(0, Number(q.get("size")) || 0));

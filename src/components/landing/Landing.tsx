@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER } from "@/lib/collections";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER, FEATURED_POSTER_SLUGS } from "@/lib/collections";
 import { useRouter } from "next/navigation";
 import { useT, useLocale, type TranslationKey } from "@/lib/settings";
 import { localePath } from "@/lib/i18n";
@@ -35,7 +35,7 @@ export default function Landing() {
       <ShareHashRedirect />
       <WallProvider>
         <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-          <SiteHeader overlay />
+          <SiteHeader />
           <main>
             <Hero />
             <FeaturedPosters />
@@ -76,37 +76,36 @@ function ShareHashRedirect() {
 
 // Split hero in the site-wide gift-guide style: brand-red copy panel on the
 // left, one room photo (a framed Bauhaus poster) on the right; the photo
-// comes first on phones. The header floats over it (negative top margin =
-// sticky header height). Phones: tighter copy and a photo panel sized to
-// the screen, so the button shows without scrolling.
+// comes first on phones. Phones: tighter copy and a photo panel sized to
+// the screen under the header bar, so the button shows without scrolling.
 function Hero() {
   const t = useT();
   const locale = useLocale();
   return (
-    <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
-      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-32 flex flex-col justify-end">
+    <section className="relative grid md:grid-cols-2 md:h-[600px]">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-16 flex flex-col justify-end">
         {/* The visible headline is the h2; this keeps one stable page
             heading for assistive tech / SEO. */}
         <h1 className="sr-only">{t("landingHeroTitle")}</h1>
-        <h2 className="display text-balance leading-[1] text-[40px] md:text-[56px] lg:text-[72px]">{t("heroTitle")}</h2>
-        <p className="mt-3 md:mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.5] md:leading-[1.6] text-white/95">
+        <h2 className="display text-balance leading-[1] text-[36px] md:text-[52px] lg:text-[68px]">{t("heroTitle")}</h2>
+        <p className="mt-3 md:mt-5 max-w-[480px] text-[12px] md:text-[14px] leading-[1.5] md:leading-[1.6] text-white/95">
           {t("heroBody")}
         </p>
         <div className="mt-5 md:mt-8">
-          {/* Goes to the poster in the photo beside it. */}
-          <Link href={localePath(locale, "/posters/bauhaus-single-eye")} className="btn-pill btn-light h-12 px-10 text-[16px]">
+          {/* Opens the full poster catalog. */}
+          <Link href={localePath(locale, "/posters")} className="btn-pill btn-light h-12 px-10 text-[14px]">
             {t("heroCta")}
           </Link>
         </div>
       </div>
-      <div className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-380px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
+      <div className="relative order-1 md:order-2 h-[clamp(200px,calc(100svh-444px),360px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
         <Image
           src="/hero/mockup-bauhaus.jpg"
           alt=""
           fill
           priority
           sizes="(min-width: 768px) 50vw, 100vw"
-          // Keeps the top of the frame in view below the floating header.
+          // Keeps the top of the frame in view.
           style={{ objectPosition: "50% 26%" }}
           className="object-cover"
         />
@@ -343,20 +342,23 @@ function Collections() {
             <Link
               key={c}
               href={localePath(locale, `/posters/c/${c}`)}
-              className="group shrink-0 w-[60vw] sm:w-[288px] md:w-[320px]"
+              // White card with a soft shadow; my: room for the shadow and
+              // the hover lift inside the scrolling row.
+              className="group shrink-0 w-[72vw] sm:w-[346px] md:w-[384px] my-4 rounded-[16px] bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06),0_12px_32px_-12px_rgba(0,0,0,0.22)] transition-shadow duration-300 hover:shadow-[0_1px_3px_rgba(0,0,0,0.06),0_18px_40px_-12px_rgba(0,0,0,0.3)]"
             >
-              {/* Whole poster, uncropped, on a neutral mat (gift-guide card). */}
-              <div className="aspect-[4/3] rounded-[16px] bg-card flex items-center justify-center overflow-hidden">
+              {/* Whole poster, uncropped, centred in a tall picture area. */}
+              <div className="aspect-[8/9] flex items-center justify-center">
                 <Image
                   src={posterTile(COLLECTION_COVER[c])}
                   alt=""
-                  width={300}
-                  height={430}
-                  sizes="(max-width: 640px) 45vw, 260px"
-                  className="h-[82%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+                  width={360}
+                  height={516}
+                  sizes="(max-width: 640px) 55vw, 320px"
+                  className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                 />
               </div>
-              <h3 className="mt-4 text-[20px] font-medium tracking-[-0.015em]">
+              <div className="px-5 pb-5 md:px-6 md:pb-6">
+              <h3 className="text-[20px] font-medium tracking-[-0.015em]">
                 {t(CATEGORY_NAME_KEY[c])}
               </h3>
               <p className="mt-1 text-[15px] text-text/70 line-clamp-2">
@@ -368,6 +370,7 @@ function Collections() {
                   <path d="M3 8h10M9 4l4 4-4 4" />
                 </svg>
               </span>
+              </div>
             </Link>
           ))}
         </Carousel>
@@ -414,23 +417,10 @@ function PostersBanner() {
 
 /* ----------------------------- posters carousel ---------------------------- */
 
-// Hand-picked order for the home page's featured carousel.
-// The eight posters under the hero (four in view at a time on desktop).
-const FEATURED_SLUGS = [
-  "tokyo-film-festival-26th",
-  "colorful-energy",
-  "city-on-the-move",
-  "tragedy-of-macbeth",
-  "new-york-book-country",
-  "max-bill",
-  "gloria",
-  "climax",
-];
-
 function FeaturedPosters() {
   const t = useT();
   const locale = useLocale();
-  const featured = FEATURED_SLUGS.map((slug) => POSTERS.find((p) => p.slug === slug)).filter(
+  const featured = FEATURED_POSTER_SLUGS.map((slug) => POSTERS.find((p) => p.slug === slug)).filter(
     (p): p is (typeof POSTERS)[number] => Boolean(p)
   );
   return (

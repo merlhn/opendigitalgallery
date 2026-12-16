@@ -46,6 +46,9 @@ function AppShell() {
   // mount when the viewport doesn't meet the requirement, and again
   // whenever the user resizes below the threshold.
   const [viewportOk, setViewportOk] = useState(true);
+  // Phones that arrive from "Duvarında gör" (product page or cart): the
+  // link keeps its posters so it can be copied and opened on a computer.
+  const [handoffUrl, setHandoffUrl] = useState<string | null>(null);
   useEffect(() => {
     const mql = window.matchMedia(
       "(min-width: 768px) and (min-height: 600px)"
@@ -97,7 +100,11 @@ function AppShell() {
     const fromPoster = readPosterHandoff(window.location.search, locale);
     if (fromPoster) {
       loadDesign(fromPoster);
-      history.replaceState(null, "", window.location.pathname);
+      if (window.matchMedia("(min-width: 768px) and (min-height: 600px)").matches) {
+        history.replaceState(null, "", window.location.pathname);
+      } else {
+        setHandoffUrl(window.location.href);
+      }
       return;
     }
 
@@ -188,7 +195,7 @@ function AppShell() {
             </div>
           </div>
         )}
-        {!viewportOk && <MobileBlock />}
+        {!viewportOk && <MobileBlock shareUrl={handoffUrl} />}
         {viewportOk && (
         <main className="flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
           {/* Visually-hidden page heading — the desktop /app shell is
@@ -314,8 +321,17 @@ function AppShell() {
 // Wall Designer needs real-scale canvas + multi-panel layout, neither of
 // which works on a phone. Render a friendly redirect instead of cramming
 // the editor into <md viewports.
-function MobileBlock() {
+function MobileBlock({ shareUrl }: { shareUrl: string | null }) {
   const t = useT();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {}
+  };
   return (
     <div className="flex-1 min-h-0 px-6 py-10 flex flex-col items-center justify-center text-center gap-5">
       <div className="h-14 w-14 rounded-lg border border-border grid place-items-center text-text-muted">
@@ -336,8 +352,17 @@ function MobileBlock() {
         {t("mobileBlockTitle")}
       </h1>
       <p className="text-sm text-text-muted leading-relaxed max-w-sm">
-        {t("mobileBlockBody")}
+        {shareUrl ? t("mobileBlockHandoffBody") : t("mobileBlockBody")}
       </p>
+      {shareUrl && (
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex h-11 px-5 items-center rounded-full border border-accent text-accent text-[13px] font-medium hover:bg-accent/5 transition-colors"
+        >
+          {copied ? t("mobileBlockCopied") : t("mobileBlockCopy")}
+        </button>
+      )}
       <Link
         href="/"
         className="inline-flex h-11 px-5 items-center rounded-full bg-accent text-white text-[13px] font-medium hover:bg-accent-hover transition-colors"

@@ -108,7 +108,7 @@ export default function CustomRequest() {
   return (
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-        <SiteHeader overlay />
+        <SiteHeader />
         <main>
           <Intro />
           <Kinds />

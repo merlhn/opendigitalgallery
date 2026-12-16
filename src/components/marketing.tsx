@@ -17,9 +17,8 @@ export function posterHero(slug: string) {
 }
 
 // Site-wide split hero (gift-guide style): brand-red panel with the page
-// headline on the left, full-bleed artwork on the right. The header floats
-// over it (negative top margin = sticky header height), so pages that use it
-// render <SiteHeader overlay />. On phones the artwork comes first.
+// headline on the left, full-bleed artwork on the right, under the header
+// bar. On phones the artwork comes first.
 export function SplitHero({
   eyebrow,
   title,
@@ -30,7 +29,7 @@ export function SplitHero({
   zoom,
   band,
   imageBg,
-  titleClassName = "text-[40px] md:text-[56px] lg:text-[72px]",
+  titleClassName = "text-[38px] md:text-[54px] lg:text-[70px]",
 }: {
   eyebrow?: string;
   title: string;
@@ -43,33 +42,32 @@ export function SplitHero({
   // Fit this vertical slice [top, bottom] (fractions of the image height)
   // to the panel height, centred, instead of a plain cover crop.
   band?: [number, number];
-  // Paper colour of the art: the image then starts below the floating
-  // header and this colour fills the rest of the panel.
+  // Paper colour of the art, shown behind it while it loads.
   imageBg?: string;
   titleClassName?: string;
 }) {
   const bandH = band ? band[1] - band[0] : 1;
   return (
-    <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
+    <section className="relative grid md:grid-cols-2 md:h-[600px]">
       {/* Phones: tighter copy and an art panel sized to the screen, so the
           button shows without scrolling. */}
-      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-32">
-        {eyebrow && <p className="mb-3 text-[14px] text-white/80">{eyebrow}</p>}
+      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-16">
+        {eyebrow && <p className="mb-3 text-[12px] text-white/80">{eyebrow}</p>}
         <h1 className={`display text-balance leading-[1] ${titleClassName}`}>{title}</h1>
-        {body && <p className="mt-3 md:mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.5] md:leading-[1.6] text-white/95">{body}</p>}
+        {body && <p className="mt-3 md:mt-5 max-w-[480px] text-[14px] md:text-[16px] leading-[1.5] md:leading-[1.6] text-white/95">{body}</p>}
         {cta && (
           <div className="mt-5 md:mt-8">
-            <a href={cta.href} className="btn-pill btn-light h-12 px-10 text-[16px]">
+            <a href={cta.href} className="btn-pill btn-light h-12 px-10 text-[14px]">
               {cta.label}
             </a>
           </div>
         )}
       </div>
       <div
-        className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-380px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]"
+        className="relative order-1 md:order-2 h-[clamp(200px,calc(100svh-444px),360px)] md:h-auto overflow-hidden bg-[#1b1b1b]"
         style={imageBg ? { background: imageBg } : undefined}
       >
-        <div className={`absolute inset-x-0 bottom-0 overflow-hidden ${imageBg ? "top-[84px] md:top-[96px]" : "top-0"}`}>
+        <div className="absolute inset-0 overflow-hidden">
           {band ? (
             <Image
               src={image}

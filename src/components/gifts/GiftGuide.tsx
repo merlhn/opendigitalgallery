@@ -79,7 +79,7 @@ export default function GiftGuide() {
   return (
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-        <SiteHeader overlay />
+        <SiteHeader />
         <main>
           <Hero />
           <section id="hediye-fikirleri" className="scroll-mt-24 pt-20 md:pt-28">

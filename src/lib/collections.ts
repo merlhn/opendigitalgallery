@@ -5,6 +5,19 @@ import type { TranslationKey } from "@/lib/i18n";
 // (translation keys) and the poster whose hero image represents the category
 // on collection cards (landing, header menu).
 
+// Hand-picked posters: the home page's featured row (eight under the hero,
+// four in view at a time on desktop) and the search window before typing.
+export const FEATURED_POSTER_SLUGS = [
+  "tokyo-film-festival-26th",
+  "colorful-energy",
+  "city-on-the-move",
+  "tragedy-of-macbeth",
+  "new-york-book-country",
+  "max-bill",
+  "gloria",
+  "climax",
+];
+
 export const CATEGORY_NAME_KEY: Record<PosterCategory, TranslationKey> = {
   "film-posters": "postersCatFilmPosters",
   music: "postersCatMusic",

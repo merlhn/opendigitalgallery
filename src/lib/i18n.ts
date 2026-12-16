@@ -125,21 +125,48 @@ const tr = {
 
   // Landing — header
   landingHeaderCta: "Tam ekran aç",
-  landingNavHome: "Ana Sayfa",
   landingNavWallDesigner: "Duvar Tasarlayıcı",
-  landingNavPosters: "Posterler",
+  landingNavPosters: "Mağaza",
   navGifts: "Hediye",
-  navCustom: "Özel İstek",
+  navCustom: "Özel Üretim",
   navBusiness: "İşletmeler",
-  navPhotoPrint: "Fotoğrafını Bastır",
+  navPhotoPrint: "Fotoğraf Baskı",
   headerMoreCollections: "Diğer koleksiyonlar",
+  searchOpen: "Ara",
+  searchPlaceholder: "Poster, kategori ya da renk ara",
+  searchClose: "Aramayı kapat",
+  searchSuggested: "Öne çıkanlar",
+  searchResults: "{n} sonuç",
+  searchNone: "“{q}” için sonuç bulunamadı.",
+  searchNoneBody: "Başka bir kelime dene ya da tüm posterlere göz at.",
+  searchAll: "Tüm posterler",
+  accountOpen: "Hesap",
+  accountSoon: "Hesap yakında",
+  cartOpen: "Sepet",
+  cartTitle: "Sepetin",
+  cartClose: "Sepeti kapat",
+  cartEmpty: "Sepetin boş.",
+  cartEmptyBody: "Beğendiğin posterleri sepete ekle; hepsini tek mesajla sipariş et.",
+  cartBrowse: "Posterleri keşfet",
+  cartRemove: "Sepetten çıkar",
+  cartDecrease: "Adedi azalt",
+  cartIncrease: "Adedi artır",
+  cartTypeDigital: "Dijital",
+  cartTypePrint: "Baskı",
+  cartTypeFramed: "Çerçeveli",
+  cartItemCount: "{n} ürün",
+  cartNote: "Siparişini WhatsApp'tan alıyoruz: fiyatı ve teslim bilgisini sana oradan iletiyoruz.",
+  cartOrder: "WhatsApp ile sipariş ver",
+  cartSeeOnWall: "Duvarında gör",
+  cartAdd: "Sepete ekle",
+  cartAdded: "Sepete eklendi",
 
   // Landing — hero headline
   landingHeroTitle: "Open Digital Gallery — galeri duvarları için seçilmiş posterler",
   heroTitle: "Duvarların için seçilmiş posterler.",
   heroBody: "Sinemadan müziğe, şehirlerden soyut sanata; yaşam alanına uygun posterleri keşfet.",
   heroCtaCollection: "Koleksiyonu keşfet",
-  heroCta: "Posteri incele",
+  heroCta: "Alışverişe başla",
 
   // Landing — marketing hero
 
@@ -230,6 +257,9 @@ const tr = {
   mobileBlockTitle: "Duvar Tasarlayıcı mobilde kullanılamıyor",
   mobileBlockBody: "Lütfen bunu bir tablet, dizüstü ya da masaüstünde aç. Tuval ve araç çubukları telefon ekranının sunduğundan daha fazla yer ister.",
   mobileBlockBack: "Ana sayfaya dön",
+  mobileBlockHandoffBody: "Tasarlayıcı tablet, dizüstü ya da masaüstü ekranı ister. Bağlantıyı kopyalayıp bilgisayarında aç; seçtiğin posterler duvarda hazır olacak.",
+  mobileBlockCopy: "Bağlantıyı kopyala",
+  mobileBlockCopied: "Bağlantı kopyalandı",
 
   // Footer — secondary banner
 

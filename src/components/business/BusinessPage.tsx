@@ -116,7 +116,7 @@ export default function BusinessPage() {
   return (
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-        <SiteHeader overlay />
+        <SiteHeader />
         <main>
           <SplitHero
             eyebrow="İşletmeler için"

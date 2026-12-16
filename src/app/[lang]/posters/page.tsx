@@ -129,7 +129,7 @@ export default async function PostersListingPage({
       />
       <ImageSaveGuard />
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
-        <SiteHeader overlay />
+        <SiteHeader />
         <main className="flex-1 w-full">
           <SplitHero
             eyebrow={t("postersHubEyebrow")}

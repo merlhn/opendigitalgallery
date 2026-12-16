@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { preload } from "react-dom";
-import { whatsappLink } from "@/lib/contact";
+import { addToCart, openCart } from "@/lib/cart";
+import { CartIcon } from "@/components/cart/CartDrawer";
 import { GOOGLE_RATING } from "@/lib/reviews";
 import type { Poster, PosterText } from "@/lib/posters";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -10,12 +11,11 @@ import { posterHeroFile, posterHeroSrcSet } from "@/lib/posters";
 import { posterHandoffQuery } from "@/lib/posterHandoff";
 import EstimatedDelivery from "@/components/EstimatedDelivery";
 import PosterPreview3D from "./PosterPreview3D";
-import { DEFAULT_FRAME_COLOR, FRAME_FINISHES, FRAME_OUTER_H_CM, FRAME_OUTER_W_CM, frameFinish } from "./frameFinish";
+import { DEFAULT_FRAME_COLOR, FRAME_FINISHES, FRAME_OUTER_H_CM, FRAME_OUTER_W_CM } from "./frameFinish";
 
 // Frame finishes (light brown oak, walnut, black) live in frameFinish.ts;
-// names go into the order message and the swatch tooltips.
+// names go into the swatch pills and the cart.
 const FRAME_PALETTE = FRAME_FINISHES;
-const frameColorName = (hex: string) => frameFinish(hex)?.name ?? hex;
 
 // The framed product is one fixed frame: 52 × 72 cm outside, a 1 cm
 // moulding around a 50 × 70 cm print, 4.2 cm deep, with the print set 1 cm
@@ -57,7 +57,8 @@ const UI = {
     digitalPixelsLabel: "Dijital sürüm pikselleri",
     frameColour: "Çerçeve rengi",
     noFrame: "Çerçeve yok",
-    order: "Sipariş için iletişime geç",
+    noFrameShort: "Yok",
+    addToCart: "Sepete ekle",
     seeOnWall: "Duvarında gör",
   },
 } as const;
@@ -109,30 +110,6 @@ export default function PosterCustomizer({
   const framed = frameWidth > 0;
   const outerW = framed ? FRAME_OUTER_W_CM : REFERENCE_W;
   const outerH = framed ? FRAME_OUTER_H_CM : REFERENCE_H;
-
-  const whatsappHref = useMemo(() => {
-    const lines = [
-      `Merhaba,`,
-      ``,
-      `"${text.title}" posterini (${typeLabel(type)}) sipariş etmek istiyorum.`,
-      ``,
-      `Seçimlerim:`,
-      `- Tür: ${typeLabel(type)}`,
-      framed ? `- Çerçeve: ${frameColorName(frameColor)}` : `- Çerçeve: yok`,
-    ];
-    if (!isAvailable) {
-      lines.push(``, `(Bu ürün türü henüz genel satışta değil — lütfen seçenekleri ve teslim süresini teyit eder misiniz?)`);
-    }
-    lines.push(``, `Fiyat ve kargo seçeneklerini iletebilir misiniz?`, ``, `Teşekkürler.`);
-    const message = lines.join("\n");
-    return whatsappLink(message);
-  }, [
-    text.title,
-    type,
-    isAvailable,
-    framed,
-    frameColor,
-  ]);
 
   // Wall designer with this poster and the current frame choice. No size
   // is chosen on the site, so it starts at the catalog's largest (index 0).
@@ -229,8 +206,8 @@ export default function PosterCustomizer({
             have no size choice on the site. */}
         {type === "digital" && (
           <div className="mt-5 flex items-baseline justify-between gap-4">
-            <p className="text-[18px] font-medium tracking-[-0.03em]">{ui.digitalPixelsLabel}</p>
-            <p className="text-[18px] tabular-nums">
+            <p className="text-[16px] font-medium tracking-[-0.03em]">{ui.digitalPixelsLabel}</p>
+            <p className="text-[16px] tabular-nums">
               {poster.digitalPixels.width.toLocaleString()} × {poster.digitalPixels.height.toLocaleString()} px
             </p>
           </div>
@@ -239,8 +216,9 @@ export default function PosterCustomizer({
         {/* Frame finish. A colour pick implies a framed product and flips
             the type to Framed; "none" goes back to Print. The frame size
             is fixed. */}
-        <ControlBlock label={ui.frameColour} className="mt-5">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <ControlBlock label={ui.frameColour} labelClassName="text-[16px]" className="mt-5">
+          {/* One row on every screen: pills share the width on phones. */}
+          <div className="flex items-center gap-1 sm:gap-1.5 [&>button]:flex-1 sm:[&>button]:flex-none">
             <NonePill
               active={frameWidth === 0}
               onClick={() => {
@@ -248,6 +226,7 @@ export default function PosterCustomizer({
                 if (type === "framed") setType("print");
               }}
               label={ui.noFrame}
+              shortLabel={ui.noFrameShort}
             />
             {FRAME_PALETTE.map((color) => (
               <FinishPill
@@ -274,24 +253,21 @@ export default function PosterCustomizer({
         {/* Stacked full width: side by side, the narrow column squeezed the
             labels and their icons. */}
         <div className="mt-6 grid grid-cols-1 gap-2">
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          {/* Adds this choice to the cart and opens it; the order itself
+              is sent from the cart over WhatsApp. */}
+          <button
+            type="button"
+            onClick={() => {
+              addToCart({ slug: poster.slug, type, frameColor: framed ? frameColor : undefined });
+              openCart();
+            }}
             className="btn-pill btn-accent h-[52px] w-full px-4 text-[16px] font-normal gap-2"
           >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="h-[18px] w-[18px] shrink-0"
-              fill="currentColor"
-            >
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-            </svg>
-            {ui.order}
-          </a>
-          {/* The wall designer needs a tablet/desktop screen (768 × 600), so
-              phones don't get the link. Always opens in a new tab. */}
+            <CartIcon className="h-[18px] w-[18px] shrink-0" />
+            {ui.addToCart}
+          </button>
+          {/* Opens the wall designer in a new tab. It needs a tablet or
+              desktop screen, so phones don't get it. */}
           <div className="hidden md:block">
             <a
               href={designerHref}
@@ -319,14 +295,16 @@ function ControlBlock({
   label,
   children,
   className,
+  labelClassName = "text-[18px]",
 }: {
   label: string;
   children: React.ReactNode;
   className?: string;
+  labelClassName?: string;
 }) {
   return (
     <div className={className ?? "mt-5"}>
-      <p className="text-[18px] font-medium tracking-[-0.03em]">
+      <p className={`${labelClassName} font-medium tracking-[-0.03em]`}>
         {label}
       </p>
       <div className="mt-2">{children}</div>
@@ -378,7 +356,7 @@ function TypeTab({
 
 // Same chip style as the request forms (formParts Chips).
 function pillClass(active: boolean): string {
-  return `h-9 rounded-full px-4 text-[14px] font-medium transition-colors inline-flex items-center ${
+  return `h-9 rounded-full px-2 min-[360px]:px-2.5 sm:px-4 text-[13px] sm:text-[14px] font-medium whitespace-nowrap transition-colors inline-flex items-center justify-center ${
     active ? "bg-text text-white" : "bg-card text-text hover:bg-[#E9E8E5]"
   }`;
 }
@@ -387,19 +365,24 @@ function NonePill({
   active,
   onClick,
   label,
+  shortLabel,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
+  shortLabel: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      aria-label={label}
       className={pillClass(active)}
     >
-      {label}
+      {/* The narrowest phones get the short form so the row fits. */}
+      <span className="max-[359px]:hidden">{label}</span>
+      <span aria-hidden="true" className="hidden max-[359px]:inline">{shortLabel}</span>
     </button>
   );
 }
@@ -417,24 +400,13 @@ function FinishPill({
   onClick: () => void;
 }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={selected} className={`${pillClass(selected)} gap-2 pl-3`}>
+    <button type="button" onClick={onClick} aria-pressed={selected} className={`${pillClass(selected)} gap-1.5 sm:gap-2 sm:pl-3`}>
       <span
         aria-hidden="true"
-        className={`h-3.5 w-3.5 rounded-full ring-1 ${selected ? "ring-white/50" : "ring-black/15"}`}
+        className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 rounded-full ring-1 ${selected ? "ring-white/50" : "ring-black/15"}`}
         style={{ background: color }}
       />
       {name}
     </button>
   );
-}
-
-function typeLabel(t: ProductType): string {
-  switch (t) {
-    case "digital":
-      return "Dijital lisans";
-    case "print":
-      return "Baskı";
-    case "framed":
-      return "Çerçeveli baskı";
-  }
 }

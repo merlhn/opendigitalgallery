@@ -123,7 +123,7 @@ export default function PhotoPrint() {
   return (
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
-        <SiteHeader overlay />
+        <SiteHeader />
         <main>
           <Hero />
           <Studio />
@@ -213,21 +213,21 @@ function HeroFrames() {
 // composition on the right. On phones the headline comes first.
 function Hero() {
   return (
-    <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
-      <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pt-[128px] pb-12 md:pt-32 md:pb-16">
-        <h1 className="display text-balance text-[44px] sm:text-[56px] md:text-[48px] lg:text-[64px] xl:text-[72px] leading-[1]">
+    <section className="relative grid md:grid-cols-2 md:h-[600px]">
+      <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pt-12 pb-12 md:pt-16 md:pb-16">
+        <h1 className="display text-balance text-[42px] sm:text-[54px] md:text-[46px] lg:text-[62px] xl:text-[70px] leading-[1]">
           Fotoğrafını çerçeveli bir tasarıma dönüştür.
         </h1>
-        <p className="mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">
+        <p className="mt-5 max-w-[480px] text-[14px] md:text-[16px] leading-[1.6] text-white/95">
           Özel anlarını, sevdiğin tasarımları ve seyahat fotoğraflarını kendin ve sevdiklerin için duvara yakışan bir ürüne dönüştür. Fotoğrafını yükle, aşağıdaki editörde kendi ürününü tasarla.
         </p>
         <div className="mt-8">
-          <a href="#baski" className="btn-pill btn-light h-12 px-10 text-[16px]">
+          <a href="#baski" className="btn-pill btn-light h-12 px-10 text-[14px]">
             Fotoğrafını yükle
           </a>
         </div>
       </div>
-      <div className="relative bg-card flex items-center justify-center px-6 py-10 md:py-0 md:pt-16">
+      <div className="relative bg-card flex items-center justify-center px-6 py-10 md:py-0">
         <HeroFrames />
       </div>
     </section>
