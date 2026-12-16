@@ -175,9 +175,9 @@ const tr = {
   landingToolTitle: "Duvarını tasarla.",
 
   // Landing — print your photo
-  landingPhotoTitle: "Fotoğrafını bastır",
+  landingPhotoTitle: "Fotoğraf baskı",
   landingPhotoSubtitle: "Kendi fotoğrafını derin çerçevede, beyaz paspartuyla duvara hazır bir ürüne dönüştür.",
-  landingPhotoEyebrow: "Fotoğrafını Bastır",
+  landingPhotoEyebrow: "Fotoğraf baskı",
   landingPhotoCardTitle: "Yükle, kadrajını ayarla, sipariş ver",
   landingPhotoCardBody: "Fotoğrafını yükle ve çerçevede nasıl duracağını 3D önizlemede gör. Baskıya uygun olup olmadığını yükler yüklemez gösteririz.",
   landingPhotoPoint1: "25 × 25 ya da 21 × 30 cm derin çerçeve",
@@ -186,7 +186,7 @@ const tr = {
   landingPhotoCta: "Fotoğrafını yükle",
 
   // Landing — custom request
-  landingCustomTitle: "Özel istek",
+  landingCustomTitle: "Özel üretim",
   landingCustomSubtitle: "Aklındaki fikri anlat; senin için projelendirelim.",
   landingCustomEyebrow: "Kişiye özel",
   landingCustomCardTitle: "İsteğin ne olursa olsun",
@@ -194,7 +194,7 @@ const tr = {
   landingCustomPoint1: "Fotoğraf, illüstrasyon, logo, tipografi ya da yepyeni bir tasarım",
   landingCustomPoint2: "Tek bir parçadan bütün bir duvara",
   landingCustomPoint3: "Teklifini WhatsApp üzerinden iletiriz",
-  landingCustomCta: "Özel istek gönder",
+  landingCustomCta: "Özel üretim iste",
 
   // Landing — how it works
   landingHowHeading: "Nasıl çalışır?",
@@ -290,7 +290,7 @@ const tr = {
   postersHubAllTitle: "Tüm posterler",
   postersHubAllSubtitle: "Renge göre filtrele, sana en uygun posteri seç.",
   postersBreadcrumbHome: "Ana Sayfa",
-  postersBreadcrumbPosters: "Posterler",
+  postersBreadcrumbPosters: "Mağaza",
 
   // Posters listing — filter module
   postersFilterButton: "Filtrele",

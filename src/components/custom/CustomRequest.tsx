@@ -127,7 +127,7 @@ export default function CustomRequest() {
 function Intro() {
   return (
     <SplitHero
-      eyebrow="Özel istek"
+      eyebrow="Özel üretim"
       title="Tasarımını gönder, senin için üretelim."
       body="Kendi fotoğrafını, çizimini ya da aklındaki tasarımı bize ilet; baskıya hazırlayıp istediğin boyutta poster olarak üretelim."
       cta={{ href: "#istek-formu", label: "İsteğini gönder" }}

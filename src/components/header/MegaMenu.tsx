@@ -139,7 +139,7 @@ export function useMegaMenus(): Record<string, Menu> {
           href: "/fotografini-bastir",
           title: "Kişisel bir hediye",
           desc: "Birlikte çekilmiş bir fotoğraf, derin çerçevede.",
-          cta: "Fotoğrafını bastır",
+          cta: "İncele",
           art: { kind: "frames", frames: [{ color: "white", size: "25x25", slug: "vintage-pool-day", rx: -5, ry: -16, pos: { x: 50, y: 70 } }] },
         },
       ],

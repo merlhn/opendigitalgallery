@@ -50,7 +50,7 @@ export default async function ReturnsPage({
         <ul>
           <li>
             Senin isteğin ya da kişisel ihtiyaçların doğrultusunda hazırlanan
-            ürünler: &ldquo;Fotoğrafını Bastır&rdquo; baskıları, özel istekle
+            ürünler: &ldquo;Fotoğraf Baskı&rdquo; ürünleri, özel üretim talebiyle
             hazırlanan tasarımlar ve standart seçenekler dışında istediğin
             ölçü, çerçeve ya da paspartuyla üretilen ürünler.
           </li>

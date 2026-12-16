@@ -42,7 +42,7 @@ export default async function PrivacyPage({
         <p>
           Duvar tasarlayıcıya ve fotoğraf baskısı editörüne yüklediğin görseller
           tarayıcından çıkmaz. Hesap açmanı istemiyoruz. Sitenin genel kullanımını
-          izin verirsen Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel istek
+          izin verirsen Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel üretim talebi
           için bize WhatsApp veya e-postayla yazdığında paylaştığın bilgileri
           yalnızca o talep için kullanıyoruz.
         </p>
@@ -51,7 +51,7 @@ export default async function PrivacyPage({
       <LegalSection title="Tarayıcında kalanlar">
         <ul>
           <li>
-            Duvar tasarlayıcıya ve &ldquo;Fotoğrafını Bastır&rdquo; editörüne
+            Duvar tasarlayıcıya ve &ldquo;Fotoğraf Baskı&rdquo; editörüne
             yüklediğin görseller tarayıcında yerel olarak işlenir. Sunucularımıza
             iletilmez.
           </li>
@@ -85,7 +85,7 @@ export default async function PrivacyPage({
 
       <LegalSection title="Sipariş ve talepler">
         <p>
-          Site üzerinden ödeme alınmaz. Sipariş vermek, özel istek göndermek ya
+          Site üzerinden ödeme alınmaz. Sipariş vermek, özel üretim talebi göndermek ya
           da fotoğraf baskısı için bize WhatsApp veya e-postayla yazdığında adın,
           telefon numaran, e-posta adresin, teslimat adresin ve gönderdiğin
           görseller gibi bilgileri bizimle kendin paylaşırsın. Bu bilgileri

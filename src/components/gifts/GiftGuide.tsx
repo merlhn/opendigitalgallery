@@ -266,7 +266,7 @@ function PhotoGiftCard() {
           />
         </div>
         <div className="px-3 pb-6 md:px-0 md:pb-0 md:pr-10">
-          <p className="text-[14px] text-text/60">Fotoğrafını Bastır</p>
+          <p className="text-[14px] text-text/60">Fotoğraf baskı</p>
           <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
             Bir fotoğrafı hediye et
           </h3>
@@ -307,7 +307,7 @@ function CustomGiftCard() {
             <CheckItem>İsteğini birkaç adımda WhatsApp&apos;tan ilet</CheckItem>
           </ul>
           <Link href="/ozel-istek" className="mt-8 btn-pill btn-accent h-12 w-full text-[16px]">
-            Özel istek gönder
+            Özel üretim iste
           </Link>
         </div>
       </div>
