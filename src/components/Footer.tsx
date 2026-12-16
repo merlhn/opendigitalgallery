@@ -248,7 +248,9 @@ export default function Footer() {
 
       {/* White bottom bar: contact and social icons left, copyright right. */}
       <div className="bg-white text-text">
-        <div className="site-container flex flex-col items-start gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        {/* Phones: extra bottom room so the fixed help button (bottom right)
+          doesn't cover the copyright line at the end of the page. */}
+        <div className="site-container flex flex-col items-start gap-2 pt-4 pb-20 sm:py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <ul className="flex items-center gap-1">
             {SOCIAL_LINKS.map((s) => (
               <li key={s.label}>
@@ -263,9 +265,10 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          {/* Phones: stacked under the icons, left-aligned, clear of the
-              help button. Wider: a right margin leaves the corner to it. */}
-          <div className="flex flex-col items-start gap-1.5 pl-2.5 sm:pl-0 sm:mr-[64px] md:mr-[124px] sm:flex-row sm:items-center sm:gap-6">
+          {/* Phones: one line under the icons (wraps only on the narrowest
+              screens). Wider: a right margin leaves the corner to the help
+              button. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pl-2.5 sm:pl-0 sm:mr-[64px] md:mr-[124px] sm:gap-6">
             <button
               type="button"
               onClick={openConsentPreferences}
