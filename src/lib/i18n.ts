@@ -136,18 +136,10 @@ const tr = {
 
   // Landing — hero headline
   landingHeroTitle: "Open Digital Gallery — galeri duvarları için seçilmiş posterler",
-  heroCarouselLabel: "Öne çıkan seçkiler",
-  heroPlay: "Oynat",
-  heroPause: "Duraklat",
-  heroSlide1Title: "Duvarların için seçilmiş posterler.",
-  heroSlide1Body: "Sinemadan müziğe, şehirlerden soyut sanata; yaşam alanına uygun posterleri keşfet.",
-  heroSlide2Title: "Film posterleri seçkisi.",
-  heroSlide2Body: "Festival ve yeniden gösterim afişlerinden seçilmiş film posterleri.",
-  heroSlide3Title: "Satın almadan önce duvarında gör.",
-  heroSlide3Body: "Posterleri ücretsiz duvar tasarlayıcıda gerçek ölçekte yerleştir, sana en çok yakışanı seç.",
+  heroTitle: "Duvarların için seçilmiş posterler.",
+  heroBody: "Sinemadan müziğe, şehirlerden soyut sanata; yaşam alanına uygun posterleri keşfet.",
   heroCtaCollection: "Koleksiyonu keşfet",
-  heroCtaFilm: "Film posterlerini keşfet",
-  heroCtaTry: "Duvarında dene",
+  heroCta: "Posteri incele",
 
   // Landing — marketing hero
 

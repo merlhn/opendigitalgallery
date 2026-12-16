@@ -8,7 +8,7 @@ import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER } from "@/lib/co
 import { useRouter } from "next/navigation";
 import { useT, useLocale, type TranslationKey } from "@/lib/settings";
 import { localePath } from "@/lib/i18n";
-import { WallProvider, useWall } from "@/lib/store";
+import { WallProvider } from "@/lib/store";
 import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster } from "@/lib/posters";
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import SiteHeader from "@/components/SiteHeader";
@@ -37,7 +37,7 @@ export default function Landing() {
         <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
           <SiteHeader overlay />
           <main>
-            <HeroSlider />
+            <Hero />
             <FeaturedPosters />
             <Collections />
             <PostersBanner />
@@ -72,225 +72,48 @@ function ShareHashRedirect() {
   return null;
 }
 
-// Snapshot the in-progress wall into sessionStorage so /app resumes editing
-// it on mount (same handoff the header's designer link performs).
-function useDesignerHandoff() {
-  const { wall, wallColor, items, uploads } = useWall();
-  return () => {
-    try {
-      sessionStorage.setItem(
-        "design-wall:transfer",
-        JSON.stringify({ wall, wallColor, items, uploads })
-      );
-    } catch {}
-  };
-}
-
 /* ----------------------------------- hero ---------------------------------- */
 
-const SLIDE_MS = 6500;
-
-type Slide = {
-  slug: string;
-  titleKey: TranslationKey;
-  bodyKey: TranslationKey;
-  ctaKey: TranslationKey;
-  href: string;
-  // Object-position for the background crop.
-  focus: string;
-  // For art whose headline sits at the very top: start the image below the
-  // floating header and fill the strip above it with the poster's margin
-  // colour, so the headline isn't hidden behind the header.
-  clearHeader?: string;
-  // Desktop only: move that image up by this many px (into the blank
-  // paper strip behind the header).
-  liftPx?: number;
-  // Enlarge the art (around `focus`) to push a poster's own white margin
-  // and border line out of the frame.
-  zoom?: number;
-};
-
-const SLIDES: Slide[] = [
-  // Top of the poster, below the header, on its own paper colour: the
-  // handwritten "max bill" title (7-15% down the sheet) stays whole.
-  { slug: "max-bill", titleKey: "heroSlide1Title", bodyKey: "heroSlide1Body", ctaKey: "heroCtaCollection", href: "/posters", focus: "50% 0%", clearHeader: "#F5F4F0", liftPx: 50 },
-  // zoom 1.15: the file has a 5.6% white margin on every side.
-  { slug: "jules-and-jim", titleKey: "heroSlide2Title", bodyKey: "heroSlide2Body", ctaKey: "heroCtaFilm", href: "/posters/c/film-posters", focus: "50% 8%", zoom: 1.15 },
-  { slug: "city-on-the-move", titleKey: "heroSlide3Title", bodyKey: "heroSlide3Body", ctaKey: "heroCtaTry", href: "#tool", focus: "50% 50%" },
-];
-
-// Split hero slider in the site-wide gift-guide style: brand-red copy panel
-// on the left, crossfading artwork on the right (artwork first on phones).
-// The header floats over it (negative top margin = sticky header height).
-// A ring on the pause button shows the remaining time and advances the slide
-// when its animation ends, so pausing freezes both together.
-function HeroSlider() {
+// Split hero in the site-wide gift-guide style: brand-red copy panel on the
+// left, one room photo (a framed Bauhaus poster) on the right; the photo
+// comes first on phones. The header floats over it (negative top margin =
+// sticky header height). Phones: tighter copy and a photo panel sized to
+// the screen, so the button shows without scrolling.
+function Hero() {
   const t = useT();
   const locale = useLocale();
-  const handoff = useDesignerHandoff();
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPaused(true);
-    }
-  }, []);
-
-  const go = (dir: 1 | -1) =>
-    setIndex((i) => (i + dir + SLIDES.length) % SLIDES.length);
-
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label={t("heroCarouselLabel")}
-      className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]"
-    >
-      {/* Visible headlines are the slides' h2s; this keeps one stable page
-          heading for assistive tech / SEO. */}
-      <h1 className="sr-only">{t("landingHeroTitle")}</h1>
-
-      {/* Copy panel: every slide sits in the same grid cell, so the panel
-          keeps the tallest slide's height and the copy crossfades in place. */}
-      {/* Phones: tighter copy and an art panel sized to the screen (above),
-          so the button shows without scrolling. */}
-      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-32 grid items-end">
-        {SLIDES.map((slide, i) => {
-          const active = i === index;
-          return (
-            <div
-              key={slide.slug}
-              aria-roledescription="slide"
-              aria-label={`${i + 1} / ${SLIDES.length}`}
-              aria-hidden={!active}
-              className={`[grid-area:1/1] transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            >
-              <h2 className="display text-balance leading-[1] text-[40px] md:text-[56px] lg:text-[72px]">
-                {t(slide.titleKey)}
-              </h2>
-              <p className="mt-3 md:mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.5] md:leading-[1.6] text-white/95">
-                {t(slide.bodyKey)}
-              </p>
-              <div className="mt-5 md:mt-8">
-                {slide.href.startsWith("#") ? (
-                  <a
-                    href={slide.href}
-                    tabIndex={active ? 0 : -1}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById(slide.href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    className="btn-pill btn-light h-12 px-10 text-[16px]"
-                  >
-                    {t(slide.ctaKey)}
-                  </a>
-                ) : (
-                  <Link
-                    href={localePath(locale, slide.href)}
-                    tabIndex={active ? 0 : -1}
-                    onClick={slide.href === "/app" ? handoff : undefined}
-                    className="btn-pill btn-light h-12 px-10 text-[16px]"
-                  >
-                    {t(slide.ctaKey)}
-                  </Link>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Artwork panel with the slider controls. */}
-      <div className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-380px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
-        {SLIDES.map((slide, i) => {
-          const active = i === index;
-          return (
-            <div
-              key={slide.slug}
-              style={slide.clearHeader ? { background: slide.clearHeader } : undefined}
-              className={`absolute inset-0 transition-[opacity,transform] duration-700 ${
-                active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
-              }`}
-            >
-              <div
-                style={{ "--lift": `${slide.liftPx ?? 0}px` } as React.CSSProperties}
-                className={`absolute inset-x-0 bottom-0 ${slide.clearHeader ? "top-[84px] md:top-[calc(96px-var(--lift))]" : "top-0"}`}
-              >
-                <Image
-                  src={posterHero(slide.slug)}
-                  alt=""
-                  fill
-                  priority={i === 0}
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  style={{
-                    objectPosition: slide.focus,
-                    ...(slide.zoom ? { transform: `scale(${slide.zoom})`, transformOrigin: slide.focus } : null),
-                  }}
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          );
-        })}
-        <div className="absolute right-4 md:right-6 bottom-5 md:bottom-6 flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? t("heroPlay") : t("heroPause")}
-            className="relative h-11 w-11 grid place-items-center rounded-full bg-black/35 backdrop-blur-md text-white hover:bg-black/50 transition-colors"
-          >
-            <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
-              <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
-              <circle
-                key={index}
-                cx="22"
-                cy="22"
-                r="19"
-                fill="none"
-                stroke="white"
-                strokeWidth="2"
-                strokeDasharray="119.4"
-                className="hero-ring"
-                style={{
-                  animationDuration: `${SLIDE_MS}ms`,
-                  animationPlayState: paused ? "paused" : "running",
-                }}
-                onAnimationEnd={() => go(1)}
-              />
-            </svg>
-            <svg viewBox="0 0 16 16" className="relative h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
-              {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
-            </svg>
-          </button>
-          <div className="flex items-center h-11 rounded-full bg-black/35 backdrop-blur-md text-white">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label={t("carouselPrev")}
-              className="h-11 w-11 grid place-items-center rounded-full hover:bg-white/10 transition-colors"
-            >
-              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M10 3L5 8l5 5" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label={t("carouselNext")}
-              className="h-11 w-11 grid place-items-center rounded-full hover:bg-white/10 transition-colors"
-            >
-              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 3l5 5-5 5" />
-              </svg>
-            </button>
-          </div>
+    <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-32 flex flex-col justify-end">
+        {/* The visible headline is the h2; this keeps one stable page
+            heading for assistive tech / SEO. */}
+        <h1 className="sr-only">{t("landingHeroTitle")}</h1>
+        <h2 className="display text-balance leading-[1] text-[40px] md:text-[56px] lg:text-[72px]">{t("heroTitle")}</h2>
+        <p className="mt-3 md:mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.5] md:leading-[1.6] text-white/95">
+          {t("heroBody")}
+        </p>
+        <div className="mt-5 md:mt-8">
+          {/* Goes to the poster in the photo beside it. */}
+          <Link href={localePath(locale, "/posters/bauhaus-single-eye")} className="btn-pill btn-light h-12 px-10 text-[16px]">
+            {t("heroCta")}
+          </Link>
         </div>
+      </div>
+      <div className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-380px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
+        <Image
+          src="/hero/mockup-bauhaus.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 768px) 50vw, 100vw"
+          // Keeps the top of the frame in view below the floating header.
+          style={{ objectPosition: "50% 26%" }}
+          className="object-cover"
+        />
       </div>
     </section>
   );
 }
-
-/* ----------------------------- category marquee ---------------------------- */
 
 /* ----------------------- print your photo / custom request ----------------------- */
 

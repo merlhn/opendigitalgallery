@@ -86,17 +86,6 @@ input[type="range"] {
 
 
 
-/* Hero slider countdown ring: dash offset runs from full to empty. */
-@keyframes hero-ring {
-  from { stroke-dashoffset: 119.4; }
-  to { stroke-dashoffset: 0; }
-}
-.hero-ring {
-  animation-name: hero-ring;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
 /* Display headings — large, tight, medium weight. */
 .display {
   font-weight: 400;

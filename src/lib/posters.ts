@@ -867,6 +867,24 @@ const POSTER_DEFS: PosterDef[] = [
         "Bir Londra metrosu peronunun stilize, geometrik illüstrasyonu: fayanslı bir tünel sağa kıvrılır ve oradan iki kırmızı ışıklı bir tren yaklaşır, tepedeki dijital gösterge Elephant & Castle'a 5 ve 8 dakikada trenler olduğunu gösterir, solda paltolu bir sıra yolcu bekler; altta kırmızı bir şeritte UNDERGROUND yazar.",
     },
   },
+  {
+    slug: "bauhaus-single-eye",
+    title: "Bauhaus Single Eye",
+    description:
+      "A graphic poster in the Bauhaus manner, built from a few flat shapes: a row of navy stripes falls like lashes onto a single wide eye with a blue iris, set over a solid red ground on warm cream paper. A bold BAUHAUS headline and a short note on the Staatliches Bauhaus, the German art school that ran from 1919 to 1933, sit in the upper right.",
+    tileCaption: "Geometric eye · navy, blue and red on cream",
+    digitalPixels: { width: 5907, height: 8268 },
+    alt:
+      "Geometric poster on a cream ground: a row of vertical navy stripes curves down onto a large almond-shaped eye with a blue iris and navy pupil, above a solid red block; the word BAUHAUS in heavy navy capitals with a short caption sits at the upper right.",
+    tr: {
+      title: "Bauhaus Single Eye",
+      description:
+        "Birkaç düz biçimle kurulmuş, Bauhaus üslubunda grafik bir poster: lacivert çizgiler kirpik gibi iner, mavi irisli tek ve geniş bir gözün üzerine düşer; altında düz kırmızı bir alan, zeminde sıcak krem bir kâğıt. Sağ üstte kalın BAUHAUS başlığı ve 1919–1933 yılları arasında eğitim veren Alman sanat okulu Staatliches Bauhaus hakkında kısa bir not yer alıyor.",
+      tileCaption: "Geometrik göz · krem üzerine lacivert, mavi ve kırmızı",
+      alt:
+        "Krem zemin üzerinde geometrik bir poster: dikey lacivert çizgiler, mavi irisli ve lacivert gözbebekli badem biçimli büyük bir gözün üzerine kıvrılarak iniyor; altında düz kırmızı bir blok var; sağ üstte kalın lacivert büyük harflerle BAUHAUS yazısı ve kısa bir açıklama yer alıyor.",
+    },
+  },
 ];
 
 // Dominant-colour tags per poster, keyed by slug — drives the /posters colour
@@ -912,6 +930,7 @@ const POSTER_COLORS: Record<string, PosterColor[]> = {
   "tennis-match-by-the-sea": ["orange", "green"],
   "lure-of-the-underground": ["red", "white"],
   "wait-in-the-tube": ["red", "neutral"],
+  "bauhaus-single-eye": ["neutral", "red", "blue"],
 };
 
 // Primary category per poster, keyed by slug — drives /posters/c/[category]
@@ -957,6 +976,7 @@ const POSTER_CATEGORY: Record<string, PosterCategory> = {
   "tennis-match-by-the-sea": "sports",
   "lure-of-the-underground": "cities-travel",
   "wait-in-the-tube": "cities-travel",
+  "bauhaus-single-eye": "abstract-art",
 };
 
 // Resolved catalog — sizes derived per poster from its digitalPixels, colours
