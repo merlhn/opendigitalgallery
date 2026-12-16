@@ -186,7 +186,9 @@ function HeroSlider() {
 
       {/* Copy panel: every slide sits in the same grid cell, so the panel
           keeps the tallest slide's height and the copy crossfades in place. */}
-      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-12 pt-12 md:pb-16 md:pt-32 grid items-end">
+      {/* Phones: tighter copy and an art panel sized to the screen (above),
+          so the button shows without scrolling. */}
+      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-32 grid items-end">
         {SLIDES.map((slide, i) => {
           const active = i === index;
           return (
@@ -197,13 +199,13 @@ function HeroSlider() {
               aria-hidden={!active}
               className={`[grid-area:1/1] transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             >
-              <h2 className="display text-balance leading-[1] text-[48px] md:text-[56px] lg:text-[72px]">
+              <h2 className="display text-balance leading-[1] text-[40px] md:text-[56px] lg:text-[72px]">
                 {t(slide.titleKey)}
               </h2>
-              <p className="mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">
+              <p className="mt-3 md:mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.5] md:leading-[1.6] text-white/95">
                 {t(slide.bodyKey)}
               </p>
-              <div className="mt-8">
+              <div className="mt-5 md:mt-8">
                 {slide.href.startsWith("#") ? (
                   <a
                     href={slide.href}
@@ -233,7 +235,7 @@ function HeroSlider() {
       </div>
 
       {/* Artwork panel with the slider controls. */}
-      <div className="relative order-1 md:order-2 h-[420px] md:h-auto overflow-hidden bg-[#1b1b1b]">
+      <div className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-440px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
         {SLIDES.map((slide, i) => {
           const active = i === index;
           return (

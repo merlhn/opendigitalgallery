@@ -30,7 +30,7 @@ export function SplitHero({
   zoom,
   band,
   imageBg,
-  titleClassName = "text-[48px] md:text-[56px] lg:text-[72px]",
+  titleClassName = "text-[40px] md:text-[56px] lg:text-[72px]",
 }: {
   eyebrow?: string;
   title: string;
@@ -51,12 +51,14 @@ export function SplitHero({
   const bandH = band ? band[1] - band[0] : 1;
   return (
     <section className="relative -mt-[76px] md:-mt-[86px] grid md:grid-cols-2 md:h-[640px]">
-      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-12 pt-12 md:pb-16 md:pt-32">
+      {/* Phones: tighter copy and an art panel sized to the screen, so the
+          button shows without scrolling. */}
+      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-32">
         {eyebrow && <p className="mb-3 text-[14px] text-white/80">{eyebrow}</p>}
         <h1 className={`display text-balance leading-[1] ${titleClassName}`}>{title}</h1>
-        {body && <p className="mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.6] text-white/95">{body}</p>}
+        {body && <p className="mt-3 md:mt-5 max-w-[480px] text-[16px] md:text-[18px] leading-[1.5] md:leading-[1.6] text-white/95">{body}</p>}
         {cta && (
-          <div className="mt-8">
+          <div className="mt-5 md:mt-8">
             <a href={cta.href} className="btn-pill btn-light h-12 px-10 text-[16px]">
               {cta.label}
             </a>
@@ -64,7 +66,7 @@ export function SplitHero({
         )}
       </div>
       <div
-        className="relative order-1 md:order-2 h-[420px] md:h-auto overflow-hidden bg-[#1b1b1b]"
+        className="relative order-1 md:order-2 h-[clamp(220px,calc(100svh-380px),420px)] md:h-auto overflow-hidden bg-[#1b1b1b]"
         style={imageBg ? { background: imageBg } : undefined}
       >
         <div className={`absolute inset-x-0 bottom-0 overflow-hidden ${imageBg ? "top-[84px] md:top-[96px]" : "top-0"}`}>
