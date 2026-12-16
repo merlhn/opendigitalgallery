@@ -72,7 +72,16 @@ export function SellerDetails() {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 rounded-[16px] bg-card p-5 text-[15px]">
       <dt className="text-text/60">Satıcı</dt>
-      <dd>{SELLER.name}</dd>
+      <dd>
+        {SELLER.name}
+        <span className="block text-text/60">{SELLER.entity}</span>
+      </dd>
+      <dt className="text-text/60">Marka</dt>
+      <dd>opendigitalgallery</dd>
+      <dt className="text-text/60">Sicil</dt>
+      <dd>{SELLER.registry}</dd>
+      <dt className="text-text/60">Yetkili</dt>
+      <dd>{SELLER.representative}</dd>
       <dt className="text-text/60">Adres</dt>
       <dd>{SELLER.address}</dd>
       <dt className="text-text/60">Vergi bilgisi</dt>
