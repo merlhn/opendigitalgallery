@@ -149,11 +149,11 @@ export default function SiteHeader({
           className={`absolute inset-x-0 top-0 rounded-[31px] transition-[background-color,box-shadow] duration-300 ${
             menuOpen || shopOpen
               ? "bg-white shadow-[0_18px_50px_rgba(10,10,10,0.14)]"
-              : !atTop
-                ? "bg-white shadow-[0_0_24px_rgba(0,0,0,0.08)]"
-                : overlay
-                  ? "bg-white/60 backdrop-blur-[12px]"
-                  : "bg-transparent"
+              : !atTop || !overlay
+                ? // Pages without a hero (product, legal): the solid pill
+                  // from the top, as other pages show it once scrolled.
+                  "bg-white shadow-[0_0_24px_rgba(0,0,0,0.08)]"
+                : "bg-white/60 backdrop-blur-[12px]"
           }`}
         >
         <div className="h-[60px] md:h-[62px] flex items-center gap-2 md:gap-5 lg:gap-[30px] pl-4 pr-2 md:pl-6 md:pr-3">

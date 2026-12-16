@@ -184,7 +184,7 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
 
   return (
     <div>
-    <div data-no-save className="relative aspect-square rounded-[20px] bg-card overflow-hidden">
+    <div data-no-save className="relative aspect-square overflow-hidden">
     <div
       ref={stageRef}
       // pan-y: a vertical swipe on a phone still scrolls the page;
@@ -544,9 +544,12 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-// The print surface: paper (or mat) with the artwork contained in it, a
-// fine paper grain, and — inside a frame — the soft shadow the mouldings
-// cast onto it (light from the upper left).
+// The print surface: paper (or mat) with the artwork in it, a fine paper
+// grain, and — inside a frame — the soft shadow the mouldings cast onto it
+// (light from the upper left). In a frame without a mat the artwork fills
+// the opening edge to edge (cropped to the frame's 50 × 70 proportions, as
+// it is printed), so no paper shows beside it; bare prints keep the whole
+// artwork.
 function printCanvas(
   art: HTMLImageElement,
   wCm: number,
@@ -569,13 +572,24 @@ function printCanvas(
   const inset = (tuckCm + matCm) * ppc;
   const ww = c.width - 2 * inset;
   const wh = c.height - 2 * inset;
-  const a = p.artAspect;
-  const [aw, ah] = a > ww / wh ? [ww, ww / a] : [wh * a, wh];
-  const ax = (c.width - aw) / 2;
-  const ay = (c.height - ah) / 2;
   // Matte inks sit a touch softer on paper than on screen.
   ctx.filter = "saturate(0.94) contrast(0.97)";
-  ctx.drawImage(art, ax, ay, aw, ah);
+  // Where the artwork lands: the whole window when it covers, else
+  // contained (centred) in it.
+  const cover = framed && matCm === 0;
+  const a = p.artAspect;
+  const [aw, ah] = cover ? [ww, wh] : a > ww / wh ? [ww, ww / a] : [wh * a, wh];
+  const ax = (c.width - aw) / 2;
+  const ay = (c.height - ah) / 2;
+  if (cover) {
+    // Crop the source, centred, to the window's proportions.
+    const sw = art.naturalWidth;
+    const sh = art.naturalHeight;
+    const [cw, ch] = sw / sh > ww / wh ? [sh * (ww / wh), sh] : [sw, sw / (ww / wh)];
+    ctx.drawImage(art, (sw - cw) / 2, (sh - ch) / 2, cw, ch, ax, ay, aw, ah);
+  } else {
+    ctx.drawImage(art, ax, ay, aw, ah);
+  }
   ctx.filter = "none";
 
   // Paper grain.

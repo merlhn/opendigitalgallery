@@ -173,7 +173,8 @@ export default function PosterCustomizer({
                   fetchPriority="high"
                   decoding="async"
                   draggable={false}
-                  className="w-full h-full object-contain block"
+                  // Framed: fills the opening, like the 3D print.
+                  className={`w-full h-full block ${framed ? "object-cover" : "object-contain"}`}
                 />
               </picture>
             }
