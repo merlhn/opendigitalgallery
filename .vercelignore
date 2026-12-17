@@ -1,0 +1,17 @@
+# Files Vercel leaves out of the deploy. The site needs only src/, public/,
+# the config files and scripts/notify-indexnow.mjs (run by postbuild).
+
+# Print-resolution poster masters and raw assets (also gitignored)
+/Poster
+/AI GENERATED IMAGE
+/ODG Logo.png
+/site mockups
+
+# Notes, plans and reports — not part of the site
+/*.md
+/opendigitalgallery-seo
+/.claude
+
+# Local tooling for adding posters; not used by the build
+/scripts/add-poster.mjs
+/scripts/image-variants.ts

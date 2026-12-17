@@ -46,15 +46,14 @@ Keyword Stats *.csv
 # locally; only optimized variants under public/posters/ are shipped.
 /Poster/
 
-# seo planning docs — kept local, not deployed
-seo_backlog.md
-seo-roadmap.md
-seo-90day-plan-*.md
+# seo strategy and keyword research — kept local, not deployed
+/opendigitalgallery-seo/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-# local-only raw assets (ai image exports, brand source files)
+# local-only raw assets (ai image exports, brand source files, mockups)
 /AI GENERATED IMAGE/
 /ODG Logo.png
+/site mockups/
