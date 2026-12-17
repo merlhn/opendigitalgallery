@@ -68,6 +68,12 @@ function sortItems(
 // Matching is OR (any selected colour); an empty selection imposes no
 // constraint. (No size filter: the site doesn't offer a size choice.)
 // Deliberately self-contained.
+// "width / height" → true for a landscape sheet.
+const isLandscape = (aspect: string) => {
+  const [w, h] = aspect.split("/").map(Number);
+  return w > h;
+};
+
 export default function PostersFilter({
   items,
   colorOptions,
@@ -247,7 +253,8 @@ export default function PostersFilter({
                     sizes="(max-width: 640px) 40vw, 300px"
                     draggable={false}
                     style={{ aspectRatio: p.aspect }}
-                    className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+                    // Landscape posters are sized by width so they fit the portrait card.
+                    className={`${isLandscape(p.aspect) ? "w-[84%] h-auto" : "h-[80%] w-auto"} shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1`}
                   />
                 </div>
                 <div className="mt-4">

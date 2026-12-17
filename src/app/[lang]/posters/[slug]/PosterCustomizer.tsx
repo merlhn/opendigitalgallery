@@ -88,12 +88,12 @@ export default function PosterCustomizer({
 
   const isAvailable = type === "digital";
 
-  // Source aspect → preview frame proportions. All posters in the
-  // catalog are portrait; the reference height stays at REFERENCE_H and
-  // the width is derived. If a future entry is landscape, this would
-  // need to flip onto the longer side.
+  // Source aspect → preview frame proportions. The reference height stays
+  // at REFERENCE_H and the width is derived; a landscape poster (Jour de
+  // Fête) gets the same frame turned on its side.
   const sourceAspect = poster.digitalPixels.width / poster.digitalPixels.height;
   const REFERENCE_W = REFERENCE_H * sourceAspect;
+  const landscape = sourceAspect > 1;
 
   // Type switch — Framed is the fixed frame; Digital and
   // Print are bare (no chrome).
@@ -108,8 +108,10 @@ export default function PosterCustomizer({
   // Outer size in cm: the fixed frame when framed, else the bare print
   // at the reference height. PosterPreview3D fits it to the stage.
   const framed = frameWidth > 0;
-  const outerW = framed ? FRAME_OUTER_W_CM : REFERENCE_W;
-  const outerH = framed ? FRAME_OUTER_H_CM : REFERENCE_H;
+  const frameW = landscape ? FRAME_OUTER_H_CM : FRAME_OUTER_W_CM;
+  const frameH = landscape ? FRAME_OUTER_W_CM : FRAME_OUTER_H_CM;
+  const outerW = framed ? frameW : REFERENCE_W;
+  const outerH = framed ? frameH : REFERENCE_H;
 
   // Wall designer with this poster and the current frame choice. No size
   // is chosen on the site, so it starts at the catalog's largest (index 0).

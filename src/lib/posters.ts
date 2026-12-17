@@ -154,6 +154,15 @@ const PRINT_SIZE_SETS: Array<{ aspect: number; sizes: PosterSize[] }> = [
       { widthCm: 24, heightCm: 30, label: "24 × 30 cm" },
     ],
   },
+  // 3:2 landscape — wide film posters like Jour de Fête.
+  {
+    aspect: 3 / 2,
+    sizes: [
+      { widthCm: 90, heightCm: 60, label: "90 × 60 cm" },
+      { widthCm: 60, heightCm: 40, label: "60 × 40 cm" },
+      { widthCm: 30, heightCm: 20, label: "30 × 20 cm" },
+    ],
+  },
 ];
 
 // Minimum print DPI we'll surface. 100 DPI is the floor for posters
@@ -174,10 +183,10 @@ function sizesForPixels(pixels: { width: number; height: number }): PosterSize[]
       : best,
   );
   // Convert the longest pixel dimension to the largest printable cm
-  // length at MIN_PRINT_DPI. Use height since the size sets are all
-  // portrait and listed as width × height (height is longer).
-  const maxHeightCm = (pixels.height * CM_PER_INCH) / MIN_PRINT_DPI;
-  return closest.sizes.filter((s) => s.heightCm <= maxHeightCm);
+  // length at MIN_PRINT_DPI and compare it with each size's longest side
+  // (height for portrait sets, width for the landscape one).
+  const maxLongCm = (Math.max(pixels.width, pixels.height) * CM_PER_INCH) / MIN_PRINT_DPI;
+  return closest.sizes.filter((s) => Math.max(s.widthCm, s.heightCm) <= maxLongCm);
 }
 
 type PosterDef = Omit<Poster, "sizes" | "colors" | "category">;
@@ -885,6 +894,150 @@ const POSTER_DEFS: PosterDef[] = [
         "Krem zemin üzerinde geometrik bir poster: dikey lacivert çizgiler, mavi irisli ve lacivert gözbebekli badem biçimli büyük bir gözün üzerine kıvrılarak iniyor; altında düz kırmızı bir blok var; sağ üstte kalın lacivert büyük harflerle BAUHAUS yazısı ve kısa bir açıklama yer alıyor.",
     },
   },
+  {
+    slug: "fun",
+    title: "Fun",
+    description:
+      "A typographic poster on a warm cream ground: \"Welcome to the house of\" in small black letters above the word FUN in heavy black capitals, each letter trailing long stacked stripes of orange, red, pink, blue, green and yellow down to the foot of the page.",
+    tileCaption: "Rainbow lettering · black and colour stripes on cream",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "Cream poster with the line \"Welcome to the house of\" in small black type and the word FUN in large black capitals; below each letter, rainbow-coloured stripes stretch down to the bottom edge.",
+    tr: {
+      title: "Fun",
+      description:
+        "Sıcak krem zemin üzerine tipografik bir poster: küçük siyah harflerle \"Welcome to the house of\", altında kalın siyah büyük harflerle FUN; her harften sayfanın dibine kadar uzanan turuncu, kırmızı, pembe, mavi, yeşil ve sarı üst üste şeritler.",
+      tileCaption: "Gökkuşağı harfler · krem üzerine siyah ve renkli şeritler",
+      alt:
+        "Krem zeminli poster: küçük siyah harflerle \"Welcome to the house of\" satırı ve büyük siyah harflerle FUN kelimesi; her harfin altından sayfanın alt kenarına kadar gökkuşağı renklerinde şeritler iniyor.",
+    },
+  },
+  {
+    slug: "happiness-belly-laughing",
+    title: "Happiness Is Belly Laughing with Friends",
+    description:
+      "A hand-lettered typographic poster: the line \"Happiness is belly laughing with friends\" painted in tall pink brush capitals across a solid red ground, filling the sheet from edge to edge.",
+    tileCaption: "Brush lettering · pink on red",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "Red poster with the words HAPPINESS IS BELLY LAUGHING WITH FRIENDS hand-painted in tall pink brush capitals over four lines.",
+    tr: {
+      title: "Happiness Is Belly Laughing with Friends",
+      description:
+        "El yazısıyla hazırlanmış tipografik bir poster: \"Happiness is belly laughing with friends\" cümlesi, düz kırmızı bir zemin üzerine uzun pembe fırça harflerle yazılmış ve sayfayı kenardan kenara dolduruyor.",
+      tileCaption: "Fırça yazı · kırmızı üzerine pembe",
+      alt:
+        "Kırmızı poster; HAPPINESS IS BELLY LAUGHING WITH FRIENDS sözcükleri dört satırda uzun pembe fırça harflerle yazılmış.",
+    },
+  },
+  {
+    slug: "oh-maria-maria",
+    title: "Oh Maria Maria",
+    description:
+      "A typographic poster in two layers: a hand-written black line about living like a movie star runs over the words OH MARIA MARIA, set in heavy red capitals stacked across the lower half of a white sheet.",
+    tileCaption: "Hand lettering over red capitals · black, red and white",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "White poster with large black hand-written lettering over the words OH MARIA MARIA in heavy red capitals stacked in the lower half.",
+    tr: {
+      title: "Oh Maria Maria",
+      description:
+        "İki katmanlı tipografik bir poster: film yıldızı gibi yaşamaya dair siyah el yazısı bir satır, beyaz sayfanın alt yarısına üst üste dizilmiş kalın kırmızı OH MARIA MARIA harflerinin üzerinden geçiyor.",
+      tileCaption: "Kırmızı harfler üzerine el yazısı · siyah, kırmızı ve beyaz",
+      alt:
+        "Beyaz poster; büyük siyah el yazısı harfler, alt yarıda üst üste dizilmiş kalın kırmızı OH MARIA MARIA yazısının üzerinde duruyor.",
+    },
+  },
+  {
+    slug: "temple-music-festival-1975",
+    title: "Temple University Music Festival 1975",
+    description:
+      "A music festival poster in flat, outlined colour: a woman's profile in peach and olive green against an orange ground, a white swan curled on her dark hair like a hat, and TEMPLE UNIVERSITY MUSIC FESTIVAL in black capitals across a yellow band between two columns at the top.",
+    tileCaption: "Swan and profile · orange, yellow and green",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "Poster with a stylised woman's profile facing right on an orange ground, a white swan resting on her head and a blue-and-yellow wave earring; the words TEMPLE UNIVERSITY MUSIC FESTIVAL run along a yellow band at the top.",
+    tr: {
+      title: "Temple University Music Festival 1975",
+      description:
+        "Düz ve konturlu renklerle bir müzik festivali afişi: turuncu zemin üzerinde şeftali ve zeytin yeşili tonlarında bir kadın profili, koyu saçlarının üzerinde şapka gibi kıvrılmış beyaz bir kuğu; üstte iki sütunun arasındaki sarı bantta siyah büyük harflerle TEMPLE UNIVERSITY MUSIC FESTIVAL yazıyor.",
+      tileCaption: "Kuğu ve profil · turuncu, sarı ve yeşil",
+      alt:
+        "Turuncu zemin üzerinde sağa bakan stilize bir kadın profili; başının üzerinde beyaz bir kuğu, kulağında mavi-sarı dalgalı bir küpe var; üstteki sarı bantta TEMPLE UNIVERSITY MUSIC FESTIVAL yazıyor.",
+    },
+  },
+  {
+    slug: "jour-de-fete",
+    title: "Jour de Fête",
+    description:
+      "A wide French film poster for Jacques Tati's Jour de Fête: a village fair drawn in bright flat colour, with a carousel of white horses, a blonde rider, a postman in blue on his bicycle and a crowd of villagers, above the title in tall blue, orange and red letters and the cast and credits.",
+    tileCaption: "Jacques Tati · village fair in bright colour",
+    digitalPixels: { width: 5318, height: 3572 },
+    alt:
+      "Landscape poster crowded with brightly coloured village fair figures: a carousel with white horses, a postman in a blue uniform with a bicycle and many smiling faces; JOUR DE FÊTE in large blue, orange and red letters and the cast names run along the bottom.",
+    tr: {
+      title: "Jour de Fête",
+      description:
+        "Jacques Tati'nin Jour de Fête filmi için geniş bir Fransız sinema afişi: parlak, düz renklerle çizilmiş bir köy panayırı; beyaz atlı bir atlıkarınca, sarışın bir binici, bisikletiyle mavi üniformalı postacı ve köylülerden oluşan kalabalık; altta uzun mavi, turuncu ve kırmızı harflerle film adı, oyuncular ve künye.",
+      tileCaption: "Jacques Tati · parlak renklerle köy panayırı",
+      alt:
+        "Parlak renkli köy panayırı figürleriyle dolu yatay afiş: beyaz atlı bir atlıkarınca, bisikletli ve mavi üniformalı bir postacı ve gülümseyen birçok yüz; altta büyük mavi, turuncu ve kırmızı harflerle JOUR DE FÊTE ve oyuncu adları yer alıyor.",
+    },
+  },
+  {
+    slug: "basquiat-brainstorming",
+    title: "Brainstorming by Basquiat",
+    description:
+      "A black-ink poster on white built from Jean-Michel Basquiat's notebook marks: a long hand-lettered quote from the artist about painting, scattered words, arrows and crowns, a red scribbled crown, and JEAN-MICHEL BASQUIAT in heavy brush capitals near the foot of the page.",
+    tileCaption: "Jean-Michel Basquiat · black ink and a red crown on white",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "White poster covered in hand-drawn black lettering, crowns, arrows and scribbles in Basquiat's style, with a block of hand-lettered quotation in the middle, a small red crown and the name BASQUIAT in large black brush letters near the bottom.",
+    tr: {
+      title: "Brainstorming by Basquiat",
+      description:
+        "Jean-Michel Basquiat'ın defter işaretlerinden kurulmuş, beyaz üzerine siyah mürekkep bir poster: sanatçının resim üzerine elle yazılmış uzun bir sözü, dağınık kelimeler, oklar ve taçlar, kırmızı karalanmış bir taç ve sayfanın altına yakın kalın fırça harflerle JEAN-MICHEL BASQUIAT.",
+      tileCaption: "Jean-Michel Basquiat · beyaz üzerine siyah mürekkep ve kırmızı taç",
+      alt:
+        "Basquiat üslubunda elle çizilmiş siyah yazılar, taçlar, oklar ve karalamalarla dolu beyaz poster; ortada elle yazılmış bir alıntı bloğu, küçük kırmızı bir taç ve altta büyük siyah fırça harflerle BASQUIAT adı yer alıyor.",
+    },
+  },
+  {
+    slug: "basquiat-drawing",
+    title: "Drawing by Basquiat",
+    description:
+      "A poster of a Jean-Michel Basquiat drawing: a large black crown painted over a square of fine brown sketches, words, arrows and small crowns, set on a white sheet with JEAN-MICHEL BASQUIAT in black hand lettering below.",
+    tileCaption: "Jean-Michel Basquiat · black crown over brown sketches",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "White poster with a square drawing of thin brown lines, words and small crowns, overlaid by a large rough black crown; JEAN-MICHEL BASQUIAT is hand-lettered in black underneath.",
+    tr: {
+      title: "Drawing by Basquiat",
+      description:
+        "Jean-Michel Basquiat'ın bir çiziminden poster: ince kahverengi eskizler, kelimeler, oklar ve küçük taçlardan oluşan bir karenin üzerine boyanmış büyük siyah bir taç; beyaz sayfanın altında siyah el yazısıyla JEAN-MICHEL BASQUIAT.",
+      tileCaption: "Jean-Michel Basquiat · kahverengi eskizler üzerine siyah taç",
+      alt:
+        "İnce kahverengi çizgiler, kelimeler ve küçük taçlardan oluşan kare bir çizimin üzerinde büyük, pürüzlü siyah bir taç bulunan beyaz poster; altında siyah el yazısıyla JEAN-MICHEL BASQUIAT yazıyor.",
+    },
+  },
+  {
+    slug: "less-talking-more-kissing",
+    title: "Less Talking More Kissing",
+    description:
+      "A hand-lettered typographic poster: the words LESS TALKING MORE KISSING painted in tall red brush capitals over four lines on a white sheet, with a small signature in the lower right corner.",
+    tileCaption: "Brush lettering · red on white",
+    digitalPixels: { width: 7087, height: 10630 },
+    alt:
+      "White poster with LESS TALKING MORE KISSING hand-painted in large red brush capitals over four lines and a small signature at the bottom right.",
+    tr: {
+      title: "Less Talking More Kissing",
+      description:
+        "El yazısıyla hazırlanmış tipografik bir poster: LESS TALKING MORE KISSING sözcükleri beyaz sayfa üzerine dört satırda uzun kırmızı fırça harflerle yazılmış; sağ alt köşede küçük bir imza var.",
+      tileCaption: "Fırça yazı · beyaz üzerine kırmızı",
+      alt:
+        "Beyaz poster; LESS TALKING MORE KISSING sözcükleri dört satırda büyük kırmızı fırça harflerle yazılmış, sağ altta küçük bir imza var.",
+    },
+  },
 ];
 
 // Dominant-colour tags per poster, keyed by slug — drives the /posters colour
@@ -931,6 +1084,14 @@ const POSTER_COLORS: Record<string, PosterColor[]> = {
   "lure-of-the-underground": ["red", "white"],
   "wait-in-the-tube": ["red", "neutral"],
   "bauhaus-single-eye": ["neutral", "red", "blue"],
+  fun: ["neutral", "black", "orange"],
+  "happiness-belly-laughing": ["red", "pink"],
+  "oh-maria-maria": ["white", "red", "black"],
+  "temple-music-festival-1975": ["orange", "yellow", "green"],
+  "jour-de-fete": ["blue", "red", "yellow"],
+  "basquiat-brainstorming": ["white", "black"],
+  "basquiat-drawing": ["white", "black", "neutral"],
+  "less-talking-more-kissing": ["white", "red"],
 };
 
 // Primary category per poster, keyed by slug — drives /posters/c/[category]
@@ -977,6 +1138,14 @@ const POSTER_CATEGORY: Record<string, PosterCategory> = {
   "lure-of-the-underground": "cities-travel",
   "wait-in-the-tube": "cities-travel",
   "bauhaus-single-eye": "abstract-art",
+  fun: "typography",
+  "happiness-belly-laughing": "typography",
+  "oh-maria-maria": "typography",
+  "temple-music-festival-1975": "music",
+  "jour-de-fete": "film-posters",
+  "basquiat-brainstorming": "typography",
+  "basquiat-drawing": "abstract-art",
+  "less-talking-more-kissing": "typography",
 };
 
 // Resolved catalog — sizes derived per poster from its digitalPixels, colours
