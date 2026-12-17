@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER, FEATURED_POSTER_SLUGS } from "@/lib/collections";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER, HOME_FEATURED_SLUGS } from "@/lib/collections";
 import { useRouter } from "next/navigation";
 import { useT, useLocale, type TranslationKey } from "@/lib/settings";
 import { localePath } from "@/lib/i18n";
@@ -15,6 +15,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { posterTile, posterHero, SectionHeading, Carousel } from "@/components/marketing";
 import Footer from "@/components/Footer";
 import BoxFrame3D from "@/components/custom/BoxFrame3D";
+import FramedPoster from "@/components/FramedPoster";
 
 // Editor (Sidebar + CanvasWall + PropertiesPanel) is the largest chunk on
 // landing — keep it out of the initial bundle and mount only when the user
@@ -83,15 +84,15 @@ function Hero() {
   const locale = useLocale();
   return (
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
-      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-16 flex flex-col justify-end">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white pl-[var(--gutter)] pr-6 md:pr-10 py-8 md:py-16 flex flex-col justify-end">
         {/* The visible headline is the h2; this keeps one stable page
             heading for assistive tech / SEO. */}
         <h1 className="sr-only">{t("landingHeroTitle")}</h1>
         <h2 className="display text-balance leading-[1] text-[36px] md:text-[52px] lg:text-[68px]">{t("heroTitle")}</h2>
-        <p className="mt-3 md:mt-5 max-w-[480px] text-[12px] md:text-[14px] leading-[1.5] md:leading-[1.6] text-white/95">
+        <p className="mt-3 md:mt-4 max-w-[480px] text-[12px] md:text-[14px] leading-[1.5] md:leading-[1.6] text-white/95">
           {t("heroBody")}
         </p>
-        <div className="mt-5 md:mt-8">
+        <div className="mt-6 md:mt-8">
           {/* Opens the full poster catalog. */}
           <Link href={localePath(locale, "/posters")} className="btn-pill btn-light h-12 px-10 text-[14px]">
             {t("heroCta")}
@@ -133,9 +134,9 @@ function PhotoPrintSection() {
   const t = useT();
   const locale = useLocale();
   return (
-    <section className="pt-20 md:pt-28 pb-20 md:pb-28">
+    <section className="pt-section">
       <SectionHeading title={t("landingPhotoTitle")} subtitle={t("landingPhotoSubtitle")} />
-      <div className="mt-12 site-container">
+      <div className="mt-head site-container">
         <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
           <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
             <BoxFrame3D
@@ -182,9 +183,9 @@ function CustomRequestSection() {
   const t = useT();
   const locale = useLocale();
   return (
-    <section className="pb-20 md:pb-28">
+    <section className="pt-section">
       <SectionHeading title={t("landingCustomTitle")} subtitle={t("landingCustomSubtitle")} />
-      <div className="mt-12 site-container">
+      <div className="mt-head site-container">
         <div className="rounded-[20px] bg-card px-6 py-12 md:py-16">
           <div className="max-w-[520px] mx-auto">
             <p className="text-[14px] text-text/60">{t("landingCustomEyebrow")}</p>
@@ -212,7 +213,7 @@ function CustomRequestSection() {
 function ToolSection() {
   const t = useT();
   return (
-    <section id="tool" className="scroll-mt-24 pb-20 md:pb-28">
+    <section id="tool" className="scroll-mt-24 pt-section">
       <SectionHeading title={t("landingToolTitle")} subtitle={t("landingHeroTagline")} />
       <EmbedSection />
     </section>
@@ -258,7 +259,7 @@ function EmbedSection() {
   }, [viewportOk]);
 
   return (
-    <div className="mt-10 md:mt-12 site-container">
+    <div className="mt-head site-container">
       {!viewportOk && (
         <div className="rounded-[16px] bg-card p-8 flex flex-col items-center text-center gap-5">
           <div className="h-14 w-14 rounded-2xl bg-white grid place-items-center text-text/70">
@@ -297,7 +298,7 @@ function ValueBand() {
     { titleKey: "landingValueOrderTitle", descKey: "landingValueOrderDesc" },
   ];
   return (
-    <section>
+    <section className="pt-section">
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("winter-people")}
@@ -307,11 +308,11 @@ function ValueBand() {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-black/35" />
-        <div className="relative px-6 pt-40 pb-8 md:px-10 md:pt-64 md:pb-10">
+        <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">
           <h2 className="display text-balance text-white text-[36px] md:text-[56px] max-w-[860px]">
             {t("landingStatsTitle")}
           </h2>
-          <ul className="mt-10 md:mt-12 grid sm:grid-cols-3 gap-4">
+          <ul className="mt-head grid sm:grid-cols-3 gap-4">
             {values.map((v) => (
               <li key={v.titleKey} className="glass rounded-[20px] p-6 md:p-8 flex flex-col gap-3">
                 <span className="text-white text-[26px] md:text-[28px] font-medium tracking-[-0.02em] leading-tight">
@@ -334,9 +335,9 @@ function Collections() {
   const t = useT();
   const locale = useLocale();
   return (
-    <section className="pb-20 md:pb-28">
+    <section className="pt-section">
       <SectionHeading align="left" title={t("landingCollectionsTitle")} subtitle={t("landingCollectionsSubtitle")} />
-      <div className="mt-8 md:mt-10">
+      <div className="mt-head">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
           {POSTER_CATEGORY_ORDER.map((c) => (
             <Link
@@ -344,18 +345,11 @@ function Collections() {
               href={localePath(locale, `/posters/c/${c}`)}
               // White card with a soft shadow; my: room for the shadow and
               // the hover lift inside the scrolling row.
-              className="group shrink-0 w-[72vw] sm:w-[346px] md:w-[384px] my-4 rounded-[16px] bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06),0_12px_32px_-12px_rgba(0,0,0,0.22)] transition-shadow duration-300 hover:shadow-[0_1px_3px_rgba(0,0,0,0.06),0_18px_40px_-12px_rgba(0,0,0,0.3)]"
+              className="group shrink-0 w-[72vw] sm:w-[346px] md:w-[384px] rounded-[16px] bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06),0_12px_32px_-12px_rgba(0,0,0,0.22)] transition-shadow duration-300 hover:shadow-[0_1px_3px_rgba(0,0,0,0.06),0_18px_40px_-12px_rgba(0,0,0,0.3)]"
             >
               {/* Whole poster, uncropped, centred in a tall picture area. */}
               <div className="aspect-[8/9] flex items-center justify-center">
-                <Image
-                  src={posterTile(COLLECTION_COVER[c])}
-                  alt=""
-                  width={360}
-                  height={516}
-                  sizes="(max-width: 640px) 55vw, 320px"
-                  className="h-[80%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
-                />
+                <FramedPoster slug={COLLECTION_COVER[c]} sizes="(max-width: 640px) 55vw, 320px" className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1" />
               </div>
               <div className="px-5 pb-5 md:px-6 md:pb-6">
               <h3 className="text-[20px] font-medium tracking-[-0.015em]">
@@ -388,7 +382,7 @@ function PostersBanner() {
   const locale = useLocale();
   const strip = ["killing-of-a-sacred-deer", "equality", "montreux-jazz-festival-10th", "melancholia", "colorful-energy", "anatomy-of-a-fall", "womens-day-march-1975"];
   return (
-    <section className="relative site-band rounded-[24px] md:rounded-[40px] h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
+    <section className="relative mt-section site-band rounded-[24px] md:rounded-[40px] h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
       <div className="absolute inset-y-0 left-[18%] md:left-[30%] right-0 flex gap-3 rotate-[-4deg] scale-[1.15] origin-left">
         {strip.map((s) => (
           <div key={s} className="relative h-full aspect-[2/3] shrink-0">
@@ -397,7 +391,7 @@ function PostersBanner() {
         ))}
       </div>
       <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/80 to-transparent" />
-      <div className="relative h-full px-6 md:px-10 flex flex-col justify-center items-start">
+      <div className="relative h-full px-6 md:px-8 flex flex-col justify-center items-start">
         <p className="display text-white text-[44px] md:text-[72px] max-w-[680px]">
           {t("landingBannerTitle")}
         </p>
@@ -420,7 +414,7 @@ function PostersBanner() {
 function FeaturedPosters() {
   const t = useT();
   const locale = useLocale();
-  const featured = FEATURED_POSTER_SLUGS.map((slug) => POSTERS.find((p) => p.slug === slug)).filter(
+  const featured = HOME_FEATURED_SLUGS.map((slug) => POSTERS.find((p) => p.slug === slug)).filter(
     (p): p is (typeof POSTERS)[number] => Boolean(p)
   );
   return (
@@ -428,35 +422,32 @@ function FeaturedPosters() {
     // that scrolls sideways: four in view across the page column on
     // desktop (two and a bit on phones), all at one height: each sits in a
     // 5:7 box, so 2:3 posters are a little narrower, centred.
-    <section aria-label="Öne çıkan posterler" className="pt-14 md:pt-20 pb-20 md:pb-28">
-      <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")} gapClassName="gap-5 md:gap-10">
+    <section aria-label="Öne çıkan posterler" className="pt-section">
+      <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")} gapClassName="gap-6 md:gap-8">
         {featured.map((p) => {
           const text = localizedPoster(p, locale);
           return (
             <Link
               key={p.slug}
               href={localePath(locale, `/posters/${p.slug}`)}
-              // pt/pb: room for the shadow and the hover lift inside the
-              // scrolling row.
-              className="group block shrink-0 w-[42%] md:w-[calc((100%-120px)/4)] pt-2 pb-4"
+              className="group block shrink-0 w-[42%] md:w-[calc((100%-96px)/4)]"
             >
               <div className="aspect-[5/7] flex justify-center">
-                <Image
-                  src={posterTile(p.slug)}
+                <FramedPoster
+                  slug={p.slug}
                   alt={text.alt}
-                  width={720}
-                  height={1008}
                   sizes="(max-width: 768px) 42vw, 25vw"
-                  className="h-full w-auto shadow-[0_1px_3px_rgba(0,0,0,0.08),0_14px_32px_-12px_rgba(0,0,0,0.28)] transition-transform duration-500 group-hover:-translate-y-1"
+                  portrait="h-full"
+                  className="shadow-[0_1px_3px_rgba(0,0,0,0.08),0_14px_32px_-12px_rgba(0,0,0,0.28)] transition-transform duration-500 group-hover:-translate-y-1"
                 />
               </div>
-              <h3 className="mt-4 md:mt-5 text-[17px] md:text-[20px] leading-snug font-medium tracking-[-0.015em] line-clamp-2">{text.title}</h3>
+              <h3 className="mt-4 text-[17px] md:text-[20px] leading-snug font-medium tracking-[-0.015em] line-clamp-2">{text.title}</h3>
               <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-1">{text.tileCaption}</p>
             </Link>
           );
         })}
       </Carousel>
-      <div className="mt-12 flex justify-center">
+      <div className="mt-head flex justify-center">
         <Link
           href={localePath(locale, "/posters")}
           className="btn-pill btn-outline h-16 px-14 text-[18px] font-normal"
@@ -499,7 +490,7 @@ function GoogleMark() {
 function Reviews() {
   const t = useT();
   return (
-    <section className="pt-20 md:pt-28 pb-6 md:pb-10">
+    <section className="pt-section pb-section">
       <SectionHeading
         align="left"
         title={t("landingReviewsTitle")}
@@ -529,7 +520,7 @@ function Reviews() {
           </div>
         }
       />
-      <div className="mt-8 md:mt-10">
+      <div className="mt-head">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
           {REVIEWS.map((r) => (
             <figure
@@ -573,9 +564,9 @@ const FAQ_KEYS: { q: TranslationKey; a: TranslationKey }[] = [
 function Faq() {
   const t = useT();
   return (
-    <section className="bg-card py-20 md:py-28">
+    <section className="bg-card py-section">
       <h2 className="display text-center text-[32px] md:text-[56px]">{t("faqTitle")}</h2>
-      <div className="mt-12 max-w-[896px] mx-auto px-4 flex flex-col gap-5">
+      <div className="mt-head max-w-[896px] mx-auto px-4 flex flex-col gap-4">
         {FAQ_KEYS.map(({ q, a }) => (
           <details key={q} className="faq group rounded-[24px] bg-white">
             <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-[26px] text-[16px] md:text-[18px] font-semibold tracking-[-0.01em]">

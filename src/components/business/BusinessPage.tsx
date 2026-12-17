@@ -20,19 +20,19 @@ const SECTORS: { slug: string; title: string; desc: string; prints: [string, str
   {
     slug: "mimarlik",
     title: "Mimarlık ve iç mimarlık ofisleri",
-    desc: "Projelerinize uygun posterleri birlikte seçelim; baskıyı ve çerçeveyi projenin ölçülerine göre üretelim.",
+    desc: "Projene uyan posterleri birlikte seçelim; baskıyı ve çerçeveyi projenin ölçülerine göre üretelim.",
     prints: ["max-bill", "joan-miro-granollers"],
   },
   {
     slug: "otel",
     title: "Oteller",
-    desc: "Lobi, koridor ve odalar için birbiriyle uyumlu bir seçki; aynı posterden ve aynı çerçeveden istediğiniz kadar.",
+    desc: "Lobi, koridor ve odalar için birbirine uyan bir seçki; aynı posterden ve aynı çerçeveden istediğin kadar.",
     prints: ["vintage-pool-day", "tennis-match-by-the-sea"],
   },
   {
     slug: "kafe-restoran",
     title: "Kafe ve restoranlar",
-    desc: "Mekânınızın karakterine uygun posterler; tek bir duvardan bütün salona kadar.",
+    desc: "Mekânının karakterine uyan posterler; tek bir duvardan bütün salona kadar.",
     prints: ["hot-dog-spot-london", "montreux-jazz-1983"],
   },
 ];
@@ -40,11 +40,11 @@ const SECTORS: { slug: string; title: string; desc: string; prints: [string, str
 const OFFERS = [
   {
     title: "Ücretsiz danışmanlık",
-    desc: "Mekânınızı ve ihtiyacınızı dinliyor, poster seçkisini, ölçüleri ve çerçeve önerisini ücretsiz hazırlıyoruz.",
+    desc: "Mekânını ve ihtiyacını dinliyor; poster seçkisini, ölçüleri ve çerçeve önerisini ücretsiz hazırlıyoruz.",
   },
   {
     title: "Özel ölçü",
-    desc: "Baskıyı ve çerçeveyi duvarınızın ölçüsüne göre üretiyoruz.",
+    desc: "Baskıyı ve çerçeveyi duvarının ölçüsüne göre üretiyoruz.",
   },
   {
     title: "Toplu siparişe özel fiyat",
@@ -52,11 +52,11 @@ const OFFERS = [
   },
   {
     title: "Minimum adet yok",
-    desc: "Tek bir posterle de başlayabilirsiniz; minimum sipariş adedi yok.",
+    desc: "Tek bir posterle de başlayabilirsin; minimum sipariş adedi yok.",
   },
   {
-    title: "Katalogdan ya da sizin görseliniz",
-    desc: "Seçkimizdeki posterlerden seçebilir ya da kendi fotoğrafınızı, tasarımınızı bastırabilirsiniz.",
+    title: "Katalogdan ya da kendi görselin",
+    desc: "Seçkimizdeki posterlerden seçebilir ya da kendi fotoğrafını, tasarımını bastırabilirsin.",
   },
   {
     title: "Güvenli kargo",
@@ -66,20 +66,20 @@ const OFFERS = [
 
 const STEPS = [
   {
-    title: "Bize ulaşın",
-    desc: "Mekânınızı, duvar ölçülerini ve aklınızdaki tarzı anlatın; birkaç fotoğraf göndermeniz yeterli.",
+    title: "Bize ulaş",
+    desc: "Mekânını, duvar ölçülerini ve aklındaki tarzı anlat; birkaç fotoğraf göndermen yeterli.",
   },
   {
     title: "Ücretsiz öneri",
-    desc: "Poster seçkisini, ölçüleri ve çerçeveyi fiyat teklifiyle birlikte hazırlayıp size iletiyoruz.",
+    desc: "Poster seçkisini, ölçüleri ve çerçeveyi fiyat teklifiyle birlikte hazırlayıp sana iletiyoruz.",
   },
   {
     title: "Üretim",
-    desc: "Onayınızla birlikte her baskı ve çerçeve siparişinize özel üretilir.",
+    desc: "Onayınla birlikte her baskı ve çerçeve siparişine özel üretilir.",
   },
   {
     title: "Teslimat",
-    desc: "Siparişiniz özenle paketlenip kargoyla adresinize gönderilir.",
+    desc: "Siparişin özenle paketlenip kargoyla adresine gönderilir.",
   },
 ];
 
@@ -88,15 +88,15 @@ const SECTOR_OPTIONS = ["Mimarlık / iç mimarlık", "Otel", "Kafe / restoran", 
 const FAQ = [
   {
     q: "Danışmanlık ücretli mi?",
-    a: "Hayır. Poster seçkisini, ölçüleri ve çerçeve önerisini ücretsiz hazırlıyoruz; siparişe karar vermek size kalır.",
+    a: "Hayır. Poster seçkisini, ölçüleri ve çerçeve önerisini ücretsiz hazırlıyoruz; siparişe karar vermek sana kalır.",
   },
   {
     q: "Özel ölçüde baskı yapıyor musunuz?",
-    a: "Evet. İşletme siparişlerinde baskıyı ve çerçeveyi duvarınızın ölçüsüne göre üretiyoruz.",
+    a: "Evet. İşletme siparişlerinde baskıyı ve çerçeveyi duvarının ölçüsüne göre üretiyoruz.",
   },
   {
     q: "Minimum sipariş adedi var mı?",
-    a: "Hayır, tek bir posterle de başlayabilirsiniz.",
+    a: "Hayır, tek bir posterle de başlayabilirsin.",
   },
   {
     q: "Kurumsal fatura ve vadeli ödeme mümkün mü?",
@@ -108,7 +108,7 @@ const FAQ = [
   },
   {
     q: "Hangi kağıt ve çerçeveler kullanılıyor?",
-    a: "Baskılar 300 gram mat kuşe kağıda yapılır. Standart çerçevelerimiz naturel, ceviz ya da siyah ahşaptır ve önlerinde cam yerine yansıma yapmayan dayanıklı plastik koruma paneli bulunur. İsteğinize göre farklı bir çerçeve de kullanabiliriz.",
+    a: "Baskılar 300 gram mat kuşe kağıda yapılır. Standart çerçevelerimiz meşe, ceviz, huş ya da siyah ahşaptır ve önlerinde cam yerine yansıma yapmayan dayanıklı plastik koruma paneli bulunur. İstersen farklı bir çerçeve de kullanabiliriz.",
   },
 ];
 
@@ -120,7 +120,7 @@ export default function BusinessPage() {
         <main>
           <SplitHero
             eyebrow="İşletmeler için"
-            title="Mekânınızın duvarları için"
+            title="Mekânının duvarları için"
             body="Mimarlık ofisleri, oteller, kafe ve restoranlar için poster seçkisi, özel ölçüde baskı ve çerçeve. Ücretsiz danışmanlıkla başlayalım."
             cta={{ href: "#danismanlik", label: "Ücretsiz danışmanlık al" }}
             image={posterHero("summer-people")}
@@ -141,19 +141,19 @@ export default function BusinessPage() {
 
 function Sectors() {
   return (
-    <section className="pt-20 md:pt-28">
+    <section className="pt-section">
       <SectionHeading
         title="Kimler için"
         subtitle="Mimarlık ofislerinden otellere, duvarı olan her işletme için."
       />
-      <ul className="mt-12 site-container grid gap-x-4 gap-y-10 md:grid-cols-3">
+      <ul className="mt-head site-container grid gap-x-4 gap-y-8 md:gap-y-12 md:grid-cols-3">
         {SECTORS.map((s) => (
           <li key={s.slug} id={s.slug} className="scroll-mt-24 flex flex-col">
             <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center gap-[6%]">
               <FramedPrint slug={s.prints[0]} frame={4} mat={7} className="w-[30%]" />
               <FramedPrint slug={s.prints[1]} frame={4} mat={7} className="w-[30%]" />
             </div>
-            <h3 className="mt-5 text-[22px] font-medium tracking-[-0.015em]">{s.title}</h3>
+            <h3 className="mt-4 text-[22px] font-medium tracking-[-0.015em]">{s.title}</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-text/70">{s.desc}</p>
           </li>
         ))}
@@ -166,9 +166,9 @@ function Sectors() {
 
 function Offers() {
   return (
-    <section className="pt-20 md:pt-28">
-      <SectionHeading title="Neler sunuyoruz" subtitle="İşletmenize özel, baştan sona tek muhatap." />
-      <ul className="mt-12 site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="pt-section">
+      <SectionHeading title="Neler sunuyoruz" subtitle="İşletmene özel, baştan sona tek muhatap." />
+      <ul className="mt-head site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {OFFERS.map((o) => (
           <li key={o.title} className="rounded-[20px] bg-card p-6 md:p-8">
             <div className="flex items-center gap-3">
@@ -190,9 +190,9 @@ function Offers() {
 
 function Steps() {
   return (
-    <section className="pt-20 md:pt-28">
+    <section className="pt-section">
       <SectionHeading title="Nasıl çalışıyoruz" subtitle="İlk mesajdan teslimata dört adım." />
-      <ol className="mt-12 site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-head site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.title} className="rounded-[20px] ring-1 ring-black/[0.07] p-6 md:p-8">
             <div className="flex items-center gap-3">
@@ -236,7 +236,7 @@ function ConsultationForm() {
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !company.trim() || !details.trim()) {
-      setError("Lütfen adınızı, işletmenizin adını ve ihtiyacınızı yazın.");
+      setError("Adını, işletmenin adını ve ihtiyacını yazman yeterli.");
       return;
     }
     setError("");
@@ -248,13 +248,13 @@ function ConsultationForm() {
   const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("İşletmeler için danışmanlık")}`;
 
   return (
-    <section id="danismanlik" className="scroll-mt-24 pt-20 md:pt-28">
+    <section id="danismanlik" className="scroll-mt-24 pt-section">
       <SectionHeading
-        title="Ücretsiz danışmanlık alın"
-        subtitle="Formu doldurun; mesajınız WhatsApp'ta hazır olarak açılır, mekânınızın fotoğraflarını aynı sohbete ekleyebilirsiniz."
+        title="Ücretsiz danışmanlık al"
+        subtitle="Formu doldur; mesajın WhatsApp'ta hazır açılır, mekânının fotoğraflarını aynı sohbete ekleyebilirsin."
       />
       {/* Same column as the sections above (site-container). */}
-      <div className="mt-12 site-container">
+      <div className="mt-head site-container">
         {sentHref ? (
           <div className="rounded-[20px] bg-card p-8 md:p-12 text-center">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-white">
@@ -262,9 +262,9 @@ function ConsultationForm() {
                 <path d="M3.5 8.5l3 3 6-7" />
               </svg>
             </span>
-            <h3 className="mt-6 text-[26px] md:text-[30px] font-medium tracking-[-0.02em]">Mesajınız hazır</h3>
+            <h3 className="mt-6 text-[26px] md:text-[30px] font-medium tracking-[-0.02em]">Mesajın hazır</h3>
             <p className="mt-3 max-w-[460px] mx-auto text-[16px] leading-relaxed text-text/75">
-              WhatsApp&apos;ta mesajı gönderin; ihtiyacınızı inceleyip size oradan dönüş yapacağız.
+              WhatsApp&apos;ta mesajı gönder; ihtiyacını inceleyip sana oradan dönüş yapacağız.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <a href={sentHref} target="_blank" rel="noopener noreferrer" className="btn-pill btn-accent h-12 px-10 text-[16px]">
@@ -290,12 +290,12 @@ function ConsultationForm() {
               <Chips name="Sektör" options={SECTOR_OPTIONS} value={sector} onChange={setSector} />
             </Field>
 
-            <Field label="İhtiyacınız">
+            <Field label="İhtiyacın">
               <textarea
                 className={`${inputClass} h-auto min-h-[140px] py-3 resize-y`}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                placeholder="Mekânınızı anlatın: kaç duvar, yaklaşık ölçüler, aklınızdaki tarz, ne zamana lazım…"
+                placeholder="Mekânını anlat: kaç duvar, yaklaşık ölçüler, aklındaki tarz, ne zamana lazım…"
               />
             </Field>
 
@@ -310,7 +310,7 @@ function ConsultationForm() {
                 WhatsApp&apos;tan danışmanlık iste
               </button>
               <p className="mt-4 text-center text-[14px] text-text/65">
-                E-postayı mı tercih edersiniz?{" "}
+                E-postayı mı tercih edersin?{" "}
                 <a href={mailHref} className="underline decoration-text/25 underline-offset-4 hover:decoration-text">
                   {CONTACT_EMAIL}
                 </a>

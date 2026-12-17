@@ -1,13 +1,12 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useT } from "@/lib/settings";
 import { localePath, type TranslationKey } from "@/lib/i18n";
 import { POSTERS, localizedPoster, type Poster, type PosterColor } from "@/lib/posters";
 import { CATEGORY_NAME_KEY, FEATURED_POSTER_SLUGS } from "@/lib/collections";
-import { posterTile } from "@/components/marketing";
+import FramedPoster from "@/components/FramedPoster";
 
 const MAX_RESULTS = 24;
 
@@ -138,7 +137,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
           </button>
         </form>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 md:px-8 pt-5 md:pt-7 pb-8">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 md:px-8 pt-6 md:pt-8 pb-8">
           <p className="text-[13px] text-text/55" aria-live="polite">
             {results ? t("searchResults").replace("{n}", String(results.length)) : t("searchSuggested")}
           </p>
@@ -159,13 +158,11 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
                   <li key={p.slug}>
                     <Link href={localePath(locale, `/posters/${p.slug}`)} onClick={onClose} className="group block text-center">
                       <div className="aspect-[4/5] rounded-[10px] bg-card grid place-items-center">
-                        <Image
-                          src={posterTile(p.slug)}
-                          alt=""
-                          width={360}
-                          height={504}
+                        <FramedPoster
+                          slug={p.slug}
                           sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, 220px"
-                          className="max-h-[80%] max-w-[76%] w-auto h-auto shadow-[0_8px_20px_-8px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-0.5"
+                          landscape="w-[76%]"
+                          className="shadow-[0_8px_20px_-8px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-0.5"
                         />
                       </div>
                       <p className="mt-3 text-[15px] md:text-[16px] font-medium leading-snug truncate">{text.title}</p>

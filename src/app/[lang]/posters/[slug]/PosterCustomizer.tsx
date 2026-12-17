@@ -11,19 +11,25 @@ import { posterHeroFile, posterHeroSrcSet } from "@/lib/posters";
 import { posterHandoffQuery } from "@/lib/posterHandoff";
 import EstimatedDelivery from "@/components/EstimatedDelivery";
 import PosterPreview3D from "./PosterPreview3D";
-import { DEFAULT_FRAME_COLOR, FRAME_FINISHES, FRAME_OUTER_H_CM, FRAME_OUTER_W_CM } from "./frameFinish";
+import { DEFAULT_FRAME_COLOR, FRAME_FINISHES, woodTextureUrl } from "./frameFinish";
+import { priceLabel } from "@/lib/frames";
+import { DIGITAL_PRICE } from "@/lib/printPrices";
 
-// Frame finishes (light brown oak, walnut, black) live in frameFinish.ts;
+// Frame finishes (the four frames of /cerceveler) live in frameFinish.ts;
 // names go into the swatch pills and the cart.
 const FRAME_PALETTE = FRAME_FINISHES;
 
-// The framed product is one fixed frame: 52 × 72 cm outside, a 1 cm
-// moulding around a 50 × 70 cm print, 4.2 cm deep, with the print set 1 cm
-// back from the frame's front face. Only the finish is chosen; there is
-// no mat.
+// The framed product: a 1 cm moulding around the print, the opening as
+// long as the chosen size's long side and in the poster's own proportions,
+// 4.2 cm deep. The print sits 2 cm
+// back from the frame's front face and the backing board 1.2 cm inside its
+// back edge, so the frame reads deep from the front and from behind
+// without a thick side. Only the finish is chosen; there is no mat. The
+// page opens on the framed product.
 const FRAME_MOULDING_CM = 1;
 const FRAME_DEPTH_CM = 4.2;
-const PRINT_RECESS_CM = 1;
+const PRINT_RECESS_CM = 2;
+const BOARD_INSET_CM = 1.2;
 // The poster is drawn ~48vw wide on phones and tablets and at most ~420px
 // on desktop. It is also the WebGL texture, so phones get some headroom
 // (66vw) to stay sharp when turned.
@@ -31,11 +37,9 @@ const HERO_SIZES = "(max-width: 767px) 66vw, (max-width: 1023px) 50vw, 420px";
 
 type ProductType = "digital" | "print" | "framed";
 
-// Reference height — the preview pane anchors every poster at this cm
-// height; the width is derived from the source aspect ratio so the
-// frame's proportions always match the artwork (no letterbox, no crop).
-// Size pills capture order intent only — toggling between 60 × 90 and
-// 40 × 60 doesn't change the on-screen scale.
+// Reference height for the bare print — the preview fits it to the stage,
+// so only the proportions matter; the width follows the source aspect
+// ratio (no letterbox, no crop).
 const REFERENCE_H = 70; // cm
 
 // UI copy for the customizer chrome (labels, tabs, buttons, notices). The
@@ -49,11 +53,12 @@ const UI = {
     typePrint: "Baskı",
     typeFramed: "Çerçeveli",
     availableNow: "Hemen mevcut",
-    comingSoon: "Yakında",
+    madeToOrder: "Siparişe özel",
     noticeDigital:
       "Siparişin, posterin yüksek çözünürlüklü dijital dosyasını teslim eder; istediğin boyutta kişisel baskı için 24 saat içinde e-postayla gönderilir.",
-    noticeInquiry:
-      "Yalnızca talep üzerine. Yapılandırmanı paylaş; fiyat ve teslim süresini e-postayla iletelim.",
+    noticeMadeToOrder: "Seçtiğin boyutta, siparişe özel basılır. Sepete ekle ve siparişini WhatsApp'tan tamamla.",
+    sizeLabel: "Boyut (cm)",
+    framedPriceNote: "Fiyata aynı boyuttaki ahşap çerçeve dahil.",
     digitalPixelsLabel: "Dijital sürüm pikselleri",
     frameColour: "Çerçeve rengi",
     noFrame: "Çerçeve yok",
@@ -82,11 +87,12 @@ export default function PosterCustomizer({
     imageSizes: HERO_SIZES,
     fetchPriority: "high",
   });
-  const [type, setType] = useState<ProductType>("digital");
-  const [frameWidth, setFrameWidth] = useState<number>(0);
+  const [type, setType] = useState<ProductType>("framed");
+  const [frameWidth, setFrameWidth] = useState<number>(FRAME_MOULDING_CM);
   const [frameColor, setFrameColor] = useState<string>(DEFAULT_FRAME_COLOR);
-
-  const isAvailable = type === "digital";
+  // Print size: 50 × 70 when the poster has it, else its largest.
+  const [sizeIndex, setSizeIndex] = useState<number>(() => Math.max(0, poster.sizes.findIndex((s) => s.code === "50x70")));
+  const size = poster.sizes[sizeIndex];
 
   // Source aspect → preview frame proportions. The reference height stays
   // at REFERENCE_H and the width is derived; a landscape poster (Jour de
@@ -105,28 +111,35 @@ export default function PosterCustomizer({
     setFrameWidth(next === "framed" ? FRAME_MOULDING_CM : 0);
   };
 
-  // Outer size in cm: the fixed frame when framed, else the bare print
-  // at the reference height. PosterPreview3D fits it to the stage.
+  // Outer size in cm: the frame when framed, else the bare print at the
+  // reference height. PosterPreview3D fits it to the stage. The frame's
+  // opening takes the poster's own proportions at the chosen size's long
+  // side, so the whole poster shows and nothing is cropped, as in the
+  // framed tiles across the site.
   const framed = frameWidth > 0;
-  const frameW = landscape ? FRAME_OUTER_H_CM : FRAME_OUTER_W_CM;
-  const frameH = landscape ? FRAME_OUTER_W_CM : FRAME_OUTER_H_CM;
+  const openLong = Math.max(size.widthCm, size.heightCm);
+  const frameW = (landscape ? openLong : openLong * sourceAspect) + 2 * FRAME_MOULDING_CM;
+  const frameH = (landscape ? openLong / sourceAspect : openLong) + 2 * FRAME_MOULDING_CM;
   const outerW = framed ? frameW : REFERENCE_W;
   const outerH = framed ? frameH : REFERENCE_H;
 
-  // Wall designer with this poster and the current frame choice. No size
-  // is chosen on the site, so it starts at the catalog's largest (index 0).
+  // Wall designer with this poster at the chosen size and frame.
   const designerHref = `${localePath(locale, "/app")}${posterHandoffQuery({
     slug: poster.slug,
     frameColor,
     frameWidth,
+    sizeIndex,
   })}`;
+  const price = type === "digital" ? DIGITAL_PRICE : type === "framed" ? size.framedPrice : size.price;
 
   return (
-    // Square media (~640px) and a ~464px info column, like a product
+    // Square media and an info column at 640 : 464, like a product
     // gallery: the poster stays large and the choices sit close to it.
-    <div className="mt-5 md:mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,640fr)_minmax(0,464fr)] gap-8 lg:gap-16 xl:gap-24 items-start">
+    // On wide screens the square stops growing once it fills the screen's
+    // height (with its view strip), and centres in its column.
+    <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,640fr)_minmax(0,464fr)] gap-8 lg:gap-16 xl:gap-24 items-start">
       {/* Square 3D stage with a strip of view thumbnails under it. */}
-      <div className="lg:sticky lg:top-24">
+      <div className="lg:sticky lg:top-24 w-full lg:max-w-[calc(100svh-240px)] lg:mx-auto">
           <PosterPreview3D
             artAspect={sourceAspect}
             framed={framed}
@@ -135,6 +148,7 @@ export default function PosterCustomizer({
             mouldingCm={frameWidth}
             depthCm={FRAME_DEPTH_CM}
             recessCm={PRINT_RECESS_CM}
+            boardInsetCm={BOARD_INSET_CM}
             frameColor={frameColor}
             label={`${text.title}: döndürmek için sürükle`}
             image={
@@ -169,6 +183,10 @@ export default function PosterCustomizer({
         <p className="mt-3 text-[15px] leading-[1.55] text-text">
           {text.description}
         </p>
+        {/* Digital has one price; Print and Framed are priced by size. */}
+        <p className="mt-5 text-[28px] font-medium tracking-[-0.02em] tabular-nums" aria-live="polite">
+          {priceLabel(price)}
+        </p>
 
         <ControlBlock label={ui.typeLabel} className="mt-6">
           <div className="grid grid-cols-3 gap-2">
@@ -177,35 +195,34 @@ export default function PosterCustomizer({
               onClick={() => handleTypeChange("digital")}
               label={ui.typeDigital}
               sub={ui.availableNow}
-              available
             />
             <TypeTab
               active={type === "print"}
               onClick={() => handleTypeChange("print")}
               label={ui.typePrint}
-              sub={ui.comingSoon}
+              sub={ui.madeToOrder}
             />
             <TypeTab
               active={type === "framed"}
               onClick={() => handleTypeChange("framed")}
               label={ui.typeFramed}
-              sub={ui.comingSoon}
+              sub={ui.madeToOrder}
             />
           </div>
           {/* Same box for every type; only the message changes — Digital
-              states the delivery promise, Print and Framed flag that they
-              are request-only. */}
+              states the delivery promise, Print and Framed say they are made
+              to order and finished over WhatsApp. */}
           <p className="mt-2 flex items-start gap-2.5 rounded-[12px] border border-border px-4 py-2.5 text-[13px] leading-[1.45] text-text/80">
             <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden="true">
               <circle cx="10" cy="10" r="7.5" />
               <path d="M10 9v4.5M10 6.4v.1" />
             </svg>
-            {isAvailable ? ui.noticeDigital : ui.noticeInquiry}
+            {type === "digital" ? ui.noticeDigital : ui.noticeMadeToOrder}
           </p>
         </ControlBlock>
 
-        {/* Digital shows the master file's pixel size. Print and Framed
-            have no size choice on the site. */}
+        {/* Digital shows the master file's pixel size; Print and Framed
+            pick one of the poster's print sizes, each with its price. */}
         {type === "digital" && (
           <div className="mt-5 flex items-baseline justify-between gap-4">
             <p className="text-[16px] font-medium tracking-[-0.03em]">{ui.digitalPixelsLabel}</p>
@@ -215,12 +232,42 @@ export default function PosterCustomizer({
           </div>
         )}
 
+        {type !== "digital" && (
+          <ControlBlock label={ui.sizeLabel} labelClassName="text-[16px]" className="mt-5">
+            {/* Every size in one row; "cm" sits in the label so five fit on
+                a phone. */}
+            <div className="grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${poster.sizes.length}, minmax(0, 1fr))` }}>
+              {/* Smallest first, as on the frame pages; i stays the index
+                  into poster.sizes (largest first). */}
+              {poster.sizes.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => (
+                <button
+                  key={s.code}
+                  type="button"
+                  onClick={() => setSizeIndex(i)}
+                  aria-pressed={i === sizeIndex}
+                  aria-label={`${s.label}, ${priceLabel(type === "framed" ? s.framedPrice : s.price)}`}
+                  className={`rounded-[12px] px-1 py-2.5 text-center transition-colors ${
+                    i === sizeIndex ? "bg-text text-white" : "bg-card text-text hover:bg-[#E9E8E5]"
+                  }`}
+                >
+                  <span className="block text-[13px] sm:text-[14px] font-medium whitespace-nowrap">{s.widthCm} × {s.heightCm}</span>
+                  <span className={`block text-[11px] sm:text-[12px] tabular-nums whitespace-nowrap ${i === sizeIndex ? "text-white/70" : "text-text/60"}`}>
+                    {priceLabel(type === "framed" ? s.framedPrice : s.price)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {type === "framed" && <p className="mt-2 text-[13px] text-text/60">{ui.framedPriceNote}</p>}
+          </ControlBlock>
+        )}
+
         {/* Frame finish. A colour pick implies a framed product and flips
-            the type to Framed; "none" goes back to Print. The frame size
-            is fixed. */}
+            the type to Framed; "none" goes back to Print. The frame comes
+            in the chosen size. */}
         <ControlBlock label={ui.frameColour} labelClassName="text-[16px]" className="mt-5">
-          {/* One row on every screen: pills share the width on phones. */}
-          <div className="flex items-center gap-1 sm:gap-1.5 [&>button]:flex-1 sm:[&>button]:flex-none">
+          {/* One row on every screen: on phones the pills share the width
+              in proportion to their labels, so five fit side by side. */}
+          <div className="flex items-center gap-1 sm:gap-1.5 [&>button]:flex-auto sm:[&>button]:flex-none">
             <NonePill
               active={frameWidth === 0}
               onClick={() => {
@@ -234,6 +281,7 @@ export default function PosterCustomizer({
               <FinishPill
                 key={color.hex}
                 color={color.hex}
+                texture={woodTextureUrl(color)}
                 name={color.name}
                 selected={
                   frameWidth > 0 &&
@@ -260,7 +308,12 @@ export default function PosterCustomizer({
           <button
             type="button"
             onClick={() => {
-              addToCart({ slug: poster.slug, type, frameColor: framed ? frameColor : undefined });
+              addToCart({
+                slug: poster.slug,
+                type,
+                size: type === "digital" ? undefined : size.code,
+                frameColor: framed ? frameColor : undefined,
+              });
               openCart();
             }}
             className="btn-pill btn-accent h-[52px] w-full px-4 text-[16px] font-normal gap-2"
@@ -320,13 +373,11 @@ function TypeTab({
   onClick,
   label,
   sub,
-  available = false,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
   sub: string;
-  available?: boolean;
 }) {
   return (
     <button
@@ -345,11 +396,7 @@ function TypeTab({
         </span>
       )}
       <span className="text-[16px] leading-tight">{label}</span>
-      <span
-        className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] md:text-[12px] leading-none ${
-          available ? "bg-accent text-white" : "bg-black/[0.06] text-text/60"
-        }`}
-      >
+      <span className="whitespace-nowrap rounded bg-accent px-1.5 py-0.5 text-[11px] md:text-[12px] leading-none text-white">
         {sub}
       </span>
     </button>
@@ -382,21 +429,25 @@ function NonePill({
       aria-label={label}
       className={pillClass(active)}
     >
-      {/* The narrowest phones get the short form so the row fits. */}
-      <span className="max-[359px]:hidden">{label}</span>
-      <span aria-hidden="true" className="hidden max-[359px]:inline">{shortLabel}</span>
+      {/* Phones get the short form so the five pills fit in one row. */}
+      <span className="max-sm:hidden">{label}</span>
+      <span aria-hidden="true" className="hidden max-sm:inline">{shortLabel}</span>
     </button>
   );
 }
 
 // A frame finish as a named pill, with a dot of its colour.
+// The swatch shows the frame's own wood tile (the 3D frame's texture), so
+// it reads exactly like the frame; the flat colour shows while it loads.
 function FinishPill({
   color,
+  texture,
   name,
   selected,
   onClick,
 }: {
   color: string;
+  texture?: string;
   name: string;
   selected: boolean;
   onClick: () => void;
@@ -406,7 +457,7 @@ function FinishPill({
       <span
         aria-hidden="true"
         className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 rounded-full ring-1 ${selected ? "ring-white/50" : "ring-black/15"}`}
-        style={{ background: color }}
+        style={{ backgroundColor: color, backgroundImage: texture ? `url(${texture})` : undefined, backgroundSize: "400% 100%", backgroundPosition: "30% 50%" }}
       />
       {name}
     </button>

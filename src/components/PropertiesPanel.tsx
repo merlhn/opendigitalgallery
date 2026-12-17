@@ -4,6 +4,7 @@ import { useWall } from "@/lib/store";
 import { useT, type TranslationKey } from "@/lib/settings";
 import type { WallItem } from "@/lib/types";
 import { PRESETS } from "@/lib/layouts";
+import { FRAMES, canonicalFrameHex } from "@/lib/frames";
 import { displayValue, formatLength, unitToCm } from "@/lib/units";
 
 type PropertiesPanelProps = {
@@ -322,11 +323,12 @@ export default function PropertiesPanel({
       <div className="flex flex-col gap-2 pt-2 border-t border-border">
         <SectionLabel>{t("propsFrameLabel")}</SectionLabel>
         <div className="grid grid-cols-8 gap-1">
-          {FRAME_PALETTE.map((color) => (
+          {FRAME_PALETTE.map(({ color, name }) => (
             <Swatch
               key={color}
               color={color}
-              selected={item.frameColor.toUpperCase() === color.toUpperCase()}
+              label={name}
+              selected={canonicalFrameHex(item.frameColor) === color.toUpperCase()}
               onClick={() => updateItem(item.id, { frameColor: color })}
             />
           ))}
@@ -369,20 +371,9 @@ export default function PropertiesPanel({
   );
 }
 
-// Frame chrome palette — 8 colors per spec: black, white, dark espresso,
-// medium brown, tan, beige, light gray, dark gray. Material variants
-// are encoded by the chosen tone (wood vs neutral) — there's no
-// separate "material" control in this iteration.
-const FRAME_PALETTE = [
-  "#1A1A1A",
-  "#FFFFFF",
-  "#3B2A1F",
-  "#8B5A3C",
-  "#C9A179",
-  "#D9C7AB",
-  "#C4C4C4",
-  "#4A4A4A",
-];
+// Frame palette: the frames we sell (lib/frames.ts, the /cerceveler pages),
+// so a wall designed here can be ordered as it looks.
+const FRAME_PALETTE = FRAMES.map((f) => ({ color: f.hex, name: f.name }));
 
 // Mat palette — 6 neutrals from white to black for pairing with the
 // frame chrome. "No mat" is achieved via Mat width = 0 (no separate
@@ -472,10 +463,13 @@ function PrefixedNumberInput({
 
 function Swatch({
   color,
+  label,
   selected,
   onClick,
 }: {
   color: string;
+  /** Shown on hover and read out; the hex when there is no name. */
+  label?: string;
   selected: boolean;
   onClick: () => void;
 }) {
@@ -489,7 +483,8 @@ function Swatch({
           : "ring-[0.5px] ring-border-strong hover:ring-text"
       }`}
       aria-pressed={selected}
-      title={color}
+      aria-label={label ?? color}
+      title={label ?? color}
     />
   );
 }

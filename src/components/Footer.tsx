@@ -25,9 +25,11 @@ const SOON_LANGUAGES = [
 // bottom bar's icons.
 const PRODUCT_LINKS = [
   { href: "/posters", label: "Poster" },
+  { href: "/cerceveler", label: "Çerçeve" },
   { href: "/fotografini-bastir", label: "Fotoğraf baskı" },
   { href: "/ozel-istek", label: "Özel üretim" },
   { href: "/hediye", label: "Hediye" },
+  { href: "/app", label: "Duvar tasarlayıcı" },
 ];
 
 // The footer's "İşletmeler için" column: sectors on the business page,
@@ -109,7 +111,7 @@ function ClosingBand({ image }: { image: string }) {
       />
       {/* On phones the copy spans the full width, so dim the whole frame. */}
       <div aria-hidden className="absolute inset-0 bg-black/30 md:hidden" />
-      <div className="relative site-container py-20 md:py-28 min-h-[440px] md:min-h-[540px] flex flex-col justify-center">
+      <div className="relative site-container py-section min-h-[440px] md:min-h-[540px] flex flex-col justify-center">
         <h2 className="display text-balance text-[40px] md:text-[72px] max-w-[700px] leading-[1]">
           {t("footerBandTitle")}
         </h2>
@@ -149,7 +151,7 @@ export default function Footer() {
     <>
     <ClosingBand image="summer-people" />
     <footer className="bg-brand-red text-white">
-      <div className="site-container pt-10 md:pt-10 pb-10">
+      <div className="site-container py-12">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
           <h2 className="display font-[350] text-[40px] md:text-[56px]">
             {t("footerHeadline")}
@@ -164,7 +166,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 md:mt-32 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+        <div className="mt-16 md:mt-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="sm:col-span-2">
             <h3 className="text-[14px] text-white/60">{t("footerCollectionsHeading")}</h3>
             <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 text-[15px]">
@@ -175,6 +177,12 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              {/* Last in the two-column list, so it sits under Kültür & Toplum. */}
+              <li>
+                <Link href="/kategoriler" className="font-medium underline underline-offset-4 hover:text-white/75 transition-colors">
+                  Tüm kategoriler
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -239,7 +247,7 @@ export default function Footer() {
         </div>
 
         <p
-          className="mt-8 md:mt-10 font-bold leading-[0.85] tracking-[-0.05em]"
+          className="mt-8 md:mt-12 font-logo font-bold leading-[0.85] tracking-[-0.05em]"
           style={{ fontSize: "clamp(2.6rem, 7.4vw, 6.4rem)" }}
         >
           opendigitalgallery

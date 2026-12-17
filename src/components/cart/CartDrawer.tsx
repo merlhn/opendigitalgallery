@@ -10,6 +10,8 @@ import { removeFromCart, setCartQty, useCart, type CartItem } from "@/lib/cart";
 import { whatsappLink } from "@/lib/contact";
 import { cartHandoffQuery } from "@/lib/posterHandoff";
 import { frameFinish } from "@/app/[lang]/posters/[slug]/frameFinish";
+import { priceLabel } from "@/lib/frames";
+import { DIGITAL_PRICE } from "@/lib/printPrices";
 import { WhatsAppIcon } from "@/components/icons";
 
 const SITE = "https://opendigitalgallery.com";
@@ -20,22 +22,42 @@ const TYPE_ORDER_LABEL: Record<CartItem["type"], string> = {
   framed: "Çerçeveli baskı",
 };
 
-// The cart's last step: every line in one WhatsApp message, with a link to
-// each poster so the order can be checked at a glance.
+// A line's size and unit price: the digital price, or the print or framed
+// price at its size. Print lines added before sizes were sold have none.
+function lineSize(it: CartItem) {
+  if (it.type === "digital" || !it.size) return undefined;
+  return getPoster(it.slug)?.sizes.find((s) => s.code === it.size);
+}
+function unitPrice(it: CartItem): number | undefined {
+  if (it.type === "digital") return DIGITAL_PRICE;
+  const size = lineSize(it);
+  return size && (it.type === "framed" ? size.framedPrice : size.price);
+}
+
+// The cart's last step: every line in one WhatsApp message, with its size,
+// price and a link to the poster so the order can be checked at a glance.
 function orderMessage(items: CartItem[], locale: "tr"): string {
   const lines = ["Merhaba,", "", "Sepetimdeki posterleri sipariş etmek istiyorum:", ""];
+  let total = 0;
   items.forEach((it, i) => {
     const poster = getPoster(it.slug);
     if (!poster) return;
     const title = localizedPoster(poster, locale).title;
+    const size = lineSize(it);
     const frame = it.type === "framed" && it.frameColor ? ` (${frameFinish(it.frameColor)?.name ?? it.frameColor} çerçeve)` : "";
-    lines.push(`${i + 1}. ${title} — ${TYPE_ORDER_LABEL[it.type]}${frame} × ${it.qty}`);
+    const unit = unitPrice(it);
+    if (unit) total += unit * it.qty;
+    lines.push(
+      `${i + 1}. ${title} — ${TYPE_ORDER_LABEL[it.type]}${size ? `, ${size.label}` : ""}${frame} × ${it.qty}${unit ? ` — ${priceLabel(unit * it.qty)}` : ""}`,
+    );
     lines.push(`   ${SITE}${localePath(locale, `/posters/${it.slug}`)}`);
   });
-  if (items.some((it) => it.type !== "digital")) {
-    lines.push("", "(Baskı ve çerçeveli ürünler henüz genel satışta değil; seçenekleri ve teslim süresini teyit eder misiniz?)");
+  if (total > 0) lines.push("", `Toplam: ${priceLabel(total)}`);
+  if (items.some((it) => it.type !== "digital" && !lineSize(it))) {
+    lines.push("", "Boyutu belirtilmeyen ürünler için boyut seçeneklerini paylaşır mısınız?");
   }
-  lines.push("", "Fiyat ve kargo seçeneklerini iletebilir misiniz?", "", "Teşekkürler.");
+  if (items.some((it) => it.type !== "digital")) lines.push("", "Kargo ve teslim bilgisini iletebilir misiniz?");
+  lines.push("", "Teşekkürler.");
   return lines.join("\n");
 }
 
@@ -65,6 +87,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
 
   const lines = items.filter((it) => getPoster(it.slug));
   const count = lines.reduce((n, it) => n + it.qty, 0);
+  const total = lines.reduce((sum, it) => sum + (unitPrice(it) ?? 0) * it.qty, 0);
   const designerHref = `${localePath(locale, "/app")}${cartHandoffQuery(
     lines.map((it) => ({ slug: it.slug, frameColor: it.type === "framed" ? it.frameColor : undefined })),
   )}`;
@@ -124,8 +147,10 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                 const href = localePath(locale, `/posters/${it.slug}`);
                 const typeKey = it.type === "digital" ? "cartTypeDigital" : it.type === "print" ? "cartTypePrint" : "cartTypeFramed";
                 const frame = it.type === "framed" && it.frameColor ? frameFinish(it.frameColor) : undefined;
+                const size = lineSize(it);
+                const unit = unitPrice(it);
                 return (
-                  <li key={`${it.slug}-${it.type}-${it.frameColor ?? ""}`} className="flex gap-4 py-5">
+                  <li key={`${it.slug}-${it.type}-${it.size ?? ""}-${it.frameColor ?? ""}`} className="flex gap-4 py-5">
                     <Link href={href} onClick={onClose} className="shrink-0 w-[84px] h-[104px] rounded-[10px] bg-card grid place-items-center">
                       <CartThumb slug={it.slug} aspect={poster.digitalPixels.width / poster.digitalPixels.height} frameHex={frame?.hex} />
                     </Link>
@@ -147,9 +172,11 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                       </div>
                       <p className="mt-0.5 text-[13px] text-text/60">
                         {t(typeKey)}
+                        {size && ` · ${size.label}`}
                         {frame && ` · ${frame.name}`}
                       </p>
-                      <div className="mt-auto inline-flex items-center self-start h-8 rounded-full border border-black/[0.12] text-text/80">
+                      <div className="mt-auto flex items-center justify-between gap-3">
+                      <div className="inline-flex items-center h-8 rounded-full border border-black/[0.12] text-text/80">
                         <button
                           type="button"
                           onClick={() => setCartQty(i, it.qty - 1)}
@@ -172,6 +199,8 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                           </svg>
                         </button>
                       </div>
+                      {unit && <p className="text-[15px] font-medium tabular-nums">{priceLabel(unit * it.qty)}</p>}
+                      </div>
                     </div>
                   </li>
                 );
@@ -179,6 +208,12 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
             </ul>
 
             <div className="shrink-0 border-t border-black/[0.07] px-5 md:px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              {total > 0 && (
+                <p className="mb-3 flex items-baseline justify-between text-[17px] font-medium">
+                  {t("cartTotal")}
+                  <span className="tabular-nums">{priceLabel(total)}</span>
+                </p>
+              )}
               <p className="text-[13px] leading-[1.5] text-text/65">{t("cartNote")}</p>
               <div className="mt-4 grid gap-2">
                 <a

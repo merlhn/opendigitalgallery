@@ -27,13 +27,13 @@ export default function LegalPage({
     <WallProvider>
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
-        <main className="flex-1 site-container pt-10 pb-20 md:pt-16 md:pb-28">
+        <main className="flex-1 site-container pt-12 md:pt-16 pb-section">
           <div className="max-w-[800px] text-[16px] md:text-[17px] leading-[1.65]">
             <p className="text-[14px] text-accent">{eyebrow}</p>
             <h1 className="display mt-2 text-balance text-[40px] md:text-[56px] leading-[1.05]">{title}</h1>
             <p className="mt-4 text-[14px] text-text/60">{lastUpdated}</p>
             {children}
-            <nav aria-label="Diğer yasal metinler" className="mt-14 border-t border-border pt-6">
+            <nav aria-label="Diğer yasal metinler" className="mt-12 border-t border-border pt-6">
               <p className="text-[14px] text-text/60">Diğer yasal metinler</p>
               <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
                 {others.map((p) => (

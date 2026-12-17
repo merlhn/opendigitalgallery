@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Onest } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { LocaleProvider } from "@/lib/settings";
@@ -9,9 +9,18 @@ import ConsentManager from "@/components/consent/ConsentManager";
 
 // latin-ext carries the Turkish letters (ğ, ş, ı, İ …); without it those
 // glyphs fall back to a system font.
+const onest = Onest({
+  variable: "--font-onest",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+// The wordmark stays in Inter Bold (the brand's logo type); everything else
+// is Onest. Only the Latin subset and weight it needs.
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
+  weight: "700",
   display: "swap",
 });
 
@@ -70,7 +79,7 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} className={`${inter.variable} min-h-full`}>
+    <html lang={lang} className={`${onest.variable} ${inter.variable} min-h-full`}>
       <body className="min-h-full">
         <LocaleProvider locale={lang}>
           {children}

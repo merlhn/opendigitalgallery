@@ -51,12 +51,12 @@ export function SplitHero({
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
       {/* Phones: tighter copy and an art panel sized to the screen, so the
           button shows without scrolling. */}
-      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pb-8 pt-7 md:pb-16 md:pt-16">
+      <div className="relative order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 py-8 md:py-16">
         {eyebrow && <p className="mb-3 text-[12px] text-white/80">{eyebrow}</p>}
         <h1 className={`display text-balance leading-[1] ${titleClassName}`}>{title}</h1>
-        {body && <p className="mt-3 md:mt-5 max-w-[480px] text-[14px] md:text-[16px] leading-[1.5] md:leading-[1.6] text-white/95">{body}</p>}
+        {body && <p className="mt-3 md:mt-4 max-w-[480px] text-[14px] md:text-[16px] leading-[1.5] md:leading-[1.6] text-white/95">{body}</p>}
         {cta && (
-          <div className="mt-5 md:mt-8">
+          <div className="mt-6 md:mt-8">
             <a href={cta.href} className="btn-pill btn-light h-12 px-10 text-[14px]">
               {cta.label}
             </a>
@@ -139,7 +139,7 @@ export function SectionHeading({
   );
   if (align === "left" && aside) {
     return (
-      <div className="site-container flex flex-col md:flex-row md:items-end md:justify-between gap-5 md:gap-10">
+      <div className="site-container flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-12">
         <div>{text}</div>
         <div className="shrink-0">{aside}</div>
       </div>
@@ -167,7 +167,7 @@ export function FramedPrint({
 }) {
   return (
     <div
-      className={`bg-[#1A1A1A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] ${className}`}
+      className={`bg-[#292929] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] ${className}`}
       style={{ padding: frame }}
     >
       <div className="bg-white" style={{ padding: mat }}>
@@ -253,7 +253,12 @@ export function Carousel({
           up with the bands and cards above and below it. */}
       <div
         ref={rowRef}
-        className={`snap-row flex ${gapClassName} overflow-x-auto mx-[var(--gutter)]`}
+        // Room inside the scroller, taken back with negative margins so
+        // the row still lines up with the gutter and the heading above:
+        // 8px at the sides for the first and last poster's frame (drawn
+        // outside the sheet), 16px above and below for card shadows and
+        // the hover lift.
+        className={`snap-row flex ${gapClassName} overflow-x-auto mx-[calc(var(--gutter)-8px)] px-[8px] scroll-px-[8px] -my-4 py-4`}
       >
         {children}
       </div>

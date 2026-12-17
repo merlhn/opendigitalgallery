@@ -72,9 +72,9 @@ export function Field({
 
 export function FaqSection({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <section className="mt-20 md:mt-28 bg-card py-20 md:py-28">
+    <section className="mt-section bg-card py-section">
       <h2 className="display text-center text-[32px] md:text-[56px]">Sıkça sorulan sorular</h2>
-      <div className="mt-12 max-w-[896px] mx-auto px-4 flex flex-col gap-5">
+      <div className="mt-head max-w-[896px] mx-auto px-4 flex flex-col gap-4">
         {items.map(({ q, a }) => (
           <details key={q} className="faq group rounded-[24px] bg-white">
             <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-[26px] text-[16px] md:text-[18px] font-semibold tracking-[-0.01em]">

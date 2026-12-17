@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { WallItem, WallSize } from "./types";
 import type { Unit } from "./units";
+import { DEFAULT_FRAME_HEX } from "./frames";
 
 export type Upload = {
   id: string;
@@ -333,7 +334,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
             width,
             height,
             rotation: 0,
-            frameColor: "#1A1A1A",
+            frameColor: DEFAULT_FRAME_HEX,
             frameWidth: 0,
             matColor: "#FFFFFF",
             matWidth: 0,
@@ -428,7 +429,7 @@ export function WallProvider({ children }: { children: ReactNode }) {
           width,
           height,
           rotation: 0,
-          frameColor: "#1A1A1A",
+          frameColor: DEFAULT_FRAME_HEX,
           frameWidth: 3,
           matColor: "#FFFFFF",
           matWidth: 4,

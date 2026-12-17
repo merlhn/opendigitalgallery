@@ -4,6 +4,7 @@ import { memo, useRef, useState, type RefObject } from "react";
 import type { WallItem } from "@/lib/types";
 import { useWall } from "@/lib/store";
 import { displayValue, formatLength } from "@/lib/units";
+import { canonicalFrameHex } from "@/lib/frames";
 
 type Handle = "tl" | "tr" | "bl" | "br";
 const SIGN: Record<Handle, [number, number]> = {
@@ -163,9 +164,11 @@ function FramedItem({
   const innerPctHeight = (imageH / outerH) * 100;
 
   // Frame profile (bevel) — gradient simulating top-left highlight, bottom-right shadow.
-  const frameLight = shiftColor(item.frameColor, 26);
-  const frameDark = shiftColor(item.frameColor, -38);
-  const frameBg = `linear-gradient(135deg, ${frameLight} 0%, ${item.frameColor} 48%, ${frameDark} 100%)`;
+  // Walls saved before the frame colours changed render in today's colours.
+  const frameColor = canonicalFrameHex(item.frameColor);
+  const frameLight = shiftColor(frameColor, 26);
+  const frameDark = shiftColor(frameColor, -38);
+  const frameBg = `linear-gradient(135deg, ${frameLight} 0%, ${frameColor} 48%, ${frameDark} 100%)`;
 
   // Directional 3-layer drop shadow simulating frame physically lifted off the wall.
   const fwUnit = Math.max(0.5, fw);

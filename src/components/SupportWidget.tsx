@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: "Hangi çerçeveler var?",
-    a: "Naturel, ceviz ya da siyah ahşap çerçeve. Önde cam yerine yansıma yapmayan dayanıklı plastik koruma paneli kullanılır.",
+    a: "Meşe, ceviz, huş ya da siyah ahşap çerçeve. Önde cam yerine yansıma yapmayan dayanıklı plastik koruma paneli kullanılır.",
   },
   {
     q: "Kargoda hasar görürse ne olur?",

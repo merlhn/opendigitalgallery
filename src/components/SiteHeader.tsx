@@ -5,9 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/settings";
 import { useWall } from "@/lib/store";
-import { POSTER_CATEGORY_ORDER } from "@/lib/posters";
-import { CATEGORY_NAME_KEY } from "@/lib/collections";
-import { MegaMenuPanel, useMegaMenus } from "@/components/header/MegaMenu";
+import { DirectoryPanel, type DirectoryKey, MegaMenuPanel, useMegaMenus } from "@/components/header/MegaMenu";
 import Logo from "@/components/Logo";
 import CartDrawer, { CartIcon } from "@/components/cart/CartDrawer";
 import SearchDialog, { AccountIcon, SearchIcon } from "@/components/search/SearchDialog";
@@ -17,11 +15,13 @@ import { onOpenCart, useCart } from "@/lib/cart";
 // On desktop every nav item opens a preview panel under the bar on hover or
 // focus (Escape / outside click / leaving the header close it; clicking the
 // item goes to its page); on phones a menu button opens the links under it.
+const DIRECTORIES: string[] = ["shop", "theme", "color", "gift"] satisfies DirectoryKey[];
+
 export default function SiteHeader() {
   const t = useT();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  // Which nav item's panel is open (its href), desktop only.
+  // Which nav item's panel is open (its `panel`), desktop only.
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const megaMenus = useMegaMenus();
   const [cartOpen, setCartOpen] = useState(false);
@@ -40,9 +40,9 @@ export default function SiteHeader() {
   const keepMenu = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
   };
-  const showMenu = (href: string) => {
+  const showMenu = (panel: string) => {
     keepMenu();
-    setOpenMenu(href);
+    setOpenMenu(panel);
   };
   const scheduleCloseMenu = () => {
     keepMenu();
@@ -50,18 +50,28 @@ export default function SiteHeader() {
   };
   const { wall, wallColor, items, uploads } = useWall();
 
-  // Nav links.
-  const navLinks: { href: string; match: string; label: string }[] = [
-    { href: "/posters", match: "/posters", label: t("landingNavPosters") },
+  // Nav links. `panel` names the desktop panel the item opens: a directory
+  // (shop, themes, colours, gifts) or, for the others, its page's cards.
+  // Tema and Renk have no page of their own; they open the listing's
+  // categories and its filterable list.
+  const navLinks: { href: string; match: string; label: string; panel: string }[] = [
+    { href: "/posters", match: "/posters", label: t("landingNavPosters"), panel: "shop" },
+    { href: "/kategoriler", match: "/posters/c/", label: t("navTheme"), panel: "theme" },
+    { href: "/posters#tum-posterler", match: "", label: t("navColor"), panel: "color" },
+    { href: "/hediye", match: "/hediye", label: t("navGifts"), panel: "gift" },
+    { href: "/cerceveler", match: "/cerceveler", label: "Çerçeveler" },
     { href: "/fotografini-bastir", match: "/fotografini-bastir", label: t("navPhotoPrint") },
-    { href: "/hediye", match: "/hediye", label: t("navGifts") },
     { href: "/ozel-istek", match: "/ozel-istek", label: t("navCustom") },
     { href: "/isletmeler", match: "/isletmeler", label: t("navBusiness") },
     { href: "/app", match: "/app", label: t("landingNavWallDesigner") },
-  ];
+  ].map((l) => ({ panel: l.href, ...l }));
 
   const isActiveLink = (match: string) => {
+    if (!match) return false;
     if (match === "/" || match === "/app") return pathname === match;
+    // The categories page and each category page belong to Tema.
+    if (match === "/posters") return pathname.startsWith(match) && !pathname.startsWith("/posters/c/");
+    if (match === "/posters/c/") return pathname.startsWith(match) || pathname === "/kategoriler";
     return pathname.startsWith(match);
   };
 
@@ -153,7 +163,7 @@ export default function SiteHeader() {
             <span className="hidden xl:contents">
               <Logo size={25} />
             </span>
-            <span className="font-bold text-text text-[14px] min-[360px]:text-[15px] md:text-[17px] lg:text-[20px] xl:text-[18px] tracking-[-0.03em] whitespace-nowrap">
+            <span className="font-logo font-bold text-text text-[14px] min-[360px]:text-[15px] md:text-[17px] lg:text-[20px] xl:text-[18px] tracking-[-0.03em] whitespace-nowrap">
               opendigitalgallery
             </span>
           </Link>
@@ -161,13 +171,13 @@ export default function SiteHeader() {
           <nav className="hidden xl:flex items-center gap-8 text-[14.5px] text-[#181818] whitespace-nowrap">
             {navLinks.map((link) => {
               const isActive = isActiveLink(link.match);
-              const isOpen = openMenu === link.href;
+              const isOpen = openMenu === link.panel;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onMouseEnter={() => showMenu(link.href)}
-                  onFocus={() => showMenu(link.href)}
+                  onMouseEnter={() => showMenu(link.panel)}
+                  onFocus={() => showMenu(link.panel)}
                   onClick={() => {
                     onNavLinkClick(link.href);
                     setOpenMenu(null);
@@ -225,19 +235,23 @@ export default function SiteHeader() {
           </div>
         </div>
 
-        {openMenu && megaMenus[openMenu] && (
+        {openMenu && (DIRECTORIES.includes(openMenu) || megaMenus[openMenu]) && (
           <div
             onMouseEnter={keepMenu}
             className="hidden xl:block absolute inset-x-0 top-full bg-white border-b border-black/[0.07] shadow-[0_18px_40px_-18px_rgba(10,10,10,0.18)]"
           >
-            <MegaMenuPanel
-              key={openMenu}
-              menu={megaMenus[openMenu]}
-              onLinkClick={(href) => {
-                onNavLinkClick(href);
-                setOpenMenu(null);
-              }}
-            />
+            {DIRECTORIES.includes(openMenu) ? (
+              <DirectoryPanel key={openMenu} panel={openMenu as DirectoryKey} onLinkClick={() => setOpenMenu(null)} />
+            ) : (
+              <MegaMenuPanel
+                key={openMenu}
+                menu={megaMenus[openMenu]}
+                onLinkClick={(href) => {
+                  onNavLinkClick(href);
+                  setOpenMenu(null);
+                }}
+              />
+            )}
           </div>
         )}
 
@@ -245,9 +259,11 @@ export default function SiteHeader() {
         {menuOpen && (
           <div className="xl:hidden absolute inset-x-0 top-full bg-white border-b border-black/[0.07] shadow-[0_18px_40px_-18px_rgba(10,10,10,0.18)] px-2 pb-3 pt-1 max-h-[calc(100svh-64px)] overflow-y-auto">
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => {
-                const isActive = isActiveLink(link.match);
-                const row = (
+              {/* Tema and Renk are desktop-only menus. */}
+              {navLinks.filter((link) => link.panel !== "theme" && link.panel !== "color").map((link) => {
+                // Without Tema, category pages fall under Mağaza here.
+                const isActive = link.panel === "shop" ? pathname.startsWith("/posters") : isActiveLink(link.match);
+                return (
                   <Link
                     key={link.href}
                     href={link.href}
@@ -261,25 +277,6 @@ export default function SiteHeader() {
                   >
                     {link.label}
                   </Link>
-                );
-                if (link.href !== "/posters") return row;
-                return (
-                  <div key={link.href}>
-                    {row}
-                    <ul className="grid grid-cols-2 gap-x-2 px-2 pb-2">
-                      {POSTER_CATEGORY_ORDER.map((c) => (
-                        <li key={c}>
-                          <Link
-                            href={`/posters/c/${c}`}
-                            onClick={() => setMenuOpen(false)}
-                            className="block px-2 py-2 rounded-xl text-[14px] text-text/65 hover:bg-card transition-colors"
-                          >
-                            {t(CATEGORY_NAME_KEY[c])}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
                 );
               })}
             </nav>

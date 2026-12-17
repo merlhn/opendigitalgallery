@@ -7,6 +7,7 @@ import { useLocale } from "@/lib/settings";
 import Sidebar from "@/components/Sidebar";
 import CanvasWall from "@/components/CanvasWall";
 import PropertiesPanel from "@/components/PropertiesPanel";
+import { DEFAULT_FRAME_HEX } from "@/lib/frames";
 
 // Row height: just tall enough for the wall plus its chrome, so the canvas
 // has no empty band under the button rows. Sidebar / CanvasWall /
@@ -38,7 +39,7 @@ const DEFAULT_TRIPTYCH = [
 ];
 const DEFAULT_FRAME = {
   rotation: 0,
-  frameColor: "#1A1A1A",
+  frameColor: DEFAULT_FRAME_HEX,
   frameWidth: 3,
   matColor: "#FFFFFF",
   matWidth: 4,

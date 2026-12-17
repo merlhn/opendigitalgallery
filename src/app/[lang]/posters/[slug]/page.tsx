@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { DIGITAL_PRICE } from "@/lib/printPrices";
 import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/i18n";
 import PosterCustomizer from "./PosterCustomizer";
 import PosterDetails from "./PosterDetails";
+import FramedPoster from "@/components/FramedPoster";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -112,8 +113,14 @@ export default async function PosterDetailPage({ params }: Params) {
       name: "opendigitalgallery",
     },
     category: "Art print",
-    // No print sizes: the site doesn't offer a size choice. Rich results
-    // need offers (price), which lands when commerce ships.
+    // From the digital file to the framed largest size.
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "TRY",
+      lowPrice: DIGITAL_PRICE,
+      highPrice: Math.max(...poster.sizes.map((s) => s.framedPrice)),
+      offerCount: 1 + poster.sizes.length * 2,
+    },
   };
 
   const breadcrumbJsonLd = {
@@ -160,10 +167,10 @@ export default async function PosterDetailPage({ params }: Params) {
       <div className="min-h-screen w-full bg-bg text-text overflow-x-clip flex flex-col">
         <SiteHeader />
         <main className="flex-1 w-full">
-          <section className="site-container pt-4 pb-20 md:pt-5 md:pb-28">
-            {/* A narrower column than the site's 1376px, like a product
-                page: everything on it shares the same left and right edge. */}
-            <div className="mx-auto max-w-[1200px]">
+          <section className="site-container pt-6 pb-section">
+            {/* Full width like the rest of the site: everything on the
+                page shares the gutter's left and right edge. */}
+            <div>
             <Breadcrumb items={breadcrumbItems} />
 
             <PosterCustomizer poster={poster} locale={locale} text={text} />
@@ -171,7 +178,7 @@ export default async function PosterDetailPage({ params }: Params) {
             <PosterDetails />
 
             {recommendations.length > 0 && (
-              <section className="mt-20 md:mt-32">
+              <section className="mt-section">
                 <div className="flex items-end justify-between gap-4">
                   <h2 className="display text-balance text-[32px] md:text-[56px]">
                     {t("postersRecommendTitle")}
@@ -184,7 +191,7 @@ export default async function PosterDetailPage({ params }: Params) {
                   </Link>
                 </div>
 
-                <ul className="mt-8 md:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+                <ul className="mt-head grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-y-12 items-start">
                   {recommendations.map((p) => {
                     const recText = localizedPoster(p, locale);
                     return (
@@ -197,20 +204,15 @@ export default async function PosterDetailPage({ params }: Params) {
                             data-no-save
                             className="aspect-[4/5] rounded-[16px] bg-card flex items-center justify-center overflow-hidden"
                           >
-                            <Image
-                              src={posterImage(p.slug, "tile")}
+                            <FramedPoster
+                              slug={p.slug}
                               alt={recText.alt}
-                              width={600}
-                              height={900}
                               quality={70}
                               sizes="(max-width: 1024px) 36vw, 240px"
-                              draggable={false}
-                              style={{ aspectRatio: p.digitalPixels.width / p.digitalPixels.height }}
-                              // Landscape posters are sized by width so they fit the portrait card.
-                              className={`${p.digitalPixels.width > p.digitalPixels.height ? "w-[84%] h-auto" : "h-[80%] w-auto"} shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1`}
+                              className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                             />
                           </div>
-                          <div className="mt-3">
+                          <div className="mt-4">
                             <h3 className="text-[15px] md:text-[16px] font-medium leading-snug tracking-[-0.01em] text-text line-clamp-1">
                               {recText.title}
                             </h3>

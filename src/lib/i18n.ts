@@ -128,10 +128,11 @@ const tr = {
   landingNavWallDesigner: "Duvar Tasarlayıcı",
   landingNavPosters: "Mağaza",
   navGifts: "Hediye",
+  navTheme: "Tema",
+  navColor: "Renk",
   navCustom: "Özel Üretim",
   navBusiness: "İşletmeler",
   navPhotoPrint: "Fotoğraf Baskı",
-  headerMoreCollections: "Diğer koleksiyonlar",
   searchOpen: "Ara",
   searchPlaceholder: "Poster, kategori ya da renk ara",
   searchClose: "Aramayı kapat",
@@ -155,7 +156,8 @@ const tr = {
   cartTypePrint: "Baskı",
   cartTypeFramed: "Çerçeveli",
   cartItemCount: "{n} ürün",
-  cartNote: "Siparişini WhatsApp'tan alıyoruz: fiyatı ve teslim bilgisini sana oradan iletiyoruz.",
+  cartNote: "Siparişini WhatsApp'tan alıyoruz; ödeme ve teslim bilgisini sana oradan iletiyoruz.",
+  cartTotal: "Toplam",
   cartOrder: "WhatsApp ile sipariş ver",
   cartSeeOnWall: "Duvarında gör",
   cartAdd: "Sepete ekle",
@@ -229,7 +231,7 @@ const tr = {
   faqDeliveryQ: "Dijital poster nasıl teslim ediliyor?",
   faqDeliveryA: "Dijital posterler yüksek çözünürlüklü dosya olarak e-postana gönderilir; dilediğin boyutta kişisel kullanım için bastırabilirsin.",
   faqPrintQ: "Baskılı ve çerçeveli poster var mı?",
-  faqPrintA: "Baskılı ve çerçeveli seçenekler yakında. Şimdiden ilgileniyorsan seçimlerini WhatsApp üzerinden ilet; seçenekleri ve teslim süresini seninle paylaşalım.",
+  faqPrintA: "Evet. Ürün sayfasında Baskı ya da Çerçeveli'yi ve boyutu seç, sepete ekle ve siparişini WhatsApp'tan tamamla. Her boyutun fiyatı ürün sayfasında yazar; baskın siparişe özel hazırlanır.",
   faqSizeQ: "Hangi boyutu seçmeliyim?",
   faqSizeA: "Posteri ücretsiz duvar tasarlayıcıda duvarının gerçek ölçüsüne yerleştir; farklı boyutları yan yana deneyip duvarına en uygun olanı seç.",
 
@@ -283,7 +285,7 @@ const tr = {
   // Posters hub (Phase 1 surface)
   postersHubEyebrow: "Posterler",
   postersHubTitle: "Özenle seçilmiş posterler.",
-  postersHubIntro: "Sizler için seçtiğimiz farklı tasarımları burada görebilirsiniz.",
+  postersHubIntro: "Senin için seçtiğimiz tasarımların hepsi burada; duvarına uyanı bul.",
   postersHubCta: "Posterleri keşfet",
   postersHubCategoriesSubtitle: "Tarzına uygun posteri kategoriye göre bul.",
   postersHubPosterCount: "poster",
@@ -296,6 +298,9 @@ const tr = {
   postersFilterButton: "Filtrele",
   postersFilterTitle: "Filtreler",
   postersFilterColorSection: "Renk Filtresi",
+  postersFilterOrientSection: "Yön",
+  postersFilterPortrait: "Dikey",
+  postersFilterLandscape: "Yatay",
   postersFilterApply: "Uygula",
   postersFilterClear: "Temizle",
   postersFilterClose: "Kapat",
@@ -327,6 +332,11 @@ const tr = {
   postersCatCitiesTravel: "Şehir & Seyahat",
   postersCatAbstractArt: "Soyut Sanat",
   postersCatIllustration: "İllüstrasyon",
+  postersCatFamousPaintings: "Ünlü Tablolar",
+  postersCatPopArt: "Pop Art & Sokak Sanatı",
+  postersCatFoodDrink: "Yeme & İçme",
+  postersCatVintageAds: "Vintage Reklamlar",
+  postersCatBotanicalNature: "Botanik & Doğa",
   postersCatCulture: "Kültür & Toplum",
   postersCatTypography: "Tipografi",
   postersCatFilmPostersDesc: "Sinemanın galeri duvarı baskıları — festival ve yeniden gösterim afişleri.",
@@ -340,6 +350,16 @@ const tr = {
     "Soyut ve somut sanat baskıları — Miró, Max Bill ve modern renk etütleri duvarın için.",
   postersCatIllustrationDesc:
     "İllüstrasyon sahneleri — kuş bakışı keyif anları ve editoryal sanat, galeri duvarı baskısı olarak.",
+  postersCatFamousPaintingsDesc:
+    "Sanat tarihinin ünlü tabloları — Van Gogh, Vermeer, Munch ve Hopper, poster ve çerçeveli baskı olarak.",
+  postersCatPopArtDesc:
+    "Pop art ve sokak sanatı baskıları — Andy Warhol, Keith Haring ve Basquiat duvarın için.",
+  postersCatFoodDrinkDesc:
+    "Mutfak ve bar duvarları için — kahve, kokteyl ve bistro afişleri.",
+  postersCatVintageAdsDesc:
+    "Yüzyıl dönümünün reklam afişleri — Cappiello, Chéret, Toulouse-Lautrec ve Penfield.",
+  postersCatBotanicalNatureDesc:
+    "Botanik ve doğa tarihi baskıları — Audubon'un kuşları, tropik bitkiler ve William Morris desenleri.",
   postersCatCultureDesc: "Kültür ve toplum afişleri — anmalar, hareketler ve dönemin grafik tasarımı.",
   postersCatTypographyDesc:
     "Tipografik baskılar — duvardaki bir cümle, poster olarak kurgulanmış.",

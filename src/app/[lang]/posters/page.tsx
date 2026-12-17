@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER } from "@/lib/collections";
-import { SectionHeading, SplitHero } from "@/components/marketing";
+import { COLOR_NAME_KEY } from "@/lib/collections";
+import { SplitHero } from "@/components/marketing";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
-import Link from "next/link";
 import PostersFilter from "./PostersFilter";
 import {
   POSTERS,
   localizedPoster,
-  postersInCategory,
   POSTER_CATEGORY_ORDER,
   POSTER_COLOR_ORDER,
   POSTER_COLOR_SWATCH,
-  type PosterColor,
   posterImage,
 } from "@/lib/posters";
 import {
@@ -24,24 +20,7 @@ import {
   isLocale,
   localePath,
   type Locale,
-  type TranslationKey,
 } from "@/lib/i18n";
-
-// Maps each colour bucket to its label translation key. Kept beside the page
-// since the filter chips are the only consumer.
-const COLOR_LABEL_KEY: Record<PosterColor, TranslationKey> = {
-  red: "postersFilterColorRed",
-  orange: "postersFilterColorOrange",
-  yellow: "postersFilterColorYellow",
-  green: "postersFilterColorGreen",
-  blue: "postersFilterColorBlue",
-  purple: "postersFilterColorPurple",
-  pink: "postersFilterColorPink",
-  white: "postersFilterColorWhite",
-  neutral: "postersFilterColorNeutral",
-  black: "postersFilterColorBlack",
-};
-
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -143,45 +122,7 @@ export default async function PostersListingPage({
             <Breadcrumb items={breadcrumbItems} />
           </div>
 
-          {/* Browse by category: gift-guide idea cards. */}
-          <section className="pt-14 md:pt-20">
-            <SectionHeading align="left" title={t("postersHubCategoriesTitle")} subtitle={t("postersHubCategoriesSubtitle")} />
-            <ul className="mt-8 md:mt-10 site-container grid gap-x-4 gap-y-8 grid-cols-2 lg:grid-cols-4">
-              {POSTER_CATEGORY_ORDER.map((category) => {
-                const count = postersInCategory(category).length;
-                if (count === 0) return null;
-                const href = localePath(locale, `/posters/c/${category}`);
-                return (
-                  <li key={category} className="flex flex-col">
-                    <Link href={href} className="group block">
-                      <div className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center">
-                        <Image
-                          src={posterImage(COLLECTION_COVER[category], "tile")}
-                          alt=""
-                          width={300}
-                          height={430}
-                          sizes="160px"
-                          className="h-[78%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
-                        />
-                      </div>
-                      <p className="mt-4 text-[13px] text-text/60 tabular-nums">
-                        {count} {t("postersHubPosterCount")}
-                      </p>
-                      <h3 className="mt-1 text-[18px] md:text-[20px] font-medium tracking-[-0.015em] group-hover:text-accent transition-colors">
-                        {t(CATEGORY_NAME_KEY[category])}
-                      </h3>
-                      <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-2">
-                        {t(CATEGORY_DESC_KEY[category])}
-                      </p>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section id="tum-posterler" className="scroll-mt-24 pt-20 md:pt-28 pb-20 md:pb-28">
-            <SectionHeading align="left" title={t("postersHubAllTitle")} subtitle={t("postersHubAllSubtitle")} />
+          <section id="tum-posterler" className="scroll-mt-24 pb-section">
             <div className="site-container">
             <PostersFilter
               items={POSTERS.map((p) => {
@@ -193,12 +134,13 @@ export default async function PostersListingPage({
                   tileCaption: text.tileCaption,
                   alt: text.alt,
                   colors: p.colors,
-                  aspect: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
+                  category: p.category,
+                  landscape: p.digitalPixels.width > p.digitalPixels.height,
                 };
               })}
               colorOptions={POSTER_COLOR_ORDER.map((key) => ({
                 key,
-                label: t(COLOR_LABEL_KEY[key]),
+                label: t(COLOR_NAME_KEY[key]),
                 swatch: POSTER_COLOR_SWATCH[key],
               }))}
               sortOptions={[
@@ -208,10 +150,14 @@ export default async function PostersListingPage({
                 { key: "za", label: t("postersSortZA") },
               ]}
               locale={locale}
+              themeOrder={POSTER_CATEGORY_ORDER}
               labels={{
                 button: t("postersFilterButton"),
                 title: t("postersFilterTitle"),
                 colorSection: t("postersFilterColorSection"),
+                orientSection: t("postersFilterOrientSection"),
+                portrait: t("postersFilterPortrait"),
+                landscape: t("postersFilterLandscape"),
                 apply: t("postersFilterApply"),
                 clear: t("postersFilterClear"),
                 close: t("postersFilterClose"),

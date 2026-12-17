@@ -9,6 +9,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import { posterHero, posterTile, SectionHeading, FramedPrint, SplitHero } from "@/components/marketing";
 import BoxFrame3D from "@/components/custom/BoxFrame3D";
+import FramedPoster from "@/components/FramedPoster";
 
 // Gift guide (/hediye): not a product of its own, but every product
 // presented as a gift: posters (featured idea + ideas by interest), a print
@@ -82,7 +83,7 @@ export default function GiftGuide() {
         <SiteHeader />
         <main>
           <Hero />
-          <section id="hediye-fikirleri" className="scroll-mt-24 pt-20 md:pt-28">
+          <section id="hediye-fikirleri" className="scroll-mt-24 pt-section">
             <SectionHeading
               title="Listendeki herkes için bir poster"
               subtitle="Sevdiklerinin ilgi alanına göre seçilmiş hediye fikirleri."
@@ -90,7 +91,7 @@ export default function GiftGuide() {
             <FeaturedGift />
             <IdeasGrid />
           </section>
-          <section className="pt-20 md:pt-28">
+          <section className="pt-section">
             <SectionHeading
               title="Ya da tamamen kişisel bir hediye"
               subtitle="Birlikte çekilmiş bir fotoğraf ya da yalnızca ona ait bir tasarım."
@@ -139,7 +140,7 @@ function FeaturedGift() {
     setIndex((i) => (i + dir + FEATURED_SLIDES.length) % FEATURED_SLIDES.length);
 
   return (
-    <div className="mt-12 site-container">
+    <div className="mt-head site-container">
       <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
         <div className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
           {FEATURED_SLIDES.map((slug, i) => (
@@ -210,19 +211,12 @@ function SlideArrow({ dir, onClick }: { dir: "left" | "right"; onClick: () => vo
 
 function IdeasGrid() {
   return (
-    <ul className="mt-6 site-container grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-head site-container grid gap-x-4 gap-y-8 md:gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {IDEAS.map((idea) => (
         <li key={idea.category} className="flex flex-col">
           <Link href={`/posters/c/${idea.category}`} className="group block">
             <div className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center">
-              <Image
-                src={posterTile(idea.slug)}
-                alt=""
-                width={300}
-                height={430}
-                sizes="220px"
-                className="h-[78%] w-auto shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
-              />
+              <FramedPoster slug={idea.slug} sizes="220px" portrait="h-[78%]" className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1" />
             </div>
           </Link>
           <p className="mt-4 text-[13px] text-text/60">{idea.eyebrow}</p>
@@ -230,7 +224,7 @@ function IdeasGrid() {
           <p className="mt-1 text-[15px] text-text/70">{idea.desc}</p>
           <Link
             href={`/posters/c/${idea.category}`}
-            className="mt-5 btn-pill btn-outline h-11 w-full text-[15px]"
+            className="mt-4 btn-pill btn-outline h-11 w-full text-[15px]"
           >
             Koleksiyonu incele
           </Link>
@@ -244,7 +238,7 @@ function IdeasGrid() {
 
 function PhotoGiftCard() {
   return (
-    <div className="mt-12 site-container">
+    <div className="mt-head site-container">
       <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
         <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
           <BoxFrame3D
@@ -333,7 +327,7 @@ function GiftValueBand() {
     },
   ];
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-section">
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("lure-of-the-underground")}
@@ -343,11 +337,11 @@ function GiftValueBand() {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-black/35" />
-        <div className="relative px-6 pt-40 pb-8 md:px-10 md:pt-64 md:pb-10">
+        <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">
           <h2 className="display text-white text-[40px] md:text-[64px] max-w-[640px]">
             Hediyeni seçmek kolay.
           </h2>
-          <ul className="mt-10 grid md:grid-cols-3 gap-4">
+          <ul className="mt-head grid md:grid-cols-3 gap-4">
             {values.map((v) => (
               <li key={v.title} className="glass rounded-[20px] p-6 md:p-8">
                 <span className="block text-white text-[22px] md:text-[24px] font-medium tracking-[-0.02em]">

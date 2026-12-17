@@ -51,6 +51,8 @@ export type PosterPreview3DProps = {
   depthCm: number;
   /** How far the print sits behind the frame face. */
   recessCm: number;
+  /** How far the backing board sits inside the frame's back edge. */
+  boardInsetCm: number;
   frameColor: string;
   /** Optional mat inside the frame (none on the poster product). */
   matCm?: number;
@@ -145,7 +147,7 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
   // Rebuild whenever the product changes.
   useEffect(() => {
     buildRef.current();
-  }, [framed, outerW, outerH, mouldingCm, props.depthCm, props.recessCm, frameColor, matCm, matColor, props.artAspect]);
+  }, [framed, outerW, outerH, mouldingCm, props.depthCm, props.recessCm, props.boardInsetCm, frameColor, matCm, matColor, props.artAspect]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button")) return;
@@ -184,7 +186,9 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
 
   return (
     <div>
-    <div data-no-save className="relative aspect-square overflow-hidden">
+    {/* Grey stage, like the catalog tiles, so a bare white sheet reads
+        against it. */}
+    <div data-no-save className="relative aspect-square overflow-hidden rounded-[16px] bg-card">
     <div
       ref={stageRef}
       // pan-y: a vertical swipe on a phone still scrolls the page;
@@ -231,7 +235,13 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
           {image}
         </div>
       </div>
-      <div ref={canvasHost} className="absolute inset-0 pointer-events-none" aria-hidden="true" />
+      {/* A soft shadow from the object's outline (as on the thumbnails),
+          so the sheet's edges stand off the stage. */}
+      <div
+        ref={canvasHost}
+        className="absolute inset-0 pointer-events-none [filter:drop-shadow(0_6px_16px_rgba(0,0,0,0.16))]"
+        aria-hidden="true"
+      />
 
     </div>
     </div>
@@ -296,11 +306,11 @@ function createGL(
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 2000);
-  // Light from the upper left, a little in front; ambient keeps the print
-  // close to its true colours when seen straight on. (Intensities are in
+  // Light from the upper left, a little in front. It shades the frame and
+  // paper edges only; the print itself is unlit. (Intensities are in
   // physical units, where a diffuse surface reflects intensity / π.)
-  // The front face comes out at ~1.0, sides facing away from the light
-  // at ~0.5, close to how the frames look in studio photos.
+  // A face turned to the light comes out at ~1.0, sides facing away from
+  // it at ~0.5, close to how the frames look in studio photos.
   scene.add(new THREE.AmbientLight(0xffffff, 0.5 * Math.PI));
   const sun = new THREE.DirectionalLight(0xffffff, 0.6 * Math.PI);
   sun.position.set(-0.6, 0.8, 1.6);
@@ -469,7 +479,9 @@ function createGL(
       const printTex = tex(printCanvas(source, ow + 2 * tuck, oh + 2 * tuck, tuck, p, true));
       const print = new THREE.Mesh(
         own(new THREE.PlaneGeometry(ow + 2 * tuck, oh + 2 * tuck)),
-        own(new THREE.MeshStandardMaterial({ map: printTex, roughness: 0.92, metalness: 0 })),
+        // Unlit, so the artwork keeps its true colours at every angle;
+        // only the frame and paper edges take the light.
+        own(new THREE.MeshBasicMaterial({ map: printTex })),
       );
       print.position.z = D / 2 - p.recessCm;
       group.add(print);
@@ -477,13 +489,14 @@ function createGL(
       // Backing board with a hanger and turn clips.
       const board = new THREE.Mesh(
         own(new THREE.PlaneGeometry(ow + 2 * tuck, oh + 2 * tuck)),
-        own(new THREE.MeshStandardMaterial({ map: tex(boardCanvas(ow + 2 * tuck, oh + 2 * tuck)), roughness: 1 })),
+        own(new THREE.MeshStandardMaterial({ map: tex(boardCanvas(ow + 2 * tuck, oh + 2 * tuck, tuck, p.boardInsetCm)), roughness: 1 })),
       );
       board.rotation.y = Math.PI;
-      board.position.z = -D / 2 + 0.35;
+      board.position.z = -D / 2 + p.boardInsetCm;
       group.add(board);
     } else {
-      const front = own(new THREE.MeshStandardMaterial({ map: tex(printCanvas(source, W, H, 0, p, false)), roughness: 0.92 }));
+      // Unlit front (see the framed print above): the same colours at every angle.
+      const front = own(new THREE.MeshBasicMaterial({ map: tex(printCanvas(source, W, H, 0, p, false)) }));
       const edge = own(new THREE.MeshStandardMaterial({ color: new THREE.Color(PAPER_EDGE), roughness: 1 }));
       const back = own(new THREE.MeshStandardMaterial({ color: new THREE.Color("#F3F2EE"), roughness: 1 }));
       group.add(new THREE.Mesh(own(new THREE.BoxGeometry(W, H, D)), [edge, edge, edge, edge, front, back]));
@@ -547,9 +560,10 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 // The print surface: paper (or mat) with the artwork in it, a fine paper
 // grain, and — inside a frame — the soft shadow the mouldings cast onto it
 // (light from the upper left). In a frame without a mat the artwork fills
-// the opening edge to edge (cropped to the frame's 50 × 70 proportions, as
-// it is printed), so no paper shows beside it; bare prints keep the whole
-// artwork.
+// the opening edge to edge, so no paper shows beside it. The poster page
+// sizes the opening to the artwork's proportions, so nothing is cropped;
+// any other opening would be cropped to fit, centred. Bare prints keep the
+// whole artwork.
 function printCanvas(
   art: HTMLImageElement,
   wCm: number,
@@ -572,8 +586,6 @@ function printCanvas(
   const inset = (tuckCm + matCm) * ppc;
   const ww = c.width - 2 * inset;
   const wh = c.height - 2 * inset;
-  // Matte inks sit a touch softer on paper than on screen.
-  ctx.filter = "saturate(0.94) contrast(0.97)";
   // Where the artwork lands: the whole window when it covers, else
   // contained (centred) in it.
   const cover = framed && matCm === 0;
@@ -590,7 +602,6 @@ function printCanvas(
   } else {
     ctx.drawImage(art, ax, ay, aw, ah);
   }
-  ctx.filter = "none";
 
   // Paper grain.
   const n = document.createElement("canvas");
@@ -617,7 +628,9 @@ function printCanvas(
   }
   if (framed) {
     const t = tuckCm * ppc;
-    edgeShade(ctx, t, t, c.width - 2 * t, c.height - 2 * t, ppc, [0.3, 0.2, 0.06, 0.06], 1.1);
+    // The mouldings' shadow on the print reaches about 1.1 × as far as the
+    // print is set back.
+    edgeShade(ctx, t, t, c.width - 2 * t, c.height - 2 * t, ppc, [0.3, 0.2, 0.06, 0.06], 1.1 * p.recessCm);
   }
   ctx.globalCompositeOperation = "source-over";
   return c;
@@ -651,7 +664,10 @@ function edgeShade(
 }
 
 // Kraft backing board seen from behind: hanger near the top, turn clips.
-function boardCanvas(wCm: number, hCm: number): HTMLCanvasElement {
+// `tuckCm`: how far the board runs under the mouldings; `insetCm`: how far
+// it sits inside the frame's back edge, which sets the shadow the
+// mouldings cast on it, so the back reads as deep as the front.
+function boardCanvas(wCm: number, hCm: number, tuckCm: number, insetCm: number): HTMLCanvasElement {
   const ppc = 1024 / Math.max(wCm, hCm);
   const c = document.createElement("canvas");
   c.width = Math.round(wCm * ppc);
@@ -679,5 +695,8 @@ function boardCanvas(wCm: number, hCm: number): HTMLCanvasElement {
     ctx.fillRect(0, c.height * fy, ch, cw);
     ctx.fillRect(c.width - ch, c.height * fy, ch, cw);
   }
+  const t = tuckCm * ppc;
+  edgeShade(ctx, t, t, c.width - 2 * t, c.height - 2 * t, ppc, [0.45, 0.4, 0.4, 0.45], 1.1 * insetCm);
+  ctx.globalCompositeOperation = "source-over";
   return c;
 }

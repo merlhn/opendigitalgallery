@@ -15,14 +15,36 @@
   --card: #F0EFEE;
   /* Deep brand red for the footer band. */
   --brand-red: #7A1016;
-  /* Page gutter: content sits in a centred 1376px column with at least
-     16px (phones) / 40px (tablet+) of side space. Header, headings, cards,
-     photo bands and carousels all start from this same left edge. */
-  --gutter: max(16px, calc((100vw - 1376px) / 2));
+  /* Page gutter: content uses the full screen width, with 16px (phones)
+     or 40–64px (tablet+, 2.5% of the width) of side space. There is no
+     max-width column: grids and carousels grow with the screen. Header,
+     headings, cards, photo bands and carousels all start from this same
+     left edge. */
+  --gutter: 16px;
+
+  /* Spacing system. Every page follows it; new pages too.
+     Scale: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px (Tailwind 1 2 3 4 6 8 12
+     16). Inside components, pick from this scale only.
+     Two layout steps, larger from tablet up, used as Tailwind spacing
+     names (pt-section, mt-section, py-section, mt-head):
+     - section (80 → 112): the space between two sections of a page.
+       Each section takes it as its top padding (pt-section); a full-width
+       or filled band takes it inside (py-section) and outside (mt-section
+       when it has no padding of its own). The last section before the
+       footer also takes pb-section, unless it is a filled band.
+     - head (32 → 48): from a section heading to its content, and from
+       the content to the section's closing button.
+     Within a block: title → subtitle 12 → 16 (mt-3 md:mt-4), text →
+     button 24 → 32 (mt-6 md:mt-8), card padding 24 → 32 (p-6 md:p-8),
+     card grids gap-4, poster grids gap-x-4 gap-y-8. */
+  --space-section: 80px;
+  --space-head: 32px;
 }
 @media (min-width: 768px) {
   :root {
-    --gutter: max(40px, calc((100vw - 1376px) / 2));
+    --gutter: clamp(40px, 2.5vw, 64px);
+    --space-section: 112px;
+    --space-head: 48px;
   }
 }
 
@@ -38,7 +60,10 @@
   --color-accent-hover: var(--accent-hover);
   --color-card: var(--card);
   --color-brand-red: var(--brand-red);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-onest);
+  --font-logo: var(--font-inter);
+  --spacing-section: var(--space-section);
+  --spacing-head: var(--space-head);
 }
 
 html,
@@ -49,7 +74,7 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+  font-family: var(--font-onest), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -100,6 +125,42 @@ input[type="range"] {
 /* Contained block (photo bands) aligned to the page gutter. */
 .site-band {
   margin-inline: var(--gutter);
+}
+
+/* A poster in the framed product's black frame (FramedPoster.tsx), with
+   the product page's 3D frame proportions. The box is the sheet itself and
+   a size container, so cqmin is 1 % of the sheet's shorter side:
+   - ::before is the moulding, 1 cm on a 50 cm side = 2cqmin, outside the
+     sheet, in the black finish (#292929, frameFinish.ts). It is painted
+     before the image, which covers its middle.
+   - ::after is the shadow the mouldings cast on the print set 2 cm back,
+     light from the upper left: the same strengths and depths (2.2 cm top,
+     1.76 cm left, 0.88 cm right and bottom) as the 3D print texture. */
+.poster-frame {
+  position: relative;
+  display: block;
+  flex: none;
+  container-type: size;
+}
+/* A solid board behind the sheet rather than a border: border widths are
+   rounded to whole pixels, which left a hairline gap at the sheet's edge. */
+.poster-frame::before {
+  content: "";
+  position: absolute;
+  inset: -2cqmin;
+  background: #292929;
+  pointer-events: none;
+}
+.poster-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.3), transparent) top / 100% 4.4cqmin no-repeat,
+    linear-gradient(to right, rgba(0, 0, 0, 0.2), transparent) left / 3.52cqmin 100% no-repeat,
+    linear-gradient(to left, rgba(0, 0, 0, 0.06), transparent) right / 1.76cqmin 100% no-repeat,
+    linear-gradient(to top, rgba(0, 0, 0, 0.06), transparent) bottom / 100% 1.76cqmin no-repeat;
 }
 
 /* Pill buttons. Filled (accent), outline (accent border) and light (white,

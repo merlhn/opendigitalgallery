@@ -1,10 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { PosterColor } from "@/lib/posters";
-import { posterImage } from "@/lib/posters";
+import { POSTER_COLOR_ORDER, POSTER_COLOR_SLUG } from "@/lib/posters";
+import FramedPoster from "@/components/FramedPoster";
+
+const COLOR_BY_SLUG = Object.fromEntries(
+  Object.entries(POSTER_COLOR_SLUG).map(([color, slug]) => [slug, color as PosterColor]),
+);
+
+type Orientation = "portrait" | "landscape";
+const ORIENT_SLUG: Record<Orientation, string> = { portrait: "dikey", landscape: "yatay" };
+const ORIENT_BY_SLUG: Record<string, Orientation> = { dikey: "portrait", yatay: "landscape" };
+
+// Applies ?renk= and ?yon= (the header's colour and "Yatay posterler"
+// links) to the filter. It reads the search params, so it sits in its own
+// Suspense boundary: the grid above it stays prerendered and only this
+// empty component renders on the client.
+function ParamSync({
+  onColors,
+  onOrients,
+}: {
+  onColors: (colors: PosterColor[]) => void;
+  onOrients: (orients: Orientation[]) => void;
+}) {
+  const params = useSearchParams();
+  const renk = params.get("renk") ?? "";
+  const yon = params.get("yon") ?? "";
+  useEffect(() => {
+    onColors(renk.split(",").flatMap((s) => (COLOR_BY_SLUG[s] ? [COLOR_BY_SLUG[s]] : [])));
+  }, [renk, onColors]);
+  useEffect(() => {
+    onOrients(yon.split(",").flatMap((s) => (ORIENT_BY_SLUG[s] ? [ORIENT_BY_SLUG[s]] : [])));
+  }, [yon, onOrients]);
+  return null;
+}
 
 // One poster as the listing needs it — already localized server-side. The tile
 // image path is derived from the slug at render time.
@@ -15,10 +47,18 @@ type FilterItem = {
   tileCaption: string;
   alt: string;
   colors: PosterColor[];
-  // CSS aspect-ratio of the source sheet ("width / height"), so the tile
-  // frame matches the poster and never crops it.
-  aspect: string;
+  // Theme (poster category) and orientation: the default view runs theme
+  // by theme, and landscape sheets never share a row with portrait ones.
+  category: string;
+  landscape: boolean;
 };
+
+// Within a theme, posters run by their main colour (the first listed),
+// so the default view never reads as an alphabetical list.
+const COLOR_RANK = new Map(POSTER_COLOR_ORDER.map((c, i) => [c, i]));
+const colorRank = (p: FilterItem) => COLOR_RANK.get(p.colors[0]) ?? POSTER_COLOR_ORDER.length;
+
+const GRID = "grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 md:gap-y-12 items-start";
 
 // A selectable colour swatch: its bucket key, localized label (for a11y), and a
 // CSS background value for the swatch (flat hue or tint).
@@ -32,6 +72,9 @@ type FilterLabels = {
   button: string;
   title: string;
   colorSection: string;
+  orientSection: string;
+  portrait: string;
+  landscape: string;
   apply: string;
   clear: string;
   close: string;
@@ -41,9 +84,8 @@ type FilterLabels = {
 
 // Sort keys + their localized labels (display order set by the array). The
 // first option is the default. Posters carry no price/stock, so sorting runs
-// on catalog order and title only. `items` arrive in the catalog's canonical
-// newest-first order, so both "featured" and "newest" are identity — the
-// default view leads with the most recently listed posters.
+// on catalog order and title only. "featured" groups by theme (see the
+// blocks below); "newest" keeps the catalog's newest-first order.
 type SortKey = "featured" | "newest" | "az" | "za";
 type SortOption = { key: SortKey; label: string };
 
@@ -58,7 +100,6 @@ function sortItems(
     case "za":
       return [...list].sort((a, b) => b.title.localeCompare(a.title, locale));
     default:
-      // "featured" and "newest" both preserve the newest-first catalog order.
       return list;
   }
 }
@@ -66,13 +107,9 @@ function sortItems(
 // Standalone filter module for the posters listing: a count + "Filter" bar, a
 // slide-in modal with a collapsible colour section, and the filtered grid.
 // Matching is OR (any selected colour); an empty selection imposes no
-// constraint. (No size filter: the site doesn't offer a size choice.)
+// constraint; orientation works the same way. (No size filter: the site
+// doesn't offer a size choice.)
 // Deliberately self-contained.
-// "width / height" → true for a landscape sheet.
-const isLandscape = (aspect: string) => {
-  const [w, h] = aspect.split("/").map(Number);
-  return w > h;
-};
 
 export default function PostersFilter({
   items,
@@ -80,15 +117,20 @@ export default function PostersFilter({
   sortOptions,
   locale,
   labels,
+  themeOrder,
 }: {
   items: FilterItem[];
   colorOptions: ColorOption[];
   sortOptions: SortOption[];
   locale: string;
   labels: FilterLabels;
+  // Theme order for the default view (a category page has one theme).
+  themeOrder?: readonly string[];
 }) {
   const [appliedColors, setAppliedColors] = useState<PosterColor[]>([]);
   const [draftColors, setDraftColors] = useState<PosterColor[]>([]);
+  const [appliedOrients, setAppliedOrients] = useState<Orientation[]>([]);
+  const [draftOrients, setDraftOrients] = useState<Orientation[]>([]);
   const [open, setOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(true);
   const [sort, setSort] = useState<SortKey>(sortOptions[0]?.key ?? "featured");
@@ -111,6 +153,7 @@ export default function PostersFilter({
 
   const openModal = () => {
     setDraftColors(appliedColors);
+    setDraftOrients(appliedOrients);
     setOpen(true);
   };
 
@@ -119,25 +162,80 @@ export default function PostersFilter({
       cur.includes(key) ? cur.filter((c) => c !== key) : [...cur, key],
     );
 
+  const toggleOrient = (key: Orientation) =>
+    setDraftOrients((cur) =>
+      cur.includes(key) ? cur.filter((o) => o !== key) : [...cur, key],
+    );
+
+  // Applied filters go into the URL too, so a filtered list can be shared
+  // and the header's links land on the same state.
   const apply = () => {
     setAppliedColors(draftColors);
+    setAppliedOrients(draftOrients);
     setOpen(false);
+    const url = new URL(window.location.href);
+    if (draftColors.length) url.searchParams.set("renk", draftColors.map((c) => POSTER_COLOR_SLUG[c]).join(","));
+    else url.searchParams.delete("renk");
+    if (draftOrients.length) url.searchParams.set("yon", draftOrients.map((o) => ORIENT_SLUG[o]).join(","));
+    else url.searchParams.delete("yon");
+    window.history.replaceState(null, "", url);
   };
 
-  const appliedCount = appliedColors.length;
-  const draftCount = draftColors.length;
+  const appliedCount = appliedColors.length + appliedOrients.length;
+  const draftCount = draftColors.length + draftOrients.length;
 
   const filtered = items.filter(
     (it) =>
-      appliedColors.length === 0 ||
-      it.colors.some((c) => appliedColors.includes(c)),
+      (appliedColors.length === 0 || it.colors.some((c) => appliedColors.includes(c))) &&
+      (appliedOrients.length === 0 || appliedOrients.includes(it.landscape ? "landscape" : "portrait")),
   );
   const visible = sortItems(filtered, sort, locale);
+  // The default view runs theme by theme, by colour inside a theme, with
+  // no breaks: every row stays full. Portrait posters come first, then the
+  // landscape ones in rows of their own.
+  const themeRank = (p: FilterItem) => themeOrder?.indexOf(p.category) ?? 0;
+  const ordered =
+    sort === "featured"
+      ? [...visible].sort((a, b) => themeRank(a) - themeRank(b) || colorRank(a) - colorRank(b))
+      : visible;
+  const portraits = ordered.filter((p) => !p.landscape);
+  const landscapes = ordered.filter((p) => p.landscape);
+  const tile = (p: FilterItem) => (
+    <li key={p.slug}>
+      <Link href={p.href} className="group block">
+        {/* Gift-guide card: the whole poster on a neutral mat. */}
+        <div
+          data-no-save
+          className={`relative ${p.landscape ? "aspect-[5/4]" : "aspect-[4/5]"} rounded-[16px] bg-card overflow-hidden flex items-center justify-center`}
+        >
+          <FramedPoster
+            slug={p.slug}
+            alt={p.alt}
+            quality={70}
+            sizes="(max-width: 640px) 40vw, 300px"
+            landscape="w-[78%]"
+            className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+          />
+        </div>
+        <div className="mt-4">
+          <h2 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em] text-text">
+            {p.title}
+          </h2>
+          <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
+            {p.tileCaption}
+          </p>
+        </div>
+      </Link>
+    </li>
+  );
   const currentSort =
     sortOptions.find((o) => o.key === sort)?.label ?? sortOptions[0]?.label;
 
   return (
-    <div className="mt-8">
+    <div className="mt-head">
+      <Suspense fallback={null}>
+        <ParamSync onColors={setAppliedColors} onOrients={setAppliedOrients} />
+      </Suspense>
       {/* Filter · count · sort bar */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border py-4">
         {/* Left — open the filter modal */}
@@ -233,42 +331,14 @@ export default function PostersFilter({
 
       {/* Grid */}
       {visible.length === 0 ? (
-        <p className="mt-10 text-[14px] text-text-muted">{labels.empty}</p>
+        <p className="mt-head text-[14px] text-text-muted">{labels.empty}</p>
       ) : (
-        <ul className="mt-8 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-8 md:gap-y-10 items-start">
-          {visible.map((p) => (
-            <li key={p.slug}>
-              <Link href={p.href} className="group block">
-                {/* Gift-guide card: the whole poster on a neutral mat. */}
-                <div
-                  data-no-save
-                  className="relative aspect-[4/5] rounded-[16px] bg-card overflow-hidden flex items-center justify-center"
-                >
-                  <Image
-                    src={posterImage(p.slug, "tile")}
-                    alt={p.alt}
-                    width={600}
-                    height={900}
-                    quality={70}
-                    sizes="(max-width: 640px) 40vw, 300px"
-                    draggable={false}
-                    style={{ aspectRatio: p.aspect }}
-                    // Landscape posters are sized by width so they fit the portrait card.
-                    className={`${isLandscape(p.aspect) ? "w-[84%] h-auto" : "h-[80%] w-auto"} shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1`}
-                  />
-                </div>
-                <div className="mt-4">
-                  <h2 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em] text-text">
-                    {p.title}
-                  </h2>
-                  <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">
-                    {p.tileCaption}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8">
+          {portraits.length > 0 && <ul className={GRID}>{portraits.map(tile)}</ul>}
+          {landscapes.length > 0 && (
+            <ul className={`${GRID} ${portraits.length > 0 ? "mt-8 md:mt-12" : ""}`}>{landscapes.map(tile)}</ul>
+          )}
+        </div>
       )}
 
       {/* Modal */}
@@ -356,6 +426,29 @@ export default function PostersFilter({
                   })}
                 </div>
               )}
+
+              {/* Orientation section */}
+              <p className="mt-8 text-[13px] uppercase tracking-[0.14em] font-bold text-text">
+                {labels.orientSection}
+              </p>
+              <div className="mt-4 flex gap-3">
+                {(["portrait", "landscape"] as const).map((o) => {
+                  const on = draftOrients.includes(o);
+                  return (
+                    <button
+                      key={o}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleOrient(o)}
+                      className={`h-10 px-5 rounded-full text-[14px] ring-1 transition ${
+                        on ? "bg-text text-bg ring-text" : "ring-border text-text hover:ring-text"
+                      }`}
+                    >
+                      {o === "portrait" ? labels.portrait : labels.landscape}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <footer className="space-y-2 border-t border-border p-4">
@@ -364,6 +457,7 @@ export default function PostersFilter({
                   type="button"
                   onClick={() => {
                     setDraftColors([]);
+                    setDraftOrients([]);
                   }}
                   className="w-full py-1 text-center text-[12px] text-text-muted underline underline-offset-2 transition-colors hover:text-text"
                 >

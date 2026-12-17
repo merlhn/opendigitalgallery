@@ -3,6 +3,7 @@ import path from "node:path";
 import type { MetadataRoute } from "next";
 import { POSTERS, POSTER_CATEGORY_ORDER, posterImage } from "@/lib/posters";
 import { LEGAL_PAGES } from "@/lib/legal";
+import { FRAMES } from "@/lib/frames";
 
 const SITE_URL = "https://opendigitalgallery.com";
 const PROJECT_ROOT = process.cwd();
@@ -74,6 +75,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     }),
+    ...entry("/kategoriler", mtimeOf("src/app/[lang]/kategoriler/page.tsx"), {
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
+    ...entry("/cerceveler", mtimeOf("src/app/[lang]/cerceveler/page.tsx"), {
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
+    ...FRAMES.flatMap((f) =>
+      entry(`/cerceveler/${f.slug}`, mtimeOf("src/lib/frames.ts"), {
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
     ...entry("/fotografini-bastir", mtimeOf("src/components/custom/PhotoPrint.tsx"), {
       changeFrequency: "monthly",
       priority: 0.7,

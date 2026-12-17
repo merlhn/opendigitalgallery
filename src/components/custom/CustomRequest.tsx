@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
+import { FRAMES } from "@/lib/frames";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import { SectionHeading, SplitHero, posterHero } from "@/components/marketing";
@@ -78,11 +79,8 @@ const SIZE_OPTIONS = [...SIZES.map((s) => `${s.w} × ${s.h} cm`), "Emin değilim
 // Frames are wood only; colour is asked separately, once a frame is chosen.
 const FRAME_WOOD = "Ahşap";
 const FRAME_OPTIONS = [FRAME_WOOD, "Çerçevesiz", "Emin değilim"];
-const FRAME_COLOR_SWATCH: Record<string, string> = {
-  Siyah: "#1A1A1A",
-  Kahverengi: "#5C3A21",
-  "Açık kahverengi": "#B8875A",
-};
+// The frames we sell (lib/frames.ts, the /cerceveler pages).
+const FRAME_COLOR_SWATCH: Record<string, string> = Object.fromEntries(FRAMES.map((f) => [f.name, f.hex]));
 const FRAME_COLOR_OPTIONS = [...Object.keys(FRAME_COLOR_SWATCH), "Emin değilim"];
 
 const FAQ = [
@@ -142,9 +140,9 @@ function Intro() {
 // neutral card), joined by arrows — down on phones, across on desktop.
 function Steps() {
   return (
-    <section className="pt-20 md:pt-28">
+    <section className="pt-section">
       <SectionHeading title="Nasıl çalışır?" subtitle="Üç adımda tasarımından postere." />
-      <ol className="mt-12 site-container grid gap-4 md:grid-cols-3">
+      <ol className="mt-head site-container grid gap-4 md:grid-cols-3">
         {STEPS.map(({ Art, title, desc }, i) => (
           <li key={title} className="relative rounded-[20px] bg-card p-3 md:p-4 flex flex-col">
             <div className="rounded-[16px] bg-white aspect-[8/5] grid place-items-center px-4">
@@ -178,9 +176,9 @@ function Steps() {
 
 function Kinds() {
   return (
-    <section className="pt-20 md:pt-28">
+    <section className="pt-section">
       <SectionHeading title="Neler üretebiliriz?" subtitle="Duvarına asmak istediğin her tasarım için." />
-      <ul className="mt-12 site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-head site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {KINDS.map(({ Icon, ...k }) => (
           <li key={k.title} className="rounded-[16px] ring-1 ring-black/[0.07] p-6">
             <h3 className="flex items-center gap-3 text-[19px] font-medium tracking-[-0.015em]">
@@ -337,12 +335,12 @@ function RequestForm() {
   };
 
   return (
-    <section id="istek-formu" className="scroll-mt-24 pt-20 md:pt-28">
+    <section id="istek-formu" className="scroll-mt-24 pt-section">
       <SectionHeading
         title="İsteğini gönder"
         subtitle="Formu doldur; isteğin WhatsApp mesajı olarak hazırlanır, tasarım dosyanı sohbete eklersin."
       />
-      <div className="mt-12 max-w-[820px] mx-auto px-4">
+      <div className="mt-head max-w-[820px] mx-auto px-4">
         {sentHref ? (
           <div className="rounded-[20px] bg-card p-8 md:p-12 text-center">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-white">

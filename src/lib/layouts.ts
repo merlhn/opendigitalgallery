@@ -1,4 +1,5 @@
 import type { WallItem, WallSize } from "./types";
+import { DEFAULT_FRAME_HEX } from "./frames";
 
 // Quick layout presets for the Wall Editor's empty state. Every item is an
 // EMPTY FRAME (no src) — the user fills them later by drag-dropping uploads
@@ -10,8 +11,8 @@ const WALL: WallSize = { width: 400, height: 250 };
 
 // Two frame "weights". The slim profile reads as a tight architectural
 // grid; the base profile is the default.
-const slim = { rotation: 0, frameColor: "#1A1A1A", frameWidth: 2, matColor: "#FFFFFF", matWidth: 2 };
-const base = { rotation: 0, frameColor: "#1A1A1A", frameWidth: 3, matColor: "#FFFFFF", matWidth: 4 };
+const slim = { rotation: 0, frameColor: DEFAULT_FRAME_HEX, frameWidth: 2, matColor: "#FFFFFF", matWidth: 2 };
+const base = { rotation: 0, frameColor: DEFAULT_FRAME_HEX, frameWidth: 3, matColor: "#FFFFFF", matWidth: 4 };
 
 // `x, y, w, h` describe the OUTER (frame + mat + image) rectangle —
 // i.e. the visible footprint on the wall. WallItem stores the IMAGE

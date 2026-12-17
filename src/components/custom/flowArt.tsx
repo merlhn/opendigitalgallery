@@ -97,7 +97,7 @@ export function StepPrepareArt({ className = "" }: { className?: string }) {
       {/* resolution check */}
       <Check cx={190} cy={44} />
       <rect x="170" y="66" width="44" height="16" rx="8" fill={MAT} />
-      <text x="192" y="77.5" textAnchor="middle" fontSize="9" fontWeight="600" fill={INK} fontFamily="Inter, sans-serif">
+      <text x="192" y="77.5" textAnchor="middle" fontSize="9" fontWeight="600" fill={INK}>
         150 DPI
       </text>
       {/* price tag */}

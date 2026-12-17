@@ -143,7 +143,7 @@ export default function PhotoPrint() {
 const USES: { title: string; desc: string; icon: React.ReactNode }[] = [
   {
     title: "Sevdiklerine hediye",
-    desc: "Birlikte yaşadığınız özel anları çerçevele, hediye et.",
+    desc: "Birlikte yaşadığın özel anları çerçevele, hediye et.",
     icon: (
       <>
         <rect x="3" y="8" width="18" height="13" rx="1.5" />
@@ -214,14 +214,14 @@ function HeroFrames() {
 function Hero() {
   return (
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
-      <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 pt-12 pb-12 md:pt-16 md:pb-16">
+      <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 py-8 md:py-16">
         <h1 className="display text-balance text-[42px] sm:text-[54px] md:text-[46px] lg:text-[62px] xl:text-[70px] leading-[1]">
           Fotoğrafını çerçeveli bir tasarıma dönüştür.
         </h1>
-        <p className="mt-5 max-w-[480px] text-[14px] md:text-[16px] leading-[1.6] text-white/95">
+        <p className="mt-3 md:mt-4 max-w-[480px] text-[14px] md:text-[16px] leading-[1.6] text-white/95">
           Özel anlarını, sevdiğin tasarımları ve seyahat fotoğraflarını kendin ve sevdiklerin için duvara yakışan bir ürüne dönüştür. Fotoğrafını yükle, aşağıdaki editörde kendi ürününü tasarla.
         </p>
-        <div className="mt-8">
+        <div className="mt-6 md:mt-8">
           <a href="#baski" className="btn-pill btn-light h-12 px-10 text-[14px]">
             Fotoğrafını yükle
           </a>
@@ -237,7 +237,7 @@ function Hero() {
 // Use cases on a photo band, like the gift guide's value band.
 function UsesBand() {
   return (
-    <section className="pt-20 md:pt-28">
+    <section className="pt-section">
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("tennis-match-by-the-sea")}
@@ -247,11 +247,11 @@ function UsesBand() {
           className="object-cover object-[50%_35%]"
         />
         <div className="absolute inset-0 bg-black/35" />
-        <div className="relative px-6 pt-40 pb-8 md:px-10 md:pt-64 md:pb-10">
+        <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">
           <h2 className="display text-white text-[40px] md:text-[64px] max-w-[680px]">
             Fotoğrafın duvarına yakışsın.
           </h2>
-          <ul className="mt-10 grid md:grid-cols-3 gap-4">
+          <ul className="mt-head grid md:grid-cols-3 gap-4">
             {USES.map((u) => (
               <li key={u.title} className="glass rounded-[20px] p-6 md:p-8">
                 <div className="flex items-center gap-3">
@@ -541,7 +541,7 @@ function Studio() {
   };
 
   return (
-    <section id="baski" className="scroll-mt-28 pt-12 md:pt-20">
+    <section id="baski" className="scroll-mt-24 pt-section">
       <UploadInfoDialog
         dialogRef={infoRef}
         size={size}
@@ -865,9 +865,9 @@ function ProductDetails() {
     { label: "En az çözünürlük", value: (s) => minPxLabel(s) },
   ];
   return (
-    <section className="pt-20 md:pt-28">
+    <section className="pt-section">
       <SectionHeading title="Ürün detayları" subtitle="Çerçeve, baskı ve teslimat hakkında bilmen gerekenler." />
-      <div className="mt-10 md:mt-12 max-w-[820px] mx-auto px-4 md:px-6">
+      <div className="mt-head max-w-[820px] mx-auto px-4 md:px-6">
         <div className="rounded-[20px] bg-card px-4 py-6 sm:px-6 md:px-10 md:py-10">
           <h3 className="text-[16px] font-semibold tracking-tight">Ölçüler</h3>
           <div className="mt-3 overflow-hidden rounded-[14px] bg-white">

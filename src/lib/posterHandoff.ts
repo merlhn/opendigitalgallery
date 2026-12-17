@@ -2,12 +2,13 @@
 // designer in a NEW tab, so sessionStorage (per tab) can't carry the
 // choice; the poster and its options travel in the query string instead:
 //
-//   /app?poster=<slug>[&fc=<hex>&fw=<cm>]
+//   /app?poster=<slug>[&size=<i>][&fc=<hex>&fw=<cm>]
 //
-// The site offers no size or mat choice, so links carry only the poster and,
-// when framed, the frame colour (hex without '#') and moulding width. The
-// reader still accepts the older long form (size, mc, mw) so links already
-// shared keep working; missing values fall back to the defaults below.
+// Links carry the poster, the chosen print size (index into its sizes,
+// largest first; left out for the largest) and, when framed, the frame
+// colour (hex without '#') and moulding width. The reader still accepts
+// the older mat values (mc, mw) so links already shared keep working;
+// missing values fall back to the defaults below.
 //
 // The cart sends several posters at once, side by side on one wall:
 //
@@ -18,11 +19,14 @@
 import { POSTERS, localizedPoster, posterImage } from "@/lib/posters";
 import type { Locale } from "@/lib/i18n";
 import type { WallItem, WallSize } from "@/lib/types";
+import { DEFAULT_FRAME_HEX } from "@/lib/frames";
 
 export type PosterHandoff = {
   slug: string;
   frameColor: string;
   frameWidth: number;
+  /** Index into the poster's sizes (largest first); 0 when left out. */
+  sizeIndex?: number;
 };
 
 const hex = (c: string) => c.replace(/^#/, "");
@@ -31,6 +35,7 @@ const clampCm = (v: number) => (Number.isFinite(v) ? Math.min(10, Math.max(0, Ma
 
 export function posterHandoffQuery(h: PosterHandoff): string {
   const q = new URLSearchParams({ poster: h.slug });
+  if (h.sizeIndex) q.set("size", String(h.sizeIndex));
   // Without a frame the colour means nothing, so it is left out.
   if (h.frameWidth > 0) {
     q.set("fc", hex(h.frameColor));
@@ -86,7 +91,7 @@ function readCartHandoff(value: string, locale: Locale) {
       x,
       y: Math.max(off, Math.round((wall.height - size.heightCm) / 2)),
       rotation: 0,
-      frameColor: p.frameColor ?? "#1A1A1A",
+      frameColor: p.frameColor ?? DEFAULT_FRAME_HEX,
       frameWidth: off,
       matColor: "#FFFFFF",
       matWidth: 0,
@@ -129,7 +134,7 @@ export function readPosterHandoff(search: string, locale: Locale) {
     x: Math.round((WALL.width - size.widthCm) / 2),
     y: Math.max(off, Math.round((WALL.height - size.heightCm) / 2)),
     rotation: 0,
-    frameColor: HEX_RE.test(fc) ? `#${fc.toUpperCase()}` : "#1A1A1A",
+    frameColor: HEX_RE.test(fc) ? `#${fc.toUpperCase()}` : DEFAULT_FRAME_HEX,
     frameWidth,
     matColor: HEX_RE.test(mc) ? `#${mc.toUpperCase()}` : "#FFFFFF",
     matWidth,

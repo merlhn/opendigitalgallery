@@ -142,7 +142,7 @@ export default async function PosterCategoryPage({ params }: Params) {
             band={COLLECTION_HERO[category]?.band}
             imageBg={COLLECTION_HERO[category]?.bg}
           />
-          <section id="posterler" className="scroll-mt-24 site-container pt-6 pb-16 md:pb-24">
+          <section id="posterler" className="scroll-mt-24 site-container pt-6 pb-section">
             <Breadcrumb items={breadcrumbItems} />
 
             <PostersFilter
@@ -155,7 +155,8 @@ export default async function PosterCategoryPage({ params }: Params) {
                   tileCaption: text.tileCaption,
                   alt: text.alt,
                   colors: p.colors,
-                  aspect: `${p.digitalPixels.width} / ${p.digitalPixels.height}`,
+                  category: p.category,
+                  landscape: p.digitalPixels.width > p.digitalPixels.height,
                 };
               })}
               colorOptions={POSTER_COLOR_ORDER.map((key) => ({
@@ -174,6 +175,9 @@ export default async function PosterCategoryPage({ params }: Params) {
                 button: t("postersFilterButton"),
                 title: t("postersFilterTitle"),
                 colorSection: t("postersFilterColorSection"),
+                orientSection: t("postersFilterOrientSection"),
+                portrait: t("postersFilterPortrait"),
+                landscape: t("postersFilterLandscape"),
                 apply: t("postersFilterApply"),
                 clear: t("postersFilterClear"),
                 close: t("postersFilterClose"),

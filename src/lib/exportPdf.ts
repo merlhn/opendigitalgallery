@@ -6,6 +6,7 @@
 
 import type { WallItem, WallSize } from "./types";
 import { displayValue, formatLength, type Unit } from "./units";
+import { canonicalFrameHex } from "./frames";
 
 type ExportWallParams = {
   wall: WallSize;
@@ -54,7 +55,7 @@ function drawItem(
   ctx.shadowColor = "rgba(0,0,0,0.30)";
   ctx.shadowBlur = 3 * S;
   ctx.shadowOffsetY = 1.2 * S;
-  ctx.fillStyle = item.frameColor;
+  ctx.fillStyle = canonicalFrameHex(item.frameColor);
   ctx.fillRect(-outerW / 2, -outerH / 2, outerW, outerH);
   ctx.shadowColor = "transparent";
   ctx.shadowBlur = 0;
