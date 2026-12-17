@@ -89,7 +89,7 @@ function Hero() {
             heading for assistive tech / SEO. */}
         <h1 className="sr-only">{t("landingHeroTitle")}</h1>
         <h2 className="display text-balance leading-[1] text-[36px] md:text-[52px] lg:text-[68px]">{t("heroTitle")}</h2>
-        <p className="mt-3 md:mt-4 max-w-[480px] text-[12px] md:text-[14px] leading-[1.5] md:leading-[1.6] text-white/95">
+        <p className="mt-3 md:mt-4 max-w-[640px] text-[12px] md:text-[14px] leading-[1.5] md:leading-[1.6] text-white/95">
           {t("heroBody")}
         </p>
         <div className="mt-6 md:mt-8">
@@ -419,25 +419,29 @@ function FeaturedPosters() {
   );
   return (
     // No heading: the posters speak for themselves under the hero. A row
-    // that scrolls sideways: four in view across the page column on
-    // desktop (two and a bit on phones), all at one height: each sits in a
-    // 5:7 box, so 2:3 posters are a little narrower, centred.
+    // that scrolls sideways, every poster at one height (that of a 5:7 box
+    // a quarter of the column wide on desktop, 42 % on phones). Each card
+    // is exactly as wide as its framed poster, so the gaps between frames
+    // are all equal and the title lines up with the frame's left edge.
     <section aria-label="Öne çıkan posterler" className="pt-section">
       <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")} gapClassName="gap-6 md:gap-8">
         {featured.map((p) => {
           const text = localizedPoster(p, locale);
+          const ar = p.digitalPixels.width / p.digitalPixels.height;
           return (
             <Link
               key={p.slug}
               href={localePath(locale, `/posters/${p.slug}`)}
-              className="group block shrink-0 w-[42%] md:w-[calc((100%-96px)/4)]"
+              style={{ "--ar": ar } as React.CSSProperties}
+              className="group block shrink-0 w-[calc(42%*1.4*var(--ar))] md:w-[calc((100%-96px)/4*1.4*var(--ar))]"
             >
-              <div className="aspect-[5/7] flex justify-center">
+              <div className="flex">
                 <FramedPoster
                   slug={p.slug}
                   alt={text.alt}
                   sizes="(max-width: 768px) 42vw, 25vw"
-                  portrait="h-full"
+                  portrait="w-full"
+                  landscape="w-full"
                   className="shadow-[0_1px_3px_rgba(0,0,0,0.08),0_14px_32px_-12px_rgba(0,0,0,0.28)] transition-transform duration-500 group-hover:-translate-y-1"
                 />
               </div>

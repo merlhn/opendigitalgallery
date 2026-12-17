@@ -165,8 +165,8 @@ const tr = {
 
   // Landing — hero headline
   landingHeroTitle: "Open Digital Gallery — galeri duvarları için seçilmiş posterler",
-  heroTitle: "Duvarların için seçilmiş posterler.",
-  heroBody: "Sinemadan müziğe, şehirlerden soyut sanata; yaşam alanına uygun posterleri keşfet.",
+  heroTitle: "Yaşam alanın için yaratıcı tasarımlar",
+  heroBody: "Ünlü tablolardan film afişlerine, duvarlarını sevdiğin eserlerle yenile.",
   heroCtaCollection: "Koleksiyonu keşfet",
   heroCta: "Alışverişe başla",
 
