@@ -35,8 +35,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: "website", images: [{ url: frame.photos[0].file }] },
-    twitter: { card: "summary_large_image", title, description },
+    // A JPEG copy of the first photo: link previews (WhatsApp) skip WebP.
+    openGraph: { title, description, url: path, type: "website", images: [{ url: `/frames/${frame.slug}/og.jpg`, width: 1200, height: 1200 }] },
+    twitter: { card: "summary_large_image", title, description, images: [`/frames/${frame.slug}/og.jpg`] },
   };
 }
 

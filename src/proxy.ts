@@ -126,6 +126,13 @@ export function proxy(request: NextRequest) {
     });
   }
 
+  // 1b. File-based share images (app/[lang]/opengraph-image.tsx) live at
+  //     /tr/.../opengraph-image, and Next writes that address into og:image.
+  //     Serve it as is: link previews (WhatsApp) do not follow a redirect.
+  if (/^\/tr(\/.*)?\/(opengraph|twitter)-image(-\w+)?$/.test(pathname)) {
+    return NextResponse.next();
+  }
+
   // 2. Legacy locale prefixes. Turkish used to live under /tr and English at
   //    the root (with /en as an internal alias). The site is now Turkish-only
   //    at the root, so /tr/x and /en/x both 301 to /x. Removed sections are

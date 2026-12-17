@@ -8,6 +8,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import { SplitHero } from "@/components/marketing";
 import { FRAMES, FRAME_PRICE_FROM, FRAME_SIZES, priceLabel, sizeLabel } from "@/lib/frames";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -27,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: { absolute: m.title },
     description: m.description,
     alternates: { canonical: path },
-    openGraph: { title: m.title, description: m.description, url: path, type: "website" },
-    twitter: { card: "summary_large_image", title: m.title, description: m.description },
+    openGraph: { title: m.title, description: m.description, url: path, type: "website", images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title: m.title, description: m.description, images: [SHARE_IMAGE] },
   };
 }
 

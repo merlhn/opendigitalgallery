@@ -18,6 +18,7 @@ import {
   type PosterColor,
   posterImage,
 } from "@/lib/posters";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 import {
   getTranslator,
   isLocale,
@@ -73,8 +74,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description,
       url: localePath(locale, path),
       type: "website",
+      images: [SHARE_IMAGE],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
   };
 }
 

@@ -15,6 +15,7 @@ import {
   POSTER_COLOR_SWATCH,
   posterImage,
 } from "@/lib/posters";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 import {
   getTranslator,
   isLocale,
@@ -52,11 +53,13 @@ export async function generateMetadata({
       description: m.description,
       url: path,
       type: "website",
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: m.title,
       description: m.description,
+      images: [SHARE_IMAGE],
     },
   };
 }
