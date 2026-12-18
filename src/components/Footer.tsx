@@ -27,6 +27,7 @@ const SOON_LANGUAGES = [
 // bottom bar's icons.
 const PRODUCT_LINKS = [
   { href: "/posters", label: "Poster" },
+  { href: "/set-olustur", label: "Poster seti" },
   { href: "/cerceveler", label: "Çerçeve" },
   { href: "/fotografini-bastir", label: "Fotoğraf baskı" },
   { href: "/ozel-istek", label: "Özel üretim" },

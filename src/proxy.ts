@@ -63,8 +63,8 @@ function isGone(pathname: string): boolean {
 
 // Content sections removed when the site went Turkish-only (Dec 2026): the
 // English SEO guides/ideas/styles/templates pages and the old services page.
-// They had inbound links and rankings, so 301 them to the home page (the
-// designer landing) instead of letting them 404.
+// They had inbound links and rankings, so 301 each to its Turkish
+// counterpart (REMOVED_TARGETS) instead of letting it 404.
 const REMOVED_SECTION_PREFIXES = [
   "/guides",
   "/ideas",
@@ -72,6 +72,29 @@ const REMOVED_SECTION_PREFIXES = [
   "/templates",
   "/services",
 ];
+
+// Where a removed English page goes: its Turkish counterpart when there is
+// one (a guide, a room listing, the designer's ready layouts), the guide
+// index or the home page otherwise.
+const REMOVED_TARGETS: [RegExp, string][] = [
+  [/^\/guides\/how-to-plan-a-gallery-wall/, "/rehber/galeri-duvari"],
+  [/^\/guides\/gallery-wall-frames/, "/rehber/cerceveleme"],
+  [/^\/guides\/.*(hang|height|nail)/, "/rehber/poster-asma"],
+  [/^\/guides\/.*size/, "/rehber/poster-boyutu"],
+  [/^\/guides/, "/rehber"],
+  [/^\/templates/, "/app/sablon"],
+  [/^\/ideas\/.*(couch|sofa|living-room)/, "/rehber/salon-duvari"],
+  [/^\/ideas\/.*(stair|hallway|entryway)/, "/rehber/poster-boyutu"],
+  [/^\/ideas\/.*bedroom/, "/posters/c/yatak-odasi"],
+  [/^\/ideas\/.*(kitchen|dining)/, "/posters/c/mutfak"],
+  [/^\/ideas\/.*office/, "/posters/c/ofis"],
+  [/^\/ideas/, "/rehber/galeri-duvari"],
+  [/^\/styles/, "/rehber/galeri-duvari"],
+];
+
+function removedTarget(pathname: string): string {
+  return REMOVED_TARGETS.find(([re]) => re.test(pathname))?.[1] ?? "/";
+}
 
 function isRemovedSection(pathname: string): boolean {
   return REMOVED_SECTION_PREFIXES.some(
@@ -136,18 +159,18 @@ export function proxy(request: NextRequest) {
   // 2. Legacy locale prefixes. Turkish used to live under /tr and English at
   //    the root (with /en as an internal alias). The site is now Turkish-only
   //    at the root, so /tr/x and /en/x both 301 to /x. Removed sections are
-  //    checked on the stripped path so /tr/guides/... goes straight home.
+  //    checked on the stripped path so /tr/guides/... goes straight to its target.
   const stripped = stripLocalePrefix(pathname);
   if (stripped !== null) {
     const url = request.nextUrl.clone();
-    url.pathname = isRemovedSection(stripped) ? "/" : stripped;
+    url.pathname = isRemovedSection(stripped) ? removedTarget(stripped) : stripped;
     return NextResponse.redirect(url, 301);
   }
 
-  // 3. Removed content sections → 301 home.
+  // 3. Removed content sections → 301 to their Turkish counterpart.
   if (isRemovedSection(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = removedTarget(pathname);
     url.search = "";
     return NextResponse.redirect(url, 301);
   }

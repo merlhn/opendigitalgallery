@@ -7,6 +7,7 @@ import { FRAMES } from "@/lib/frames";
 import { ARTISTS, COLLECTIONS } from "@/lib/curated";
 import { pageCount } from "@/app/[lang]/posters/paging";
 import { GUIDES } from "@/lib/guides";
+import { WALL_TEMPLATES } from "@/lib/wallTemplates";
 
 const SITE_URL = "https://opendigitalgallery.com";
 const PROJECT_ROOT = process.cwd();
@@ -123,6 +124,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     }),
+    ...entry("/set-olustur", mtimeOf("src/lib/bundle.ts"), { changeFrequency: "monthly", priority: 0.7 }),
+    ...entry("/app/sablon", mtimeOf("src/lib/wallTemplates.ts"), { changeFrequency: "monthly", priority: 0.6 }),
+    ...WALL_TEMPLATES.flatMap((t) =>
+      entry(`/app/sablon/${t.slug}`, mtimeOf("src/lib/wallTemplates.ts"), { changeFrequency: "monthly", priority: 0.6 }),
+    ),
     ...entry("/rehber", mtimeOf("src/lib/guides.ts"), {
       changeFrequency: "monthly",
       priority: 0.7,

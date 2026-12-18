@@ -335,7 +335,7 @@ function RequestForm() {
   };
 
   return (
-    <section id="istek-formu" className="scroll-mt-24 pt-section">
+    <section id="istek-formu" className="scroll-mt-32 pt-section">
       <SectionHeading
         title="İsteğini gönder"
         subtitle="Formu doldur; isteğin WhatsApp mesajı olarak hazırlanır, tasarım dosyanı sohbete eklersin."

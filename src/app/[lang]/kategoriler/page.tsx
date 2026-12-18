@@ -95,7 +95,7 @@ export default async function CategoriesPage({
             cta={{ href: "#kategori-listesi", label: "Kategorileri gör" }}
             image={posterImage("cafe-terrace-at-night", "hero")}
           />
-          <div id="kategori-listesi" className="scroll-mt-24 site-container pt-6 pb-section">
+          <div id="kategori-listesi" className="scroll-mt-32 site-container pt-6 pb-section">
             <Breadcrumb items={breadcrumbItems} />
             <ul className="mt-head grid gap-x-4 gap-y-8 md:gap-y-12 grid-cols-2 lg:grid-cols-4">
               {categories.map((category) => (
@@ -152,7 +152,7 @@ function CuratedRow({
   t: ReturnType<typeof getTranslator>;
 }) {
   return (
-    <section id={id} className="mt-section scroll-mt-24" aria-labelledby={`${id}-baslik`}>
+    <section id={id} className="mt-section scroll-mt-32" aria-labelledby={`${id}-baslik`}>
       <h2 id={`${id}-baslik`} className="display text-balance text-[32px] md:text-[56px]">
         {title}
       </h2>

@@ -27,6 +27,7 @@ import { ARTISTS } from "@/lib/curated";
 import { FRAME_FINISHES } from "./frameFinish";
 import PosterDetails from "./PosterDetails";
 import FramedPoster from "@/components/FramedPoster";
+import QuickAddButton from "@/components/cart/QuickAddButton";
 import PostersHub from "../PostersHub";
 import { hubMetadata, hubPages } from "../hubMeta";
 import { parsePage } from "../paging";
@@ -210,10 +211,10 @@ export default async function PosterDetailPage({ params }: Params) {
                   {recommendations.map((p) => {
                     const recText = localizedPoster(p, locale);
                     return (
-                      <li key={p.slug}>
+                      <li key={p.slug} className="group relative">
                         <Link
                           href={localePath(locale, `/posters/${p.slug}`)}
-                          className="group block"
+                          className="block"
                         >
                           <div
                             data-no-save
@@ -236,6 +237,7 @@ export default async function PosterDetailPage({ params }: Params) {
                             </p>
                           </div>
                         </Link>
+                        <QuickAddButton slug={p.slug} title={recText.title} sizes={p.sizes.map((x) => x.code)} />
                       </li>
                     );
                   })}

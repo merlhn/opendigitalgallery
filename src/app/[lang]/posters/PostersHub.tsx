@@ -72,7 +72,7 @@ export default function PostersHub({ locale, page = 1 }: { locale: Locale; page?
             <Breadcrumb items={breadcrumbItems} />
           </div>
 
-          <section id="tum-posterler" className="scroll-mt-24 pb-section">
+          <section id="tum-posterler" className="scroll-mt-32 pb-section">
             <div className="site-container">
               <PostersFilter
                 items={items}

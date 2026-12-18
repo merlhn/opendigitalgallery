@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getWallTemplate, TEMPLATE_WALL, templateItems } from "@/lib/wallTemplates";
 import { useWall, WallProvider } from "@/lib/store";
 import { useT, useLocale } from "@/lib/settings";
 import { decodeShare, readShareFromHash } from "@/lib/share";
@@ -105,6 +106,15 @@ function AppShell() {
       } else {
         setHandoffUrl(window.location.href);
       }
+      return;
+    }
+
+    // 0b) A ready layout from /app/sablon: ?sablon=slug opens it as empty
+    //     frames on the default wall.
+    const template = getWallTemplate(new URLSearchParams(window.location.search).get("sablon") ?? "");
+    if (template) {
+      loadDesign({ wall: TEMPLATE_WALL, wallColor: "#FFFFFF", items: templateItems(template) });
+      history.replaceState(null, "", window.location.pathname);
       return;
     }
 

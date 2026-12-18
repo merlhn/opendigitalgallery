@@ -541,7 +541,7 @@ function Studio() {
   };
 
   return (
-    <section id="baski" className="scroll-mt-24 pt-section">
+    <section id="baski" className="scroll-mt-32 pt-section">
       <UploadInfoDialog
         dialogRef={infoRef}
         size={size}

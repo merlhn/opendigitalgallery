@@ -83,7 +83,7 @@ export default function GiftGuide() {
         <SiteHeader />
         <main>
           <Hero />
-          <section id="hediye-fikirleri" className="scroll-mt-24 pt-section">
+          <section id="hediye-fikirleri" className="scroll-mt-32 pt-section">
             <SectionHeading
               title="Listendeki herkes için bir poster"
               subtitle="Sevdiklerinin ilgi alanına göre seçilmiş hediye fikirleri."

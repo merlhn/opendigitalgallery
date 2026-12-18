@@ -221,7 +221,7 @@ function CustomRequestSection() {
 function ToolSection() {
   const t = useT();
   return (
-    <section id="tool" className="scroll-mt-24 pt-section">
+    <section id="tool" className="scroll-mt-32 pt-section">
       <SectionHeading title={t("landingToolTitle")} subtitle={t("landingHeroTagline")} />
       <EmbedSection />
     </section>
@@ -462,7 +462,7 @@ function FeaturedPosters() {
       <div className="mt-head flex justify-center">
         <Link
           href={localePath(locale, "/posters")}
-          className="btn-pill btn-outline h-16 px-14 text-[18px] font-normal"
+          className="btn-pill btn-outline h-[42px] px-9 text-[12px] md:h-16 md:px-14 md:text-[18px] font-normal"
         >
           {t("landingPostersViewAll")}
         </Link>

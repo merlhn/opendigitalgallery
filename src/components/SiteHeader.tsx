@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { BUNDLE_TIERS } from "@/lib/bundle";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/settings";
 import { useWall } from "@/lib/store";
@@ -153,6 +154,12 @@ export default function SiteHeader() {
 
   return (
     <header ref={wrapRef} onMouseLeave={scheduleCloseMenu} className="sticky top-0 z-50 shrink-0 bg-white border-b border-black/[0.07]">
+        {/* Announcement band, on every page: the set discount. */}
+        <Link href="/set-olustur" className="group flex h-8 items-center justify-center gap-2 bg-[var(--brand-red)] px-3 text-[12px] min-[360px]:text-[13px] whitespace-nowrap text-white">
+          <span className="md:hidden">Poster setinde %{BUNDLE_TIERS[0].percent}–%{BUNDLE_TIERS[BUNDLE_TIERS.length - 1].percent} indirim</span>
+          <span className="max-md:hidden">Poster seti oluştur: {BUNDLE_TIERS.map((t) => `${t.size} posterde %${t.percent}`).join(", ")} indirim.</span>
+          <span className="font-medium underline underline-offset-4 decoration-white/50 group-hover:decoration-white">Seti oluştur</span>
+        </Link>
         {/* From 1280px: logo, the nav in the middle of the bar, then
             search, account and cart. Narrower screens have no room for the
             nav next to the icons, so they get the menu button with the
@@ -279,7 +286,7 @@ export default function SiteHeader() {
 
         {/* Phones: the links in a panel under the bar. */}
         {menuOpen && (
-          <div className="xl:hidden absolute inset-x-0 top-full bg-white border-b border-black/[0.07] shadow-[0_18px_40px_-18px_rgba(10,10,10,0.18)] px-2 pb-3 pt-1 max-h-[calc(100svh-64px)] overflow-y-auto">
+          <div className="xl:hidden absolute inset-x-0 top-full bg-white border-b border-black/[0.07] shadow-[0_18px_40px_-18px_rgba(10,10,10,0.18)] px-2 pb-3 pt-1 max-h-[calc(100svh-96px)] overflow-y-auto">
             <nav className="flex flex-col gap-1">
               {/* Tema and Renk are desktop-only menus. */}
               {navLinks.filter((link) => link.panel !== "theme" && link.panel !== "color").map((link) => {

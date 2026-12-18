@@ -85,7 +85,7 @@ export default async function FramesPage({ params }: { params: Promise<{ lang: s
             image="/frames/mese/3.webp"
             imageBg="#f2f2f2"
           />
-          <div id="cerceve-listesi" className="scroll-mt-24 site-container pt-6 pb-section">
+          <div id="cerceve-listesi" className="scroll-mt-32 site-container pt-6 pb-section">
             <Breadcrumb items={breadcrumbItems} />
             <ul className="mt-head grid gap-x-4 gap-y-8 md:gap-y-12 grid-cols-2 lg:grid-cols-4">
               {FRAMES.map((f) => (

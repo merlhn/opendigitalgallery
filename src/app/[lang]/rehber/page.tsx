@@ -15,9 +15,9 @@ import { brandTitle } from "@/lib/seoTitle";
 const SITE_URL = "https://opendigitalgallery.com";
 
 const META = {
-  title: "Rehber · galeri duvarı, poster boyutu ve çerçeveleme",
+  title: "Rehber · galeri duvarı, poster boyutu, çerçeve ve asma",
   description:
-    "Hangi boy, hangi çerçeve, nasıl asılır: galeri duvarı, poster boyutu ve çerçeveleme rehberleri; ölçüler, aralıklar, asma yüksekliği ve fiyatlarla.",
+    "Galeri duvarı, poster boyutu, çerçeveleme, salon duvarı, poster asma ve film afişi koleksiyonu rehberleri; ölçüler, aralıklar, asma yüksekliği ve fiyatlarla.",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -68,7 +68,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ lang: s
             <header className="mt-head">
               <h1 className="display text-balance text-[38px] md:text-[56px]">Rehber</h1>
               <p className="mt-5 md:mt-6 text-[17px] md:text-[19px] leading-[1.5] text-text/75">
-                Poster alırken en çok sorulan üç soru: hangi boy, hangi çerçeve, nasıl asılır. Üç rehber bu soruları santimetreyle, fiyatla ve odana göre cevaplıyor; kanepenin üstüne kaç poster gider, çivi nereye çakılır, meşe mi siyah mı. Her adımı ücretsiz duvar tasarlayıcıda kendi duvarının ölçüsüyle deneyebilirsin.
+                Poster alırken en çok sorulan sorular: hangi boy, hangi çerçeve, nasıl asılır, salona ne gider. Altı rehber bu soruları santimetreyle, fiyatla ve odana göre cevaplıyor; kanepenin üstüne kaç poster gider, alçıpana hangi kanca çakılır, meşe mi siyah mı. Her adımı ücretsiz duvar tasarlayıcıda kendi duvarının ölçüsüyle deneyebilirsin.
               </p>
             </header>
 

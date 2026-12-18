@@ -7,6 +7,7 @@ import type { PosterColor } from "@/lib/posters";
 import { POSTER_COLOR_SLUG } from "@/lib/posters";
 import type { PrintSizeCode } from "@/lib/printPrices";
 import FramedPoster from "@/components/FramedPoster";
+import QuickAddButton from "@/components/cart/QuickAddButton";
 import { pageCount, pagePath, pageSlice } from "./paging";
 import { sortItems } from "./sorting";
 
@@ -323,8 +324,8 @@ export default function PostersFilter({
   const grid = `grid grid-cols-2 ${GRID_COLS[columns]} gap-x-4 gap-y-8 md:gap-y-12 items-start`;
 
   const tile = (p: FilterItem) => (
-    <li key={p.slug}>
-      <Link href={p.href} className="group block">
+    <li key={p.slug} className="group relative">
+      <Link href={p.href} className="block">
         <div
           data-no-save
           className={`relative ${p.landscape ? "aspect-[5/4]" : "aspect-[4/5]"} rounded-[16px] bg-card overflow-hidden flex items-center justify-center`}
@@ -347,6 +348,7 @@ export default function PostersFilter({
         </div>
         <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">{p.tileCaption}</p>
       </Link>
+      <QuickAddButton slug={p.slug} title={p.title} sizes={p.sizes} landscape={p.landscape} />
     </li>
   );
 

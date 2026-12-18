@@ -47,10 +47,10 @@ export default function AppGuide({ locale }: { locale: Locale }) {
   const href = (path: string) => localePath(locale, path);
 
   return (
-    <section id="nasil-calisir" className="scroll-mt-24 site-container pt-section pb-section" aria-labelledby="nasil-calisir-baslik">
+    <section id="nasil-calisir" className="scroll-mt-32 site-container pt-section pb-section" aria-labelledby="nasil-calisir-baslik">
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-3">
         {/* Heading column: stays put while the steps scroll on wide screens. */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="lg:sticky lg:top-32 lg:self-start">
           <h2 id="nasil-calisir-baslik" className="display text-balance text-[28px] md:text-[34px] leading-[1.1]">
             Duvar tasarlayıcı nasıl çalışır?
           </h2>
@@ -88,6 +88,11 @@ export default function AppGuide({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ul>
+        <p className="mt-8 text-[15px]">
+          <Link href={href("/app/sablon")} className="font-medium text-accent underline underline-offset-4 decoration-accent/40">
+            Altı hazır düzeni ölçüleri ve fiyatıyla gör
+          </Link>
+        </p>
       </div>
 
       {/* The guides: what to read before hanging anything. */}

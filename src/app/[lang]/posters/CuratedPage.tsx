@@ -164,7 +164,7 @@ export default function CuratedPage({ locale, view, page = 1 }: { locale: Locale
               )}
             </div>
           )}
-          <section id="posterler" className={`scroll-mt-24 site-container pb-section ${view.tabs ? "" : "pt-6"}`}>
+          <section id="posterler" className={`scroll-mt-32 site-container pb-section ${view.tabs ? "" : "pt-6"}`}>
             {view.hero.kind === "image" && <Breadcrumb items={breadcrumbItems} />}
 
             <PostersFilter

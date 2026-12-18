@@ -148,7 +148,7 @@ function Sectors() {
       />
       <ul className="mt-head site-container grid gap-x-4 gap-y-8 md:gap-y-12 md:grid-cols-3">
         {SECTORS.map((s) => (
-          <li key={s.slug} id={s.slug} className="scroll-mt-24 flex flex-col">
+          <li key={s.slug} id={s.slug} className="scroll-mt-32 flex flex-col">
             <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center gap-[6%]">
               <FramedPrint slug={s.prints[0]} frame={4} mat={7} className="w-[30%]" />
               <FramedPrint slug={s.prints[1]} frame={4} mat={7} className="w-[30%]" />
@@ -248,7 +248,7 @@ function ConsultationForm() {
   const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("İşletmeler için danışmanlık")}`;
 
   return (
-    <section id="danismanlik" className="scroll-mt-24 pt-section">
+    <section id="danismanlik" className="scroll-mt-32 pt-section">
       <SectionHeading
         title="Ücretsiz danışmanlık al"
         subtitle="Formu doldur; mesajın WhatsApp'ta hazır açılır, mekânının fotoğraflarını aynı sohbete ekleyebilirsin."

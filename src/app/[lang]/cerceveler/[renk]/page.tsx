@@ -104,7 +104,7 @@ export default async function FramePage({ params }: Params) {
             <Breadcrumb items={breadcrumbItems} />
 
             <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,640fr)_minmax(0,464fr)] gap-8 lg:gap-16 xl:gap-24 items-start">
-              <div className="lg:sticky lg:top-24 w-full lg:max-w-[calc(100svh-240px)] lg:mx-auto">
+              <div className="lg:sticky lg:top-32 w-full lg:max-w-[calc(100svh-240px)] lg:mx-auto">
                 <FrameGallery frame={frame} />
               </div>
               <FrameOptions frame={frame} />

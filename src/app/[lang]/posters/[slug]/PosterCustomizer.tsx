@@ -137,7 +137,7 @@ export default function PosterCustomizer({
     // height (with its view strip), and centres in its column.
     <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,640fr)_minmax(0,464fr)] gap-8 lg:gap-16 xl:gap-24 items-start">
       {/* Square 3D stage with a strip of view thumbnails under it. */}
-      <div className="lg:sticky lg:top-24 w-full lg:max-w-[calc(100svh-240px)] lg:mx-auto">
+      <div className="lg:sticky lg:top-32 w-full lg:max-w-[calc(100svh-240px)] lg:mx-auto">
           <PosterPreview3D
             artAspect={sourceAspect}
             framed={framed}
