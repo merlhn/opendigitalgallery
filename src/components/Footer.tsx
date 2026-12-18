@@ -9,6 +9,8 @@ import { useT } from "@/lib/settings";
 import { POSTER_CATEGORY_ORDER } from "@/lib/posters";
 import { CONTACT_EMAIL, WHATSAPP_NUMBER } from "@/lib/contact";
 import { LEGAL_PAGES } from "@/lib/legal";
+import { ARTISTS, FORMATS, ROOMS } from "@/lib/curated";
+import { GUIDES } from "@/lib/guides";
 import { WhatsAppIcon } from "@/components/icons";
 import { openConsentPreferences } from "@/lib/consent";
 
@@ -166,8 +168,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 md:mt-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-          <div className="sm:col-span-2">
+        <div className="mt-16 md:mt-section grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-8">
+          <div className="col-span-2">
             <h3 className="text-[14px] text-white/60">{t("footerCollectionsHeading")}</h3>
             <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 text-[15px]">
               {POSTER_CATEGORY_ORDER.map((c) => (
@@ -177,12 +179,51 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-              {/* Last in the two-column list, so it sits under Kültür & Toplum. */}
-              <li>
+              {FORMATS.slice(0, 3).map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/posters/c/${c.slug}`} className="hover:text-white/75 transition-colors">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+              <li className="col-span-2">
                 <Link href="/kategoriler" className="font-medium underline underline-offset-4 hover:text-white/75 transition-colors">
                   Tüm kategoriler
                 </Link>
               </li>
+            </ul>
+          </div>
+          {/* Artist and room pages: every page links to them, so Google
+              finds the new listings from anywhere on the site. */}
+          <div>
+            <h3 className="text-[14px] text-white/60">Sanatçılar</h3>
+            <ul className="mt-5 space-y-4 text-[15px]">
+              {ARTISTS.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/posters/a/${a.slug}`} className="hover:text-white/75 transition-colors">
+                    {a.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-[14px] text-white/60">Odalar</h3>
+            <ul className="mt-5 space-y-4 text-[15px]">
+              {ROOMS.map((r) => (
+                <li key={r.slug}>
+                  <Link href={`/posters/c/${r.slug}`} className="hover:text-white/75 transition-colors">
+                    {r.name}
+                  </Link>
+                </li>
+              ))}
+              {FORMATS.slice(3).map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/posters/c/${c.slug}`} className="hover:text-white/75 transition-colors">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
@@ -197,6 +238,24 @@ export default function Footer() {
               ))}
             </ul>
           </div>
+          {/* The guides: linked from every page, like the listings. */}
+          <div>
+            <h3 className="text-[14px] text-white/60">Rehber</h3>
+            <ul className="mt-5 space-y-4 text-[15px]">
+              {GUIDES.map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/rehber/${g.slug}`} className="hover:text-white/75 transition-colors">
+                    {g.name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/rehber" className="font-medium underline underline-offset-4 hover:text-white/75 transition-colors">
+                  Tüm rehberler
+                </Link>
+              </li>
+            </ul>
+          </div>
           <div>
             <h3 className="text-[14px] text-white/60">{t("footerBusinessHeading")}</h3>
             <ul className="mt-5 space-y-4 text-[15px]">
@@ -209,19 +268,18 @@ export default function Footer() {
               ))}
             </ul>
           </div>
-          <div>
-            <h3 className="text-[14px] text-white/60">{t("footerLegalHeading")}</h3>
-            <ul className="mt-5 space-y-3 text-[15px]">
-              {LEGAL_PAGES.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="hover:text-white/75 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
+
+        {/* Legal pages: one row under the columns. */}
+        <ul className="mt-12 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/70">
+          {LEGAL_PAGES.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="hover:text-white transition-colors">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <div
           role="group"

@@ -60,7 +60,7 @@ const OFFERS = [
   },
   {
     title: "Güvenli kargo",
-    desc: "Her sipariş özenle paketlenip kargoyla gönderilir; yolda zarar görürse yenisini gönderiyoruz.",
+    desc: "Her sipariş kargoyla gönderilir; yolda zarar görürse yenisini gönderiyoruz.",
   },
 ];
 
@@ -79,7 +79,7 @@ const STEPS = [
   },
   {
     title: "Teslimat",
-    desc: "Siparişin özenle paketlenip kargoyla adresine gönderilir.",
+    desc: "Siparişin paketlenip kargoyla adresine gönderilir.",
   },
 ];
 
@@ -104,7 +104,7 @@ const FAQ = [
   },
   {
     q: "Montaj ya da yerinde keşif yapıyor musunuz?",
-    a: "Hayır, montaj ve yerinde keşif hizmeti vermiyoruz. Siparişler özenle paketlenip kargoyla gönderilir; çerçeveli baskılar duvara asılarak kullanılır.",
+    a: "Hayır, montaj ve yerinde keşif hizmeti vermiyoruz. Siparişler kargoyla gönderilir; çerçeveli baskılar arkalarındaki askı aparatıyla tek kancaya asılır.",
   },
   {
     q: "Hangi kağıt ve çerçeveler kullanılıyor?",

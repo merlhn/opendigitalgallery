@@ -5,6 +5,7 @@ import type { WallItem } from "@/lib/types";
 import { useWall } from "@/lib/store";
 import { displayValue, formatLength } from "@/lib/units";
 import { canonicalFrameHex } from "@/lib/frames";
+import { WOOD_TILE_CM, frameFinish, woodTextureUrl } from "@/app/[lang]/posters/[slug]/frameFinish";
 
 type Handle = "tl" | "tr" | "bl" | "br";
 const SIGN: Record<Handle, [number, number]> = {
@@ -19,17 +20,6 @@ function rot(x: number, y: number, deg: number) {
   const c = Math.cos(r);
   const s = Math.sin(r);
   return { x: x * c - y * s, y: x * s + y * c };
-}
-
-function shiftColor(hex: string, amount: number): string {
-  const h = hex.startsWith("#") ? hex.slice(1) : hex;
-  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
-  const n = parseInt(full, 16);
-  const clamp = (c: number) => Math.max(0, Math.min(255, c));
-  const r = clamp(((n >> 16) & 0xff) + amount);
-  const g = clamp(((n >> 8) & 0xff) + amount);
-  const b = clamp((n & 0xff) + amount);
-  return "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
 }
 
 type Mode = "drag" | "resize" | "rotate";
@@ -111,19 +101,15 @@ function FramedItem({
   // move. `unit` drives the measurement pill formatting.
   const { beginGesture, endGesture, unit } = useWall();
   const fw = item.frameWidth;
-  const mw = item.matWidth;
-  // off = total frame chrome thickness on a single side (frame + mat).
-  // The image (print) is item.width × item.height; the rendered outer
-  // rect grows by 2·off in each dimension because the chrome is added
-  // OUTSIDE the print, never cropping into it.
-  const off = fw + mw;
+  // off = frame thickness on a single side. The image (print) is
+  // item.width × item.height; the rendered outer rect grows by 2·off in
+  // each dimension because the frame is added OUTSIDE the print, never
+  // cropping into it.
+  const off = fw;
   const imageW = item.width;
   const imageH = item.height;
   const outerW = imageW + 2 * off;
   const outerH = imageH + 2 * off;
-  // Mat outer = image + 2·mw (frame edge → mat outer = fw inset).
-  const matW = imageW + 2 * mw;
-  const matH = imageH + 2 * mw;
 
   const startRef = useRef<Start | null>(null);
   // requestAnimationFrame throttling for pointermove. Modern devices fire
@@ -141,7 +127,7 @@ function FramedItem({
   const [hovered, setHovered] = useState(false);
   const lifted = hovered || isSelected;
 
-  // Position and size of the rendered outer rect (frame + mat + image)
+  // Position and size of the rendered outer rect (frame + image)
   // as % of wall. item.x / item.y mark the IMAGE top-left, so the outer
   // rect starts `off` cm above-and-left of that and is 2·off larger in
   // each dimension. wall fills its container, so percentages map
@@ -151,24 +137,40 @@ function FramedItem({
   const itemPctWidth = (outerW / wallWidth) * 100;
   const itemPctHeight = (outerH / wallHeight) * 100;
 
-  // Internal layers (mat / image) sized as % of OUTER. Mat sits inset
-  // by fw (frame thickness); the image fills the mat opening, inset by
-  // off (= fw + mw) from the outer edges.
-  const matPctLeft = (fw / outerW) * 100;
-  const matPctTop = (fw / outerH) * 100;
-  const matPctWidth = (matW / outerW) * 100;
-  const matPctHeight = (matH / outerH) * 100;
+  // The image sized as % of OUTER, inset by the frame on every side.
   const innerPctLeft = (off / outerW) * 100;
   const innerPctTop = (off / outerH) * 100;
   const innerPctWidth = (imageW / outerW) * 100;
   const innerPctHeight = (imageH / outerH) * 100;
 
-  // Frame profile (bevel) — gradient simulating top-left highlight, bottom-right shadow.
-  // Walls saved before the frame colours changed render in today's colours.
+  // The frame is drawn like the product page's framed poster: the wood
+  // tile of the finish (the swatch colour under it while it loads, and at
+  // sizes where the grain is under a pixel), with the shadow the mouldings
+  // cast on the print set back behind them (.poster-frame in globals.css:
+  // 4.4 % of the print's shorter side from the top, 3.52 % from the left,
+  // 1.76 % from the right and bottom). Walls saved before the frame
+  // colours changed render in today's colours.
   const frameColor = canonicalFrameHex(item.frameColor);
-  const frameLight = shiftColor(frameColor, 26);
-  const frameDark = shiftColor(frameColor, -38);
-  const frameBg = `linear-gradient(135deg, ${frameLight} 0%, ${frameColor} 48%, ${frameDark} 100%)`;
+  const finish = frameFinish(frameColor);
+  const frameStyle: React.CSSProperties =
+    fw > 0
+      ? {
+          backgroundColor: frameColor,
+          backgroundImage: finish ? `url(${woodTextureUrl(finish)})` : undefined,
+          backgroundSize: `${(WOOD_TILE_CM.along / outerW) * 100}% ${(WOOD_TILE_CM.across / outerH) * 100}%`,
+        }
+      : { backgroundColor: "transparent" };
+  const shorter = Math.min(imageW, imageH);
+  const shadowTop = ((0.044 * shorter) / imageH) * 100;
+  const shadowLeft = ((0.0352 * shorter) / imageW) * 100;
+  const shadowRight = ((0.0176 * shorter) / imageW) * 100;
+  const shadowBottom = ((0.0176 * shorter) / imageH) * 100;
+  const mouldingShadow = [
+    `linear-gradient(to bottom, rgba(0,0,0,0.3), transparent) top / 100% ${shadowTop}% no-repeat`,
+    `linear-gradient(to right, rgba(0,0,0,0.2), transparent) left / ${shadowLeft}% 100% no-repeat`,
+    `linear-gradient(to left, rgba(0,0,0,0.06), transparent) right / ${shadowRight}% 100% no-repeat`,
+    `linear-gradient(to top, rgba(0,0,0,0.06), transparent) bottom / 100% ${shadowBottom}% no-repeat`,
+  ].join(", ");
 
   // Directional 3-layer drop shadow simulating frame physically lifted off the wall.
   const fwUnit = Math.max(0.5, fw);
@@ -176,9 +178,7 @@ function FramedItem({
   const contact = `0 ${0.18 * fwUnit * k}px ${0.5 * fwUnit * k}px rgba(0,0,0,0.42)`;
   const ambient = `${0.3 * k}px ${(0.7 + 0.3 * fwUnit) * k}px ${(2 + 1.3 * fwUnit) * k}px rgba(0,0,0,${0.2 + 0.03 * k})`;
   const cast = `${(0.9 + 0.25 * fwUnit) * k}px ${(2.2 + 1 * fwUnit) * k}px ${(7 + 3.2 * fwUnit) * k}px rgba(0,0,0,${0.13 + 0.02 * k})`;
-  const bevel =
-    "inset 0.35px 0.35px 0 rgba(255,255,255,0.28), inset -0.22px -0.22px 0 rgba(0,0,0,0.42), inset 0 0 0.4px rgba(255,255,255,0.1)";
-  const itemShadow = `${contact}, ${ambient}, ${cast}, ${bevel}`;
+  const itemShadow = `${contact}, ${ambient}, ${cast}`;
 
   const begin = (e: React.PointerEvent, mode: Mode, handle?: Handle) => {
     if (readOnly) return;
@@ -369,7 +369,7 @@ function FramedItem({
         transform: `rotate(${item.rotation}deg)${item.flipH ? " scaleX(-1)" : ""}`,
         transformOrigin: "center center",
         transition: "box-shadow 160ms ease",
-        background: frameBg,
+        ...frameStyle,
         boxShadow: itemShadow,
         outline: isSelected ? "1.5px solid #5B5FE9" : undefined,
         outlineOffset: 0,
@@ -388,20 +388,6 @@ function FramedItem({
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
-      {mw > 0 && (
-        <div
-          className="absolute"
-          style={{
-            left: `${matPctLeft}%`,
-            top: `${matPctTop}%`,
-            width: `${matPctWidth}%`,
-            height: `${matPctHeight}%`,
-            background: item.matColor,
-            boxShadow:
-              "inset 0.55px 0.8px 1.6px rgba(0,0,0,0.3), inset 0.2px 0.3px 0.6px rgba(0,0,0,0.18), inset -0.2px -0.2px 0.5px rgba(0,0,0,0.08)",
-          }}
-        />
-      )}
       {item.src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -420,7 +406,7 @@ function FramedItem({
         />
       ) : (
         // Empty-frame placeholder — flat white surface, no pattern or icon.
-        // The frame chrome (frame + mat) is the only visual cue.
+        // The frame is the only visual cue.
         <div
           className="absolute pointer-events-none"
           style={{
@@ -432,20 +418,8 @@ function FramedItem({
           }}
         />
       )}
-      {/* Glass reflection */}
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          left: `${innerPctLeft}%`,
-          top: `${innerPctTop}%`,
-          width: `${innerPctWidth}%`,
-          height: `${innerPctHeight}%`,
-          background:
-            "linear-gradient(125deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,0.02) 80%, rgba(255,255,255,0.07) 100%)",
-          mixBlendMode: "screen",
-        }}
-      />
-      {mw > 0 && (
+      {fw > 0 && (
+        // The mouldings' shadow on the print.
         <div
           className="absolute pointer-events-none"
           style={{
@@ -453,8 +427,7 @@ function FramedItem({
             top: `${innerPctTop}%`,
             width: `${innerPctWidth}%`,
             height: `${innerPctHeight}%`,
-            boxShadow:
-              "inset 0.4px 0.6px 1.2px rgba(0,0,0,0.38), inset 0.15px 0.2px 0.4px rgba(0,0,0,0.22), inset 0 0 0 0.18px rgba(0,0,0,0.22)",
+            background: mouldingShadow,
           }}
         />
       )}

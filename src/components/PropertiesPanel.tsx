@@ -4,8 +4,8 @@ import { useWall } from "@/lib/store";
 import { useT, type TranslationKey } from "@/lib/settings";
 import type { WallItem } from "@/lib/types";
 import { PRESETS } from "@/lib/layouts";
-import { FRAMES, canonicalFrameHex } from "@/lib/frames";
-import { displayValue, formatLength, unitToCm } from "@/lib/units";
+import { FRAMES, FRAME_MOULDING_CM, canonicalFrameHex } from "@/lib/frames";
+import { displayValue, unitToCm } from "@/lib/units";
 
 type PropertiesPanelProps = {
   // Optional collapse toggle — mirror of the Sidebar's. When `collapsed`
@@ -244,23 +244,17 @@ export default function PropertiesPanel({
             onChange={(v) => updateSize("height", unitToCm(v, unit))}
           />
         </div>
-        {/* Outer total readout — only relevant when there's chrome
+        {/* Outer total readout — only relevant when there's a frame
             around the print. Shows the actual wall footprint so the
             user can visualise what they'll hang, separate from the
             print size they're paying for. */}
-        {(item.frameWidth > 0 || item.matWidth > 0) && (
+        {item.frameWidth > 0 && (
           <p className="text-[11px] text-text-muted leading-tight">
             <span className="font-medium">{t("propsOuterTotal")}:</span>{" "}
             <span className="tabular-nums">
-              {displayValue(
-                item.width + 2 * (item.frameWidth + item.matWidth),
-                unit
-              )}
+              {displayValue(item.width + 2 * item.frameWidth, unit)}
               {" × "}
-              {displayValue(
-                item.height + 2 * (item.frameWidth + item.matWidth),
-                unit
-              )}
+              {displayValue(item.height + 2 * item.frameWidth, unit)}
               {` ${unit}`}
             </span>
           </p>
@@ -319,53 +313,35 @@ export default function PropertiesPanel({
         </button>
       </div>
 
-      {/* FRAME — palette + width slider */}
+      {/* FRAME — none, or one of the four frames we sell, as on the
+          product page. The moulding is fixed at FRAME_MOULDING_CM. */}
       <div className="flex flex-col gap-2 pt-2 border-t border-border">
         <SectionLabel>{t("propsFrameLabel")}</SectionLabel>
         <div className="grid grid-cols-8 gap-1">
+          <button
+            onClick={() => updateItem(item.id, { frameWidth: 0 })}
+            className={`aspect-square w-full rounded grid place-items-center bg-bg text-text-muted transition-all ${
+              item.frameWidth === 0 ? "ring-2 ring-accent ring-inset" : "ring-[0.5px] ring-border-strong hover:ring-text"
+            }`}
+            aria-pressed={item.frameWidth === 0}
+            aria-label={t("propsNoFrame")}
+            title={t("propsNoFrame")}
+          >
+            <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" aria-hidden="true">
+              <path d="M3 13L13 3" />
+            </svg>
+          </button>
           {FRAME_PALETTE.map(({ color, name }) => (
             <Swatch
               key={color}
               color={color}
               label={name}
-              selected={canonicalFrameHex(item.frameColor) === color.toUpperCase()}
-              onClick={() => updateItem(item.id, { frameColor: color })}
+              selected={item.frameWidth > 0 && canonicalFrameHex(item.frameColor) === color.toUpperCase()}
+              onClick={() => updateItem(item.id, { frameColor: color, frameWidth: FRAME_MOULDING_CM })}
             />
           ))}
         </div>
-        <SliderRow
-          label={t("propsFrameWidth")}
-          value={item.frameWidth}
-          valueLabel={formatLength(item.frameWidth, unit)}
-          min={0}
-          max={10}
-          step={0.5}
-          onChange={(v) => updateItem(item.id, { frameWidth: v })}
-        />
-      </div>
-
-      {/* MAT — palette + width slider (0 = no mat) */}
-      <div className="flex flex-col gap-2">
-        <SectionLabel>{t("propsMatLabel")}</SectionLabel>
-        <div className="grid grid-cols-6 gap-1">
-          {MAT_PALETTE.map((color) => (
-            <Swatch
-              key={color}
-              color={color}
-              selected={item.matColor.toUpperCase() === color.toUpperCase()}
-              onClick={() => updateItem(item.id, { matColor: color })}
-            />
-          ))}
-        </div>
-        <SliderRow
-          label={t("propsMatWidth")}
-          value={item.matWidth}
-          valueLabel={formatLength(item.matWidth, unit)}
-          min={0}
-          max={10}
-          step={0.5}
-          onChange={(v) => updateItem(item.id, { matWidth: v })}
-        />
+        <p className="text-[11px] text-text-muted leading-tight">{t("propsFrameNote")}</p>
       </div>
     </aside>
   );
@@ -374,18 +350,6 @@ export default function PropertiesPanel({
 // Frame palette: the frames we sell (lib/frames.ts, the /cerceveler pages),
 // so a wall designed here can be ordered as it looks.
 const FRAME_PALETTE = FRAMES.map((f) => ({ color: f.hex, name: f.name }));
-
-// Mat palette — 6 neutrals from white to black for pairing with the
-// frame chrome. "No mat" is achieved via Mat width = 0 (no separate
-// toggle).
-const MAT_PALETTE = [
-  "#FFFFFF",
-  "#F5EDDB",
-  "#E8DBC5",
-  "#C9BFAF",
-  "#4A5560",
-  "#1A1A1A",
-];
 
 // Collapse-to-strip toggle in the panel header — mirror of the Library's.
 // md+ only: the stacked mobile layout has no strip to collapse into.
@@ -486,44 +450,6 @@ function Swatch({
       aria-label={label ?? color}
       title={label ?? color}
     />
-  );
-}
-
-function SliderRow({
-  label,
-  value,
-  valueLabel,
-  min,
-  max,
-  step,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  valueLabel: string;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (v: number) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs text-text-muted">{label}</span>
-      <div className="flex items-center gap-2">
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="flex-1 min-w-0"
-        />
-        <div className="h-7 w-[52px] shrink-0 rounded border border-border bg-bg grid place-items-center text-[11px] font-medium tabular-nums text-text">
-          {valueLabel}
-        </div>
-      </div>
-    </div>
   );
 }
 

@@ -148,8 +148,6 @@ function AppShell() {
         rotation: it.rotation,
         frameColor: it.frameColor,
         frameWidth: it.frameWidth,
-        matColor: it.matColor,
-        matWidth: it.matWidth,
       })),
     });
     // Clear hash so the URL doesn't grow on subsequent shares.
@@ -160,11 +158,11 @@ function AppShell() {
   }, [loadShared, loadDesign, locale]);
 
   return (
-    // Full-viewport tool shell with NO page scroll. /app used to append
-    // the site Footer below the 100 vh editor, which made the document
-    // scrollable — easy to scroll into and (with the canvas swallowing
-    // touch drags for marquee/frame moves) hard to scroll back out of.
-    // The footer lives on every content page instead.
+    // Full-viewport editor shell: the editor itself never scrolls. The page
+    // continues below it with the guide and the site Footer (app/page.tsx),
+    // so the document does scroll; the wheel over the canvas scrolls the
+    // page, and the sidebars are plain scroll areas, so there is a way back
+    // up from the guide on a tablet too.
     <div className="h-screen w-screen flex flex-col bg-bg overflow-hidden">
       <div className="h-full flex flex-col overflow-hidden">
         <SiteHeader />
@@ -204,7 +202,7 @@ function AppShell() {
               had nothing to anchor the page to. The mobile route
               renders its own H1 inside MobileBlock for the redirect
               card; this one carries the SEO weight on desktop. */}
-          <h1 className="sr-only">Gallery Wall Designer</h1>
+          <h1 className="sr-only">Ücretsiz galeri duvarı tasarlayıcı</h1>
           <Sidebar
             collapsed={sidebarCollapsed}
             onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}

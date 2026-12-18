@@ -4,6 +4,9 @@ import type { MetadataRoute } from "next";
 import { POSTERS, POSTER_CATEGORY_ORDER, posterImage } from "@/lib/posters";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { FRAMES } from "@/lib/frames";
+import { ARTISTS, COLLECTIONS } from "@/lib/curated";
+import { pageCount } from "@/app/[lang]/posters/paging";
+import { GUIDES } from "@/lib/guides";
 
 const SITE_URL = "https://opendigitalgallery.com";
 const PROJECT_ROOT = process.cwd();
@@ -48,6 +51,13 @@ function entry(
   ];
 }
 
+// Pages 2… of a listing of `count` posters.
+function pages(base: string, count: number, lastModified: Date): MetadataRoute.Sitemap {
+  return Array.from({ length: Math.max(0, pageCount(count) - 1) }, (_, i) =>
+    entry(`${base}/${i + 2}`, lastModified, { changeFrequency: "weekly", priority: 0.5 }),
+  ).flat();
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   // Each poster's last-modified comes from its own asset folder
   // (public/posters/{slug}) rather than the shared [slug]/page.tsx template.
@@ -64,6 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   const categoryTemplateLastMod = mtimeOf("src/app/[lang]/posters/c/[category]/page.tsx");
+  const curatedLastMod = mtimeOf("src/lib/curated.ts");
   const legalLastMod = mtimeOf("src/lib/legal.ts");
 
   return [
@@ -75,6 +86,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     }),
+    // Pages 2… of the hub, the categories and the collections (20 posters
+    // a page): /posters/2, /posters/c/salon/2 …
+    ...pages("/posters", POSTERS.length, postersHubLastMod),
     ...entry("/kategoriler", mtimeOf("src/app/[lang]/kategoriler/page.tsx"), {
       changeFrequency: "monthly",
       priority: 0.7,
@@ -109,6 +123,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     }),
+    ...entry("/rehber", mtimeOf("src/lib/guides.ts"), {
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
+    ...GUIDES.flatMap((g) =>
+      entry(`/rehber/${g.slug}`, mtimeOf("src/lib/guides.ts"), {
+        changeFrequency: "monthly",
+        priority: 0.7,
+        images: [`${SITE_URL}${posterImage(g.cover, "og")}`],
+      }),
+    ),
     // A category page changes with its template or with its newest poster.
     ...POSTER_CATEGORY_ORDER.flatMap((c) =>
       entry(
@@ -119,6 +144,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
             ...POSTERS.filter((p) => p.category === c).map((p) => posterLastMod.get(p.slug)!.getTime()),
           ),
         ),
+        { changeFrequency: "weekly", priority: 0.7 },
+      ),
+    ),
+    ...POSTER_CATEGORY_ORDER.flatMap((c) =>
+      pages(`/posters/c/${c}`, POSTERS.filter((p) => p.category === c).length, categoryTemplateLastMod),
+    ),
+    // Curated listings (artists, rooms, formats) change with their copy or
+    // with the newest poster they list.
+    ...COLLECTIONS.flatMap((c) =>
+      entry(
+        `/posters/c/${c.slug}`,
+        new Date(Math.max(curatedLastMod.getTime(), ...c.posters.map((p) => posterLastMod.get(p.slug)!.getTime()))),
+        { changeFrequency: "weekly", priority: 0.7 },
+      ),
+    ),
+    ...COLLECTIONS.flatMap((c) => pages(`/posters/c/${c.slug}`, c.posters.length, curatedLastMod)),
+    ...ARTISTS.flatMap((a) =>
+      entry(
+        `/posters/a/${a.slug}`,
+        new Date(Math.max(curatedLastMod.getTime(), ...a.posters.map((p) => posterLastMod.get(p.slug)!.getTime()))),
         { changeFrequency: "weekly", priority: 0.7 },
       ),
     ),

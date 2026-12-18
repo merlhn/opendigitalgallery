@@ -16,6 +16,8 @@ import { posterTile, posterHero, SectionHeading, Carousel } from "@/components/m
 import Footer from "@/components/Footer";
 import BoxFrame3D from "@/components/custom/BoxFrame3D";
 import FramedPoster from "@/components/FramedPoster";
+import DayNightImage from "@/components/DayNightImage";
+import type { LifestyleSrcs } from "@/lib/lifestyle.server";
 
 // Editor (Sidebar + CanvasWall + PropertiesPanel) is the largest chunk on
 // landing — keep it out of the initial bundle and mount only when the user
@@ -26,7 +28,9 @@ const EmbeddedApp = dynamic(() => import("./EmbeddedApp"), {
   loading: () => null,
 });
 
-export default function Landing() {
+// `hero`: the lifestyle photo pair for the hero when it exists (page.tsx
+// checks the files; this is a client component).
+export default function Landing({ hero }: { hero?: LifestyleSrcs | null }) {
   // WallProvider is hoisted above SiteHeader so the top-nav "Wall Designer"
   // link can read the in-progress wall state and serialize it into
   // sessionStorage before navigating to /app. The same provider feeds the
@@ -38,7 +42,7 @@ export default function Landing() {
         <div className="min-h-screen w-full bg-bg text-text overflow-x-clip">
           <SiteHeader />
           <main>
-            <Hero />
+            <Hero photo={hero ?? undefined} />
             <FeaturedPosters />
             <Collections />
             <PostersBanner />
@@ -79,7 +83,7 @@ function ShareHashRedirect() {
 // left, one room photo (a framed Bauhaus poster) on the right; the photo
 // comes first on phones. Phones: tighter copy and a photo panel sized to
 // the screen under the header bar, so the button shows without scrolling.
-function Hero() {
+function Hero({ photo }: { photo?: LifestyleSrcs }) {
   const t = useT();
   const locale = useLocale();
   return (
@@ -100,16 +104,20 @@ function Hero() {
         </div>
       </div>
       <div className="relative order-1 md:order-2 h-[clamp(200px,calc(100svh-444px),360px)] md:h-auto overflow-hidden bg-[#1b1b1b]">
-        <Image
-          src="/hero/mockup-bauhaus.jpg"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 768px) 50vw, 100vw"
-          // Keeps the top of the frame in view.
-          style={{ objectPosition: "50% 26%" }}
-          className="object-cover"
-        />
+        {photo ? (
+          <DayNightImage day={photo.day} night={photo.night} alt={t("landingHeroTitle")} priority sizes="(min-width: 768px) 50vw, 100vw" />
+        ) : (
+          <Image
+            src="/hero/mockup-bauhaus.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 768px) 50vw, 100vw"
+            // Keeps the top of the frame in view.
+            style={{ objectPosition: "50% 26%" }}
+            className="object-cover"
+          />
+        )}
       </div>
     </section>
   );

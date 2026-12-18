@@ -6,6 +6,7 @@ import { LocaleProvider } from "@/lib/settings";
 import { LOCALES, isLocale, type Locale } from "@/lib/i18n";
 import SupportWidget from "@/components/SupportWidget";
 import ConsentManager from "@/components/consent/ConsentManager";
+import { brandTitle } from "@/lib/seoTitle";
 
 // latin-ext carries the Turkish letters (ğ, ş, ı, İ …); without it those
 // glyphs fall back to a system font.
@@ -29,9 +30,9 @@ const SITE_NAME = "opendigitalgallery";
 
 const DEFAULTS: Record<Locale, { title: string; description: string; ogLocale: string }> = {
   tr: {
-    title: "Seçilmiş Posterler ve Galeri Duvarı Baskıları — opendigitalgallery",
+    title: "Poster ve çerçeveli tablo · film afişleri, ünlü tablolar",
     description:
-      "Sinema, müzik, spor, şehir ve soyut sanattan özenle seçilmiş posterler. Ücretsiz duvar tasarlayıcıyla posterini satın almadan önce duvarında gerçek ölçekte gör.",
+      "Film afişlerinden ünlü tablolara, Bauhaus'tan caz afişlerine yüzlerce poster; baskı ya da çerçeveli tablo olarak. Satın almadan önce duvarında ücretsiz dene.",
     ogLocale: "tr_TR",
   },
 };
@@ -51,7 +52,7 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(SITE_URL),
     applicationName: SITE_NAME,
-    title: { default: d.title, template: "%s — opendigitalgallery" },
+    title: { default: brandTitle(d.title), template: "%s — opendigitalgallery" },
     description: d.description,
     robots: { index: true, follow: true },
     openGraph: {

@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useWall, type Upload } from "@/lib/store";
 import { useT, useLocale, type TranslationKey } from "@/lib/settings";
-import { POSTERS, localizedPoster, type Poster, posterImage } from "@/lib/posters";
+import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster, type Poster, type PosterCategory, posterImage } from "@/lib/posters";
+import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import type { Locale } from "@/lib/i18n";
 import Logo from "./Logo";
 
@@ -839,6 +840,19 @@ function GalleryPickerModal({
   const modalRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
+  // Search and category narrow the grid; the search matches the title and
+  // the tile caption (artist, year), case-insensitively in Turkish.
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<PosterCategory | null>(null);
+  const shown = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase("tr");
+    return POSTERS.filter((p) => {
+      if (category && p.category !== category) return false;
+      if (!q) return true;
+      const text = localizedPoster(p, locale);
+      return `${text.title} ${text.tileCaption} ${p.title}`.toLocaleLowerCase("tr").includes(q);
+    });
+  }, [query, category, locale]);
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement as HTMLElement;
@@ -908,9 +922,46 @@ function GalleryPickerModal({
           </button>
         </header>
 
+        {/* Search, then the categories as pills; "Tümü" clears the pick. */}
+        <div className="shrink-0 border-b border-border px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+          <label className="relative block">
+            <svg viewBox="0 0 20 20" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="M13.5 13.5L17 17" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("odgPickerSearch")}
+              aria-label={t("odgPickerSearch")}
+              className="h-9 w-full rounded-full border border-border bg-bg pl-9 pr-4 text-[13px] text-text placeholder:text-text-muted outline-none focus:border-text transition-colors"
+            />
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {[null, ...POSTER_CATEGORY_ORDER].map((c) => {
+              const active = category === c;
+              return (
+                <button
+                  key={c ?? "all"}
+                  type="button"
+                  onClick={() => setCategory(c)}
+                  aria-pressed={active}
+                  className={`h-7 rounded-full border px-3 text-[12px] font-medium transition-colors ${
+                    active ? "border-text bg-text text-bg" : "border-border text-text hover:border-text"
+                  }`}
+                >
+                  {c ? t(CATEGORY_NAME_KEY[c]) : t("odgPickerAllCategories")}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="flex-1 min-h-0 overflow-y-auto thin-scroll p-4 sm:p-6">
+          {shown.length === 0 && <p className="py-10 text-center text-sm text-text-muted">{t("odgPickerNoResults")}</p>}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-            {POSTERS.map((poster) => {
+            {shown.map((poster) => {
               const text = localizedPoster(poster, locale);
               const added = addedSlugs.has(poster.slug);
               return (

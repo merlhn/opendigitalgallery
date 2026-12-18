@@ -883,7 +883,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "Happiness Is Belly Laughing with Friends",
       description:
-        "El yazısıyla hazırlanmış tipografik bir poster: \"Happiness is belly laughing with friends\" cümlesi, düz kırmızı bir zemin üzerine uzun pembe fırça harflerle yazılmış ve sayfayı kenardan kenara dolduruyor.",
+        "Kırmızı zemin üzerine pembe fırça yazısıyla bir tipografi posteri: \"Happiness is belly laughing with friends\" cümlesi, düz kırmızı bir zemin üzerine uzun pembe fırça harflerle yazılmış ve sayfayı kenardan kenara dolduruyor.",
       tileCaption: "Fırça yazı · kırmızı üzerine pembe",
       alt:
         "Kırmızı poster; HAPPINESS IS BELLY LAUGHING WITH FRIENDS sözcükleri dört satırda uzun pembe fırça harflerle yazılmış.",
@@ -991,7 +991,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "Less Talking More Kissing",
       description:
-        "El yazısıyla hazırlanmış tipografik bir poster: LESS TALKING MORE KISSING sözcükleri beyaz sayfa üzerine dört satırda uzun kırmızı fırça harflerle yazılmış; sağ alt köşede küçük bir imza var.",
+        "Beyaz sayfaya kırmızı fırça yazısıyla bir tipografi posteri: LESS TALKING MORE KISSING sözcükleri beyaz sayfa üzerine dört satırda uzun kırmızı fırça harflerle yazılmış; sağ alt köşede küçük bir imza var.",
       tileCaption: "Fırça yazı · beyaz üzerine kırmızı",
       alt:
         "Beyaz poster; LESS TALKING MORE KISSING sözcükleri dört satırda büyük kırmızı fırça harflerle yazılmış, sağ altta küçük bir imza var.",
@@ -5907,16 +5907,16 @@ export const POSTER_COLOR_ORDER: PosterColor[] = [
 ];
 
 export const POSTER_COLOR_SWATCH: Record<PosterColor, string> = {
-  red: "#C0392B",
-  orange: "#D97A34",
-  yellow: "#E3B23C",
-  green: "#4C8C5A",
-  blue: "#2D5AA8",
-  purple: "#8E55C7",
-  pink: "#D98BB8",
+  red: "#E8302A",
+  orange: "#F5801E",
+  yellow: "#FFD21F",
+  green: "#1F9D45",
+  blue: "#1F3BE6",
+  purple: "#7A1FBF",
+  pink: "#FF9EC4",
   white: "#FFFFFF",
-  neutral: "#E2D7C0",
-  black: "#1F1F1F",
+  neutral: "#F1E6CC",
+  black: "#111111",
 };
 
 // Turkish URL value per colour bucket: /posters?renk=kirmizi opens the listing

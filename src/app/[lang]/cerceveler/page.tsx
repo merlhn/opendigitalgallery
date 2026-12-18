@@ -9,12 +9,22 @@ import { SplitHero } from "@/components/marketing";
 import { FRAMES, FRAME_PRICE_FROM, FRAME_SIZES, priceLabel, sizeLabel } from "@/lib/frames";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { SHARE_IMAGE } from "@/lib/shareImage";
+import { brandTitle } from "@/lib/seoTitle";
+
+// "Poster çerçeveleri hakkında": the facts from lib/frames and
+// lib/productInfo in prose, for people comparing frames and for search.
+const FRAMES_ABOUT = [
+  "Dört ahşap çerçeve rengi var: meşe ve huş açık tonlu, ceviz koyu kahve, siyah mat. Hepsi aynı profilde yapılır: 1 cm genişliğinde, 3 cm derinliğinde ahşap kasa, beyaz paspartu ve cam yerine kırılmayan, yansıma yapmayan plastik koruma paneli. Arka yüzde askı aparatı takılı gelir; tek kancayla asılır.",
+  "Çerçeveler 21 × 30, 30 × 40, 40 × 50, 50 × 70 ve 60 × 90 cm poster boyutlarında, siparişin üzerine yapılır. Paspartu baskıyı bir boy küçük tutar: 50 × 70 çerçevede 40 × 50 cm'lik baskı, 30 × 40 çerçevede 21 × 30 cm'lik baskı görünür; dış ölçü baskıdan her yönde 1 cm geniştir. Fiyat renge değil boyuta göre değişir; 1.000 TL'den başlar, 60 × 90'da 3.000 TL'dir.",
+  "Rengi mobilyaya göre seç: meşe ve huş açık ahşap ve beyaz mobilyayla, ceviz koyu ahşapla, siyah metal ayaklı modern mobilya ve beyaz duvarla uyumludur. Galeri duvarında bütün çerçeveleri aynı renkte tutmak düzeni toplar; tek bir büyük parçada koyu çerçeve eseri öne çıkarır, açık çerçeve duvarla kaynaştırır.",
+  "Çerçeveyi tek başına alıp elindeki baskıya kullanabilir ya da herhangi bir posterin sayfasında boyut ve çerçeve rengini seçip çerçeveli tablo olarak sipariş edebilirsin; fiyat baskı ile çerçevenin toplamıdır ve seçtiğin anda görünür. Ücretsiz duvar tasarlayıcıda dört rengi duvarının ölçüsünde yan yana karşılaştır.",
+];
 
 const SITE_URL = "https://opendigitalgallery.com";
 
 const META: Record<Locale, { title: string; description: string }> = {
   tr: {
-    title: "Ahşap çerçeveler — opendigitalgallery",
+    title: "Poster çerçeveleri · meşe, ceviz, huş ve siyah ahşap çerçeve",
     description: `Meşe, ceviz, huş ve siyah ahşap çerçeveler; ${FRAME_SIZES.map(sizeLabel).join(", ")} boyutlarında, seçtiğin boyutta yapılır.`,
   },
 };
@@ -25,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const path = localePath(locale, "/cerceveler");
   const m = META[locale];
   return {
-    title: { absolute: m.title },
+    title: { absolute: brandTitle(m.title) },
     description: m.description,
     alternates: { canonical: path },
     openGraph: { title: m.title, description: m.description, url: path, type: "website", images: [SHARE_IMAGE] },
@@ -44,7 +54,7 @@ export default async function FramesPage({ params }: { params: Promise<{ lang: s
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Ahşap çerçeveler",
+    name: "Poster çerçeveleri",
     description: META[locale].description,
     url: `${SITE_URL}${localePath(locale, "/cerceveler")}`,
     mainEntity: {
@@ -69,7 +79,7 @@ export default async function FramesPage({ params }: { params: Promise<{ lang: s
         <SiteHeader />
         <main className="flex-1 w-full">
           <SplitHero
-            title="Ahşap çerçeveler"
+            title="Poster çerçeveleri"
             body={`Meşe, ceviz, huş ve siyah. Her çerçeve sana özel, seçtiğin boyutta yapılır; ${priceLabel(FRAME_PRICE_FROM)}'den başlayan fiyatlarla.`}
             cta={{ href: "#cerceve-listesi", label: "Çerçeveleri gör" }}
             image="/frames/mese/3.webp"
@@ -102,6 +112,18 @@ export default async function FramesPage({ params }: { params: Promise<{ lang: s
                 </li>
               ))}
             </ul>
+            <section className="mt-section border-t border-text/10 pt-8 md:pt-10" aria-labelledby="cerceve-hakkinda">
+              <h2 id="cerceve-hakkinda" className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">
+                Poster çerçeveleri hakkında
+              </h2>
+              <div className="mt-4 md:columns-2 gap-x-12 text-[14px] leading-[1.65] text-text/65 [&_p+p]:mt-4">
+                {FRAMES_ABOUT.map((t) => (
+                  <p key={t} className="break-inside-avoid">
+                    {t}
+                  </p>
+                ))}
+              </div>
+            </section>
           </div>
         </main>
         <Footer />

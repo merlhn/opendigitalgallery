@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Landing from "@/components/landing/Landing";
+import { LIFESTYLE } from "@/lib/lifestyle";
+import { lifestyleSrcs } from "@/lib/lifestyle.server";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 
 export async function generateMetadata({
@@ -70,6 +72,8 @@ const jsonLd = {
 };
 
 export default function Home() {
+  // The lifestyle hero replaces the mockup once its photo is in (lib/lifestyle.ts).
+  const hero = lifestyleSrcs(LIFESTYLE.anaSayfaHero);
   return (
     <>
       <script
@@ -78,7 +82,7 @@ export default function Home() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <Landing />
+      <Landing hero={hero} />
     </>
   );
 }

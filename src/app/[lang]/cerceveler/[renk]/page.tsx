@@ -12,6 +12,7 @@ import { FRAMES, FRAME_PRICE_FROM, FRAME_SIZES, getFrame, priceLabel, sizeLabel 
 import SizesAndMaterials from "./SizesAndMaterials";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { FrameGallery, FrameOptions } from "./FrameBuy";
+import { brandTitle } from "@/lib/seoTitle";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const locale: Locale = isLocale(lang) ? lang : "tr";
   const frame = getFrame(renk);
   if (!frame) return {};
-  const title = `${frame.name} ahşap çerçeve — opendigitalgallery`;
+  const title = brandTitle(`${frame.name} ahşap çerçeve`);
   const description = `${frame.lead} ${FRAME_SIZES.map(sizeLabel).join(", ")} boyutlarında, seçtiğin boyutta yapılır.`;
   const path = localePath(locale, `/cerceveler/${frame.slug}`);
   return {

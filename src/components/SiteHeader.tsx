@@ -35,7 +35,12 @@ export default function SiteHeader() {
   const cartCount = useCart().reduce((n, it) => n + it.qty, 0);
   const closeCart = useCallback(() => setCartOpen(false), []);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const closeTimer = useRef<number | null>(null);
+  // The desktop panel is centred on the nav's items and 20 % wider than
+  // them, not the page's width. Measured when a panel
+  // opens and on resize.
+  const [panelBox, setPanelBox] = useState<{ left: number; width: number } | null>(null);
 
   const keepMenu = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
@@ -49,6 +54,22 @@ export default function SiteHeader() {
     closeTimer.current = window.setTimeout(() => setOpenMenu(null), 160);
   };
   const { wall, wallColor, items, uploads } = useWall();
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const measure = () => {
+      const nav = navRef.current;
+      const wrap = wrapRef.current;
+      if (!nav || !wrap) return;
+      const n = nav.getBoundingClientRect();
+      const w = wrap.getBoundingClientRect();
+      // A fifth wider than the nav, the extra split evenly on both sides.
+      setPanelBox({ left: n.left - w.left - n.width * 0.1, width: n.width * 1.2 });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [openMenu]);
 
   // Nav links. `panel` names the desktop panel the item opens: a directory
   // (shop, themes, colours, gifts) or, for the others, its page's cards.
@@ -168,7 +189,7 @@ export default function SiteHeader() {
             </span>
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-8 text-[14.5px] text-[#181818] whitespace-nowrap">
+          <nav ref={navRef} className="hidden xl:flex items-center gap-8 text-[14.5px] text-[#181818] whitespace-nowrap">
             {navLinks.map((link) => {
               const isActive = isActiveLink(link.match);
               const isOpen = openMenu === link.panel;
@@ -238,7 +259,8 @@ export default function SiteHeader() {
         {openMenu && (DIRECTORIES.includes(openMenu) || megaMenus[openMenu]) && (
           <div
             onMouseEnter={keepMenu}
-            className="hidden xl:block absolute inset-x-0 top-full bg-white border-b border-black/[0.07] shadow-[0_18px_40px_-18px_rgba(10,10,10,0.18)]"
+            className="hidden xl:block absolute top-full bg-white border border-t-0 border-black/[0.07] rounded-b-[16px] shadow-[0_18px_40px_-18px_rgba(10,10,10,0.18)]"
+            style={panelBox ? { left: panelBox.left, width: panelBox.width } : { left: 0, right: 0 }}
           >
             {DIRECTORIES.includes(openMenu) ? (
               <DirectoryPanel key={openMenu} panel={openMenu as DirectoryKey} onLinkClick={() => setOpenMenu(null)} />

@@ -4,18 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useT } from "@/lib/settings";
 import {
-  POSTERS,
-  POSTER_CATEGORY_ORDER,
-  POSTER_COLOR_ORDER,
   POSTER_COLOR_SLUG,
   POSTER_COLOR_SWATCH,
   type PosterCategory,
   type PosterColor,
   posterImage,
-  postersInCategory,
 } from "@/lib/posters";
-import { CATEGORY_NAME_KEY, COLLECTION_COVER, COLOR_NAME_KEY } from "@/lib/collections";
-import { CameraIcon, CalendarIcon, FileIcon, PenIcon, TypeIcon } from "@/components/custom/flowArt";
+import { CATEGORY_DESC_KEY, CATEGORY_NAME_KEY, COLLECTION_COVER, COLOR_NAME_KEY } from "@/lib/collections";
+import { FRAMES, FRAME_PRICE_FROM, priceLabel } from "@/lib/frames";
+import { CameraIcon, CalendarIcon, PenIcon, TypeIcon } from "@/components/custom/flowArt";
 import BoxFrame3D, { type FrameColor, type FrameSize } from "@/components/custom/BoxFrame3D";
 import FramedPoster from "@/components/FramedPoster";
 
@@ -35,14 +32,16 @@ type Frame = {
   pos?: { x: number; y: number };
 };
 type Art =
-  | { kind: "posters"; slugs: string[] }
-  | { kind: "frames"; frames: Frame[] }
+  | { kind: "poster"; slug: string }
+  | { kind: "frame"; frame: Frame }
   | { kind: "icon"; Icon: (p: { className?: string }) => React.ReactNode }
-  | { kind: "wall"; layout: "salon" | "grid" | "upload" }
-  | { kind: "message"; lines: string[] };
+  | { kind: "wall"; layout: "salon" | "grid" | "upload" | "pdf" }
+  | { kind: "message"; lines: string[] }
+  | { kind: "photo"; src: string; alt: string };
 
 // A card without href is a plain illustration (the photo print steps).
-type Card = { href?: string; title: string; desc: string; art: Art };
+// `cta` is the link line under the description ("Posterleri incele").
+type Card = { href?: string; title: string; desc: string; cta?: string; art: Art };
 type Menu = {
   // Shown in the grey column, with the note and the page's button.
   title: string;
@@ -62,6 +61,19 @@ function ChatIcon({ className }: { className?: string }) {
 
 export function useMegaMenus(): Record<string, Menu> {
   return {
+    // The four wooden frames, each its own card.
+    "/cerceveler": {
+      title: "Çerçeveler",
+      cards: FRAMES.map((f) => ({
+        href: `/cerceveler/${f.slug}`,
+        title: `${f.name} ahşap çerçeve`,
+        desc: f.lead,
+        cta: `${priceLabel(FRAME_PRICE_FROM)}'den başlayan fiyatlar`,
+        art: { kind: "photo", src: f.photos[0].file, alt: f.photos[0].alt },
+      })),
+      primary: { href: "/cerceveler", label: "Çerçeveleri gör" },
+      note: "Beyaz paspartulu, 1 cm ahşap profil, 3 cm derin; seçtiğin boyutta yapılır.",
+    },
     // The order flow of the photo print page, one step per card.
     "/fotografini-bastir": {
       title: "Fotoğraf baskı",
@@ -69,30 +81,24 @@ export function useMegaMenus(): Record<string, Menu> {
         {
           title: "Fotoğrafını yükle",
           desc: "JPG, PNG ya da HEIC; fotoğrafın tarayıcından çıkmaz.",
-          art: { kind: "frames", frames: [{ color: "white", size: "25x25", rx: -6, ry: -20 }] },
+          art: { kind: "frame", frame: { color: "white", size: "25x25", rx: -6, ry: -20 } },
         },
         {
           title: "Çerçeveni ve rengini seç",
           desc: "25 × 25 kare ya da 21 × 30 dikey; siyah ya da beyaz.",
-          art: {
-            kind: "frames",
-            frames: [
-              { color: "black", size: "25x25", slug: "colorful-energy", rx: -6, ry: 22 },
-              { color: "white", size: "21x30", slug: "summer-people", rx: -6, ry: -22 },
-            ],
-          },
+          art: { kind: "frame", frame: { color: "black", size: "25x25", slug: "colorful-energy", rx: -6, ry: 22 } },
         },
         {
           title: "Kadrajı ayarla",
           desc: "Fotoğrafı sürükleyerek hangi kısmının görüneceğini seç.",
-          art: { kind: "frames", frames: [{ color: "black", size: "21x30", slug: "tennis-match-by-the-sea", rx: 0, ry: 0 }] },
+          art: { kind: "frame", frame: { color: "black", size: "21x30", slug: "tennis-match-by-the-sea", rx: 0, ry: 0 } },
         },
         {
           title: "WhatsApp'tan sipariş ver",
           desc: "Siparişin mesaj olarak hazırlanır; fiyatı oradan iletiriz.",
           art: {
             kind: "message",
-            lines: ["Fotoğrafımı çerçeveli olarak bastırmak istiyorum.", "Çerçeve: 21 × 30 cm, siyah", "Paspartu: beyaz", "Adet: 1"],
+            lines: ["Çerçeveli fotoğraf baskısı istiyorum.", "21 × 30 cm, siyah", "1 adet"],
           },
         },
       ],
@@ -117,19 +123,19 @@ export function useMegaMenus(): Record<string, Menu> {
           href: "/isletmeler",
           title: "Mimarlık ofisleri",
           desc: "Projelerinize uygun posterler, projenin ölçülerinde.",
-          art: { kind: "posters", slugs: ["max-bill", "joan-miro-granollers"] },
+          art: { kind: "poster", slug: "max-bill" },
         },
         {
           href: "/isletmeler",
           title: "Oteller",
           desc: "Lobi, koridor ve odalar için uyumlu bir seçki.",
-          art: { kind: "posters", slugs: ["vintage-pool-day", "tennis-match-by-the-sea"] },
+          art: { kind: "poster", slug: "vintage-pool-day" },
         },
         {
           href: "/isletmeler",
           title: "Kafe ve restoranlar",
           desc: "Tek bir duvardan bütün salona kadar.",
-          art: { kind: "posters", slugs: ["hot-dog-spot-london", "montreux-jazz-1983"] },
+          art: { kind: "poster", slug: "montreux-jazz-1983" },
         },
         {
           href: "/isletmeler#danismanlik",
@@ -166,7 +172,7 @@ export function useMegaMenus(): Record<string, Menu> {
           href: "/app",
           title: "PDF olarak indir",
           desc: "Tasarımını kaydet, siparişte yanında olsun.",
-          art: { kind: "icon", Icon: FileIcon },
+          art: { kind: "wall", layout: "pdf" },
         },
       ],
       primary: { href: "/app", label: "Tasarlamaya başla" },
@@ -179,23 +185,21 @@ export function useMegaMenus(): Record<string, Menu> {
 
 const SHEET_SHADOW = "shadow-[0_6px_18px_rgba(10,10,10,0.18)]";
 
-function PosterPair({ slugs }: { slugs: string[] }) {
+// One framed poster, most of the card's height.
+function CardPoster({ slug }: { slug: string }) {
   return (
-    <>
-      {slugs.map((slug) => (
-        <FramedPoster
-          key={slug}
-          slug={slug}
-          sizes="140px"
-          className={`${SHEET_SHADOW} transition-transform duration-500 group-hover:-translate-y-1`}
-        />
-      ))}
-    </>
+    <FramedPoster
+      slug={slug}
+      sizes="140px"
+      portrait="h-[82%]"
+      landscape="w-[82%]"
+      className={`${SHEET_SHADOW} transition-transform duration-500 group-hover:-translate-y-1`}
+    />
   );
 }
 
 // The photo print page's 3D box frame (white mat included), held still.
-function Frame3D({ frame, single }: { frame: Frame; single: boolean }) {
+function Frame3D({ frame }: { frame: Frame }) {
   return (
     <BoxFrame3D
       still={{ rx: frame.rx, ry: frame.ry }}
@@ -203,7 +207,7 @@ function Frame3D({ frame, single }: { frame: Frame; single: boolean }) {
       color={frame.color}
       photoUrl={frame.slug ? posterImage(frame.slug, "tile") : null}
       pos={frame.pos}
-      rootClassName={`${single ? "w-[72%]" : "w-[50%] -mx-[7%]"} h-[96%] transition-transform duration-500 group-hover:-translate-y-1`}
+      rootClassName="w-[72%] h-[96%] transition-transform duration-500 group-hover:-translate-y-1"
       className="h-full"
       placeholder={<div className="h-full w-full bg-card/60" />}
     />
@@ -214,8 +218,8 @@ function Frame3D({ frame, single }: { frame: Frame; single: boolean }) {
 function MessageArt({ lines }: { lines: string[] }) {
   const [first, ...rest] = lines;
   return (
-    <div className="w-[74%] transition-transform duration-500 group-hover:-translate-y-1">
-      <div className="ml-auto w-[92%] rounded-[14px] rounded-br-[4px] bg-white p-3 text-[11px] leading-snug text-text shadow-[0_8px_22px_-8px_rgba(10,10,10,0.25)]">
+    <div className="w-[84%] transition-transform duration-500 group-hover:-translate-y-1">
+      <div className="ml-auto w-[94%] rounded-[14px] rounded-br-[4px] bg-white px-3 py-2.5 text-[10.5px] leading-snug text-text shadow-[0_8px_22px_-8px_rgba(10,10,10,0.25)]">
         <p>{first}</p>
         <ul className="mt-1.5 text-text/70">
           {rest.map((l) => (
@@ -227,61 +231,100 @@ function MessageArt({ lines }: { lines: string[] }) {
   );
 }
 
-// A small white wall with framed posters, for the wall designer cards.
-const WALLS: Record<"salon" | "grid" | "upload", { slug?: string; l: number; t: number; w: number; h: number }[]> = {
+// A small white wall with framed posters, for the wall designer cards. Each
+// poster is a 2D frame like the site's framed tiles (.poster-frame).
+// The wall designer cards. Each card is a small white wall; the posters
+// on it are the tile images (2:3) in thin black frames, sized by height so
+// their proportions never distort, centred like the designer's presets.
+const WALLS: Record<"salon" | "grid" | "upload" | "pdf", { slug?: string; h: number }[]> = {
+  // Three posters at the real size ratio of 50 × 70 beside a 60 × 90.
   salon: [
-    { slug: "parasite", l: 12, t: 24, w: 20, h: 48 },
-    { slug: "bauhaus-single-eye", l: 38, t: 14, w: 26, h: 68 },
-    { slug: "now-is-now", l: 70, t: 24, w: 20, h: 48 },
+    { slug: "parasite", h: 42 },
+    { slug: "bauhaus-single-eye", h: 56 },
+    { slug: "the-french-dispatch", h: 42 },
   ],
-  grid: [
-    { slug: "max-bill", l: 30, t: 10, w: 18, h: 36 },
-    { slug: "colorful-energy", l: 52, t: 10, w: 18, h: 36 },
-    { slug: "city-on-the-move", l: 30, t: 52, w: 18, h: 36 },
-    { slug: "climax", l: 52, t: 52, w: 18, h: 36 },
-  ],
-  upload: [
-    { slug: "summer-people", l: 22, t: 18, w: 24, h: 62 },
-    { l: 54, t: 18, w: 24, h: 62 },
-  ],
+  // Empty frames only: the preset is the layout, not the pictures.
+  grid: [{ h: 36 }, { h: 36 }, { h: 36 }, { h: 36 }, { h: 36 }, { h: 36 }],
+  upload: [{ slug: "summer-people", h: 62 }, { h: 62 }],
+  pdf: [],
 };
 
-function MiniWall({ layout }: { layout: keyof typeof WALLS }) {
+// The PDF card: a sheet of paper with the wall plan drawn on it.
+function PlanSheet() {
   return (
-    <div className="relative w-[78%] aspect-[16/9] bg-white rounded-[4px] ring-1 ring-black/[0.06] transition-transform duration-500 group-hover:-translate-y-1">
-      {WALLS[layout].map((p, i) => (
-        <div
-          key={i}
-          className={`absolute ${p.slug ? "bg-[#292929] p-[2px] shadow-[0_6px_12px_-4px_rgba(0,0,0,0.4)]" : "border-[1.5px] border-dashed border-accent/60 grid place-items-center"}`}
-          style={{ left: `${p.l}%`, top: `${p.t}%`, width: `${p.w}%`, height: `${p.h}%` }}
-        >
-          {p.slug ? (
-            <div className="relative h-full w-full">
-              <Image src={posterImage(p.slug, "tile")} alt="" fill sizes="60px" className="object-cover" />
-            </div>
-          ) : (
-            <svg viewBox="0 0 16 16" className="h-4 w-4 text-accent" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-              <path d="M8 3v10M3 8h10" />
-            </svg>
-          )}
+    <div className="absolute left-1/2 top-1/2 h-[82%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-[2px] bg-white shadow-[0_10px_24px_-8px_rgba(10,10,10,0.35),0_0_0_1px_rgba(10,10,10,0.06)] p-[9%]">
+      <div className="relative h-[52%] w-full border border-text/20">
+        <span className="absolute left-[12%] top-[22%] h-[44%] w-[16%] bg-text/70" />
+        <span className="absolute left-[36%] top-[12%] h-[64%] w-[26%] bg-text/70" />
+        <span className="absolute left-[70%] top-[22%] h-[44%] w-[16%] bg-text/70" />
+      </div>
+      <span className="mt-[10%] block h-[4%] w-[70%] rounded-full bg-text/35" />
+      <span className="mt-[6%] block h-[4%] w-[50%] rounded-full bg-text/20" />
+      <span className="mt-[6%] block h-[4%] w-[60%] rounded-full bg-text/20" />
+    </div>
+  );
+}
+
+// One piece on the mini wall: a framed poster, an empty frame, or (for the
+// upload card) the dashed drop target. Height in % of the wall; width
+// follows the tile's 2:3 proportion.
+function WallPiece({ slug, h, dashed }: { slug?: string; h: number; dashed?: boolean }) {
+  if (dashed) {
+    return (
+      <div className="grid place-items-center border-[1.5px] border-dashed border-accent/60" style={{ height: `${h}%`, aspectRatio: "2 / 3" }}>
+        <svg viewBox="0 0 16 16" className="h-4 w-4 text-accent" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+          <path d="M8 3v10M3 8h10" />
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <div className="bg-[#292929] p-[2px] shadow-[0_6px_12px_-4px_rgba(0,0,0,0.4)]" style={{ height: `${h}%`, aspectRatio: "2 / 3" }}>
+      {slug ? (
+        <div className="relative h-full w-full">
+          <Image src={posterImage(slug, "tile")} alt="" fill sizes="60px" className="object-cover" />
         </div>
-      ))}
+      ) : (
+        <div className="h-full w-full bg-white" />
+      )}
+    </div>
+  );
+}
+
+function MiniWall({ layout }: { layout: keyof typeof WALLS }) {
+  const pieces = WALLS[layout];
+  return (
+    // The card itself is the wall: white edge to edge, so no grey card shows
+    // around it. The pieces lift a little on hover.
+    <div className="relative h-full w-full bg-white transition-transform duration-500 group-hover:-translate-y-1">
+      {layout === "pdf" && <PlanSheet />}
+      {layout === "grid" ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-[6%]">
+          {[pieces.slice(0, 3), pieces.slice(3)].map((row, r) => (
+            <div key={r} className="flex justify-center gap-[4%]" style={{ height: `${row[0].h}%` }}>
+              {row.map((p, i) => (
+                <WallPiece key={i} h={100} />
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex h-full w-full items-center justify-center gap-[4%]">
+          {pieces.map((p, i) => (
+            <WallPiece key={i} slug={p.slug} h={p.h} dashed={layout === "upload" && !p.slug} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 function CardArt({ art }: { art: Art }) {
   switch (art.kind) {
-    case "posters":
-      return <PosterPair slugs={art.slugs} />;
-    case "frames":
-      return (
-        <>
-          {art.frames.map((f) => (
-            <Frame3D key={`${f.slug}-${f.size}-${f.color}`} frame={f} single={art.frames.length === 1} />
-          ))}
-        </>
-      );
+    case "poster":
+      return <CardPoster slug={art.slug} />;
+    case "frame":
+      return <Frame3D frame={art.frame} />;
     case "icon":
       return (
         <span className="grid place-items-center h-14 w-14 rounded-full bg-white text-accent shadow-[0_6px_18px_-6px_rgba(10,10,10,0.18)] transition-transform duration-500 group-hover:-translate-y-1">
@@ -292,6 +335,12 @@ function CardArt({ art }: { art: Art }) {
       return <MiniWall layout={art.layout} />;
     case "message":
       return <MessageArt lines={art.lines} />;
+    case "photo":
+      return (
+        <div className="relative h-full w-full transition-transform duration-500 group-hover:-translate-y-1">
+          <Image src={art.src} alt={art.alt} fill sizes="200px" className="object-contain mix-blend-multiply p-[10%]" />
+        </div>
+      );
   }
 }
 
@@ -300,18 +349,19 @@ function CardArt({ art }: { art: Art }) {
 // Every header panel has the same height: the Mağaza panel's content
 // height. Columns and cards stretch to it, so switching menus doesn't make
 // the dropdown jump.
-const PANEL_ROW = "flex gap-8 h-[236px]";
+const PANEL_ROW = "flex gap-6 h-[290px]";
 
 function CardBody({ card: c }: { card: Card }) {
   return (
     <>
-      <div className="flex-1 min-h-0 rounded-[14px] bg-card flex items-center justify-center gap-[6%] overflow-hidden">
+      <div className="h-[140px] shrink-0 rounded-[14px] bg-card flex items-center justify-center overflow-hidden">
         <CardArt art={c.art} />
       </div>
-      <p className="mt-2.5 text-[14px] font-medium tracking-[-0.01em] text-text group-hover:text-accent transition-colors">
+      <p className="mt-2.5 min-h-[2lh] text-[14px] leading-snug font-medium tracking-[-0.01em] text-text group-hover:text-accent transition-colors line-clamp-2">
         {c.title}
       </p>
       <p className="mt-0.5 text-[12.5px] leading-snug text-text/65 line-clamp-2 min-h-[2lh]">{c.desc}</p>
+      {c.cta && <p className="mt-auto pb-[29px] pt-2 text-[12.5px] leading-[18px] font-medium text-accent">{c.cta}</p>}
     </>
   );
 }
@@ -326,9 +376,9 @@ export function MegaMenuPanel({
   onLinkClick: (href: string) => void;
 }) {
   return (
-    <div className="site-container py-6">
+    <div className="px-5 py-5">
       <div className={PANEL_ROW}>
-        <div className="shrink-0 w-[250px] rounded-[14px] bg-card p-5 flex flex-col">
+        <div className="shrink-0 w-[210px] rounded-[14px] bg-card p-5 flex flex-col">
           <ColumnHeading>{menu.title}</ColumnHeading>
           <p className="text-[13px] leading-snug text-text/65">{menu.note}</p>
           <div className="mt-auto pt-4">
@@ -341,7 +391,7 @@ export function MegaMenuPanel({
             </Link>
           </div>
         </div>
-        <ul className="flex-1 min-w-0 grid grid-cols-4 gap-4">
+        <ul className="flex-1 min-w-0 grid grid-cols-4 gap-3">
           {menu.cards.map((c) => (
             <li key={c.title} className="flex flex-col">
               {c.href ? (
@@ -372,20 +422,24 @@ export type DirectoryKey = "shop" | "theme" | "color" | "gift";
 
 type DirLink = { href: string; label: string };
 
-// Shop links only: printing and the wall designer have their own nav items.
+// Shop links only: gifting, printing and the wall designer have their own
+// nav items. At most four rows: the card is PANEL_ROW high and the button
+// under the list has to stay inside it.
 const SHOP_LINKS: DirLink[] = [
-  { href: "/posters?yon=yatay#tum-posterler", label: "Yatay posterler" },
   { href: "/kategoriler", label: "Kategoriler" },
-  { href: "/hediye", label: "Hediye fikirleri" },
+  { href: "/kategoriler#sanatcilar", label: "Sanatçıya göre" },
+  { href: "/kategoriler#odalar", label: "Odaya göre" },
+  { href: "/posters/c/cerceveli", label: "Çerçeveli posterler" },
 ];
 
 // Category edits, worded for who they suit, each shown with two of its
 // posters (portrait ones, so the pair fits the card).
-const SHOP_EDITS: { category: PosterCategory; title: string; slugs: string[] }[] = [
-  { category: "film-posters", title: "Sinemaseverler için", slugs: ["parasite", "the-french-dispatch"] },
-  { category: "famous-paintings", title: "Sanat tarihinin klasikleri", slugs: ["cafe-terrace-at-night", "girl-with-a-pearl-earring"] },
-  { category: "pop-art", title: "Pop art ve sokak sanatı", slugs: ["basquiat-brainstorming", "keith-haring-tony-shafrazi"] },
-  { category: "food-drink", title: "Mutfak ve bar duvarları", slugs: ["aperol-spritz", "turkish-coffee"] },
+const SHOP_EDITS: { category: PosterCategory; title: string; slug: string }[] = [
+  { category: "film-posters", title: "Sinemaseverler için", slug: "the-french-dispatch" },
+  { category: "famous-paintings", title: "Sanat tarihinin klasikleri", slug: "girl-with-a-pearl-earring" },
+  { category: "abstract-art", title: "Soyut sanat", slug: "joan-miro-granollers" },
+  { category: "pop-art", title: "Pop art ve sokak sanatı", slug: "keith-haring-tony-shafrazi" },
+  { category: "music", title: "Müzik ve konser afişleri", slug: "nina-simone-apollo-theatre" },
 ];
 
 const GIFT_LINKS: DirLink[] = [
@@ -405,21 +459,12 @@ const GIFT_IDEAS: { category: PosterCategory; label: string }[] = [
   { category: "culture", label: "Tarih meraklısı için" },
 ];
 
-// One portrait poster per colour, picked by hand from those whose main
-// colour it is, so each tile reads as that colour at a glance.
-const COLOR_POSTER: Record<PosterColor, string> = {
-  red: "chicago-jazz-festival",
-  orange: "the-scream",
-  yellow: "madrid-1982",
-  green: "negroni",
-  blue: "pan-am-london",
-  purple: "mad-men",
-  pink: "whiplash",
-  white: "londeners",
-  neutral: "winter-people",
-  black: "gloria",
-};
-const colorCount = (c: PosterColor) => POSTERS.filter((p) => p.colors.includes(c)).length;
+// The colour panel's groups, warm to neutral.
+const COLOR_GROUPS: { label: string; colors: PosterColor[] }[] = [
+  { label: "Sıcak", colors: ["red", "orange", "yellow", "pink"] },
+  { label: "Soğuk", colors: ["blue", "green", "purple"] },
+  { label: "Nötr", colors: ["white", "black", "neutral"] },
+];
 
 const ROW = "flex items-center gap-2.5 py-1 text-[14px] text-text/85 hover:text-accent transition-colors whitespace-nowrap";
 
@@ -441,61 +486,13 @@ function LinkList({ links, onLinkClick }: { links: DirLink[]; onLinkClick: () =>
   );
 }
 
-// A tile of the Tema, Renk and Hediye grids: a small framed poster on the
-// grey card, then its name (with a colour swatch on Renk) and a short line.
-function PosterTile({
-  href,
-  slug,
-  title,
-  sub,
-  swatch,
-  poster,
-  onLinkClick,
-}: {
-  href: string;
-  slug: string;
-  title: string;
-  sub: string;
-  swatch?: string;
-  // Height class of the poster; the tile's height sets how much fits.
-  poster: string;
-  onLinkClick: () => void;
-}) {
-  return (
-    <li className="flex min-w-0">
-      <Link
-        href={href}
-        onClick={onLinkClick}
-        className="group flex flex-1 min-w-0 items-center gap-3 min-[1400px]:gap-4 rounded-[14px] bg-card px-3 min-[1400px]:px-4"
-      >
-        <FramedPoster
-          slug={slug}
-          sizes="80px"
-          portrait={poster}
-          landscape="w-[72px]"
-          className={`shrink-0 ${SHEET_SHADOW} transition-transform duration-500 group-hover:-translate-y-0.5`}
-        />
-        <span className="min-w-0">
-          <span className="flex items-center gap-2 text-[14px] font-medium leading-tight tracking-[-0.01em] text-text group-hover:text-accent transition-colors">
-            {swatch && (
-              <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-inset ring-black/[0.15]" style={{ background: swatch }} />
-            )}
-            {title}
-          </span>
-          <span className="mt-1 block truncate text-[12.5px] text-text/60">{sub}</span>
-        </span>
-      </Link>
-    </li>
-  );
-}
-
 // The shop's panel follows the service panels: a grey column of links and
 // the button, then four cards, here the category edits.
 function ShopPanel({ onLinkClick }: { onLinkClick: () => void }) {
   const t = useT();
   return (
     <div className={PANEL_ROW}>
-      <div className="shrink-0 w-[250px] rounded-[14px] bg-card p-5 flex flex-col">
+      <div className="shrink-0 w-[210px] rounded-[14px] bg-card p-5 flex flex-col">
         <ColumnHeading>Keşfet</ColumnHeading>
         <LinkList links={SHOP_LINKS} onLinkClick={onLinkClick} />
         <div className="mt-auto pt-4">
@@ -504,15 +501,16 @@ function ShopPanel({ onLinkClick }: { onLinkClick: () => void }) {
           </Link>
         </div>
       </div>
-      <ul className="flex-1 min-w-0 grid grid-cols-4 gap-4">
+      <ul className="flex-1 min-w-0 grid grid-cols-5 gap-3">
         {SHOP_EDITS.map((e) => (
           <li key={e.category} className="flex flex-col">
             <Link href={`/posters/c/${e.category}`} onClick={onLinkClick} className="group flex flex-1 flex-col">
               <CardBody
                 card={{
                   title: e.title,
-                  desc: `${postersInCategory(e.category).length} poster`,
-                  art: { kind: "posters", slugs: e.slugs },
+                  desc: t(CATEGORY_DESC_KEY[e.category]),
+                  cta: "Posterleri incele",
+                  art: { kind: "poster", slug: e.slug },
                 }}
               />
             </Link>
@@ -523,40 +521,44 @@ function ShopPanel({ onLinkClick }: { onLinkClick: () => void }) {
   );
 }
 
+// The themes in two columns: art, then subjects. Each line has a round
+// crop of the theme's cover poster; "Tümünü gör" opens the categories page.
+const THEME_COLUMNS: { label: string; categories: PosterCategory[] }[] = [
+  { label: "Sanat", categories: ["famous-paintings", "abstract-art", "illustration", "pop-art", "botanical-nature", "typography", "culture"] },
+  { label: "Konular", categories: ["film-posters", "music", "sports", "cities-travel", "food-drink", "vintage-ads"] },
+];
+
 function ThemePanel({ onLinkClick }: { onLinkClick: () => void }) {
   const t = useT();
   return (
     <div className={PANEL_ROW}>
-      {/* Every theme as a tile, three rows filling the panel; the last two
-          cells hold the link to the categories page. */}
-      <ul className="flex-1 min-w-0 grid grid-cols-5 grid-rows-3 gap-4">
-        {POSTER_CATEGORY_ORDER.map((c) => (
-          <PosterTile
-            key={c}
-            href={`/posters/c/${c}`}
-            slug={COLLECTION_COVER[c]}
-            title={t(CATEGORY_NAME_KEY[c])}
-            sub={`${postersInCategory(c).length} poster`}
-            poster="h-[48px]"
-            onLinkClick={onLinkClick}
-          />
-        ))}
-        <li className="col-span-2 flex">
-          <Link
-            href="/kategoriler"
-            onClick={onLinkClick}
-            className="group flex flex-1 items-center justify-between rounded-[14px] bg-brand-red px-5 text-white"
-          >
-            <span>
-              <span className="block text-[14px] font-medium tracking-[-0.01em]">Tüm kategoriler</span>
-              <span className="mt-0.5 block text-[12.5px] text-white/75">
-                {POSTER_CATEGORY_ORDER.length} tema, {POSTERS.length} poster
-              </span>
-            </span>
-            <span aria-hidden className="text-[18px] transition-transform duration-300 group-hover:translate-x-1">→</span>
+      {THEME_COLUMNS.map((col, i) => (
+        <div key={col.label} className={`flex flex-1 min-w-0 flex-col ${i > 0 ? "border-l border-text/10 pl-8" : ""}`}>
+          <ColumnHeading>{col.label}</ColumnHeading>
+          <ul>
+            {col.categories.map((c) => (
+              <li key={c}>
+                <Link href={`/posters/c/${c}`} onClick={onLinkClick} className="group flex items-center gap-3 py-[3px] text-[14px] text-text/85 hover:text-accent transition-colors">
+                  <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-inset ring-black/10">
+                    <Image src={posterImage(COLLECTION_COVER[c], "tile")} alt="" fill sizes="28px" className="object-cover transition-transform duration-300 group-hover:scale-110" />
+                  </span>
+                  {t(CATEGORY_NAME_KEY[c])}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/kategoriler" onClick={onLinkClick} className="mt-auto self-start text-[14px] font-medium text-text underline underline-offset-4 decoration-text/40 hover:text-accent transition-colors">
+            Tümünü gör
           </Link>
-        </li>
-      </ul>
+        </div>
+      ))}
+      {/* A gallery wall photo, with the listing's button on it. */}
+      <Link href="/posters" onClick={onLinkClick} className="group relative block h-full w-[300px] shrink-0 overflow-hidden rounded-[14px]">
+        <Image src="/lifestyle/rehber/galeri-duvari-gunduz.webp" alt="" fill sizes="300px" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        <span className="absolute inset-x-5 bottom-4 btn-pill h-10 bg-white text-[13px] font-medium text-text shadow-[0_6px_18px_-6px_rgba(10,10,10,0.3)]">
+          Öne çıkan posterler
+        </span>
+      </Link>
     </div>
   );
 }
@@ -564,40 +566,42 @@ function ThemePanel({ onLinkClick }: { onLinkClick: () => void }) {
 function ColorPanel({ onLinkClick }: { onLinkClick: () => void }) {
   const t = useT();
   return (
-    <div className={PANEL_ROW}>
-      <div className="shrink-0 w-[250px] rounded-[14px] bg-card p-5 flex flex-col">
+    <div className={`${PANEL_ROW} flex-col gap-0`}>
+      <div className="flex items-baseline justify-between">
         <ColumnHeading>Renge göre</ColumnHeading>
-        <p className="text-[13px] leading-snug text-text/65">Odana ve duvarına uyan renkte poster bul.</p>
-        <div className="mt-auto pt-4">
-          <Link href="/posters#tum-posterler" onClick={onLinkClick} className="btn-pill btn-accent h-9 px-5 text-[13px]">
-            Tüm posterler
-          </Link>
-        </div>
+        <Link href="/posters#tum-posterler" onClick={onLinkClick} className="text-[14px] font-medium text-text underline underline-offset-4 decoration-text/40 hover:text-accent transition-colors">
+          Tüm posterler
+        </Link>
       </div>
-      {/* Each colour as a tile: one of its posters, a swatch and the count. */}
-      <ul className="flex-1 min-w-0 grid grid-cols-5 grid-rows-2 gap-4">
-        {POSTER_COLOR_ORDER.map((c) => (
-          <PosterTile
-            key={c}
-            href={`/posters?renk=${POSTER_COLOR_SLUG[c]}#tum-posterler`}
-            slug={COLOR_POSTER[c]}
-            title={t(COLOR_NAME_KEY[c])}
-            sub={`${colorCount(c)} poster`}
-            swatch={POSTER_COLOR_SWATCH[c]}
-            poster="h-[72px] min-[1400px]:h-[80px]"
-            onLinkClick={onLinkClick}
-          />
+      {/* Three groups of swatches, divided by hairlines; nothing else. */}
+      <div className="flex flex-1 min-h-0">
+        {COLOR_GROUPS.map((g, i) => (
+          <div key={g.label} className={`flex-1 ${i > 0 ? "border-l border-text/10 pl-8" : ""} ${i < COLOR_GROUPS.length - 1 ? "pr-8" : ""}`}>
+            <p className="text-[12.5px] text-text/55">{g.label}</p>
+            <ul className="mt-1">
+              {g.colors.map((c) => (
+                <li key={c}>
+                  <Link href={`/posters?renk=${POSTER_COLOR_SLUG[c]}#tum-posterler`} onClick={onLinkClick} className="group flex items-center gap-3 py-[5px] text-[14px] text-text/85 hover:text-accent transition-colors">
+                    <span
+                      className="h-7 w-7 shrink-0 rounded-full ring-1 ring-inset ring-black/10 transition-transform duration-300 group-hover:scale-110"
+                      style={{ backgroundColor: POSTER_COLOR_SWATCH[c] }}
+                    />
+                    {t(COLOR_NAME_KEY[c])}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
 
 function GiftPanel({ onLinkClick }: { onLinkClick: () => void }) {
-  const t = useT();
   return (
     <div className={PANEL_ROW}>
-      <div className="shrink-0 w-[250px] rounded-[14px] bg-card p-5 flex flex-col">
+      <div className="shrink-0 w-[210px] rounded-[14px] bg-card p-5 flex flex-col">
         <ColumnHeading>Hediye</ColumnHeading>
         <LinkList links={GIFT_LINKS} onLinkClick={onLinkClick} />
         <div className="mt-auto pt-4">
@@ -606,20 +610,18 @@ function GiftPanel({ onLinkClick }: { onLinkClick: () => void }) {
           </Link>
         </div>
       </div>
-      {/* Who it is for, each with a poster from the theme that suits them. */}
-      <ul className="flex-1 min-w-0 grid grid-cols-3 grid-rows-2 gap-4">
-        {GIFT_IDEAS.map((g) => (
-          <PosterTile
-            key={g.category}
-            href={`/posters/c/${g.category}`}
-            slug={COLLECTION_COVER[g.category]}
-            title={g.label}
-            sub={`${t(CATEGORY_NAME_KEY[g.category])} · ${postersInCategory(g.category).length} poster`}
-            poster="h-[80px]"
-            onLinkClick={onLinkClick}
-          />
-        ))}
-      </ul>
+      {/* Who it is for: each line opens the theme that suits them. */}
+      <div className="flex-1 min-w-0 pt-5">
+        <ColumnHeading>Kime hediye?</ColumnHeading>
+        <LinkList links={GIFT_IDEAS.map((g) => ({ href: `/posters/c/${g.category}`, label: g.label }))} onLinkClick={onLinkClick} />
+      </div>
+      {/* A gallery wall photo, with the gift guide's button on it. */}
+      <Link href="/hediye" onClick={onLinkClick} className="group relative block h-full w-[300px] shrink-0 overflow-hidden rounded-[14px]">
+        <Image src="/lifestyle/rehber/galeri-duvari-kanepe-gunduz.webp" alt="" fill sizes="300px" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        <span className="absolute inset-x-5 bottom-4 btn-pill h-10 bg-white text-[13px] font-medium text-text shadow-[0_6px_18px_-6px_rgba(10,10,10,0.3)]">
+          Hediyelere göz at
+        </span>
+      </Link>
     </div>
   );
 }
@@ -627,7 +629,7 @@ function GiftPanel({ onLinkClick }: { onLinkClick: () => void }) {
 export function DirectoryPanel({ panel, onLinkClick }: { panel: DirectoryKey; onLinkClick: () => void }) {
   const Panel = { shop: ShopPanel, theme: ThemePanel, color: ColorPanel, gift: GiftPanel }[panel];
   return (
-    <div className="site-container py-6">
+    <div className="px-5 py-5">
       <Panel onLinkClick={onLinkClick} />
     </div>
   );

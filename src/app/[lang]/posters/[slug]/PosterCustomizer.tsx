@@ -52,8 +52,6 @@ const UI = {
     typeDigital: "Dijital",
     typePrint: "Baskı",
     typeFramed: "Çerçeveli",
-    availableNow: "Hemen mevcut",
-    madeToOrder: "Siparişe özel",
     noticeDigital:
       "Siparişin, posterin yüksek çözünürlüklü dijital dosyasını teslim eder; istediğin boyutta kişisel baskı için 24 saat içinde e-postayla gönderilir.",
     noticeMadeToOrder: "Seçtiğin boyutta, siparişe özel basılır. Sepete ekle ve siparişini WhatsApp'tan tamamla.",
@@ -194,19 +192,16 @@ export default function PosterCustomizer({
               active={type === "digital"}
               onClick={() => handleTypeChange("digital")}
               label={ui.typeDigital}
-              sub={ui.availableNow}
             />
             <TypeTab
               active={type === "print"}
               onClick={() => handleTypeChange("print")}
               label={ui.typePrint}
-              sub={ui.madeToOrder}
             />
             <TypeTab
               active={type === "framed"}
               onClick={() => handleTypeChange("framed")}
               label={ui.typeFramed}
-              sub={ui.madeToOrder}
             />
           </div>
           {/* Same box for every type; only the message changes — Digital
@@ -367,38 +362,26 @@ function ControlBlock({
   );
 }
 
-// Option card: grey 16px card, accent ring and check badge when chosen.
+// Option card: grey 16px card, accent ring when chosen.
 function TypeTab({
   active,
   onClick,
   label,
-  sub,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
-  sub: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`relative w-full min-h-[64px] rounded-[16px] bg-card px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center transition-shadow ${
+      className={`w-full min-h-[64px] rounded-[16px] bg-card px-2 py-2.5 flex items-center justify-center text-center transition-shadow ${
         active ? "ring-2 ring-inset ring-accent" : "hover:ring-1 hover:ring-inset hover:ring-text/20"
       }`}
     >
-      {active && (
-        <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 grid place-items-center h-5 w-5 rounded-full bg-accent text-white">
-          <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3.5 8.5l3 3 6-7" />
-          </svg>
-        </span>
-      )}
       <span className="text-[16px] leading-tight">{label}</span>
-      <span className="whitespace-nowrap rounded bg-accent px-1.5 py-0.5 text-[11px] md:text-[12px] leading-none text-white">
-        {sub}
-      </span>
     </button>
   );
 }

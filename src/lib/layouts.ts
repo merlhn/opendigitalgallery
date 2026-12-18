@@ -1,5 +1,5 @@
 import type { WallItem, WallSize } from "./types";
-import { DEFAULT_FRAME_HEX } from "./frames";
+import { DEFAULT_FRAME_HEX, FRAME_MOULDING_CM } from "./frames";
 
 // Quick layout presets for the Wall Editor's empty state. Every item is an
 // EMPTY FRAME (no src) — the user fills them later by drag-dropping uploads
@@ -9,15 +9,16 @@ type LayoutItem = Omit<WallItem, "id">;
 
 const WALL: WallSize = { width: 400, height: 250 };
 
-// Two frame "weights". The slim profile reads as a tight architectural
-// grid; the base profile is the default.
-const slim = { rotation: 0, frameColor: DEFAULT_FRAME_HEX, frameWidth: 2, matColor: "#FFFFFF", matWidth: 2 };
-const base = { rotation: 0, frameColor: DEFAULT_FRAME_HEX, frameWidth: 3, matColor: "#FFFFFF", matWidth: 4 };
+// Every preset frame is the frame we sell: the 1 cm moulding in the
+// default colour. `slim` and `base` are kept apart so a preset can still
+// say which weight it was tuned for.
+const base = { rotation: 0, frameColor: DEFAULT_FRAME_HEX, frameWidth: FRAME_MOULDING_CM };
+const slim = base;
 
-// `x, y, w, h` describe the OUTER (frame + mat + image) rectangle —
-// i.e. the visible footprint on the wall. WallItem stores the IMAGE
-// (print) dimensions internally, with the chrome added OUTSIDE, so we
-// inset by `off = frameWidth + matWidth` here to convert. Layouts can
+// `x, y, w, h` describe the OUTER (frame + image) rectangle — i.e. the
+// visible footprint on the wall. WallItem stores the IMAGE (print)
+// dimensions internally, with the frame added OUTSIDE, so we inset by
+// `off = frameWidth` here to convert. Layouts can
 // keep using outer numbers (which is how they were tuned visually)
 // without each call site needing to know about the print-vs-outer
 // split.
@@ -28,7 +29,7 @@ function f(
   h: number,
   style: typeof base = base
 ): LayoutItem {
-  const off = style.frameWidth + style.matWidth;
+  const off = style.frameWidth;
   return {
     ...style,
     x: x + off,

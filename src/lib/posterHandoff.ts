@@ -93,8 +93,6 @@ function readCartHandoff(value: string, locale: Locale) {
       rotation: 0,
       frameColor: p.frameColor ?? DEFAULT_FRAME_HEX,
       frameWidth: off,
-      matColor: "#FFFFFF",
-      matWidth: 0,
       naturalWidth: p.poster.digitalPixels.width,
       naturalHeight: p.poster.digitalPixels.height,
     };
@@ -119,12 +117,10 @@ export function readPosterHandoff(search: string, locale: Locale) {
   const sizeIdx = Math.min(poster.sizes.length - 1, Math.max(0, Number(q.get("size")) || 0));
   const size = poster.sizes[sizeIdx];
   const fc = q.get("fc") ?? "";
-  const mc = q.get("mc") ?? "";
   const frameWidth = clampCm(Number(q.get("fw")));
-  const matWidth = clampCm(Number(q.get("mw")));
   const name = localizedPoster(poster, locale).title;
   const src = posterImage(poster.slug, "hero");
-  const off = frameWidth + matWidth;
+  const off = frameWidth;
   const item: Omit<WallItem, "id"> = {
     src,
     name,
@@ -136,8 +132,6 @@ export function readPosterHandoff(search: string, locale: Locale) {
     rotation: 0,
     frameColor: HEX_RE.test(fc) ? `#${fc.toUpperCase()}` : DEFAULT_FRAME_HEX,
     frameWidth,
-    matColor: HEX_RE.test(mc) ? `#${mc.toUpperCase()}` : "#FFFFFF",
-    matWidth,
     naturalWidth: poster.digitalPixels.width,
     naturalHeight: poster.digitalPixels.height,
   };

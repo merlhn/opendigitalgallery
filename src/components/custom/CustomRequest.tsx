@@ -442,7 +442,7 @@ function RequestForm() {
               <label className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-[14px] bg-card p-4 cursor-pointer">
                 <span className="btn-pill btn-outline h-10 px-5 text-[14px] bg-white shrink-0">Dosya seç</span>
                 <span className="text-[14px] text-text/70 min-w-0 truncate">
-                  {file ? file.name : "JPG, PNG ya da PDF — çözünürlüğünü kontrol edelim"}
+                  {file ? file.name : "JPG, PNG ya da PDF; çözünürlüğünü kontrol edelim"}
                 </span>
                 <input
                   type="file"

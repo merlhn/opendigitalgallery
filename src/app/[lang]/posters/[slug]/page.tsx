@@ -22,8 +22,14 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import PosterCustomizer from "./PosterCustomizer";
+import { posterSeoDescription, posterSeoTitle } from "@/lib/categorySeo";
+import { ARTISTS } from "@/lib/curated";
+import { FRAME_FINISHES } from "./frameFinish";
 import PosterDetails from "./PosterDetails";
 import FramedPoster from "@/components/FramedPoster";
+import PostersHub from "../PostersHub";
+import { hubMetadata, hubPages } from "../hubMeta";
+import { parsePage } from "../paging";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
@@ -33,8 +39,12 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   // Turkish only (internal /tr tree, served unprefixed). dynamicParams stays
-  // false so any other lang or unknown slug 404s.
-  return POSTERS.map((p) => ({ lang: "tr", slug: p.slug }));
+  // false so any other lang or unknown slug 404s. A numeric slug is a page
+  // of the hub (/posters/2 …); page 1 is /posters itself, so "1" is left out.
+  return [
+    ...POSTERS.map((p) => ({ lang: "tr", slug: p.slug })),
+    ...Array.from({ length: Math.max(0, hubPages() - 1) }, (_, i) => ({ lang: "tr", slug: String(i + 2) })),
+  ];
 }
 
 type Params = { params: Promise<{ lang: string; slug: string }> };
@@ -42,11 +52,13 @@ type Params = { params: Promise<{ lang: string; slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, slug } = await params;
   const locale: Locale = isLocale(lang) ? lang : "tr";
+  const hubPage = parsePage(slug);
+  if (hubPage) return hubMetadata(locale, hubPage);
   const poster = getPoster(slug);
   if (!poster) return {};
   const text = localizedPoster(poster, locale);
-  const title = `${text.title} — galeri duvarı posteri`;
-  const shortDescription = text.description.split(". ")[0] + ".";
+  const title = posterSeoTitle(poster, text);
+  const shortDescription = posterSeoDescription(poster, text);
   return {
     title: { absolute: title },
     description: shortDescription,
@@ -78,6 +90,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function PosterDetailPage({ params }: Params) {
   const { lang, slug } = await params;
   const locale: Locale = isLocale(lang) ? lang : "tr";
+  const hubPage = parsePage(slug);
+  if (hubPage && hubPage <= hubPages()) return <PostersHub locale={locale} page={hubPage} />;
   const poster = getPoster(slug);
   if (!poster) notFound();
 
@@ -93,6 +107,8 @@ export default async function PosterDetailPage({ params }: Params) {
     .filter((p) => p.slug !== poster.slug)
     .slice(0, 4);
   const categoryHref = localePath(locale, `/posters/c/${poster.category}`);
+  // The artist page this poster belongs to, if it has one (lib/curated.ts).
+  const artist = ARTISTS.find((a) => a.posters.some((p) => p.slug === poster.slug));
   const categoryName = t(CATEGORY_NAME_KEY[poster.category]);
 
   const breadcrumbItems = [
@@ -102,51 +118,49 @@ export default async function PosterDetailPage({ params }: Params) {
     { name: text.title },
   ];
 
+  const productUrl = `${SITE_URL}${localePath(locale, `/posters/${poster.slug}`)}`;
+  const offer = (name: string, price: number, sku: string) => ({
+    "@type": "Offer",
+    name,
+    sku,
+    price,
+    priceCurrency: "TRY",
+    availability: "https://schema.org/InStock",
+    itemCondition: "https://schema.org/NewCondition",
+    url: productUrl,
+    seller: { "@type": "Organization", name: "opendigitalgallery" },
+  });
+  // Every way to buy, so Merchant Center and the rich result see the
+  // real price list: the digital file, each print size, each framed size.
+  const offers = [
+    offer("Dijital dosya", DIGITAL_PRICE, `${poster.slug}-digital`),
+    ...poster.sizes.map((s) => offer(`Poster baskı ${s.label}`, s.price, `${poster.slug}-print-${s.code}`)),
+    ...poster.sizes.map((s) => offer(`Çerçeveli baskı ${s.label}`, s.framedPrice, `${poster.slug}-framed-${s.code}`)),
+  ];
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: text.title,
+    name: posterSeoTitle(poster, text),
     description: text.description,
-    image: `${SITE_URL}${posterImage(poster.slug, "hero")}`,
+    image: [`${SITE_URL}${posterImage(poster.slug, "hero")}`, `${SITE_URL}${posterImage(poster.slug, "og")}`],
+    sku: poster.slug,
     brand: {
       "@type": "Brand",
       name: "opendigitalgallery",
     },
-    category: "Art print",
-    // From the digital file to the framed largest size.
+    category: "Poster",
+    material: "300 g mat kuşe kağıt",
+    color: FRAME_FINISHES.map((f) => f.name).join(", "),
+    url: productUrl,
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "TRY",
       lowPrice: DIGITAL_PRICE,
       highPrice: Math.max(...poster.sizes.map((s) => s.framedPrice)),
-      offerCount: 1 + poster.sizes.length * 2,
+      offerCount: offers.length,
+      availability: "https://schema.org/InStock",
+      offers,
     },
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: homeName,
-        item: `${SITE_URL}${homeHref === "/" ? "" : homeHref}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: postersName,
-        item: `${SITE_URL}${postersHref}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: categoryName,
-        item: `${SITE_URL}${categoryHref}`,
-      },
-      { "@type": "ListItem", position: 4, name: text.title },
-    ],
   };
 
   return (
@@ -155,12 +169,6 @@ export default async function PosterDetailPage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <ImageSaveGuard />
@@ -183,12 +191,19 @@ export default async function PosterDetailPage({ params }: Params) {
                   <h2 className="display text-balance text-[32px] md:text-[56px]">
                     {t("postersRecommendTitle")}
                   </h2>
-                  <Link
-                    href={categoryHref}
-                    className="shrink-0 mb-1 md:mb-2 text-[15px] md:text-[18px] text-text underline underline-offset-4 transition-colors hover:text-text/70"
-                  >
-                    {t("postersViewAll")}
-                  </Link>
+                  <div className="shrink-0 mb-1 md:mb-2 flex flex-wrap justify-end gap-x-5 gap-y-1 text-[15px] md:text-[18px]">
+                    {artist && (
+                      <Link
+                        href={localePath(locale, `/posters/a/${artist.slug}`)}
+                        className="text-text underline underline-offset-4 transition-colors hover:text-text/70"
+                      >
+                        {artist.name} posterleri
+                      </Link>
+                    )}
+                    <Link href={categoryHref} className="text-text underline underline-offset-4 transition-colors hover:text-text/70">
+                      {t("postersViewAll")}
+                    </Link>
+                  </div>
                 </div>
 
                 <ul className="mt-head grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-y-12 items-start">

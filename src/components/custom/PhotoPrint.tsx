@@ -143,7 +143,7 @@ export default function PhotoPrint() {
 const USES: { title: string; desc: string; icon: React.ReactNode }[] = [
   {
     title: "Sevdiklerine hediye",
-    desc: "Birlikte yaşadığın özel anları çerçevele, hediye et.",
+    desc: "Birlikte çekilmiş bir fotoğraf, çerçeveli ve hediye paketinde.",
     icon: (
       <>
         <rect x="3" y="8" width="18" height="13" rx="1.5" />
@@ -153,7 +153,7 @@ const USES: { title: string; desc: string; icon: React.ReactNode }[] = [
   },
   {
     title: "Evinin dekoru",
-    desc: "Sevdiğin estetik tasarımlarla duvarlarını yenile.",
+    desc: "Beğendiğin bir çizim ya da tasarım, rafta ya da duvarda.",
     icon: (
       <>
         <path d="M3 11l9-7 9 7" />
@@ -164,7 +164,7 @@ const USES: { title: string; desc: string; icon: React.ReactNode }[] = [
   },
   {
     title: "Seyahat ve Instagram arşivin",
-    desc: "En sevdiğin kareleri kalıcı bir ürüne çevir.",
+    desc: "Telefonda kalan kareler, çerçevede, rafta ya da duvarda.",
     icon: (
       <>
         <rect x="3" y="7" width="18" height="13" rx="2" />
@@ -216,10 +216,10 @@ function Hero() {
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
       <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 py-8 md:py-16">
         <h1 className="display text-balance text-[42px] sm:text-[54px] md:text-[46px] lg:text-[62px] xl:text-[70px] leading-[1]">
-          Fotoğrafını çerçeveli bir tasarıma dönüştür.
+          Fotoğrafın, paspartulu derin çerçevede.
         </h1>
         <p className="mt-3 md:mt-4 max-w-[480px] text-[14px] md:text-[16px] leading-[1.6] text-white/95">
-          Özel anlarını, sevdiğin tasarımları ve seyahat fotoğraflarını kendin ve sevdiklerin için duvara yakışan bir ürüne dönüştür. Fotoğrafını yükle, aşağıdaki editörde kendi ürününü tasarla.
+          Telefonundaki fotoğrafı yükle, 25 × 25 ya da 21 × 30 cm çerçevede nasıl duracağını gör, kadrajı kendin ayarla. Çerçeve siyah ya da beyaz, beyaz paspartu dahil; fiyatı ve teslimi WhatsApp'tan iletiriz.
         </p>
         <div className="mt-6 md:mt-8">
           <a href="#baski" className="btn-pill btn-light h-12 px-10 text-[14px]">
@@ -249,7 +249,7 @@ function UsesBand() {
         <div className="absolute inset-0 bg-black/35" />
         <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">
           <h2 className="display text-white text-[40px] md:text-[64px] max-w-[680px]">
-            Fotoğrafın duvarına yakışsın.
+            Neler bastırılıyor?
           </h2>
           <ul className="mt-head grid md:grid-cols-3 gap-4">
             {USES.map((u) => (

@@ -21,9 +21,12 @@ const tr = {
   odgPickerSubtitle: "Posterlerimizden istediğini kütüphanene ekle",
   odgPickerAdd: "Ekle",
   odgPickerAdded: "Eklendi",
+  odgPickerSearch: "Poster ya da sanatçı ara",
+  odgPickerAllCategories: "Tümü",
+  odgPickerNoResults: "Bu aramaya uyan poster yok.",
   done: "Tamam",
   close: "Kapat",
-  libraryDropzoneFormats: "JPG, PNG, WebP — en fazla 25 MB",
+  libraryDropzoneFormats: "JPG, PNG, WebP; en fazla 25 MB",
   libraryDropzoneOr: "veya",
   libraryDropzoneDropImages: "Görselleri sürükle,",
   libraryDropzoneBrowse: "yüklemek için tıkla",
@@ -84,11 +87,10 @@ const tr = {
   propsOuterTotal: "Toplam (çerçeveyle)",
   propsPositionLabel: "KONUM",
   propsFrameLabel: "ÇERÇEVE",
-  propsMatLabel: "PASPARTU",
   propsRotate: "Döndür",
   propsFlip: "Çevir",
-  propsFrameWidth: "Çerçeve kalınlığı",
-  propsMatWidth: "Paspartu genişliği",
+  propsNoFrame: "Çerçeve yok",
+  propsFrameNote: "Mağazadaki 1 cm ahşap çerçeveler.",
   propsRotateTooltip: "90° döndürmek için tıkla. Ters yön için shift'i basılı tut.",
   propsFlipTooltip: "Yatay çevir",
   propsAspectLink: "En-boy oranını kilitle",
@@ -113,14 +115,14 @@ const tr = {
   dpiQualityWall: "Duvar mesafesinde net (1–2 m)",
   dpiQualityWarn: "Yalnızca uzaktan kabul edilebilir (3+ m)",
   dpiQualityBad: "Yetersiz · pikseller görünür",
-  dpiUnknown: "DPI bilinmiyor — görselin kaynak boyutu belli değil",
+  dpiUnknown: "DPI bilinmiyor: görselin kaynak boyutu belli değil",
 
   // Share
   exportPdf: "PDF İndir",
   exportFrames: "çerçeve",
   selectedCountLabel: "seçili",
   shareImported: "Paylaşılan tasarım yüklendi.",
-  viewingShared: "Paylaşılan bir tasarımı görüntülüyorsun — yalnızca okunur.",
+  viewingShared: "Paylaşılan bir tasarımı görüntülüyorsun; yalnızca okunur.",
   startNewDesign: "Yeni tasarıma başla",
 
   // Landing — header
@@ -164,7 +166,7 @@ const tr = {
   cartAdded: "Sepete eklendi",
 
   // Landing — hero headline
-  landingHeroTitle: "Open Digital Gallery — galeri duvarları için seçilmiş posterler",
+  landingHeroTitle: "Poster ve çerçeveli tablo: film afişleri, ünlü tablolar ve sanat baskıları",
   heroTitle: "Yaşam alanın için yaratıcı tasarımlar",
   heroBody: "Ünlü tablolardan film afişlerine, duvarlarını sevdiğin eserlerle yenile.",
   heroCtaCollection: "Koleksiyonu keşfet",
@@ -173,12 +175,12 @@ const tr = {
   // Landing — marketing hero
 
   // Landing — one-line tagline
-  landingHeroTagline: "Posterleri ya da kendi görsellerini duvarının gerçek ölçüsünde yerleştir, çerçeveyi seç; fikrini somut bir tasarıma dönüştür ve PDF olarak indir.",
+  landingHeroTagline: "Duvarının ölçüsünü gir, posterleri ya da kendi görsellerini gerçek ölçüde yerleştir, çerçeve rengini seç. Düzeni ölçüleriyle PDF olarak indir; ücretsiz, kayıt yok.",
   landingToolTitle: "Duvarını tasarla.",
 
   // Landing — print your photo
   landingPhotoTitle: "Fotoğraf baskı",
-  landingPhotoSubtitle: "Kendi fotoğrafını derin çerçevede, beyaz paspartuyla duvara hazır bir ürüne dönüştür.",
+  landingPhotoSubtitle: "Kendi fotoğrafın, beyaz paspartulu derin çerçevede: 25 × 25 ya da 21 × 30 cm, siyah ya da beyaz.",
   landingPhotoEyebrow: "Fotoğraf baskı",
   landingPhotoCardTitle: "Yükle, kadrajını ayarla, sipariş ver",
   landingPhotoCardBody: "Fotoğrafını yükle ve çerçevede nasıl duracağını 3D önizlemede gör. Baskıya uygun olup olmadığını yükler yüklemez gösteririz.",
@@ -189,7 +191,7 @@ const tr = {
 
   // Landing — custom request
   landingCustomTitle: "Özel üretim",
-  landingCustomSubtitle: "Aklındaki fikri anlat; senin için projelendirelim.",
+  landingCustomSubtitle: "Fotoğrafını, çizimini ya da tasarımını gönder; 21 × 30'dan 60 × 90 cm'ye poster ya da çerçeveli tablo olarak basalım.",
   landingCustomEyebrow: "Kişiye özel",
   landingCustomCardTitle: "İsteğin ne olursa olsun",
   landingCustomCardBody: "Boyut, adet, malzeme ya da tasarım; isteğini olduğu gibi anlat. İnceleyip seçenekleri ve fiyat teklifini sana iletelim.",
@@ -205,18 +207,18 @@ const tr = {
   landingHowPosterStep2Title: "Duvarında dene",
   landingHowPosterStep2Desc: "Boyutları ve yerleşimi gerçek ölçekte karşılaştır, duvarına en çok yakışanı bul.",
   landingHowPosterStep3Title: "Sipariş ver",
-  landingHowPosterStep3Desc: "Boyutu, çerçeveyi ve paspartuyu seç; siparişini WhatsApp üzerinden birkaç adımda ilet.",
+  landingHowPosterStep3Desc: "Boyutu ve çerçeve rengini seç, sepete ekle; sepet siparişini tek WhatsApp mesajı olarak hazırlar.",
 
   // Landing — stats band
-  landingStatsTitle: "Duvarların için en estetik kompozisyonu birlikte tasarlayalım.",
-  landingValueCuratedTitle: "Özenle seçilmiş tasarımlar",
-  landingValueCuratedDesc: "Her tasarım; kompozisyonu, renkleri ve yaşam alanlarıyla uyumu düşünülerek seçkiye eklenir.",
-  landingValueTryTitle: "Kaliteli baskı",
-  landingValueTryDesc: "Posterlerin 300\u00a0gram mat kuşe kağıda basılır; yüzeyi parlamaz, renkler net ve canlı görünür.",
-  landingValueOrderTitle: "WhatsApp'ta hızlı destek",
-  landingValueOrderDesc: "Sorularını WhatsApp üzerinden istediğin zaman ilet; seçiminden siparişine kadar yanındayız.",
-  landingBannerTitle: "Yaşam alanını yaratıcı tasarımlarla estetikleştir.",
-  landingBannerBody: "Sinemadan müziğe, şehirlerden soyut sanata; evinin tarzına uyan posteri seç.",
+  landingStatsTitle: "Beş boyut, dört ahşap çerçeve, 300 gram mat kâğıt.",
+  landingValueCuratedTitle: "Fiyat boyutun yanında",
+  landingValueCuratedDesc: "Her posterin sayfasında hangi boylarda basıldığı ve her boyun fiyatı yazar; baskı 790 TL'den, çerçeveli tablo 1.790 TL'den başlar. Bir boy yalnızca o boyda net basılıyorsa listededir.",
+  landingValueTryTitle: "Parlamayan baskı, kırılmayan panel",
+  landingValueTryDesc: "Baskı 300\u00a0gram mat kuşe kâğıda; pencere karşısındaki duvarda bile ışığı yansıtmaz. Çerçeveli tabloda cam yerine kırılmayan koruma paneli ve arkada askı aparatı var.",
+  landingValueOrderTitle: "Sipariş WhatsApp'tan",
+  landingValueOrderDesc: "Sepetteki ürünler tek mesaj olarak hazırlanır; ödeme ve teslim bilgisini aynı sohbette alırsın. Boy ya da çerçeve rengine karar veremezsen duvarının fotoğrafını at, birlikte seçelim.",
+  landingBannerTitle: "Film afişinden ünlü tabloya, 13 kategori.",
+  landingBannerBody: "Parasite'ten Nighthawks'a, Bauhaus'tan Hokusai'ye; hepsi baskı, çerçeveli tablo ya da dijital dosya olarak.",
 
   // Landing — posters banner
 
@@ -227,7 +229,7 @@ const tr = {
   faqImagesQ: "Kendi görsellerimi de deneyebilir miyim?",
   faqImagesA: "Evet. Kendi fotoğraflarını yükleyip posterlerle birlikte duvarında deneyebilirsin. Görsellerin tarayıcında kalır, sunucularımıza yüklenmez.",
   faqOrderQ: "Nasıl sipariş verebilirim?",
-  faqOrderA: "Beğendiğin posterin sayfasında türü ve çerçeve rengini seç; ardından “Sipariş için iletişime geç” butonuyla siparişini WhatsApp üzerinden ilet. Fiyat ve teslimat bilgileri sana oradan iletilir.",
+  faqOrderA: "Posterin sayfasında türü (dijital, baskı ya da çerçeveli), boyutu ve çerçeve rengini seç, sepete ekle. Sepetteki “WhatsApp ile sipariş ver” düğmesi siparişini mesaj olarak hazırlar; ödeme ve teslimat bilgisini aynı sohbette iletiriz.",
   faqDeliveryQ: "Dijital poster nasıl teslim ediliyor?",
   faqDeliveryA: "Dijital posterler yüksek çözünürlüklü dosya olarak e-postana gönderilir; dilediğin boyutta kişisel kullanım için bastırabilirsin.",
   faqPrintQ: "Baskılı ve çerçeveli poster var mı?",
@@ -241,7 +243,7 @@ const tr = {
   carouselPrev: "Önceki",
   carouselNext: "Sonraki",
   landingCollectionsTitle: "Koleksiyonları keşfet",
-  landingCollectionsSubtitle: "Tarzına uygun posteri kategoriye göre bul.",
+  landingCollectionsSubtitle: "Film afişi, ünlü tablo, soyut sanat, tipografi: 13 kategori.",
   landingCollectionsCta: "Koleksiyonu incele",
 
   // Landing — footer CTA
@@ -266,13 +268,13 @@ const tr = {
   // Footer — secondary banner
 
   // Footer — band
-  footerHeadline: "Yaşam alanına renk kat.",
+  footerHeadline: "Asmadan önce duvarında gör.",
   footerBandTitle: "Duvarını birlikte tasarlayalım.",
-  footerBandBody: "Posterleri duvarının gerçek ölçüsünde dene; sana en çok yakışanı birlikte seçelim.",
+  footerBandBody: "Kanepe ya da yatağının ölçüsünü gir, posterleri gerçek ölçüde yerleştir; kararsız kalırsan WhatsApp'tan sor, birlikte seçelim.",
   footerBandRating: "Google'da {score} puan · {count} değerlendirme",
   footerBandCtaDesigner: "Duvar tasarlayıcıyı dene",
   footerBandCtaPosters: "Posterleri keşfet",
-  footerCtaNote: "Seçkiyi keşfet, duvarında dene.",
+  footerCtaNote: "Posteri seç, ücretsiz duvar tasarlayıcıda duvarının ölçüsüyle dene, sonra sipariş ver.",
   footerProductsHeading: "Ürünler",
   footerBusinessHeading: "İşletmeler için",
   footerPrivacyChoices: "Gizlilik tercihlerin",
@@ -284,13 +286,13 @@ const tr = {
 
   // Posters hub (Phase 1 surface)
   postersHubEyebrow: "Posterler",
-  postersHubTitle: "Özenle seçilmiş posterler.",
-  postersHubIntro: "Senin için seçtiğimiz tasarımların hepsi burada; duvarına uyanı bul.",
+  postersHubTitle: "Poster ve çerçeveli tablolar",
+  postersHubIntro: "Film afişlerinden ünlü tablolara bütün posterler burada; baskı ya da çerçeveli tablo olarak duvarına uyanı bul.",
   postersHubCta: "Posterleri keşfet",
-  postersHubCategoriesSubtitle: "Tarzına uygun posteri kategoriye göre bul.",
+  postersHubCategoriesSubtitle: "Film afişi, ünlü tablo, soyut sanat, tipografi: 13 kategori.",
   postersHubPosterCount: "poster",
   postersHubAllTitle: "Tüm posterler",
-  postersHubAllSubtitle: "Renge göre filtrele, sana en uygun posteri seç.",
+  postersHubAllSubtitle: "Renge, boyuta ve yöne göre filtrele; fiyat her boyun yanında yazar.",
   postersBreadcrumbHome: "Ana Sayfa",
   postersBreadcrumbPosters: "Mağaza",
 
@@ -339,30 +341,30 @@ const tr = {
   postersCatBotanicalNature: "Botanik & Doğa",
   postersCatCulture: "Kültür & Toplum",
   postersCatTypography: "Tipografi",
-  postersCatFilmPostersDesc: "Sinemanın galeri duvarı baskıları — festival ve yeniden gösterim afişleri.",
+  postersCatFilmPostersDesc: "Sinemanın galeri duvarı baskıları: festival ve yeniden gösterim afişleri.",
   postersCatMusicDesc:
-    "Caz festivali ve konser afişleri — Montreux, Lincoln Center ve dahası, galeri duvarı baskısı olarak.",
+    "Caz festivali ve konser afişleri: Montreux, Lincoln Center ve dahası, galeri duvarı baskısı olarak.",
   postersCatSportsDesc:
-    "Grafik spor afişleri — Olimpiyat, Dünya Kupası ve tenis sanatı duvarın için.",
+    "Grafik spor afişleri: Olimpiyat, Dünya Kupası ve tenis sanatı duvarın için.",
   postersCatCitiesTravelDesc:
-    "Şehir sahneleri ve seyahat afişleri — Londra, Manhattan ve deniz kıyısı manzaraları, mürekkep ve suluboyayla.",
+    "Şehir sahneleri ve seyahat afişleri: Londra, Manhattan ve deniz kıyısı manzaraları, mürekkep ve suluboyayla.",
   postersCatAbstractArtDesc:
-    "Soyut ve somut sanat baskıları — Miró, Max Bill ve modern renk etütleri duvarın için.",
+    "Soyut ve somut sanat baskıları: Miró, Max Bill ve modern renk etütleri duvarın için.",
   postersCatIllustrationDesc:
-    "İllüstrasyon sahneleri — kuş bakışı keyif anları ve editoryal sanat, galeri duvarı baskısı olarak.",
+    "İllüstrasyon sahneleri: kuş bakışı keyif anları ve editoryal sanat, galeri duvarı baskısı olarak.",
   postersCatFamousPaintingsDesc:
-    "Sanat tarihinin ünlü tabloları — Van Gogh, Vermeer, Munch ve Hopper, poster ve çerçeveli baskı olarak.",
+    "Sanat tarihinin ünlü tabloları: Van Gogh, Vermeer, Munch ve Hopper, poster ve çerçeveli baskı olarak.",
   postersCatPopArtDesc:
-    "Pop art ve sokak sanatı baskıları — Andy Warhol, Keith Haring ve Basquiat duvarın için.",
+    "Pop art ve sokak sanatı baskıları: Andy Warhol, Keith Haring ve Basquiat duvarın için.",
   postersCatFoodDrinkDesc:
-    "Mutfak ve bar duvarları için — kahve, kokteyl ve bistro afişleri.",
+    "Mutfak ve bar duvarları için: kahve, kokteyl ve bistro afişleri.",
   postersCatVintageAdsDesc:
-    "Yüzyıl dönümünün reklam afişleri — Cappiello, Chéret, Toulouse-Lautrec ve Penfield.",
+    "Yüzyıl dönümünün reklam afişleri: Cappiello, Chéret, Toulouse-Lautrec ve Penfield.",
   postersCatBotanicalNatureDesc:
-    "Botanik ve doğa tarihi baskıları — Audubon'un kuşları, tropik bitkiler ve William Morris desenleri.",
-  postersCatCultureDesc: "Kültür ve toplum afişleri — anmalar, hareketler ve dönemin grafik tasarımı.",
+    "Botanik ve doğa tarihi baskıları: Audubon'un kuşları, tropik bitkiler ve William Morris desenleri.",
+  postersCatCultureDesc: "Kültür ve toplum afişleri: anmalar, hareketler ve dönemin grafik tasarımı.",
   postersCatTypographyDesc:
-    "Tipografik baskılar — duvardaki bir cümle, poster olarak kurgulanmış.",
+    "Tipografik baskılar: duvardaki bir cümle, poster olarak kurgulanmış.",
 };
 
 const dictionaries: Record<Locale, Record<keyof typeof tr, string>> = {

@@ -19,8 +19,8 @@ type SharePayload = {
     rotation: number;
     frameColor: string;
     frameWidth: number;
-    matColor: string;
-    matWidth: number;
+    // Older links also carry matColor / matWidth; the mat is gone, so they
+    // are ignored.
   }>;
 };
 

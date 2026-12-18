@@ -40,7 +40,7 @@ function drawItem(
   unit: Unit
 ) {
   const S = PX_PER_CM;
-  const off = item.frameWidth + item.matWidth;
+  const off = item.frameWidth;
   const cx = (item.x + item.width / 2) * S;
   const cy = (item.y + item.height / 2) * S;
   const outerW = (item.width + 2 * off) * S;
@@ -60,17 +60,6 @@ function drawItem(
   ctx.shadowColor = "transparent";
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
-
-  // Mat sits inset by the frame thickness.
-  if (item.matWidth > 0) {
-    ctx.fillStyle = item.matColor;
-    ctx.fillRect(
-      -outerW / 2 + item.frameWidth * S,
-      -outerH / 2 + item.frameWidth * S,
-      outerW - 2 * item.frameWidth * S,
-      outerH - 2 * item.frameWidth * S
-    );
-  }
 
   // Print opening — image with object-fit:cover cropping, or flat
   // white for empty frames.

@@ -11,14 +11,16 @@ import { SplitHero } from "@/components/marketing";
 import { postersInCategory, POSTER_CATEGORY_ORDER, posterImage } from "@/lib/posters";
 import { getTranslator, isLocale, localePath, type Locale } from "@/lib/i18n";
 import { SHARE_IMAGE } from "@/lib/shareImage";
+import { ARTISTS, FORMATS, ROOMS, type Curated } from "@/lib/curated";
+import { brandTitle } from "@/lib/seoTitle";
 
 const SITE_URL = "https://opendigitalgallery.com";
 
 const META: Record<Locale, { title: string; description: string }> = {
   tr: {
-    title: "Poster kategorileri — opendigitalgallery",
+    title: "Poster kategorileri · film afişi, ünlü tablo, soyut sanat",
     description:
-      "Film posterlerinden ünlü tablolara, tipografiden yeme-içmeye: opendigitalgallery'deki bütün poster kategorileri.",
+      "Film afişleri, ünlü tablolar, soyut sanat, pop art ve tipografi: 13 kategori, 10 sanatçı, oda ve boyut seçkileri. Baskı ya da çerçeveli tablo olarak.",
   },
 };
 
@@ -32,7 +34,7 @@ export async function generateMetadata({
   const path = localePath(locale, "/kategoriler");
   const m = META[locale];
   return {
-    title: { absolute: m.title },
+    title: { absolute: brandTitle(m.title) },
     description: m.description,
     alternates: { canonical: path },
     openGraph: { title: m.title, description: m.description, url: path, type: "website", images: [SHARE_IMAGE] },
@@ -120,10 +122,63 @@ export default async function CategoriesPage({
                 </li>
               ))}
             </ul>
+
+            <CuratedRow id="sanatcilar" title="Sanatçıya göre" items={ARTISTS} hrefOf={(c) => `/posters/a/${c.slug}`} locale={locale} t={t} />
+            <CuratedRow id="odalar" title="Odaya göre" items={ROOMS} hrefOf={(c) => `/posters/c/${c.slug}`} locale={locale} t={t} />
+            <CuratedRow id="format" title="Çerçeveli, vintage, festival ve boyuta göre" items={FORMATS} hrefOf={(c) => `/posters/c/${c.slug}`} locale={locale} t={t} />
           </div>
         </main>
         <Footer />
       </div>
     </WallProvider>
+  );
+}
+
+// A row of curated listings (artists, rooms, formats) in the same card
+// style as the categories above.
+function CuratedRow({
+  id,
+  title,
+  items,
+  hrefOf,
+  locale,
+  t,
+}: {
+  id: string;
+  title: string;
+  items: Curated[];
+  hrefOf: (c: Curated) => string;
+  locale: Locale;
+  t: ReturnType<typeof getTranslator>;
+}) {
+  return (
+    <section id={id} className="mt-section scroll-mt-24" aria-labelledby={`${id}-baslik`}>
+      <h2 id={`${id}-baslik`} className="display text-balance text-[32px] md:text-[56px]">
+        {title}
+      </h2>
+      <ul className="mt-head grid gap-x-4 gap-y-8 md:gap-y-12 grid-cols-2 lg:grid-cols-4">
+        {items.map((c) => (
+          <li key={c.slug} className="flex flex-col">
+            <Link href={localePath(locale, hrefOf(c))} className="group block">
+              <div className="relative aspect-[4/3] rounded-[16px] bg-card overflow-hidden flex items-center justify-center">
+                <FramedPoster
+                  slug={c.cover}
+                  sizes="160px"
+                  portrait="h-[78%]"
+                  className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
+                />
+              </div>
+              <p className="mt-4 text-[13px] text-text/60 tabular-nums">
+                {c.posters.length} {t("postersHubPosterCount")}
+              </p>
+              <h3 className="mt-1 text-[18px] md:text-[20px] font-medium tracking-[-0.015em] group-hover:text-accent transition-colors">
+                {c.h1}
+              </h3>
+              <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-2">{c.heroBody}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

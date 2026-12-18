@@ -381,7 +381,7 @@ export default function CanvasWall({
     const B = Math.max(m.y, y);
     const ids = items
       .filter((it) => {
-        const off = it.frameWidth + it.matWidth;
+        const off = it.frameWidth;
         return (
           it.x - off < R &&
           it.x + it.width + off > L &&
@@ -496,7 +496,7 @@ export default function CanvasWall({
     // outer edges too. `candidate` arrives in print coords from
     // FramedItem; convert out and back.
     const dragged = items.find((it) => it.id === id);
-    const dragOff = dragged ? dragged.frameWidth + dragged.matWidth : 0;
+    const dragOff = dragged ? dragged.frameWidth : 0;
     const outerCandidate = {
       x: candidate.x - dragOff,
       y: candidate.y - dragOff,
@@ -519,7 +519,7 @@ export default function CanvasWall({
           it.id !== id && !(isGroupDrag && selectedIds.includes(it.id))
       )
       .map((it) => {
-        const off = it.frameWidth + it.matWidth;
+        const off = it.frameWidth;
         return {
           x: it.x - off,
           y: it.y - off,
@@ -660,7 +660,7 @@ export default function CanvasWall({
     const sel = items.find((it) => it.id === selectedId);
     if (!sel) return [];
     const outerOf = (it: WallItem) => {
-      const off = it.frameWidth + it.matWidth;
+      const off = it.frameWidth;
       return {
         left: it.x - off,
         right: it.x + it.width + off,
