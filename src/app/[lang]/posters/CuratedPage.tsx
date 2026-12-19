@@ -178,6 +178,7 @@ export default function CuratedPage({ locale, view, page = 1 }: { locale: Locale
               galleryToggle={Boolean(view.tabs)}
               basePath={basePath}
               page={page}
+              eagerTiles={view.hero.kind === "image" ? 0 : 4}
             />
 
             {/* The long read for search sits last, small and in two

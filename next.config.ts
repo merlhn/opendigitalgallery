@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
+    // Posters don't come through here: they have pre-built files
+    // (components/PosterPicture). This covers the remaining photos.
+    formats: ["image/avif", "image/webp"],
+    // No photo on the site is wider than 1920 px.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Keep resized images for 31 days (default 4 hours), so a visitor rarely
     // waits for the optimizer to resize a poster again. Poster files are
     // versioned (?v=N); any other image must get a new file name when its
@@ -29,6 +34,11 @@ const nextConfig: NextConfig = {
         // Image files only (hero*, tile, og) — not the /posters pages.
         source: "/posters/:slug/:file((?:hero|tile|og)[^/]*\\.(?:jpg|webp|avif))",
         headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
+      {
+        // The home page's photo, pre-built in the same way.
+        source: "/hero/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       {
         source: "/textures/:path*",

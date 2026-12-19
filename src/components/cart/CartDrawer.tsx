@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useT } from "@/lib/settings";
 import { localePath } from "@/lib/i18n";
-import { getPoster, localizedPoster, posterImage } from "@/lib/posters";
+import PosterPicture from "@/components/PosterPicture";
+import { getPoster, localizedPoster } from "@/lib/posters";
 import { removeFromCart, setCartQty, useCart, type CartItem } from "@/lib/cart";
 import { whatsappLink } from "@/lib/contact";
 import { cartHandoffQuery } from "@/lib/posterHandoff";
@@ -263,7 +263,7 @@ function CartThumb({ slug, aspect, frameHex }: { slug: string; aspect: number; f
       style={{ width: w, height: h, padding: frameHex ? 2 : 0, background: frameHex ?? "transparent" }}
     >
       <span className="relative block h-full w-full">
-        <Image src={posterImage(slug, "tile")} alt="" fill sizes="64px" className="object-cover" />
+        <PosterPicture slug={slug} alt="" sizes="64px" />
       </span>
     </span>
   );

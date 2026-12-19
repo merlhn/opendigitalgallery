@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { posterImage } from "@/lib/posters";
+import PosterPicture from "@/components/PosterPicture";
 import { GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import { useT } from "@/lib/settings";
@@ -107,7 +106,7 @@ function ClosingBand({ image }: { image: string }) {
     <section className="relative overflow-hidden bg-[#1b1b1b] text-white">
       {/* Low priority: on phones the lazy-load margin is wide enough that this
           band starts loading with the page, so keep it behind the content. */}
-      <Image src={posterImage(image, "hero")} alt="" fill sizes="100vw" fetchPriority="low" className="object-cover" />
+      <PosterPicture slug={image} kind="hero" alt="" sizes="100vw" fetchPriority="low" />
       <div
         aria-hidden
         className="absolute inset-0"

@@ -313,7 +313,7 @@ export default function BundleBuilder({
             return (
               <li key={l.slug} className="flex gap-3.5 border-b border-text/10 py-3">
                 <div data-no-save className="relative h-[68px] w-[54px] shrink-0 flex items-center justify-center">
-                  <FramedPoster slug={p.slug} alt={p.alt} quality={60} sizes="72px" landscape="w-full" />
+                  <FramedPoster slug={p.slug} alt={p.alt} sizes="72px" landscape="w-full" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
@@ -499,7 +499,7 @@ export default function BundleBuilder({
                       screens have no hover, so there it is always visible. */}
                   <div data-no-save className="group relative aspect-[4/5] rounded-[16px] bg-card overflow-hidden flex items-center justify-center">
                     <div className={`flex h-full w-full items-center justify-center transition-opacity ${inSet ? "opacity-60" : ""}`}>
-                      <FramedPoster slug={p.slug} alt={p.alt} quality={70} sizes="(max-width: 640px) 40vw, 260px" landscape="w-[78%]" className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)]" />
+                      <FramedPoster slug={p.slug} alt={p.alt} sizes="(max-width: 640px) 40vw, 260px" landscape="w-[78%]" className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)]" />
                     </div>
                     <button
                       type="button"

@@ -1,5 +1,5 @@
-import Image from "next/image";
-import { getPoster, posterAlt, posterImage } from "@/lib/posters";
+import PosterPicture from "@/components/PosterPicture";
+import { getPoster, posterAlt } from "@/lib/posters";
 
 // A poster shown in the black frame of the framed product, drawn like the
 // product page's 3D preview: a 1 cm moulding around a 50 × 70 cm print (2 %
@@ -15,7 +15,7 @@ export default function FramedPoster({
   slug,
   alt,
   sizes,
-  quality,
+  eager,
   className = "",
   portrait = "h-[80%]",
   landscape = "w-[84%]",
@@ -24,7 +24,8 @@ export default function FramedPoster({
   /** Left out: the poster's own alt text. "" marks the image as decoration. */
   alt?: string;
   sizes: string;
-  quality?: number;
+  /** On the first screen: load at once, ahead of the rest. */
+  eager?: boolean;
   className?: string;
   portrait?: string;
   landscape?: string;
@@ -35,7 +36,7 @@ export default function FramedPoster({
       className={`poster-frame ${px.width > px.height ? landscape : portrait} ${className}`}
       style={{ aspectRatio: `${px.width} / ${px.height}` }}
     >
-      <Image src={posterImage(slug, "tile")} alt={alt ?? posterAlt(slug)} fill sizes={sizes} quality={quality} draggable={false} className="object-cover" />
+      <PosterPicture slug={slug} alt={alt ?? posterAlt(slug)} sizes={sizes} eager={eager} fetchPriority={eager ? "high" : undefined} />
     </span>
   );
 }

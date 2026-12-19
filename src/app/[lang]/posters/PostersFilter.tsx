@@ -252,6 +252,7 @@ export default function PostersFilter({
   galleryToggle = false,
   basePath,
   page = 1,
+  eagerTiles = 0,
 }: {
   items: FilterItem[];
   options: FilterOptions;
@@ -266,6 +267,8 @@ export default function PostersFilter({
   basePath: string;
   /** The page this route renders in the default (unfiltered) view. */
   page?: number;
+  /** Posters on the first screen, loaded at once (pages with no photo on top). */
+  eagerTiles?: number;
 }) {
   const [applied, setApplied] = useState<Facets>(NO_FACETS);
   const [draft, setDraft] = useState<Facets>(NO_FACETS);
@@ -327,7 +330,7 @@ export default function PostersFilter({
   // side, each centred in the same 4:5 box so the rows stay level.
   const grid = `grid grid-cols-2 ${GRID_COLS[columns]} gap-x-4 gap-y-8 md:gap-y-12 items-start`;
 
-  const tile = (p: FilterItem) => (
+  const tile = (p: FilterItem, index: number) => (
     <li key={p.slug} className="group relative">
       <Link href={p.href} className="block">
         <div
@@ -337,7 +340,7 @@ export default function PostersFilter({
           <FramedPoster
             slug={p.slug}
             alt={p.alt}
-            quality={70}
+            eager={index < eagerTiles}
             sizes="(max-width: 640px) 40vw, 300px"
             landscape="w-[78%]"
             className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"

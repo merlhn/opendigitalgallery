@@ -261,7 +261,6 @@ export default async function PosterDetailPage({ params }: Params) {
                             <FramedPoster
                               slug={p.slug}
                               alt={recText.alt}
-                              quality={70}
                               sizes="(max-width: 1024px) 36vw, 240px"
                               className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1"
                             />

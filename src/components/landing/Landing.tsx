@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useT, useLocale } from "@/lib/settings";
 import { localePath } from "@/lib/i18n";
 import { WallProvider } from "@/lib/store";
+import HomeHeroPhoto from "./HomeHeroPhoto";
 import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster, posterCaption } from "@/lib/posters";
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import SiteHeader from "@/components/SiteHeader";
@@ -105,16 +106,7 @@ function Hero({ photo }: { photo?: LifestyleSrcs }) {
         {photo ? (
           <DayNightImage day={photo.day} night={photo.night} alt={t("landingHeroTitle")} priority sizes="(min-width: 768px) 50vw, 100vw" />
         ) : (
-          <Image
-            src="/hero/mockup-bauhaus.jpg"
-            alt={t("landingHeroTitle")}
-            fill
-            priority
-            sizes="(min-width: 768px) 50vw, 100vw"
-            // Keeps the top of the frame in view.
-            style={{ objectPosition: "50% 26%" }}
-            className="object-cover"
-          />
+          <HomeHeroPhoto alt={t("landingHeroTitle")} />
         )}
       </div>
     </section>

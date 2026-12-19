@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
+import PosterPicture from "@/components/PosterPicture";
 import { posterAlt, type PosterCategory } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
 import RelatedPages from "@/components/seo/RelatedPages";
@@ -340,13 +340,7 @@ function GiftValueBand() {
   return (
     <section className="py-section">
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
-        <Image
-          src={posterHero("lure-of-the-underground")}
-          alt={posterAlt("lure-of-the-underground")}
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
+        <PosterPicture slug="lure-of-the-underground" kind="hero" alt={posterAlt("lure-of-the-underground")} sizes="100vw" />
         <div className="absolute inset-0 bg-black/35" />
         <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">
           <h2 className="display text-white text-[40px] md:text-[64px] max-w-[640px]">

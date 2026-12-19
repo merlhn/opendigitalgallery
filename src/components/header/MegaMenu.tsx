@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useT } from "@/lib/settings";
+import PosterPicture from "@/components/PosterPicture";
 import {
   POSTER_COLOR_SLUG,
   POSTER_COLOR_SWATCH,
@@ -283,7 +284,7 @@ function WallPiece({ slug, h, dashed }: { slug?: string; h: number; dashed?: boo
     <div className="bg-[#292929] p-[2px] shadow-[0_6px_12px_-4px_rgba(0,0,0,0.4)]" style={{ height: `${h}%`, aspectRatio: "2 / 3" }}>
       {slug ? (
         <div className="relative h-full w-full">
-          <Image src={posterImage(slug, "tile")} alt="" fill sizes="60px" className="object-cover" />
+          <PosterPicture slug={slug} alt="" sizes="60px" />
         </div>
       ) : (
         <div className="h-full w-full bg-white" />
@@ -541,7 +542,7 @@ function ThemePanel({ onLinkClick }: { onLinkClick: () => void }) {
               <li key={c}>
                 <Link href={`/posters/c/${c}`} onClick={onLinkClick} className="group flex items-center gap-3 py-[3px] text-[14px] text-text/85 hover:text-accent transition-colors">
                   <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-inset ring-black/10">
-                    <Image src={posterImage(COLLECTION_COVER[c], "tile")} alt="" fill sizes="28px" className="object-cover transition-transform duration-300 group-hover:scale-110" />
+                    <PosterPicture slug={COLLECTION_COVER[c]} alt="" sizes="28px" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-110" />
                   </span>
                   {t(CATEGORY_NAME_KEY[c])}
                 </Link>

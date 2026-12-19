@@ -1,5 +1,7 @@
 "use client";
 
+import PosterPicture from "@/components/PosterPicture";
+import { posterSlugOfPath } from "@/lib/posters";
 import { useEffect, useRef, useState } from "react";
 
 // Interactive 3D deep box frame, built with CSS 3D transforms (no images,
@@ -125,6 +127,7 @@ export default function BoxFrame3D({
     setPanned(false);
   }
   const drag = useRef<{ x: number; y: number; rx: number; ry: number; px: number; py: number } | null>(null);
+  const posterSlug = photoUrl ? posterSlugOfPath(photoUrl) : undefined;
   const canPan = adjusting && !!photoUrl && !!photoSize && !!onPosChange;
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -309,7 +312,7 @@ export default function BoxFrame3D({
                   height: spec.win.h * s,
                   marginLeft: (-spec.win.w * s) / 2,
                   marginTop: (-spec.win.h * s) / 2,
-                  backgroundImage: photoUrl ? `url(${photoUrl})` : undefined,
+                  backgroundImage: photoUrl && !posterSlug ? `url(${photoUrl})` : undefined,
                   backgroundSize: "cover",
                   backgroundPosition: `${pos.x}% ${pos.y}%`,
                   // Bevelled mat cut: a thin light edge and a soft inner shade;
@@ -319,6 +322,19 @@ export default function BoxFrame3D({
                     : "0 0 0 1.5px #ffffff, 0 0 0 2.5px rgba(0,0,0,0.07), inset 0 2px 5px rgba(0,0,0,0.18)",
                 }}
               >
+                {/* One of our posters as the sample photo: its pre-built files at
+                    the size drawn, with the window's inner shade on top. */}
+                {posterSlug && (
+                  <>
+                    <PosterPicture
+                      slug={posterSlug}
+                      alt=""
+                      sizes={`${Math.max(1, Math.ceil(spec.win.w * s))}px`}
+                      style={{ objectPosition: `${pos.x}% ${pos.y}%` }}
+                    />
+                    <span className="absolute inset-0" style={{ boxShadow: "inset 0 2px 5px rgba(0,0,0,0.18)" }} />
+                  </>
+                )}
                 {!photoUrl && placeholder}
               </div>,
             )}

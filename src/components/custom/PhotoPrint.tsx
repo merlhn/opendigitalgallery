@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
 import SiteHeader from "@/components/SiteHeader";
 import RelatedPages from "@/components/seo/RelatedPages";
 import Footer from "@/components/Footer";
-import { SectionHeading, posterHero } from "@/components/marketing";
+import { SectionHeading } from "@/components/marketing";
 import { Field, FaqSection, inputClass } from "@/components/custom/formParts";
+import PosterPicture from "@/components/PosterPicture";
 import { posterImage } from "@/lib/posters";
 import { DELIVERY_DETAIL, SAFE_SHIPPING_DETAIL, customDetail, frontDetail, printDetail, type Detail } from "@/lib/productInfo";
 import EstimatedDelivery from "@/components/EstimatedDelivery";
@@ -250,12 +250,12 @@ function UsesBand() {
   return (
     <section className="pt-section">
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
-        <Image
-          src={posterHero("tennis-match-by-the-sea")}
+        <PosterPicture
+          slug="tennis-match-by-the-sea"
+          kind="hero"
           alt="Deniz kıyısındaki toprak kortta bir tenis maçı, dolu tribünler ve yamaçta evler, illüstrasyon"
-          fill
           sizes="100vw"
-          className="object-cover object-[50%_35%]"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_35%]"
         />
         <div className="absolute inset-0 bg-black/35" />
         <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">

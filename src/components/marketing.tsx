@@ -6,7 +6,8 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { posterAlt, posterAltOfPath, posterImage } from "@/lib/posters";
+import PosterPicture from "@/components/PosterPicture";
+import { posterAlt, posterAltOfPath, posterImage, posterSlugOfPath } from "@/lib/posters";
 
 export function posterTile(slug: string) {
   return posterImage(slug, "tile");
@@ -52,6 +53,22 @@ export function SplitHero({
   const bandH = band ? band[1] - band[0] : 1;
   // A poster's hero image carries the poster's own alt text.
   const alt = imageAlt ?? posterAltOfPath(image);
+  const slug = posterSlugOfPath(image);
+  const bandStyle: React.CSSProperties = band
+    ? {
+        position: "absolute",
+        left: "50%",
+        top: `${(-band[0] / bandH) * 100}%`,
+        height: `${100 / bandH}%`,
+        width: "auto",
+        maxWidth: "none",
+        transform: "translateX(-50%)",
+      }
+    : {};
+  const coverStyle: React.CSSProperties = {
+    objectPosition: focus,
+    ...(zoom ? { transform: `scale(${zoom})`, transformOrigin: focus } : null),
+  };
   return (
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
       {/* Phones: tighter copy and an art panel sized to the screen, so the
@@ -73,35 +90,23 @@ export function SplitHero({
         style={imageBg ? { background: imageBg } : undefined}
       >
         <div className="absolute inset-0 overflow-hidden">
-          {band ? (
-            <Image
-              src={image}
+          {slug ? (
+            <PosterPicture
+              slug={slug}
+              kind="hero"
               alt={alt}
-              width={1920}
-              height={2880}
               priority
-              sizes="(min-width: 768px) 50vw, 120vw"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: `${(-band[0] / bandH) * 100}%`,
-                height: `${100 / bandH}%`,
-                width: "auto",
-                maxWidth: "none",
-                transform: "translateX(-50%)",
-              }}
+              sizes={band ? "(min-width: 768px) 50vw, 120vw" : "(min-width: 768px) 50vw, 100vw"}
+              {...(band ? { width: 1920, height: 2880, className: "", style: bandStyle } : { style: coverStyle })}
             />
           ) : (
             <Image
               src={image}
               alt={alt}
               fill
-              priority
+              preload
               sizes="(min-width: 768px) 50vw, 100vw"
-              style={{
-                objectPosition: focus,
-                ...(zoom ? { transform: `scale(${zoom})`, transformOrigin: focus } : null),
-              }}
+              style={coverStyle}
               className="object-cover"
             />
           )}
@@ -177,13 +182,7 @@ export function FramedPrint({
     >
       <div className="bg-white" style={{ padding: mat }}>
         <div className="relative aspect-[2/3] overflow-hidden">
-          <Image
-            src={posterTile(slug)}
-            alt={posterAlt(slug)}
-            fill
-            sizes="200px"
-            className="object-cover"
-          />
+          <PosterPicture slug={slug} alt={posterAlt(slug)} sizes="200px" />
         </div>
       </div>
     </div>

@@ -29,5 +29,5 @@ export default function DayNightImage({
   useEffect(() => {
     if (night && isNight(new Date().getHours())) setSrc(night);
   }, [night]);
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} draggable={false} className={className} style={style} />;
+  return <Image src={src} alt={alt} fill sizes={sizes} preload={priority} draggable={false} className={className} style={style} />;
 }

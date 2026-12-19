@@ -13,7 +13,7 @@
 // (gitignored) only holds a new master while add-poster.mjs ingests it.
 
 import type { Locale } from "@/lib/i18n";
-import { HERO_WIDTHS } from "@/lib/posterVariants";
+import { HERO_WIDTHS, TILE_WEBP_WIDTH, TILE_WIDTHS } from "@/lib/posterVariants";
 import { PRINT_PRICES, framedPrice, printSizeCm, type PrintSizeCode } from "@/lib/printPrices";
 import { POSTER_PRINT_SIZES } from "@/lib/posterPrintSizes";
 import { POSTER_TR_NAME, describeWithName } from "@/lib/posterNames";
@@ -95,6 +95,21 @@ export function posterHeroSrcSet(slug: string, format: "avif" | "webp"): string 
 export function posterHeroFile(slug: string, width: (typeof HERO_WIDTHS)[number], format: "avif" | "webp"): string {
   const v = POSTER_IMAGE_VERSION[slug];
   return `/posters/${slug}/hero-${width}.${format}${v ? `?v=${v}` : ""}`;
+}
+
+/** srcset of the pre-built card files (tile-<w>), topped by hero-640. */
+export function posterTileSrcSet(slug: string, format: "avif" | "webp"): string {
+  const v = POSTER_IMAGE_VERSION[slug];
+  const widths = format === "avif" ? TILE_WIDTHS : [TILE_WEBP_WIDTH];
+  return [
+    ...widths.map((w) => `/posters/${slug}/tile-${w}.${format}${v ? `?v=${v}` : ""} ${w}w`),
+    `${posterHeroFile(slug, 640, format)} 640w`,
+  ].join(", ");
+}
+
+/** The poster whose file this path is, e.g. "/posters/<slug>/hero.jpg". */
+export function posterSlugOfPath(file: string): string | undefined {
+  return /^\/posters\/([^/]+)\//.exec(file)?.[1];
 }
 
 export type PosterCategory =
@@ -5985,7 +6000,7 @@ export function posterAlt(slug: string): string {
 
 /** Alt text for a poster image path (/posters/{slug}/hero.jpg …); "" for any other file. */
 export function posterAltOfPath(file: string): string {
-  const slug = /^\/posters\/([^/]+)\//.exec(file)?.[1];
+  const slug = posterSlugOfPath(file);
   return slug ? posterAlt(slug) : "";
 }
 

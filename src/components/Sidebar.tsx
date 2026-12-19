@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useWall, type Upload } from "@/lib/store";
 import { useT, useLocale, type TranslationKey } from "@/lib/settings";
-import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster, type Poster, type PosterCategory, posterImage } from "@/lib/posters";
+import PosterPicture from "@/components/PosterPicture";
+import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster, type Poster, type PosterCategory, posterImage, posterSlugOfPath } from "@/lib/posters";
 import { CATEGORY_NAME_KEY } from "@/lib/collections";
 import type { Locale } from "@/lib/i18n";
 import Logo from "./Logo";
@@ -519,6 +520,7 @@ function UploadCard({
   onRemove: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
+  const posterSlug = posterSlugOfPath(upload.src);
   return (
     <div
       className="relative"
@@ -535,13 +537,22 @@ function UploadCard({
         className="relative block w-full aspect-square rounded overflow-hidden border border-border hover:border-text transition-colors bg-bg cursor-grab active:cursor-grabbing"
         title={upload.name}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={upload.src}
-          alt={upload.name}
-          className="absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none"
-          loading="lazy"
-        />
+        {posterSlug ? (
+          <PosterPicture
+            slug={posterSlug}
+            alt={upload.name}
+            sizes="160px"
+            className="absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={upload.src}
+            alt={upload.name}
+            className="absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none"
+            loading="lazy"
+          />
+        )}
         <div
           className="absolute inset-0 transition-colors"
           style={{ background: hovered ? "rgba(10,10,10,0.10)" : "transparent" }}
@@ -979,11 +990,10 @@ function GalleryPickerModal({
                   title={added ? t("odgPickerAdded") : text.title}
                 >
                   <div className="relative aspect-[2/3] overflow-hidden rounded-t-lg bg-bg">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={posterImage(poster.slug, "tile")}
+                    <PosterPicture
+                      slug={poster.slug}
                       alt={text.alt}
-                      loading="lazy"
+                      sizes="(max-width: 640px) 45vw, 170px"
                       className={`w-full h-full object-cover transition-transform duration-300 ${
                         added ? "opacity-60" : "group-hover:scale-[1.03]"
                       }`}

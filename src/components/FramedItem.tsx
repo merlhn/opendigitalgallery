@@ -4,6 +4,7 @@ import { memo, useRef, useState, type RefObject } from "react";
 import type { WallItem } from "@/lib/types";
 import { useWall } from "@/lib/store";
 import { displayValue, formatLength } from "@/lib/units";
+import { posterHeroFile, posterSlugOfPath } from "@/lib/posters";
 import { canonicalFrameHex } from "@/lib/frames";
 import { WOOD_TILE_CM, frameFinish, woodTextureUrl } from "@/app/[lang]/posters/[slug]/frameFinish";
 
@@ -329,6 +330,8 @@ function FramedItem({
     if (startSnap) endGesture();
   };
 
+  const posterSlug = item.src ? posterSlugOfPath(item.src) : undefined;
+
   const handleProps = {
     onPointerMove: move,
     onPointerUp: end,
@@ -389,21 +392,32 @@ function FramedItem({
       onPointerLeave={() => setHovered(false)}
     >
       {item.src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={item.src}
-          alt={item.name ?? ""}
-          draggable={false}
-          className="absolute pointer-events-none"
-          style={{
-            left: `${innerPctLeft}%`,
-            top: `${innerPctTop}%`,
-            width: `${innerPctWidth}%`,
-            height: `${innerPctHeight}%`,
-            objectFit: "cover",
-            display: "block",
-          }}
-        />
+        // Our posters show their pre-built AVIF / WebP files; item.src stays
+        // hero.jpg for the PDF. 1080 stays sharp when the wall is zoomed in.
+        // An uploaded photo has no slug and shows as it is.
+        <picture>
+          {posterSlug && (
+            <>
+              <source type="image/avif" srcSet={posterHeroFile(posterSlug, 1080, "avif")} />
+              <source type="image/webp" srcSet={posterHeroFile(posterSlug, 1080, "webp")} />
+            </>
+          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={item.src}
+            alt={item.name ?? ""}
+            draggable={false}
+            className="absolute pointer-events-none"
+            style={{
+              left: `${innerPctLeft}%`,
+              top: `${innerPctTop}%`,
+              width: `${innerPctWidth}%`,
+              height: `${innerPctHeight}%`,
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        </picture>
       ) : (
         // Empty-frame placeholder — flat white surface, no pattern or icon.
         // The frame is the only visual cue.

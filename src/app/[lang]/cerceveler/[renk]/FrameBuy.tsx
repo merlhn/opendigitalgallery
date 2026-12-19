@@ -34,7 +34,7 @@ export function FrameGallery({ frame }: { frame: FrameProduct }) {
           src={main.file}
           alt={main.alt}
           fill
-          priority
+          preload
           sizes="(min-width: 1024px) 55vw, 100vw"
           className={main.cutout ? "object-contain mix-blend-multiply p-[10%]" : "object-cover"}
         />
