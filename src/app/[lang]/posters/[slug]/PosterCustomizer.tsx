@@ -36,6 +36,13 @@ const BOARD_INSET_CM = 1.2;
 // (66vw) to stay sharp when turned.
 const HERO_SIZES = "(max-width: 767px) 66vw, (max-width: 1023px) 50vw, 420px";
 
+// Size buttons on phones, in sixths of the row: five go 3 + 2, four go 2 + 2,
+// so no button is left alone on a row.
+function phoneSpan(n: number, count: number) {
+  if (count === 1) return "col-span-6";
+  return count === 3 || (count === 5 && n < 3) ? "col-span-2" : "col-span-3";
+}
+
 type ProductType = "digital" | "print" | "framed";
 
 // Reference height for the bare print — the preview fits it to the stage,
@@ -256,24 +263,26 @@ export default function PosterCustomizer({
 
         {type !== "digital" && (
           <ControlBlock label={ui.sizeLabel} labelClassName="text-[16px]" className="mt-5">
-            {/* Every size in one row; "cm" sits in the label so five fit on
-                a phone. */}
-            <div className="grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${poster.sizes.length}, minmax(0, 1fr))` }}>
+            {/* Phones: at most three a row (phoneSpan), so size and price
+                stay readable. One row from sm up. */}
+            <div className="grid grid-cols-6 gap-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
               {/* Smallest first, as on the frame pages; i stays the index
                   into poster.sizes (largest first). */}
-              {poster.sizes.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => (
+              {poster.sizes.map((s, i) => ({ s, i })).reverse().map(({ s, i }, n) => (
                 <button
                   key={s.code}
                   type="button"
                   onClick={() => setSizeIndex(i)}
                   aria-pressed={i === sizeIndex}
                   aria-label={`${s.label}, ${priceLabel(type === "framed" ? s.framedPrice : s.price)}`}
-                  className={`rounded-[12px] px-1 py-2.5 text-center transition-colors ${
+                  className={`rounded-[12px] px-1 py-3 text-center transition-colors sm:col-span-1 ${
+                    phoneSpan(n, poster.sizes.length)
+                  } ${
                     i === sizeIndex ? "bg-text text-white" : "bg-card text-text hover:bg-[#E9E8E5]"
                   }`}
                 >
-                  <span className="block text-[13px] sm:text-[14px] font-medium whitespace-nowrap">{s.widthCm} × {s.heightCm}</span>
-                  <span className={`block text-[11px] sm:text-[12px] tabular-nums whitespace-nowrap ${i === sizeIndex ? "text-white/70" : "text-text/60"}`}>
+                  <span className="block text-[16px] sm:text-[15px] leading-tight font-medium whitespace-nowrap">{s.widthCm} × {s.heightCm}</span>
+                  <span className={`mt-1 block text-[14px] sm:text-[13px] leading-tight tabular-nums whitespace-nowrap ${i === sizeIndex ? "text-white/70" : "text-text/60"}`}>
                     {priceLabel(type === "framed" ? s.framedPrice : s.price)}
                   </span>
                 </button>

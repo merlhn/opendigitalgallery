@@ -1,8 +1,8 @@
 import type { PageLink } from "@/components/seo/LinkLine";
-import { ARTISTS, COLLECTIONS, getArtist, getCollection } from "@/lib/curated";
+import { getArtist, getCollection } from "@/lib/curated";
 import { CATEGORY_SEO } from "@/lib/categorySeo";
 import { GUIDES } from "@/lib/guides";
-import { isPosterCategory, type Poster, type PosterCategory } from "@/lib/posters";
+import { isPosterCategory, type PosterCategory } from "@/lib/posters";
 import { WALL_TEMPLATES } from "@/lib/wallTemplates";
 
 // Internal links between the site's hubs: which guide, tool and neighbour
@@ -133,25 +133,3 @@ export function listingHelpers(ref: string): PageLink[] {
     ...(ref === "kafe-restoran" || ref === "ofis" ? [TOOL_LINKS.business] : []),
   ];
 }
-
-/** The artist, room, format and size pages a poster is listed on, by their short names. */
-export function posterListings(poster: Poster): PageLink[] {
-  const artist = ARTISTS.find((a) => a.posters.some((p) => p.slug === poster.slug));
-  return [
-    ...(artist ? [{ href: `/posters/a/${artist.slug}`, label: artist.name }] : []),
-    ...COLLECTIONS.filter((c) => c.posters.some((p) => p.slug === poster.slug)).map((c) => ({
-      href: `/posters/c/${c.slug}`,
-      label: c.name,
-    })),
-  ];
-}
-
-/** "Rehber ve araçlar" under a product page. */
-export const PRODUCT_HELPERS: PageLink[] = [
-  guideLink("poster-boyutu"),
-  guideLink("cerceveleme"),
-  guideLink("poster-asma"),
-  TOOL_LINKS.frames,
-  TOOL_LINKS.set,
-  TOOL_LINKS.gift,
-];

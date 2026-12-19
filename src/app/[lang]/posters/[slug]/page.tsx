@@ -29,8 +29,6 @@ import { ARTISTS } from "@/lib/curated";
 import { FRAME_FINISHES } from "./frameFinish";
 import PosterDetails from "./PosterDetails";
 import OrderSteps from "./OrderSteps";
-import LinkLine from "@/components/seo/LinkLine";
-import { PRODUCT_HELPERS, posterListings } from "@/lib/pageLinks";
 import FramedPoster from "@/components/FramedPoster";
 import { POSTER_STORIES } from "@/lib/posterStories";
 import PosterStory from "./PosterStory";
@@ -215,22 +213,20 @@ export default async function PosterDetailPage({ params }: Params) {
 
             <PosterDetails />
 
-            <OrderSteps />
-
-            {/* Where else this poster is listed, and the guides that help
-                choose a size and a frame. */}
-            <nav aria-label="İlgili sayfalar" className="mt-8 md:mt-10 border-t border-text/10 pt-6">
-              <LinkLine label="Bu posterin yer aldığı seçkiler" links={posterListings(poster)} locale={locale} />
-              <LinkLine label="Rehber ve araçlar" links={PRODUCT_HELPERS} locale={locale} className="mt-2" />
-            </nav>
+            <OrderSteps
+              slug={poster.slug}
+              title={text.knownAs ?? text.title}
+              aspect={poster.digitalPixels.width / poster.digitalPixels.height}
+            />
 
             {recommendations.length > 0 && (
               <section className="mt-section">
-                <div className="flex items-end justify-between gap-4">
+                {/* Phones: the links go under the heading, they don't fit beside it. */}
+                <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
                   <h2 className="display text-balance text-[32px] md:text-[56px]">
                     {t("postersRecommendTitle")}
                   </h2>
-                  <div className="shrink-0 mb-1 md:mb-2 flex flex-wrap justify-end gap-x-5 gap-y-1 text-[15px] md:text-[18px]">
+                  <div className="md:shrink-0 md:mb-2 flex flex-wrap md:justify-end gap-x-5 gap-y-1 text-[15px] md:text-[18px]">
                     {artist && (
                       <Link
                         href={localePath(locale, `/posters/a/${artist.slug}`)}
