@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
 import LifestylePhoto from "@/components/LifestylePhoto";
-import { GUIDES, type Guide } from "@/lib/guides";
+import { nextGuides, type Guide } from "@/lib/guides";
 import { localePath, type Locale } from "@/lib/i18n";
 import { posterImage } from "@/lib/posters";
 import { lifestyleSrc } from "@/lib/lifestyle.server";
@@ -17,14 +17,16 @@ const SITE_URL = "https://opendigitalgallery.com";
 // cards: the type and the photographs carry the page.
 export default function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
   const path = localePath(locale, `/rehber/${guide.slug}`);
-  const others = GUIDES.filter((g) => g.slug !== guide.slug);
+  const others = nextGuides(guide.slug);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: guide.title,
     description: guide.description,
     url: `${SITE_URL}${path}`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${path}` },
     datePublished: guide.published,
+    dateModified: guide.updated ?? guide.published,
     image: `${SITE_URL}${lifestyleSrc(guide.photo) ?? posterImage(guide.cover, "og")}`,
     inLanguage: "tr",
     author: { "@type": "Organization", name: "opendigitalgallery", url: SITE_URL },

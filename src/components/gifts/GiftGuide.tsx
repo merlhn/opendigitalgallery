@@ -4,8 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
-import type { PosterCategory } from "@/lib/posters";
+import { posterAlt, type PosterCategory } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
+import RelatedPages from "@/components/seo/RelatedPages";
 import Footer from "@/components/Footer";
 import { posterHero, posterTile, SectionHeading, FramedPrint, SplitHero } from "@/components/marketing";
 import BoxFrame3D from "@/components/custom/BoxFrame3D";
@@ -36,21 +37,21 @@ const IDEAS: {
     category: "music",
     slug: "brubeck-and-basie",
     eyebrow: "Müzik tutkunu için",
-    title: "Müzik & Caz",
+    title: "Müzik ve caz",
     desc: "Caz festivali ve konser afişleri.",
   },
   {
     category: "cities-travel",
     slug: "hot-dog-spot-london",
     eyebrow: "Gezgin için",
-    title: "Şehir & Seyahat",
+    title: "Şehir ve seyahat",
     desc: "Londra'dan Manhattan'a şehir sahneleri.",
   },
   {
     category: "abstract-art",
     slug: "joan-miro-granollers",
     eyebrow: "Sanatsever için",
-    title: "Soyut Sanat",
+    title: "Soyut sanat",
     desc: "Miró ve Max Bill'den modern renk etütleri.",
   },
   {
@@ -69,9 +70,9 @@ const IDEAS: {
   },
   {
     category: "culture",
-    slug: "londeners",
+    slug: "london-is-the-place-for-me",
     eyebrow: "Tarih meraklısı için",
-    title: "Kültür & Toplum",
+    title: "Kültür ve toplum",
     desc: "Dönemin grafik tasarımıyla toplum afişleri.",
   },
 ];
@@ -100,6 +101,15 @@ export default function GiftGuide() {
             <CustomGiftCard />
           </section>
           <GiftValueBand />
+          <RelatedPages
+            links={[
+              { href: "/set-olustur", label: "Poster seti oluştur" },
+              { href: "/kategoriler", label: "Tüm kategoriler" },
+              { href: "/posters/c/cerceveli", label: "Çerçeveli posterler" },
+              { href: "/cerceveler", label: "Poster çerçeveleri" },
+              { href: "/rehber/poster-boyutu", label: "Hangi odaya hangi boy poster" },
+            ]}
+          />
         </main>
         <Footer />
       </div>
@@ -112,7 +122,8 @@ export default function GiftGuide() {
 function Hero() {
   return (
     <SplitHero
-      title="Hediye rehberi"
+      eyebrow="Hediye rehberi"
+      title="Poster ve tablo hediye fikirleri"
       body="Poster, fotoğraf baskısı ya da kişiye özel tasarım; sevdiklerin için seç, hediye paketiyle gönderelim."
       cta={{ href: "#hediye-fikirleri", label: "Hediye fikirlerini keşfet" }}
       image={posterHero("winter-people")}
@@ -301,7 +312,7 @@ function CustomGiftCard() {
             <CheckItem>İsteğini birkaç adımda WhatsApp&apos;tan ilet</CheckItem>
           </ul>
           <Link href="/ozel-istek" className="mt-8 btn-pill btn-accent h-12 w-full text-[16px]">
-            Özel üretim iste
+            Özel istek gönder
           </Link>
         </div>
       </div>
@@ -331,7 +342,7 @@ function GiftValueBand() {
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("lure-of-the-underground")}
-          alt=""
+          alt={posterAlt("lure-of-the-underground")}
           fill
           sizes="100vw"
           className="object-cover"

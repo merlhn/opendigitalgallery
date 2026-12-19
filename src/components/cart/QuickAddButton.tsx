@@ -7,21 +7,20 @@ import type { PrintSizeCode } from "@/lib/printPrices";
 // bottom right corner, and shows when the pointer is on the card; touch
 // screens have no hover, so there it is always visible, and on phones it is
 // a quarter smaller so it covers less of the poster. The card itself is
-// a link, so this is its sibling: the card's <li> needs `group relative`,
-// and `landscape` must match the picture's shape (4:5, or 5:4 landscape).
+// a link, so this is its sibling: the card's <li> needs `group relative`
+// and a 4:5 picture box at its top.
 //
 // One click adds the poster as a print (50 × 70 cm, or its largest size when
 // it is not sold at 50 × 70) and opens the cart, where the line can be seen.
-export default function QuickAddButton({ slug, title, sizes, landscape = false }: {
+export default function QuickAddButton({ slug, title, sizes }: {
   slug: string;
   title: string;
   /** The poster's print sizes. */
   sizes: PrintSizeCode[];
-  landscape?: boolean;
 }) {
   const size = sizes.includes("50x70") ? "50x70" : sizes[0];
   return (
-    <div className={`pointer-events-none absolute inset-x-0 top-0 ${landscape ? "aspect-[5/4]" : "aspect-[4/5]"}`}>
+    <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5]">
       <button
         type="button"
         aria-label={`${title}: sepete ekle`}

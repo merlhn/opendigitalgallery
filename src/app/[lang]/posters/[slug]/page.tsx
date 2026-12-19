@@ -13,7 +13,9 @@ import {
   getPoster,
   localizedPoster,
   postersInCategory,
+  posterCaption,
   posterImage,
+  type Poster,
 } from "@/lib/posters";
 import {
   getTranslator,
@@ -26,7 +28,13 @@ import { posterSeoDescription, posterSeoTitle } from "@/lib/categorySeo";
 import { ARTISTS } from "@/lib/curated";
 import { FRAME_FINISHES } from "./frameFinish";
 import PosterDetails from "./PosterDetails";
+import OrderSteps from "./OrderSteps";
+import LinkLine from "@/components/seo/LinkLine";
+import { PRODUCT_HELPERS, posterListings } from "@/lib/pageLinks";
 import FramedPoster from "@/components/FramedPoster";
+import { POSTER_STORIES } from "@/lib/posterStories";
+import PosterStory from "./PosterStory";
+import { RETURN_POLICY, SHIPPING_DETAILS, posterVariantQuery } from "@/lib/merchantSchema";
 import QuickAddButton from "@/components/cart/QuickAddButton";
 import PostersHub from "../PostersHub";
 import { hubMetadata, hubPages } from "../hubMeta";
@@ -103,13 +111,22 @@ export default async function PosterDetailPage({ params }: Params) {
   const homeName = t("postersBreadcrumbHome");
   const postersName = t("postersBreadcrumbPosters");
 
-  // Same-category recommendations — up to four other posters, catalog order.
-  const recommendations = postersInCategory(poster.category)
-    .filter((p) => p.slug !== poster.slug)
-    .slice(0, 4);
   const categoryHref = localePath(locale, `/posters/c/${poster.category}`);
   // The artist page this poster belongs to, if it has one (lib/curated.ts).
   const artist = ARTISTS.find((a) => a.posters.some((p) => p.slug === poster.slug));
+  // Eight recommendations (two rows) that differ from page to page, so every
+  // poster is linked from other product pages (the first four of a category
+  // used to take every link). Up to two more works by the same artist, then the
+  // posters that follow this one in its category; both lists wrap around.
+  const after = (list: Poster[]) => {
+    const at = list.findIndex((p) => p.slug === poster.slug);
+    return at < 0 ? list : [...list.slice(at + 1), ...list.slice(0, at)];
+  };
+  const byArtist = artist ? after(artist.posters).slice(0, 2) : [];
+  const recommendations = [
+    ...byArtist,
+    ...after(postersInCategory(poster.category)).filter((p) => !byArtist.some((x) => x.slug === p.slug)),
+  ].slice(0, 8);
   const categoryName = t(CATEGORY_NAME_KEY[poster.category]);
 
   const breadcrumbItems = [
@@ -119,8 +136,11 @@ export default async function PosterDetailPage({ params }: Params) {
     { name: text.title },
   ];
 
+  const story = POSTER_STORIES[poster.slug];
   const productUrl = `${SITE_URL}${localePath(locale, `/posters/${poster.slug}`)}`;
-  const offer = (name: string, price: number, sku: string) => ({
+  // `shipped`: prints and framed prints travel by courier; the digital
+  // file is e-mailed and carries no shipping details.
+  const offer = (name: string, price: number, sku: string, shipped = true, query = "") => ({
     "@type": "Offer",
     name,
     sku,
@@ -128,21 +148,28 @@ export default async function PosterDetailPage({ params }: Params) {
     priceCurrency: "TRY",
     availability: "https://schema.org/InStock",
     itemCondition: "https://schema.org/NewCondition",
-    url: productUrl,
+    url: `${productUrl}${query}`,
     seller: { "@type": "Organization", name: "opendigitalgallery" },
+    ...(shipped ? { shippingDetails: SHIPPING_DETAILS } : {}),
+    hasMerchantReturnPolicy: RETURN_POLICY,
   });
   // Every way to buy, so Merchant Center and the rich result see the
   // real price list: the digital file, each print size, each framed size.
   const offers = [
-    offer("Dijital dosya", DIGITAL_PRICE, `${poster.slug}-digital`),
-    ...poster.sizes.map((s) => offer(`Poster baskı ${s.label}`, s.price, `${poster.slug}-print-${s.code}`)),
-    ...poster.sizes.map((s) => offer(`Çerçeveli baskı ${s.label}`, s.framedPrice, `${poster.slug}-framed-${s.code}`)),
+    offer("Dijital dosya", DIGITAL_PRICE, `${poster.slug}-digital`, false),
+    ...poster.sizes.map((s) => offer(`Poster baskı ${s.label}`, s.price, `${poster.slug}-print-${s.code}`, true, posterVariantQuery("print", s.code))),
+    ...poster.sizes.map((s) => offer(`Çerçeveli baskı ${s.label}`, s.framedPrice, `${poster.slug}-framed-${s.code}`, true, posterVariantQuery("framed", s.code))),
   ];
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: posterSeoTitle(poster, text),
-    description: text.description,
+    ...(text.knownAs ? { alternateName: [text.knownAs, text.title] } : {}),
+    // The lead and, where the poster has one, its long read.
+    description: [text.description, ...(story?.paragraphs ?? [])].join(" "),
+    ...(story
+      ? { additionalProperty: story.kunye.map(([name, value]) => ({ "@type": "PropertyValue", name, value })) }
+      : {}),
     image: [`${SITE_URL}${posterImage(poster.slug, "hero")}`, `${SITE_URL}${posterImage(poster.slug, "og")}`],
     sku: poster.slug,
     brand: {
@@ -184,7 +211,18 @@ export default async function PosterDetailPage({ params }: Params) {
 
             <PosterCustomizer poster={poster} locale={locale} text={text} />
 
+            {story && <PosterStory story={story} locale={locale} />}
+
             <PosterDetails />
+
+            <OrderSteps />
+
+            {/* Where else this poster is listed, and the guides that help
+                choose a size and a frame. */}
+            <nav aria-label="İlgili sayfalar" className="mt-8 md:mt-10 border-t border-text/10 pt-6">
+              <LinkLine label="Bu posterin yer aldığı seçkiler" links={posterListings(poster)} locale={locale} />
+              <LinkLine label="Rehber ve araçlar" links={PRODUCT_HELPERS} locale={locale} className="mt-2" />
+            </nav>
 
             {recommendations.length > 0 && (
               <section className="mt-section">
@@ -233,7 +271,7 @@ export default async function PosterDetailPage({ params }: Params) {
                               {recText.title}
                             </h3>
                             <p className="mt-0.5 text-[13px] text-text/65 line-clamp-1">
-                              {recText.tileCaption}
+                              {posterCaption(recText)}
                             </p>
                           </div>
                         </Link>

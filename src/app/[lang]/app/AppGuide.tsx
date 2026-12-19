@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { GUIDES } from "@/lib/guides";
+import { CORE_GUIDES } from "@/lib/guides";
 import { localePath, type Locale } from "@/lib/i18n";
 
 // The long read under the editor: what the wall designer does, step by
@@ -12,26 +12,49 @@ import { localePath, type Locale } from "@/lib/i18n";
 // indicator, PDF). Each step row leaves room for a cropped screenshot of
 // the editor at that step; those are added later.
 
-const STEPS: { title: string; body: string }[] = [
+const STEPS: { title: string; body: string[] }[] = [
   {
-    title: "Duvarını tanımla",
-    body: "Duvarı düzenle'den genişliği ve yüksekliği santimetre olarak gir, duvar rengini beyaz bırak ya da kendi rengini seç. Ölçüleri göster seçeneğiyle her çerçevenin duvardaki yeri ve aralıkları santimetre olarak görünür.",
+    title: "Duvar ölçüsünü gir",
+    body: [
+      "Tasarlayıcı 400 × 250 cm'lik beyaz bir duvarla açılır. Duvarı düzenle'den kendi duvarının genişliğini ve yüksekliğini santimetre olarak gir, istersen duvar rengini de değiştir. Ölçüleri göster seçeneğiyle çerçevelerin ölçüleri ve aralıkları tuvalde görünür.",
+    ],
   },
   {
-    title: "Görselleri ekle",
-    body: "Kitaplığa galerimizden poster ekle ya da kendi JPG, PNG ve WebP dosyalarını (en fazla 25 MB) sürükleyip bırak. Bir posterin sayfasındaki \"Duvarında gör\" düğmesi posteri doğrudan buraya getirir.",
+    title: "Yerleştir, boyut ve çerçeve dene",
+    body: [
+      "Kitaplığa galerimizden poster ekle ya da kendi JPG, PNG ve WebP dosyalarını (en fazla 25 MB) sürükleyip bırak. Bir posterin sayfasındaki \"Duvarında gör\" düğmesi posteri doğrudan buraya getirir.",
+      "Hazır bir düzenle başla (seçki, yan yana, üst üste, ızgara, üçleme, asimetrik) ya da boş çerçeveler ekleyip görselleri sonra yerleştir. Parçaları sürüklerken hizalama çizgileri kenarları ve aralıkları eşitlemene yardım eder.",
+      "Her parçanın boyutunu değiştir; meşe, ceviz, huş ya da siyah çerçeveyi ve çerçevesiz halini karşılaştır. Çerçeveyle birlikte toplam dış ölçü anında hesaplanır. Baskı kalitesi göstergesi, görselin çözünürlüğünün seçtiğin boyuta yetip yetmediğini söyler.",
+    ],
   },
   {
-    title: "Bir düzen seç ya da kendin kur",
-    body: "Hazır düzenler: seçki (tek parça), yan yana, üst üste, ızgara, üçleme ve asimetrik. İstersen boş çerçeveler ekleyerek yerleşimi önce planla, görselleri sonra yerleştir; her parçayı tuvalde sürükleyerek taşı.",
+    title: "PDF indir ya da sipariş ver",
+    body: [
+      "Düzen bir hesaba kaydedilmez; bitirdiğinde sekmeyi kapatmadan PDF olarak indir. PDF'te duvarın ve her parçanın ölçüsü yazar, asarken elinde olsun.",
+      "Beğendiğin posteri kendi sayfasından baskı ya da çerçeveli tablo olarak sepete ekle, siparişi WhatsApp'tan tamamla.",
+    ],
+  },
+];
+
+// Who uses it; each row ends in the page that continues from there.
+const AUDIENCES: { title: string; body: string; href: string; link: string }[] = [
+  {
+    title: "Ev",
+    body: "Kanepenin ya da yatağın üstüne hangi boyun uyacağını, kaç poster gerektiğini sipariş vermeden önce gör. Aralık ve asma yüksekliği için galeri duvarı rehberindeki ölçüleri kullan.",
+    href: "/rehber/galeri-duvari",
+    link: "Galeri duvarı rehberini oku",
   },
   {
-    title: "Boyutu ve çerçeveyi seç",
-    body: "Her parça için baskı boyutunu ve çerçeveyi seç: mağazadaki meşe, ceviz, huş ya da siyah çerçeve, ya da çerçevesiz. Çerçeveyle birlikte toplam dış ölçü anında hesaplanır. Döndür, çevir, en-boy oranını kilitle. Baskı kalitesi göstergesi görselin çözünürlüğünün seçtiğin boyuta yetip yetmediğini söyler: yakından bile net, duvar mesafesinde net, yalnızca uzaktan kabul edilebilir ya da yetersiz.",
+    title: "Ofis",
+    body: "Toplantı odasının ya da çalışma masasının arkasındaki duvarı ölçüsüyle kur, PDF'i ekibinle paylaş, seçimi birlikte yap.",
+    href: "/posters/c/ofis",
+    link: "Ofis için posterlere bak",
   },
   {
-    title: "PDF indir, sipariş ver",
-    body: "Bittiğinde düzeni ölçüleriyle PDF olarak indir; asarken ya da çerçeveciye götürürken elinde olsun. Beğendiğin posteri kendi sayfasından baskı ya da çerçeveli tablo olarak sepete ekle, siparişi WhatsApp'tan tamamla.",
+    title: "Kafe ve işletme",
+    body: "Salonun her duvarını ayrı ayrı planla, logonu ya da kendi tasarımını da yükleyip dene. Birden çok duvar ve özel ölçü için poster seçkisini birlikte hazırlayalım.",
+    href: "/isletmeler",
+    link: "İşletmeler için çalışma şeklimizi gör",
   },
 ];
 
@@ -56,7 +79,8 @@ export default function AppGuide({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-3 md:mt-4 text-[15px] md:text-[16px] leading-[1.6] text-text/70">
             Duvar tasarlayıcı, posterleri ve kendi görsellerini duvarının gerçek ölçüsünde yerleştirip asmadan önce görmeni
-            sağlayan ücretsiz bir araç. Kayıt, kurulum ve ödeme yok; tarayıcıda açılır, tablet, dizüstü ve masaüstünde çalışır.
+            sağlayan ücretsiz bir araç. Hangi boyun uyduğunu, parçaların ne kadar yer kapladığını ve çerçeve renginin duvarda
+            nasıl durduğunu sipariş vermeden karşılaştırırsın. Kayıt, kurulum ve ödeme yok; tarayıcıda açılır, tablet, dizüstü ve masaüstünde çalışır.
           </p>
         </div>
 
@@ -66,16 +90,36 @@ export default function AppGuide({ locale }: { locale: Locale }) {
             <li key={step.title} className="grid gap-x-6 gap-y-1 py-6 md:py-7 border-b border-text/10 grid-cols-[3rem_1fr] md:grid-cols-[4rem_minmax(0,14rem)_1fr]">
               <p className="display text-[28px] md:text-[34px] leading-none text-text/25 tabular-nums">{String(i + 1).padStart(2, "0")}</p>
               <h3 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em] self-start md:pt-1">{step.title}</h3>
-              <p className="col-start-2 md:col-start-3 text-[14px] md:text-[15px] leading-[1.65] text-text/65 md:pt-1">{step.body}</p>
+              <div className="col-start-2 md:col-start-3 text-[14px] md:text-[15px] leading-[1.65] text-text/65 md:pt-1 [&_p+p]:mt-3">
+                {step.body.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
             </li>
           ))}
         </ol>
       </div>
 
+      {/* Who it is for: text columns, each with the next page to read. */}
+      <div className="mt-section">
+        <h3 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">Kimler için</h3>
+        <ul className="mt-2 grid gap-x-12 md:grid-cols-3">
+          {AUDIENCES.map((a) => (
+            <li key={a.title} className="border-b border-text/10 py-4 md:border-b-0 md:border-t md:mt-2">
+              <p className="text-[16px] font-medium tracking-[-0.01em]">{a.title}</p>
+              <p className="mt-1 text-[14px] leading-[1.55] text-text/65">{a.body}</p>
+              <Link href={href(a.href)} className="mt-2 inline-block text-[14px] font-medium text-accent underline underline-offset-4 decoration-accent/40">
+                {a.link}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       {/* Example walls from the designer, each with its PDF render. */}
       <div className="mt-section">
         <h3 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">Örnek duvarlar</h3>
-        <p className="mt-1 text-[14px] md:text-[15px] leading-[1.6] text-text/65">Tasarlayıcıda kurulmuş üç duvar, 400 × 250 cm; her çerçevenin ölçüsü altında yazıyor.</p>
+        <p className="mt-1 text-[14px] md:text-[15px] leading-[1.6] text-text/65">Tasarlayıcıda kurulmuş üç örnek düzen, 400 × 250 cm duvarda. Parça ölçüleri örnektir; posterler en büyük 60 × 90 cm basılır.</p>
         <ul className="mt-head grid gap-x-6 gap-y-8 md:grid-cols-3">
           {EXAMPLES.map((e) => (
             <li key={e.file}>
@@ -99,7 +143,7 @@ export default function AppGuide({ locale }: { locale: Locale }) {
       <div className="mt-section">
         <h3 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">Asmadan önce oku</h3>
         <ul className="mt-2 grid gap-x-12 md:grid-cols-3">
-          {GUIDES.map((g) => (
+          {CORE_GUIDES.map((g) => (
             <li key={g.slug} className="border-b border-text/10 py-4 md:border-b-0 md:border-t md:mt-2">
               <Link href={href(`/rehber/${g.slug}`)} className="group block">
                 <span className="block text-[16px] font-medium tracking-[-0.01em] group-hover:text-accent transition-colors">{g.title}</span>

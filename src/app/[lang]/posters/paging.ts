@@ -22,4 +22,16 @@ export const parsePage = (s: string): number | null => (/^[1-9]\d*$/.test(s) && 
 // the first " · " (the page's name) so the page number stays visible.
 export const pagedTitle = (title: string, n: number) =>
   brandTitle(n <= 1 ? title : `${title.split(" · ")[0]} · sayfa ${n}`);
-export const pagedDescription = (description: string, n: number) => (n <= 1 ? description : `${description} Sayfa ${n}.`);
+// Page 2 and up get a short description of their own: the first sentence
+// of the first page's (cut at a comma when it is long) and the page number,
+// so it stays under 160 characters and differs from page to page.
+export function pagedDescription(description: string, n: number): string {
+  if (n <= 1) return description;
+  let lead = description.split(/(?<=[.!?])\s+/)[0].replace(/[.!?:;]+$/, "");
+  if (lead.length > 140) {
+    const cut = lead.slice(0, 140);
+    const stop = Math.max(cut.lastIndexOf(";"), cut.lastIndexOf(","), cut.lastIndexOf(":"));
+    lead = (stop > 60 ? cut.slice(0, stop) : cut.replace(/\s+\S*$/, "")).trimEnd();
+  }
+  return `${lead}. Sayfa ${n}.`;
+}

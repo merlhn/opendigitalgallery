@@ -40,7 +40,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
         return {
           poster: p,
           title: fold(text.title),
-          rest: fold([text.tileCaption, p.title, t(CATEGORY_NAME_KEY[p.category]), ...p.colors.map((c) => t(colorKey(c)))].join(" ")),
+          rest: fold([text.knownAs ?? "", text.tileCaption, p.title, t(CATEGORY_NAME_KEY[p.category]), ...p.colors.map((c) => t(colorKey(c)))].join(" ")),
         };
       }),
     [locale, t],

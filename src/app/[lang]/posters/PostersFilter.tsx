@@ -189,10 +189,15 @@ function Check({ on, label, onClick }: { on: boolean; label: string; onClick: ()
 // Page numbers under the grid, as real links: "‹ 1 2 3 … 15 ›". The
 // current page, its neighbours, the first and the last are shown; the
 // rest collapse into an ellipsis.
+const ALL_PAGES = 20;
+
 function Pagination({ page, pages, basePath, labels }: { page: number; pages: number; basePath: string; labels: FilterLabels }) {
+  // Every page number is a link (the longest listing has 15 pages), so any
+  // page is one click from any other and no poster sits deep in the site.
+  // A listing longer than ALL_PAGES falls back to first, last and neighbours.
   const numbers: (number | "…")[] = [];
   for (let n = 1; n <= pages; n++) {
-    if (n === 1 || n === pages || Math.abs(n - page) <= 1) numbers.push(n);
+    if (pages <= ALL_PAGES || n === 1 || n === pages || Math.abs(n - page) <= 2) numbers.push(n);
     else if (numbers[numbers.length - 1] !== "…") numbers.push("…");
   }
   const arrow = (dir: "prev" | "next") => {
@@ -215,7 +220,7 @@ function Pagination({ page, pages, basePath, labels }: { page: number; pages: nu
     );
   };
   return (
-    <nav aria-label={labels.pagination} className="mt-10 md:mt-12 flex items-center justify-center gap-1 text-[14px] tabular-nums">
+    <nav aria-label={labels.pagination} className="mt-10 md:mt-12 flex flex-wrap items-center justify-center gap-1 text-[14px] tabular-nums">
       {arrow("prev")}
       {numbers.map((n, i) =>
         n === "…" ? (
@@ -318,9 +323,8 @@ export default function PostersFilter({
   const paged = facetCount(applied) === 0 && sort === (sortOptions[0]?.key ?? "featured");
   const pages = paged ? pageCount(visible.length) : 1;
   const shown = paged ? pageSlice(visible, page) : visible;
-  // Landscape posters never share a row with portrait ones.
-  const portraits = shown.filter((p) => !p.landscape);
-  const landscapes = shown.filter((p) => p.landscape);
+  // One grid in list order: landscape and portrait posters sit side by
+  // side, each centred in the same 4:5 box so the rows stay level.
   const grid = `grid grid-cols-2 ${GRID_COLS[columns]} gap-x-4 gap-y-8 md:gap-y-12 items-start`;
 
   const tile = (p: FilterItem) => (
@@ -328,7 +332,7 @@ export default function PostersFilter({
       <Link href={p.href} className="block">
         <div
           data-no-save
-          className={`relative ${p.landscape ? "aspect-[5/4]" : "aspect-[4/5]"} rounded-[16px] bg-card overflow-hidden flex items-center justify-center`}
+          className="relative aspect-[4/5] rounded-[16px] bg-card overflow-hidden flex items-center justify-center"
         >
           <FramedPoster
             slug={p.slug}
@@ -348,7 +352,7 @@ export default function PostersFilter({
         </div>
         <p className="mt-1 text-[13px] md:text-[14px] text-text-muted leading-snug">{p.tileCaption}</p>
       </Link>
-      <QuickAddButton slug={p.slug} title={p.title} sizes={p.sizes} landscape={p.landscape} />
+      <QuickAddButton slug={p.slug} title={p.title} sizes={p.sizes} />
     </li>
   );
 
@@ -423,10 +427,7 @@ export default function PostersFilter({
         <p className="mt-head text-[14px] text-text-muted">{labels.empty}</p>
       ) : (
         <div className="mt-8">
-          {portraits.length > 0 && <ul className={grid}>{portraits.map(tile)}</ul>}
-          {landscapes.length > 0 && (
-            <ul className={`${grid} ${portraits.length > 0 ? "mt-8 md:mt-12" : ""}`}>{landscapes.map(tile)}</ul>
-          )}
+          <ul className={grid}>{shown.map(tile)}</ul>
           {pages > 1 && (
             <Pagination page={page} pages={pages} basePath={basePath} labels={labels} />
           )}

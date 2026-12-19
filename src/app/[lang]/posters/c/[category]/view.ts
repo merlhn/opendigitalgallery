@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { CATEGORY_NAME_KEY } from "@/lib/collections";
-import { isPosterCategory, POSTER_CATEGORY_ORDER, postersInCategory, type PosterCategory } from "@/lib/posters";
+import { CATEGORY_NAME_KEY, COLLECTION_COVER } from "@/lib/collections";
+import { getPoster, isPosterCategory, POSTER_CATEGORY_ORDER, posterImage, postersInCategory, type PosterCategory } from "@/lib/posters";
 import { CATEGORY_SEO } from "@/lib/categorySeo";
-import { ARTISTS, COLLECTIONS, getArtist, getCollection, ROOMS, SIZE_PAGES, type Curated } from "@/lib/curated";
+import { ARTISTS, COLLECTIONS, getCollection, ROOMS, SIZE_PAGES, type Curated } from "@/lib/curated";
 import { SHARE_IMAGE } from "@/lib/shareImage";
 import { getTranslator, localePath, type Locale } from "@/lib/i18n";
 import type { CuratedView } from "../../CuratedPage";
 import { pageCount, pagedDescription, pagedTitle, pagePath } from "../../paging";
+import { collectionRelated, listingHelpers, listingLink } from "@/lib/pageLinks";
 
 // /posters/c/{slug}: one of the 13 categories (film-posters, music…) or a
 // curated collection from lib/curated.ts (cerceveli, vintage, salon…).
@@ -34,23 +35,30 @@ const RELATED: Record<PosterCategory, string[]> = {
   culture: ["typography", "pop-art", "music"],
 };
 
-function relatedLink(ref: string) {
-  if (ref.startsWith("a/")) {
-    const a = getArtist(ref.slice(2));
-    if (!a) throw new Error(`Unknown artist in RELATED: ${ref}`);
-    return { href: `/posters/${ref}`, label: a.h1 };
-  }
-  const h1 = isPosterCategory(ref) ? CATEGORY_SEO[ref].h1 : getCollection(ref)?.h1;
-  if (!h1) throw new Error(`Unknown page in RELATED: ${ref}`);
-  return { href: `/posters/c/${ref}`, label: h1 };
-}
-
 // Artists whose posters sit mostly in this category get a link row on it.
 function artistsIn(category: PosterCategory) {
   return ARTISTS.filter((a) => a.posters.filter((p) => p.category === category).length * 2 > a.posters.length).map(
     (a) => ({ href: `/posters/a/${a.slug}`, label: a.name }),
   );
 }
+
+// The page is titled "botanik posterler ve çiçek tabloları", but the flower
+// paintings sit in famous-paintings (one category per poster), so it links to them.
+const FLOWER_PAINTINGS = (
+  [
+    ["vase-with-twelve-sunflowers", "Ayçiçekleri, Van Gogh"],
+    ["irises-van-gogh", "İrisler, Van Gogh"],
+    ["roses-van-gogh", "Güller, Van Gogh"],
+    ["vase-with-pink-roses", "Pembe Güller, Van Gogh"],
+    ["vase-of-flowers-de-heem", "Çiçek Vazosu, De Heem"],
+    ["vase-of-flowers-van-huysum", "Çiçek Vazosu, Van Huysum"],
+    ["flower-still-life-bosschaert", "Çiçekli Natürmort, Bosschaert"],
+    ["still-life-with-flowers-bosschaert", "Wan-Li Vazoda Çiçekler, Bosschaert"],
+  ] as const
+).map(([slug, label]) => {
+  if (!getPoster(slug)) throw new Error(`view: unknown poster "${slug}"`);
+  return { href: `/posters/${slug}`, label };
+});
 
 export function viewFor(slug: string, locale: Locale): CuratedView | null {
   const t = getTranslator(locale);
@@ -74,7 +82,9 @@ export function viewFor(slug: string, locale: Locale): CuratedView | null {
         active: c === slug,
       })),
       ...(slug === "famous-paintings" ? { subnav: { label: "Sanatçılar", links: artistsIn(slug) } } : {}),
-      related: RELATED[slug].map(relatedLink),
+      ...(slug === "botanical-nature" ? { subnav: { label: "Çiçek tabloları", links: FLOWER_PAINTINGS } } : {}),
+      related: RELATED[slug].map(listingLink),
+      helpers: listingHelpers(slug),
     };
   }
   const c = getCollection(slug);
@@ -90,6 +100,8 @@ export function viewFor(slug: string, locale: Locale): CuratedView | null {
     posters: c.posters,
     hero: { kind: "none" },
     tabs: tabsFor(c),
+    related: collectionRelated(c.slug),
+    helpers: listingHelpers(c.slug),
   };
 }
 
@@ -122,6 +134,9 @@ export function metadataFor(slug: string, locale: Locale, page = 1): Metadata {
   const title = pagedTitle(seoTitle, page);
   const description = pagedDescription(view.description, page);
   const path = pagePath(localePath(locale, view.path), page);
+  // Link previews show the listing's cover poster, then the site image.
+  const cover = isPosterCategory(slug) ? COLLECTION_COVER[slug] : getCollection(slug)?.cover;
+  const image = cover ? { url: posterImage(cover, "og"), width: 1200, height: 630, alt: view.h1 } : SHARE_IMAGE;
   return {
     title: { absolute: title },
     description,
@@ -131,8 +146,8 @@ export function metadataFor(slug: string, locale: Locale, page = 1): Metadata {
       description,
       url: path,
       type: "website",
-      images: [SHARE_IMAGE],
+      images: cover ? [image, SHARE_IMAGE] : [SHARE_IMAGE],
     },
-    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }

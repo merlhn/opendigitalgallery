@@ -16,7 +16,7 @@ export async function generateMetadata({
     locale,
     PATH,
     "KVKK Aydınlatma Metni",
-    "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında opendigitalgallery aydınlatma metni.",
+    "6698 sayılı KVKK kapsamında opendigitalgallery aydınlatma metni: işlenen kişisel veriler, işleme amaçları, aktarım, saklama süresi ve başvuru hakların.",
   );
 }
 

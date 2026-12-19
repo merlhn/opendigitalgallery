@@ -12,9 +12,9 @@ import { brandTitle } from "@/lib/seoTitle";
 import { filterOptions, toFilterItems } from "../posters/filterConfig";
 import BundleBuilder from "./BundleBuilder";
 
-const TITLE = "Poster seti oluştur · 2'li, 3'lü, 4'lü, 5'li poster seti";
+const TITLE = "Poster ve tablo seti oluştur · 2'li, 3'lü, 4'lü, 5'li set";
 const DESCRIPTION =
-  "Kendi poster setini oluştur: 2 posterde %10, 3'te %15, 4'te %20, 5'te %25 indirim. Her poster için boyut ve çerçeve seç; baskı, çerçeveli tablo ya da dijital.";
+  "Poster ve tablo setini kendin oluştur: 2 posterde %10, 3'te %15, 4'te %20, 5'te %25 indirim. Boyut ve çerçeve seç; baskı, çerçeveli tablo ya da dijital.";
 
 type Params = { params: Promise<{ lang: string }> };
 

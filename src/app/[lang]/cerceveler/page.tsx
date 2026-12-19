@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
+import LinkLine from "@/components/seo/LinkLine";
+import { TOOL_LINKS, guideLink, listingLink } from "@/lib/pageLinks";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import { SplitHero } from "@/components/marketing";
@@ -15,7 +17,7 @@ import { brandTitle } from "@/lib/seoTitle";
 // lib/productInfo in prose, for people comparing frames and for search.
 const FRAMES_ABOUT = [
   "Dört ahşap çerçeve rengi var: meşe ve huş açık tonlu, ceviz koyu kahve, siyah mat. Hepsi aynı profilde yapılır: 1 cm genişliğinde, 3 cm derinliğinde ahşap kasa, beyaz paspartu ve cam yerine kırılmayan, yansıma yapmayan plastik koruma paneli. Arka yüzde askı aparatı takılı gelir; tek kancayla asılır.",
-  "Çerçeveler 21 × 30, 30 × 40, 40 × 50, 50 × 70 ve 60 × 90 cm poster boyutlarında, siparişin üzerine yapılır. Paspartu baskıyı bir boy küçük tutar: 50 × 70 çerçevede 40 × 50 cm'lik baskı, 30 × 40 çerçevede 21 × 30 cm'lik baskı görünür; dış ölçü baskıdan her yönde 1 cm geniştir. Fiyat renge değil boyuta göre değişir; 1.000 TL'den başlar, 60 × 90'da 3.000 TL'dir.",
+  "Çerçeveler 21 × 30, 30 × 40, 40 × 50, 50 × 70 ve 60 × 90 cm poster boyutlarında, siparişin üzerine yapılır. Paspartuyla bir boy küçük baskı takılır: 50 × 70 çerçeveye 40 × 50 cm baskı girer ve 39 × 49 cm'lik pencereden görünür, 30 × 40 çerçeveye 21 × 30 cm baskı girer ve 20 × 29 cm'lik pencereden görünür. Çerçevenin dış kenarları boyundan 2 cm uzundur: 50 × 70 çerçeve 52 × 72 cm yer kaplar. Fiyat renge değil boyuta göre değişir; 1.000 TL'den başlar, 60 × 90'da 3.000 TL'dir.",
   "Rengi mobilyaya göre seç: meşe ve huş açık ahşap ve beyaz mobilyayla, ceviz koyu ahşapla, siyah metal ayaklı modern mobilya ve beyaz duvarla uyumludur. Galeri duvarında bütün çerçeveleri aynı renkte tutmak düzeni toplar; tek bir büyük parçada koyu çerçeve eseri öne çıkarır, açık çerçeve duvarla kaynaştırır.",
   "Çerçeveyi tek başına alıp elindeki baskıya kullanabilir ya da herhangi bir posterin sayfasında boyut ve çerçeve rengini seçip çerçeveli tablo olarak sipariş edebilirsin; fiyat baskı ile çerçevenin toplamıdır ve seçtiğin anda görünür. Ücretsiz duvar tasarlayıcıda dört rengi duvarının ölçüsünde yan yana karşılaştır.",
 ];
@@ -83,6 +85,7 @@ export default async function FramesPage({ params }: { params: Promise<{ lang: s
             body={`Meşe, ceviz, huş ve siyah. Her çerçeve sana özel, seçtiğin boyutta yapılır; ${priceLabel(FRAME_PRICE_FROM)}'den başlayan fiyatlarla.`}
             cta={{ href: "#cerceve-listesi", label: "Çerçeveleri gör" }}
             image="/frames/mese/3.webp"
+            imageAlt="Meşe ahşap çerçevenin köşe detayı"
             imageBg="#f2f2f2"
           />
           <div id="cerceve-listesi" className="scroll-mt-32 site-container pt-6 pb-section">
@@ -123,6 +126,12 @@ export default async function FramesPage({ params }: { params: Promise<{ lang: s
                   </p>
                 ))}
               </div>
+              <LinkLine
+                label="İlgili sayfalar"
+                links={[listingLink("cerceveli"), guideLink("cerceveleme"), guideLink("poster-asma"), TOOL_LINKS.set, TOOL_LINKS.designer, TOOL_LINKS.photo]}
+                locale={locale}
+                className="mt-4"
+              />
             </section>
           </div>
         </main>

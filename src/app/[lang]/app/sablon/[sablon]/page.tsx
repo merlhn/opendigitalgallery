@@ -117,6 +117,15 @@ export default async function TemplatePage({ params }: Params) {
               </div>
             </section>
 
+            <section className="mt-section border-t border-text/10 pt-6 md:pt-8">
+              <h2 className="text-[22px] md:text-[26px] font-medium tracking-[-0.015em]">Asma planı ve ölçüler</h2>
+              <div className="mt-3 md:mt-4 text-[15px] md:text-[16px] leading-[1.65] text-text/75 [&_p+p]:mt-4">
+                {t.guide.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </section>
+
             <nav className="mt-section border-t border-text/10 pt-6 md:pt-8" aria-label="Diğer düzenler">
               <h2 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">Diğer düzenler</h2>
               <ul className="mt-5 grid gap-x-6 gap-y-8 grid-cols-2 md:grid-cols-5">

@@ -25,6 +25,9 @@ export type WallTemplate = {
   lead: string;
   /** Where it fits and how to hang it. */
   body: string[];
+  /** Hanging plan: hook spacing, heights and variations. Every number follows
+      from the layout's pieces and the rules in lib/guides.ts. */
+  guide: string[];
   /** Gap between frames, cm. */
   gap: number;
   pieces: TemplatePiece[];
@@ -78,8 +81,14 @@ export const WALL_TEMPLATES: readonly WallTemplate[] = [
     lead:
       "Aynı boyda üç poster, tek sıra, eşit aralık. Galeri duvarının en çok kullanılan ve en zor bozulan düzeni; bir seriyi, bir sanatçıyı ya da aynı renk ailesinden üç işi göstermek için.",
     body: [
-      "172 cm genişlik 230 ile 260 cm arasındaki üçlü ve köşe kanepeler için doğru ölçü; daha kısa kanepede aynı düzeni 40 × 50 boyuyla kur, 140 cm eder. Alt kenarlar kanepe sırtının 15 ile 25 cm üstünde dursun, üç çerçevenin orta çizgisi aynı yükseklikte olsun.",
+      "172 cm genişlik 230 ile 260 cm arasındaki üçlü ve köşe kanepeler için doğru ölçü; daha kısa kanepede aynı düzeni 40 × 50 boyuyla kur, 8 cm aralıkla 142 cm eder. Alt kenarlar kanepe sırtının 15 ile 25 cm üstünde dursun, üç çerçevenin orta çizgisi aynı yükseklikte olsun.",
       "Asarken ortadaki çerçeveden başla: onu kanepenin ortasına hizala, sonra 8 cm'lik bir karton şeritle sağdaki ve soldaki çerçevenin yerini işaretle.",
+    ],
+    guide: [
+      "Düzen çerçeveleriyle birlikte 172 cm genişlik, 72 cm yükseklik ister. Kapı, pencere ve priz gibi sabit noktalara iki yanda en az 10 cm bırakırsan duvarda 192 cm'lik boş bir alan yeter.",
+      "Çerçevelerin dış genişliği 52 cm, aralık 8 cm olduğu için kancalar arasında tam 60 cm vardır. Kanepenin ortasını duvarda işaretle, sağına ve soluna 60'ar santim ölç; üç kancanın yatay yeri hazır. Yükseklik için kanepe sırtından başla: sırt yerden 85 cm ise ve 20 cm boşluk bırakırsan alt kenar 105, üst kenar 177 cm'ye gelir.",
+      "Önünde mobilya olmayan bir duvarda düzenin merkezini yerden 145 ile 150 cm'ye koy. 150 cm'de alt kenar 114, üst kenar 186 cm olur.",
+      "Yatak başında önce yatağın genişliğine bak. 172 cm, 180 cm'lik yatağın neredeyse tamamını kaplar ve ağır durur; orada üç 40 × 50 ya da iki 50 × 70 daha dengeli. Sıralamada en koyu ya da en dolu posteri ortaya al, iki yanına daha sade olanları yerleştir.",
     ],
     gap: 8,
     pieces: row("50x70", 3, 8),
@@ -98,6 +107,12 @@ export const WALL_TEMPLATES: readonly WallTemplate[] = [
       "134 cm genişlik 200 cm'lik kanepenin tam üçte ikisidir; 160 ve 180 cm'lik çift kişilik yatağın başlığı üstünde de oturur. Büyük parçalarda aralığı dar tutma: 10 cm iki posteri bir çift olarak gösterir, 5 cm birbirine yapıştırır.",
       "60 × 90 çerçeveyi hangi duvarda olursa olsun dübelle as. Her posterin 60 × 90 boyu yok; bu boya çıkan posterleri aşağıdaki listede bulursun.",
     ],
+    guide: [
+      "İki çerçevenin her biri dıştan 62 × 92 cm; 10 cm aralıkla düzen 134 cm genişlik, 92 cm yükseklik kaplar. Kancalar arası 72 cm'dir: mobilyanın ortasını işaretle, 36 cm sağına ve 36 cm soluna birer kanca gelecek.",
+      "Bu düzende asıl sınır yüksekliktir. Sırtı 85 cm olan bir kanepenin 20 cm üstünden başlarsan üst kenar 197 cm'ye çıkar, rahat bir yükseklik. 110 cm'lik yatak başlığının 15 cm üstünden başladığında ise üst kenar 217 cm olur; 240 cm tavanda yukarıda 23 cm kalır. Başlığın daha yüksekse iki 50 × 70 ile kur, düzen 20 cm kısalır.",
+      "Yemek masasının arkasında 200 cm'lik bir masa bu genişliği taşır. Boş bir koridor duvarında merkezi yerden 150 cm'ye al; çerçeveler 104 ile 196 cm arasında durur.",
+      "İki poster yan yana geldiğinde göz hemen karşılaştırır. Ufuk çizgisi, boşluk oranı ya da zemin rengi yakın iki iş seç. İki kancanın yüksekliğini aynı su terazisi çizgisinden al; bu boyda yarım santimlik fark bile üst kenarda görünür.",
+    ],
     gap: 10,
     pieces: row("60x90", 2, 10),
     posters: { href: "/posters/c/60x90-poster", label: "60 × 90 cm posterler" },
@@ -114,6 +129,12 @@ export const WALL_TEMPLATES: readonly WallTemplate[] = [
     body: [
       "108 × 90 cm'lik blok iki kişilik kanepenin, konsolun ya da çalışma masasının üstüne sığar. Izgarada 1 cm'lik kayma göze batar; bu yüzden kâğıt şablonla çalış ve her sırayı su terazisiyle kontrol et.",
       "Altı posterin ortak bir yanı olsun: aynı sanatçı, aynı dönem ya da aynı renk. Çerçeveleri tek renkte tut; ızgarayı ızgara yapan şey tekrar eden çerçevedir.",
+    ],
+    guide: [
+      "Altı çerçevenin her biri dıştan 32 × 42 cm. 6 cm aralıkla kancalar yatayda 38, dikeyde 48 cm arayla dizilir. Üst sıranın ortasındaki kancayı mobilyanın ortasına hizala; diğer beşinin yerini bu iki ölçüyle duvarda işaretle.",
+      "160 cm'lik iki kişilik kanepede 108 cm genişlik üçte iki oranını tutturur. Kanepe sırtı 85 cm ise 20 cm boşlukla blok 105 cm'den başlar, 195 cm'de biter ve merkezi 150 cm'ye, göz hizasına denk gelir. Üçlü kanepede bu ızgara dar kalır; orada üçleme ya da ikili düzen daha uygun.",
+      "Duvarın dar ama yüksekse aynı altı posteri ikişerden üç sıraya çevir: blok 70 cm genişliğe, 138 cm yüksekliğe geçer. Kapı yanı ve iki pencere arası için işe yarar.",
+      "Posterleri yerleştirirken koyu olanları aynı sıraya toplama, çapraz dağıt. Altısını önce yerde iki sıra halinde diz ve yukarıdan fotoğrafını çek; hangi köşenin ağır kaldığını fotoğrafta daha kolay görürsün. Çerçevelerin arkasına, alt köşelere birer keçe tampon yapıştır; ızgara zamanla kaymaz.",
     ],
     gap: 6,
     pieces: grid("30x40", 3, 2, 6),
@@ -132,6 +153,12 @@ export const WALL_TEMPLATES: readonly WallTemplate[] = [
       "90 × 110 cm'lik blok genişlikten çok yükseklik ister: yemek masasının yanındaki duvar, koridorun sonu ve iki pencere arasındaki 120 cm'lik duvar için doğru ölçü. Bloğun merkezi yerden 145 ile 150 cm'de olsun.",
       "Önce üst sıranın iki çerçevesini as, sonra 6 cm'lik karton şeritle alt sıranın yerini işaretle.",
     ],
+    guide: [
+      "Dört çerçevenin dış ölçüsü 42 × 52 cm. 6 cm aralıkla kancalar yatayda 48, dikeyde 58 cm arayla gelir; dört nokta küçük bir dikdörtgen çizer. Duvara önce bu dikdörtgeni kurşun kalemle işaretlersen posterleri asarken yeniden ölçmezsin.",
+      "Boş bir duvarda merkezi 150 cm'ye koyduğunda blok 95 cm'den başlar, 205 cm'de biter. Yemek köşesinde insanlar oturarak baktığı için merkez 135 cm'ye inebilir. Masa duvara dayalıysa alt kenara dikkat et: 75 cm'lik masanın 15 cm üstü 90 cm eder, bu durumda merkez 145 cm'de kalır.",
+      "Koridorun sonundaki duvar en az 110 cm genişlikteyse blok iki yanında 10'ar santim boşlukla oturur. Uzun bir kanepenin üstünde ise 90 cm az gelir; 200 cm ve üstü kanepelerde üçleme ya da yan yana iki büyük poster seç.",
+      "Dört poster bir yıl sırası ya da seri numarası taşıyorsa sol üstten başlayıp satır satır sırala. Sıra yoksa renge göre yerleştir: birbirine en yakın iki posteri çapraz köşelere koy, blok her yönden dengeli görünür.",
+    ],
     gap: 6,
     pieces: grid("40x50", 2, 2, 6),
     posters: { href: "/posters/c/festival-afisleri", label: "Festival afişleri" },
@@ -149,6 +176,12 @@ export const WALL_TEMPLATES: readonly WallTemplate[] = [
       "102 × 92 cm'lik blok iki kişilik kanepe, komodin ya da giriş konsolu üstüne oturur. Büyük parçaya en sevdiğin işi koy; küçükler onu tamamlasın: aynı sanatçının iki küçük işi ya da büyük posterdeki bir rengi tekrar eden iki poster.",
       "Düzeni ayna gibi çevirip büyük parçayı sağa da alabilirsin; büyük parça odanın boş tarafına, küçükler mobilyanın kalabalık tarafına baksın.",
     ],
+    guide: [
+      "Büyük çerçeve dıştan 62 × 92, küçükler 32 × 42 cm. Üç parça 8 cm aralıkla 102 × 92 cm'lik bir dikdörtgeni doldurur; üst ve alt kenarlar iki sütunda da aynı hizadadır.",
+      "Bloğu mobilyaya ortalarken büyük posteri ortalama, dikdörtgenin tamamını ortala. Mobilyanın ortasını işaretle: büyük çerçevenin kancası bu noktanın 20 cm soluna, küçüklerin kancaları 35 cm sağına gelir. Küçük çerçevelerin merkezleri arasında 50 cm vardır; biri büyük çerçevenin merkezinden 25 cm yukarıda, diğeri 25 cm aşağıdadır.",
+      "80 cm'lik bir giriş konsolunun 20 cm üstünden başlarsan blok 100 ile 192 cm arasında durur, merkezi 146 cm olur. Kanepe üstünde 102 cm genişlik 150 ile 160 cm arasındaki iki kişilik modellere uyar. Daha uzun bir kanepede sol tarafa da iki küçük poster ekle: toplam genişlik 142 cm'ye çıkar ve düzen simetrik hale gelir.",
+      "Asmaya büyük parçadan başla, dübel kullan. Ardından üstteki küçüğü büyük çerçevenin üst kenarına, alttakini alt kenarına hizala; aradaki 8 cm kendiliğinden çıkar.",
+    ],
     gap: 8,
     pieces: anchorAndPair(8),
     posters: { href: "/posters/c/salon", label: "Salon için posterler" },
@@ -165,6 +198,12 @@ export const WALL_TEMPLATES: readonly WallTemplate[] = [
     body: [
       "192 cm'lik sıra 2,5 metrelik bir koridor duvarını iki ucunda pay bırakarak doldurur. Koridorda posterlere yakından bakılır; 30 × 40 burada yeterince büyüktür ve dar geçişte omuza çarpmaz. Orta çizgiyi 150 cm'ye koy ve beş çerçevede de aynı tut.",
       "Duvar daha uzunsa aralığı açma, parça ekle: yedi poster aynı aralıkla 272 cm eder.",
+    ],
+    guide: [
+      "Beş çerçeve 8 cm aralıkla 192 cm uzunlukta, 42 cm yükseklikte ince bir şerit oluşturur. Çerçevenin dış genişliği 32 cm olduğu için kancalar 40 cm arayla gelir. 250 cm'lik bir duvarda iki uçta 29'ar santim kalır; ilk kanca duvarın kenarından 45 cm içeride olur.",
+      "Merkez çizgisi yerden 150 cm olduğunda posterler 129 ile 171 cm arasında durur. Kancanın yüksekliğini bulmak için 150'ye çerçeve boyunun yarısını, 21 cm'yi ekle, sonra üst kenarla askı aparatı arasındaki mesafeyi çıkar. Aparat 5 cm aşağıdaysa beş kanca da 166 cm'ye çakılır. Çizgiyi zeminden her noktada ayrı ölçmek yerine su terazisiyle uzat; eski evlerde zemin düz olmayabilir.",
+      "Duvarın 2 metreyse dört posterle kur, 152 cm yer kaplar. Merdiven boyunca asacaksan sıra basamakları izlesin: her çerçevenin merkezi bir öncekinden aynı miktar yüksekte olsun.",
+      "Beş poster yürürken sırayla görülür, bu yüzden dizinin bir yönü olabilir: gezdiğin şehirler, bir yönetmenin filmleri ya da açıktan koyuya giden renkler. Koridor az ışık alıyorsa açık zeminli posterler daha rahat seçilir.",
     ],
     gap: 8,
     pieces: row("30x40", 5, 8),

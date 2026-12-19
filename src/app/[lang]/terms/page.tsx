@@ -37,7 +37,7 @@ const CONTENT: Record<
   tr: {
     metaTitle: "Kullanım Koşulları",
     metaDescription:
-      "opendigitalgallery'yi kullanırken geçerli olan koşullar. Ücretsiz, hesapsız, olduğu gibi sunulur.",
+      "opendigitalgallery duvar tasarlayıcısının kullanım koşulları: araç ücretsizdir, hesap gerektirmez ve olduğu gibi sunulur. İçerik ve sorumluluk kuralları.",
     eyebrow: "Kullanım Koşulları",
     h1: "Ücretsiz bir araç için yalın kurallar.",
     whatTitle: "Bu nedir",

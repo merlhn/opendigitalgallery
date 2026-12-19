@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import { CONTACT_EMAIL, whatsappLink } from "@/lib/contact";
 import SiteHeader from "@/components/SiteHeader";
+import RelatedPages from "@/components/seo/RelatedPages";
 import Footer from "@/components/Footer";
 import { FramedPrint, SectionHeading, SplitHero, posterHero } from "@/components/marketing";
 import { Chips, Field, FaqSection, inputClass } from "@/components/custom/formParts";
@@ -16,24 +18,33 @@ import { Chips, Field, FaqSection, inputClass } from "@/components/custom/formPa
 // installation or site visit). No client names or project photos until
 // there are real ones.
 
-const SECTORS: { slug: string; title: string; desc: string; prints: [string, string] }[] = [
-  {
-    slug: "mimarlik",
-    title: "Mimarlık ve iç mimarlık ofisleri",
-    desc: "Projene uyan posterleri birlikte seçelim; baskıyı ve çerçeveyi projenin ölçülerine göre üretelim.",
-    prints: ["max-bill", "joan-miro-granollers"],
-  },
+const SECTORS: {
+  slug: string;
+  title: string;
+  desc: string;
+  prints: [string, string];
+  link?: { href: string; label: string };
+}[] = [
   {
     slug: "otel",
     title: "Oteller",
-    desc: "Lobi, koridor ve odalar için birbirine uyan bir seçki; aynı posterden ve aynı çerçeveden istediğin kadar.",
+    desc: "Lobi, koridor ve odalar için birbirine uyan bir poster seçkisi hazırlıyoruz. Aynı posterden ve aynı çerçeveden istediğin kadar sipariş verebilirsin; baskı ve çerçeve duvarının ölçüsüne göre üretilir. Toplu siparişte özel fiyat ve kurumsal fatura sunuyoruz.",
     prints: ["vintage-pool-day", "tennis-match-by-the-sea"],
   },
   {
     slug: "kafe-restoran",
     title: "Kafe ve restoranlar",
-    desc: "Mekânının karakterine uyan posterler; tek bir duvardan bütün salona kadar.",
+    desc: "Mekânının karakterine uyan posterleri birlikte seçelim; tek bir duvardan bütün salona kadar. Minimum adet yok, bir posterle başlayıp sonra ekleyebilirsin. Standart boyutlar duvarına uymuyorsa özel ölçüde basıp çerçeveliyoruz.",
     prints: ["hot-dog-spot-london", "montreux-jazz-1983"],
+    link: { href: "/posters/c/kafe-restoran", label: "Kafe ve restoran posterleri" },
+  },
+  {
+    // The footer links to #mimarlik, so the anchor keeps its name.
+    slug: "mimarlik",
+    title: "Ofisler ve mimarlık ofisleri",
+    desc: "Toplantı odası, giriş ya da çalışma alanı için poster seçkisini ve çerçeve önerisini ücretsiz hazırlıyoruz. Mimarlık ve iç mimarlık ofisleri için baskıyı ve çerçeveyi projenin ölçülerine göre üretiyoruz. Siparişine kurumsal fatura kesilir.",
+    prints: ["max-bill", "joan-miro-granollers"],
+    link: { href: "/posters/c/ofis", label: "Ofis tabloları ve posterleri" },
   },
 ];
 
@@ -119,9 +130,9 @@ export default function BusinessPage() {
         <SiteHeader />
         <main>
           <SplitHero
-            eyebrow="İşletmeler için"
-            title="Mekânının duvarları için"
-            body="Mimarlık ofisleri, oteller, kafe ve restoranlar için poster seçkisi, özel ölçüde baskı ve çerçeve. Ücretsiz danışmanlıkla başlayalım."
+            title="İşletmeler için poster ve çerçeveli tablo"
+            titleClassName="text-[38px] md:text-[44px] lg:text-[56px] xl:text-[70px]"
+            body="Mekânının duvarları için poster seçkisi, özel ölçüde baskı ve çerçeve. Oteller, kafe ve restoranlar, ofisler; ücretsiz danışmanlıkla başlayalım."
             cta={{ href: "#danismanlik", label: "Ücretsiz danışmanlık al" }}
             image={posterHero("summer-people")}
           />
@@ -130,6 +141,16 @@ export default function BusinessPage() {
           <Steps />
           <ConsultationForm />
           <FaqSection items={FAQ} />
+          <RelatedPages
+            links={[
+              { href: "/posters/c/kafe-restoran", label: "Kafe ve restoran için posterler" },
+              { href: "/posters/c/ofis", label: "Ofis tabloları ve posterleri" },
+              { href: "/cerceveler", label: "Poster çerçeveleri" },
+              { href: "/ozel-istek", label: "Kendi tasarımını bastır" },
+              { href: "/app", label: "Ücretsiz duvar tasarlayıcı" },
+              { href: "/app/sablon", label: "Hazır duvar düzenleri" },
+            ]}
+          />
         </main>
         <Footer />
       </div>
@@ -144,7 +165,7 @@ function Sectors() {
     <section className="pt-section">
       <SectionHeading
         title="Kimler için"
-        subtitle="Mimarlık ofislerinden otellere, duvarı olan her işletme için."
+        subtitle="Otellerden ofislere, duvarı olan her işletme için."
       />
       <ul className="mt-head site-container grid gap-x-4 gap-y-8 md:gap-y-12 md:grid-cols-3">
         {SECTORS.map((s) => (
@@ -155,6 +176,13 @@ function Sectors() {
             </div>
             <h3 className="mt-4 text-[22px] font-medium tracking-[-0.015em]">{s.title}</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-text/70">{s.desc}</p>
+            {s.link && (
+              <p className="mt-3 text-[15px]">
+                <Link href={s.link.href} className="underline decoration-text/25 underline-offset-4 hover:decoration-text">
+                  {s.link.label}
+                </Link>
+              </p>
+            )}
           </li>
         ))}
       </ul>

@@ -11,11 +11,11 @@ export type Detail = { title: string; desc: string };
 
 const nb = (s: string) => s.replace(/ (?=gün|gram|cm)/g, " ");
 
-/** Paper, for "Posterin" / "Fotoğrafın". */
+/** Paper and press, for "Posterin" / "Fotoğrafın". */
 export function printDetail(subject: string): Detail {
   return {
     title: "Baskı",
-    desc: nb(`${subject} 300 gram mat kuşe kağıda basılır. Mat yüzeyi parlamaz, renkler yumuşak ve doğal görünür.`),
+    desc: nb(`${subject} 300 gram mat kuşe kağıda basılır. Mat yüzeyi parlamaz, renkler yumuşak ve doğal görünür. Baskıda HP Indigo dijital baskı makinesi kullanıyoruz.`),
   };
 }
 
@@ -44,7 +44,7 @@ export const DELIVERY_DETAIL: Detail = {
   ),
 };
 
-/** Damage in transit. Matches "Hasarlı ya da hatalı ürün" on /iade-ve-cayma. */
+/** Damage in transit. Matches "Kargoda hasar ya da kayıp" on /iade-ve-cayma. */
 export const SAFE_SHIPPING_DETAIL: Detail = {
   title: "Güvenli kargo",
   desc: "Her sipariş yolda zarar görmemesi için özenle paketlenir. Kargoda kırılır ya da zarar görürse fotoğrafıyla bize bildirmen yeterli; yenisini göndermeyi garanti ediyoruz.",

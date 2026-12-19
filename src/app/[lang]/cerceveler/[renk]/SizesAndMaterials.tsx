@@ -7,7 +7,7 @@ import { FRAME_DEPTH_CM, FRAME_MOULDING_CM, FRAME_SIZES } from "@/lib/frames";
 const by = (w: number, h: number) => `${w} × ${h}`;
 
 const MATERIALS: { part: string; desc: string }[] = [
-  { part: "Çerçeve ve iç çerçeve", desc: "MDF, üzeri ahşap görünümlü kağıt folyo kaplı." },
+  { part: "Çerçeve ve iç çerçeve", desc: "Ahşap." },
   { part: "Ön koruma", desc: "Cam yerine şeffaf polistiren plastik panel." },
   { part: "Paspartu", desc: "Asitsiz (pH nötr) beyaz kağıt." },
   { part: "Bakım", desc: "Kuru bir toz fırçasıyla temizlenir." },

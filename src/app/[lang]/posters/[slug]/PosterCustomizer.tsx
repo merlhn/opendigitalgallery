@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { preload } from "react-dom";
 import { addToCart, openCart } from "@/lib/cart";
 import { CartIcon } from "@/components/cart/CartDrawer";
@@ -9,9 +9,10 @@ import type { Poster, PosterText } from "@/lib/posters";
 import { localePath, type Locale } from "@/lib/i18n";
 import { posterHeroFile, posterHeroSrcSet } from "@/lib/posters";
 import { posterHandoffQuery } from "@/lib/posterHandoff";
+import { VARIANT_KIND, VARIANT_PARAM } from "@/lib/merchantSchema";
 import EstimatedDelivery from "@/components/EstimatedDelivery";
 import PosterPreview3D from "./PosterPreview3D";
-import { DEFAULT_FRAME_COLOR, FRAME_FINISHES, woodTextureUrl } from "./frameFinish";
+import { DEFAULT_FRAME_COLOR, FRAME_FINISHES, preloadWoodImages, woodSwatchUrl } from "./frameFinish";
 import { priceLabel } from "@/lib/frames";
 import { DIGITAL_PRICE } from "@/lib/printPrices";
 
@@ -99,6 +100,23 @@ export default function PosterCustomizer({
   const REFERENCE_W = REFERENCE_H * sourceAspect;
   const landscape = sourceAspect > 1;
 
+  // A link from a shopping listing names its variant (?urun=baski&boyut=30x40,
+  // lib/merchantSchema): open with it picked. Read after mount, since the
+  // page itself is static.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const kind = q.get(VARIANT_PARAM.kind);
+    const at = poster.sizes.findIndex((s) => s.code === q.get(VARIANT_PARAM.size));
+    if (at >= 0) setSizeIndex(at);
+    if (kind === VARIANT_KIND.print) {
+      setType("print");
+      setFrameWidth(0);
+    } else if (kind === VARIANT_KIND.framed) {
+      setType("framed");
+      setFrameWidth(FRAME_MOULDING_CM);
+    }
+  }, [poster.sizes]);
+
   // Type switch — Framed is the fixed frame; Digital and
   // Print are bare (no chrome).
   // No-op when the same tab is clicked (preserve any tweaks the user
@@ -176,7 +194,16 @@ export default function PosterCustomizer({
         {/* One line of real proof above the name. */}
         <p className="text-[13px] text-accent">{ui.rating}</p>
         <h1 className="display mt-1 text-[39px] md:text-[47px] leading-[1]">
-          {text.title}
+          {/* A work with a Turkish name leads with it; the original title
+              follows in parentheses on a smaller line of the same H1. */}
+          {text.knownAs && text.knownAs !== text.title ? (
+            <>
+              {text.knownAs}{" "}
+              <span className="block mt-2 text-[17px] md:text-[19px] leading-snug tracking-[-0.01em] text-text/65">({text.title})</span>
+            </>
+          ) : (
+            text.title
+          )}
         </h1>
         <p className="mt-3 text-[15px] leading-[1.55] text-text">
           {text.description}
@@ -262,7 +289,14 @@ export default function PosterCustomizer({
         <ControlBlock label={ui.frameColour} labelClassName="text-[16px]" className="mt-5">
           {/* One row on every screen: on phones the pills share the width
               in proportion to their labels, so five fit side by side. */}
-          <div className="flex items-center gap-1 sm:gap-1.5 [&>button]:flex-auto sm:[&>button]:flex-none">
+          <div
+            className="flex items-center gap-1 sm:gap-1.5 [&>button]:flex-auto sm:[&>button]:flex-none"
+            // The full wood tiles (for the 3D frame) load when the visitor
+            // reaches for the colours, not with the page.
+            onPointerEnter={preloadWoodImages}
+            onFocusCapture={preloadWoodImages}
+            onTouchStart={preloadWoodImages}
+          >
             <NonePill
               active={frameWidth === 0}
               onClick={() => {
@@ -276,7 +310,7 @@ export default function PosterCustomizer({
               <FinishPill
                 key={color.hex}
                 color={color.hex}
-                texture={woodTextureUrl(color)}
+                texture={woodSwatchUrl(color)}
                 name={color.name}
                 selected={
                   frameWidth > 0 &&
@@ -440,7 +474,7 @@ function FinishPill({
       <span
         aria-hidden="true"
         className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 rounded-full ring-1 ${selected ? "ring-white/50" : "ring-black/15"}`}
-        style={{ backgroundColor: color, backgroundImage: texture ? `url(${texture})` : undefined, backgroundSize: "400% 100%", backgroundPosition: "30% 50%" }}
+        style={{ backgroundColor: color, backgroundImage: texture ? `url(${texture})` : undefined, backgroundSize: "100% 100%" }}
       />
       {name}
     </button>

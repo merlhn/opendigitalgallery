@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
+import LinkLine from "@/components/seo/LinkLine";
+import { TOOL_LINKS, listingLink } from "@/lib/pageLinks";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
@@ -68,7 +70,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ lang: s
             <header className="mt-head">
               <h1 className="display text-balance text-[38px] md:text-[56px]">Rehber</h1>
               <p className="mt-5 md:mt-6 text-[17px] md:text-[19px] leading-[1.5] text-text/75">
-                Poster alırken en çok sorulan sorular: hangi boy, hangi çerçeve, nasıl asılır, salona ne gider. Altı rehber bu soruları santimetreyle, fiyatla ve odana göre cevaplıyor; kanepenin üstüne kaç poster gider, alçıpana hangi kanca çakılır, meşe mi siyah mı. Her adımı ücretsiz duvar tasarlayıcıda kendi duvarının ölçüsüyle deneyebilirsin.
+                Poster alırken en çok sorulan sorular: hangi boy, hangi çerçeve, nasıl asılır, salona ne gider. Yirmi rehber bu soruları santimetreyle, fiyatla ve odana göre cevaplıyor; kanepenin üstüne kaç poster gider, alçıpana hangi kanca çakılır, meşe mi siyah mı. Her adımı ücretsiz duvar tasarlayıcıda kendi duvarının ölçüsüyle deneyebilirsin.
               </p>
             </header>
 
@@ -98,6 +100,19 @@ export default async function GuidesPage({ params }: { params: Promise<{ lang: s
                 </li>
               ))}
             </ul>
+            <nav aria-label="İlgili sayfalar" className="border-t border-text/10 pt-6 pb-section">
+              <LinkLine
+                label="Poster seç"
+                links={[TOOL_LINKS.posters, TOOL_LINKS.categories, listingLink("cerceveli"), listingLink("salon"), listingLink("film-posters"), TOOL_LINKS.gift]}
+                locale={locale}
+              />
+              <LinkLine
+                label="Araçlar"
+                links={[TOOL_LINKS.designer, TOOL_LINKS.templates, TOOL_LINKS.set, TOOL_LINKS.frames, TOOL_LINKS.custom]}
+                locale={locale}
+                className="mt-2"
+              />
+            </nav>
           </div>
         </main>
         <Footer />

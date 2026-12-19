@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type * as THREE_NS from "three";
-import { WOOD_TILE_CM, frameFinish, preloadWoodImages, woodImage } from "./frameFinish";
+import { WOOD_TILE_CM, frameFinish, woodImage } from "./frameFinish";
 
 // Turnable 3D preview of a poster, framed or bare, drawn with WebGL
 // (three.js, loaded on demand) so every edge is antialiased at any angle
@@ -115,7 +115,6 @@ export default function PosterPreview3D(props: PosterPreview3DProps) {
         gl.current = g;
         cleanup = () => g.dispose();
         buildRef.current();
-        preloadWoodImages(); // so picking a wood finish is instant
       });
     };
     const whenIdle = () => {

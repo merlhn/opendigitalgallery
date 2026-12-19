@@ -16,6 +16,7 @@ import type { Locale } from "@/lib/i18n";
 import { HERO_WIDTHS } from "@/lib/posterVariants";
 import { PRINT_PRICES, framedPrice, printSizeCm, type PrintSizeCode } from "@/lib/printPrices";
 import { POSTER_PRINT_SIZES } from "@/lib/posterPrintSizes";
+import { POSTER_TR_NAME, describeWithName } from "@/lib/posterNames";
 
 export type PosterSize = {
   code: PrintSizeCode;
@@ -37,7 +38,14 @@ export type PosterText = {
   description: string;
   tileCaption: string;
   alt: string;
+  /** The name the work is known by in Turkish, when it has one (lib/posterNames). */
+  knownAs?: string;
 };
+
+/** Card caption: the Turkish name, when there is one, ahead of the caption. */
+export function posterCaption(text: PosterText): string {
+  return text.knownAs ? `${text.knownAs} · ${text.tileCaption}` : text.tileCaption;
+}
 
 // Dominant-colour buckets used by the /posters colour filter. "white" and
 // "black" are kept distinct (the catalog has both ink-on-white and dark
@@ -253,7 +261,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "Chicago Jazz Fest",
       description:
-        "Chicago Jazz Festival'ın 1998 baskısı için afiş — kentin her İşçi Bayramı hafta sonu Millennium ve Grant Park'ta düzenlenen, uzun soluklu ve ücretsiz açık hava festivali. 1979'da Chicago Kültür İşleri Dairesi tarafından kurulan festival, Amerika Birleşik Devletleri'nin belediye eliyle yürütülen en eski caz etkinliklerinden biri ve Chicago yazının değişmez bir parçası.",
+        "Chicago'nun caz festivaline adanmış 1998 tarihli afiş: renkli kesme kâğıt şekillerinin üstünde altın sarısı bir saksofon. Üstte CHICAGO, altta JAZZ FEST yazıyor.",
       tileCaption: "Chicago Jazz Festival · 1998 baskısı",
       alt:
         "Kobalt, yeşil, kırmızı, hardal ve siyah kesme kâğıt şekillerinden oluşan bir kolajın üzerinde süzülen, siyah konturlu altın rengi bir saksofonun yer aldığı festival afişi; \"Chicago\" ve \"Jazz Fest International 1998\" yazıları kompozisyonu üstten ve alttan çerçeveliyor.",
@@ -368,19 +376,19 @@ const POSTER_DEFS: PosterDef[] = [
     },
   },
   {
-    slug: "londeners",
-    title: "Londoners",
+    slug: "london-is-the-place-for-me",
+    title: "London is the Place for Me",
     description:
-      "A commemorative print of the HMT Empire Windrush arriving at Tilbury Docks on 22 June 1948 — the morning hundreds of Caribbean passengers stepped off the gangway and began the postwar transformation of British cultural life. The Windrush generation, and the country it would help make, take their name from this ship.",
-    tileCaption: "Empire Windrush · 22 June 1948",
+      "Eliza Southwood's 2019 poster London is the Place for Me: the HMT Empire Windrush at Tilbury Docks in June 1948, with its Caribbean passengers stepping off the gangway. The Windrush generation takes its name from this ship.",
+    tileCaption: "Eliza Southwood · 2019",
     digitalPixels: { width: 5500, height: 7701 },
     alt:
       "Flat-colour illustration of the Empire Windrush ship at dock with a Union Jack on the gangway; in the foreground, a crowd of newly arrived passengers in coats and hats walks toward the viewer, including a girl in a star-printed dress and a man in a red coat with a small dog.",
     tr: {
-      title: "Londoners",
+      title: "London is the Place for Me",
       description:
-        "HMT Empire Windrush'ın 22 Haziran 1948'de Tilbury Limanı'na varışını anan bir baskı — yüzlerce Karayipli yolcunun iskeleden indiği ve savaş sonrası Britanya kültür hayatının dönüşümünü başlattığı sabah. Windrush kuşağı ve onun şekillenmesine katkıda bulunduğu ülke, adını bu gemiden alıyor.",
-      tileCaption: "Empire Windrush · 22 Haziran 1948",
+        "Eliza Southwood'un 2019 tarihli London is the Place for Me posteri: HMT Empire Windrush Haziran 1948'de Tilbury Limanı'nda, Karayipli yolcuları iskeleden iniyor. Windrush kuşağı adını bu gemiden alıyor.",
+      tileCaption: "Eliza Southwood · 2019",
       alt:
         "İskele halatında bir Birleşik Krallık bayrağı asılı, limana yanaşmış Empire Windrush gemisinin düz renk illüstrasyonu; ön planda paltolu ve şapkalı, yeni gelmiş bir yolcu kalabalığı izleyiciye doğru yürüyor; aralarında yıldız desenli elbiseli bir kız ve yanında küçük bir köpek olan kırmızı paltolu bir adam var.",
     },
@@ -415,7 +423,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "España '82",
       description:
-        "13 Haziran–11 Temmuz arasında İspanya genelinde düzenlenen 1982 FIFA Dünya Kupası için bir anma afişi — turnuvanın 24 takıma genişletildiği ilk yıl ve Paolo Rossi'nin Brezilya'ya attığı hat-trick ile Madrid'deki Bernabéu'da Batı Almanya'yı 3-1 yenen finalin ardından İtalya'yı üçüncü kez dünya şampiyonu yapan edisyon.",
+        "Eduardo Arroyo'nun 1982 FIFA Dünya Kupası için yaptığı Madrid afişi: sarı zeminde arkası dönük bir kaleci ve sırtında kırmızı fırçayla Madrid 1982 yazısı. Finalin oynandığı şehrin afişi.",
       tileCaption: "FIFA Dünya Kupası · İspanya 1982",
       alt:
         "Doygun sarı bir arka plan önünde, geniş siyah bir pelerin ve kasket giymiş, arkadan görülen bir figürün yer aldığı Dünya Kupası afişi; pelerinin üzerine kırmızıyla, fırçayla \"Madrid 1982\" yazılmış; alt kenar boyunca ince bir siyah şerit uzanıyor.",
@@ -515,16 +523,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "now-is-now",
     title: "Now is Now",
     description:
-      "A contemporary typographic print built around a single aphorism widely attributed to Bill Murray — \"Now is now. Are you going to be here or not?\" The question is stencilled in handwritten ink beneath a torn block of yellow-green; a sheet that does most of its work as a sentence on a wall.",
-    tileCaption: "Bill Murray aphorism · contemporary typographic print",
+      "A contemporary typographic print built around a line from Ram Dass's book Be Here Now (1971) — \"Now is now. Are you going to be here or not?\" The question is stencilled in handwritten ink beneath a torn block of yellow-green; a sheet that does most of its work as a sentence on a wall.",
+    tileCaption: "Ram Dass quote · contemporary typographic print",
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "Minimalist poster with a flat yellow-green block of paint filling the upper four-fifths of the page with a torn lower edge, sitting on a white ground; handwritten ink text reads \"Now is Now. Are you going to be here or not?\" below.",
     tr: {
       title: "Now is Now",
       description:
-        "Yaygın olarak Bill Murray'e atfedilen tek bir özlü söz etrafında kurulmuş çağdaş bir tipografik baskı — \"Now is now. Are you going to be here or not?\" Soru, yırtık bir sarı-yeşil bloğun altına el yazısı mürekkebiyle yazılmış; işinin büyük kısmını bir duvardaki cümle olarak yapan bir afiş.",
-      tileCaption: "Bill Murray özlü sözü · çağdaş tipografik baskı",
+        "Ram Dass'ın Be Here Now (1971) kitabındaki bir cümle etrafında kurulmuş çağdaş bir tipografik baskı — \"Now is now. Are you going to be here or not?\" Soru, yırtık bir sarı-yeşil bloğun altına el yazısı mürekkebiyle yazılmış; işinin büyük kısmını bir duvardaki cümle olarak yapan bir afiş.",
+      tileCaption: "Ram Dass sözü · çağdaş tipografik baskı",
       alt:
         "Sayfanın üst beşte dördünü dolduran, alt kenarı yırtık, düz sarı-yeşil bir boya bloğunun beyaz zemin üzerinde durduğu minimalist afiş; altında el yazısı mürekkebiyle \"Now is Now. Are you going to be here or not?\" yazıyor.",
     },
@@ -739,7 +747,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "Equality",
       description:
-        "Her ten rengine, yaşa ve tarza sahip insanlardan oluşan, omuz omuza sıkışmış bir kalabalık; silüetleri karenin merkezindeki tek bir şişenin hatlarını oluşturup dolduruyor — çok beden, tek kap. EQUALITY sözcüğü posterin alt kenarında kalın siyah bir slab serif ile diziliyor. Sade ve cömert bir görsel argüman.",
+        "Farklı ten renginden, yaştan ve tarzdan onlarca insanın omuz omuza durduğu düz illüstrasyon; ortadaki şişe çizgisi kalabalığı çevreliyor, altta kalın harflerle EQUALITY yazıyor.",
       tileCaption: "Çok insan, tek biçim · düz illüstrasyon",
       alt:
         "Farklı ten renkleri ve kıyafetlerdeki çeşitli insanlardan oluşan büyük bir kalabalığın düz vektör illüstrasyonu; figürler birbirine yakın durarak merkezdeki bir şişenin silüetini dolduruyor; altta kalın siyah büyük harflerle EQUALITY yazıyor.",
@@ -757,7 +765,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "How Long Is Now?",
       description:
-        "Berlin-Mitte'deki Kunsthaus Tacheles'in ve bir zamanlar yara almış cephesine boyanmış sorunun etrafında kurulmuş, editoryal siyah-beyaz bir poster: HOW LONG IS NOW. Fotoğraf, zaman çizelgesi ve tipografik kenar notları bir müze duvar etiketi gibi bir arada duruyor — 1990'da işgal edildi, tahliye edildi, üzeri kapatıldı — yıkılmış bir sanatçı harabesini geçicilik üzerine bir tefekküre dönüştürüyor.",
+        "Berlin-Mitte'deki Kunsthaus Tacheles'in cephesine yazılmış soruyu konu alan siyah beyaz editoryal poster: HOW LONG IS NOW. Fotoğraf, zaman çizelgesi ve küçük notlar bir müze etiketi düzeninde bir arada duruyor.",
       tileCaption: "Tacheles, Berlin · editoryal fotoğraf posteri",
       alt:
         "Berlin'deki harabe Kunsthaus Tacheles binasının, cephesinde HOW LONG IS NOW yazan bir fotoğrafının hâkim olduğu siyah-beyaz editoryal poster; büyük başlık yazısı da HOW LONG IS NOW der ve etrafında bir zaman çizelgesi, koordinatlar, bir barkod ve açıklayıcı alt yazılar yer alır.",
@@ -811,7 +819,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "The Lure of the Underground",
       description:
-        "Hafif, 1920'ler üslubunda vintage bir Londra metrosu (Underground) resimli posteri: cloche şapkalı, melon şapkalı ve paltolu yolculardan oluşan büyük bir akın, sayfanın bir ucundan diğerine, süslü bir UNDERGROUND istasyon kapısına doğru akıyor; üstü açık General otobüsleri kaldırımda daha fazlasını boşaltıyor. THE LURE OF THE UNDERGROUND yazısı solda, aşağıda duruyor. Baştan sona hareket ve naif bir dönem komedisi.",
+        "Alfred Leete'nin 1927 tarihli Londra metrosu afişi: şapkalı, paltolu bir kalabalık her yönden UNDERGROUND istasyonunun kapısına koşuyor, üstü açık General otobüsleri kaldırıma yolcu indiriyor.",
       tileCaption: "1920'ler Londra metrosu posteri",
       alt:
         "Şapkalı ve paltolu onlarca küçük 1920'ler figürünün, açık renk bir zeminde UNDERGROUND yazan süslü demir işçiliğinden bir istasyon girişine doğru yürüdüğü vintage tarzı bir Londra metrosu seyahat posteri; sol altta üstü açık kalabalık kırmızı General otobüsleri var, kalın harflerle THE LURE OF THE UNDERGROUND yazıyor.",
@@ -829,7 +837,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "Underground (Wait in the Tube)",
       description:
-        "Bir Londra metrosu peronunun keskin, geometrik bir yeniden yorumu: sağa kıvrılan fayanslı bir tünel, Elephant & Castle için yanaşan, arka lambaları kırmızı kırmızı yanan bir tren ve peron kenarı boyunca bekleyen bir sıra yolcu — paltolar, atkılar, katlanmış bir gazete. Tepedeki bir sefer göstergesi geri sayım yapıyor; aşağıdaki tek bir kırmızı panelde UNDERGROUND yazıyor.",
+        "Londra metrosunun Waterloo istasyonunda bir peron: kıvrılan tünel, Elephant & Castle'a giden kırmızı tren ve sarı çizginin gerisinde bekleyen yolcular. Düz renkler ve kalın konturlarla çizilmiş çağdaş bir grafik poster.",
       tileCaption: "Londra metrosu peronu · grafik poster",
       alt:
         "Bir Londra metrosu peronunun stilize, geometrik illüstrasyonu: fayanslı bir tünel sağa kıvrılır ve oradan iki kırmızı ışıklı bir tren yaklaşır, tepedeki dijital gösterge Elephant & Castle'a 5 ve 8 dakikada trenler olduğunu gösterir, solda paltolu bir sıra yolcu bekler; altta kırmızı bir şeritte UNDERGROUND yazar.",
@@ -945,36 +953,36 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "basquiat-brainstorming",
-    title: "Brainstorming by Basquiat",
+    title: "Brainstorming, after Basquiat",
     description:
-      "A black-ink poster on white built from Jean-Michel Basquiat's notebook marks: a long hand-lettered quote from the artist about painting, scattered words, arrows and crowns, a red scribbled crown, and JEAN-MICHEL BASQUIAT in heavy brush capitals near the foot of the page.",
-    tileCaption: "Jean-Michel Basquiat · black ink and a red crown on white",
+      "A contemporary black-ink arrangement on white, built from Jean-Michel Basquiat's words and marks: a long hand-lettered quote from the artist about painting, scattered words, arrows and crowns, a red scribbled crown, and JEAN-MICHEL BASQUIAT in heavy brush capitals near the foot of the page.",
+    tileCaption: "Basquiat-style collage · black ink and a red crown on white",
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "White poster covered in hand-drawn black lettering, crowns, arrows and scribbles in Basquiat's style, with a block of hand-lettered quotation in the middle, a small red crown and the name BASQUIAT in large black brush letters near the bottom.",
     tr: {
-      title: "Brainstorming by Basquiat",
+      title: "Brainstorming, after Basquiat",
       description:
-        "Jean-Michel Basquiat'ın defter işaretlerinden kurulmuş, beyaz üzerine siyah mürekkep bir poster: sanatçının resim üzerine elle yazılmış uzun bir sözü, dağınık kelimeler, oklar ve taçlar, kırmızı karalanmış bir taç ve sayfanın altına yakın kalın fırça harflerle JEAN-MICHEL BASQUIAT.",
-      tileCaption: "Jean-Michel Basquiat · beyaz üzerine siyah mürekkep ve kırmızı taç",
+        "Basquiat'ın sözlerinden ve işaretlerinden kurulmuş çağdaş bir düzenleme: beyaz üzerine siyah mürekkeple sanatçının resim üzerine elle yazılmış uzun bir sözü, dağınık kelimeler, oklar ve taçlar, kırmızı karalanmış bir taç ve sayfanın altına yakın kalın fırça harflerle JEAN-MICHEL BASQUIAT.",
+      tileCaption: "Basquiat tarzı kolaj · beyaz üzerine siyah mürekkep ve kırmızı taç",
       alt:
         "Basquiat üslubunda elle çizilmiş siyah yazılar, taçlar, oklar ve karalamalarla dolu beyaz poster; ortada elle yazılmış bir alıntı bloğu, küçük kırmızı bir taç ve altta büyük siyah fırça harflerle BASQUIAT adı yer alıyor.",
     },
   },
   {
     slug: "basquiat-drawing",
-    title: "Drawing by Basquiat",
+    title: "Beat Bop, after Basquiat",
     description:
-      "A poster of a Jean-Michel Basquiat drawing: a large black crown painted over a square of fine brown sketches, words, arrows and small crowns, set on a white sheet with JEAN-MICHEL BASQUIAT in black hand lettering below.",
-    tileCaption: "Jean-Michel Basquiat · black crown over brown sketches",
+      "A contemporary adaptation of Jean-Michel Basquiat's 1983 Beat Bop record sleeve: a large black crown painted over a square of fine brown sketches, words, arrows and small crowns, set on a white sheet with JEAN-MICHEL BASQUIAT in black hand lettering below.",
+    tileCaption: "After Basquiat's Beat Bop sleeve · black crown over brown sketches",
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "White poster with a square drawing of thin brown lines, words and small crowns, overlaid by a large rough black crown; JEAN-MICHEL BASQUIAT is hand-lettered in black underneath.",
     tr: {
-      title: "Drawing by Basquiat",
+      title: "Beat Bop, after Basquiat",
       description:
-        "Jean-Michel Basquiat'ın bir çiziminden poster: ince kahverengi eskizler, kelimeler, oklar ve küçük taçlardan oluşan bir karenin üzerine boyanmış büyük siyah bir taç; beyaz sayfanın altında siyah el yazısıyla JEAN-MICHEL BASQUIAT.",
-      tileCaption: "Jean-Michel Basquiat · kahverengi eskizler üzerine siyah taç",
+        "Basquiat'ın 1983 tarihli Beat Bop plak kapağından çağdaş bir uyarlama: ince kahverengi eskizler, kelimeler, oklar ve küçük taçlardan oluşan bir karenin üzerine boyanmış büyük siyah bir taç; beyaz sayfanın altında siyah el yazısıyla JEAN-MICHEL BASQUIAT.",
+      tileCaption: "Basquiat'ın Beat Bop kapağından uyarlama · kahverengi eskizler üzerine siyah taç",
       alt:
         "İnce kahverengi çizgiler, kelimeler ve küçük taçlardan oluşan kare bir çizimin üzerinde büyük, pürüzlü siyah bir taç bulunan beyaz poster; altında siyah el yazısıyla JEAN-MICHEL BASQUIAT yazıyor.",
     },
@@ -1232,7 +1240,7 @@ const POSTER_DEFS: PosterDef[] = [
     },
   },
   {
-    slug: "herman-miller-chair",
+    slug: "portrait-of-a-chair",
     title: "Portrait of a Chair",
     description:
       "An office chair reduced to flat colour: the curve of a seat and backrest, the arm, the gas lift and the base drawn in red, yellow, blue and orange blocks, cropped close so it reads almost as an abstract composition.",
@@ -1359,7 +1367,7 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "love-wins",
-    title: "Love Wins",
+    title: "Stand for Love",
     description:
       "A typographic poster against prejudice: LOVE set in huge red capitals across a pale grey sheet, with two hands of different skin tones reaching in from either side and clasping in the middle of the word.",
     tileCaption: "Typography · red on grey",
@@ -1367,7 +1375,7 @@ const POSTER_DEFS: PosterDef[] = [
     alt:
       "Light grey poster with LOVE in very large red letters over two lines and a black-and-white photograph of two clasped hands, one lighter and one darker, reaching in from the top corners.",
     tr: {
-      title: "Love Wins",
+      title: "Stand for Love",
       description:
         "Önyargıya karşı tipografik bir poster: açık gri sayfaya dev kırmızı büyük harflerle yazılmış LOVE sözcüğü; iki yandan uzanan farklı ten renginde iki el, sözcüğün ortasında birbirini tutuyor.",
       tileCaption: "Tipografi · gri üzerine kırmızı",
@@ -1683,18 +1691,18 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "turkish-coffee",
-    title: "Turkish Coffee",
+    title: "Coffee Cup",
     description:
-      "A quiet tribute to Turkish coffee: two blue hands, one lifting a small patterned cup and one holding its saucer below, painted on a soft cream panel set into a deep cobalt-blue frame.",
-    tileCaption: "Coffee cup and saucer · cobalt blue on cream",
+      "Two blue hands, one lifting a small coffee cup drawn like the Colosseum with three rows of arches and one holding its saucer below, painted on a soft cream panel set into a deep cobalt-blue frame.",
+    tileCaption: "Colosseum-patterned cup · cobalt blue on cream",
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "Poster with a cream rounded panel inside a cobalt blue border; two blue hands reach in, one holding a small cup with a white patterned band and the other a saucer beneath it.",
     tr: {
-      title: "Turkish Coffee",
+      title: "Coffee Cup",
       description:
-        "Türk kahvesine sakin bir saygı: biri desenli küçük bir fincanı kaldıran, diğeri altında tabağını tutan iki mavi el; koyu kobalt mavisi bir çerçevenin içindeki yumuşak krem bir panele boyanmış.",
-      tileCaption: "Fincan ve tabak · krem üzerine kobalt mavisi",
+        "Biri üç sıra kemeriyle Kolezyum gibi çizilmiş küçük bir kahve fincanını kaldıran, diğeri altında tabağını tutan iki mavi el; koyu kobalt mavisi bir çerçevenin içindeki yumuşak krem bir panele boyanmış.",
+      tileCaption: "Kolezyum desenli fincan · krem üzerine kobalt mavisi",
       alt:
         "Kobalt mavisi bir kenarın içinde krem renkli, köşeleri yuvarlak bir panel; uzanan iki mavi elden biri beyaz desenli bantlı küçük bir fincan, diğeri altında bir tabak tutuyor.",
     },
@@ -2403,17 +2411,17 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "brightest-london",
-    title: "Brightest London",
+    title: "Brightest London and Home by Underground",
     description:
-      "Horace Taylor's 1924 London Underground poster Brightest London Is Best Reached by Underground: a packed, glittering crowd of dancers and theatregoers in red, yellow and blue swirls under bright lanterns.",
+      "Horace Taylor's 1924 London Underground poster Brightest London and Home by Underground: an evening party under bright lanterns, with champagne on the tables, paper hats and two dancers in chequered costumes.",
     tileCaption: "Horace Taylor · London Underground, 1924",
     digitalPixels: { width: 6384, height: 7978 },
     alt:
       "Vintage poster crowded with figures in evening dress, dancers and lights in red, yellow, orange and blue, with BRIGHTEST LONDON in blue capitals at the bottom.",
     tr: {
-      title: "Brightest London",
+      title: "Brightest London and Home by Underground",
       description:
-        "Horace Taylor'ın 1924 tarihli Londra metrosu afişi Brightest London Is Best Reached by Underground: parlak fenerlerin altında kırmızı, sarı ve mavi girdaplar içinde dansçılar ve tiyatro seyircilerinden oluşan kalabalık, ışıltılı bir sahne.",
+        "Horace Taylor'ın 1924 tarihli Londra metrosu afişi: Brightest London and Home by Underground. Parlak fenerlerin altında bir akşam eğlencesi; masalarda şampanya, başlarda kâğıt külahlar, ortada kareli kostümlü iki dansçı.",
       tileCaption: "Horace Taylor · Londra Metrosu, 1924",
       alt:
         "Gece kıyafetli figürler, dansçılar ve ışıklarla kırmızı, sarı, turuncu ve mavi tonlarda dolu bir eski poster; altta mavi büyük harflerle BRIGHTEST LONDON.",
@@ -2835,17 +2843,17 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "entrance-of-the-river-signac",
-    title: "Entrance of the River",
+    title: "Morlaix, Entrance of the River",
     description:
-      "Paul Signac's late watercolour of a harbour entrance (1927): a rocky islet and a few boats sit in water made of quick, broken strokes of blue, green and coral on white paper.",
+      "Paul Signac's late watercolour of the river mouth at Morlaix in Brittany (1927): a rocky islet and a few boats sit in water made of quick, broken strokes of blue, green and coral on white paper.",
     tileCaption: "Paul Signac · 1927",
     digitalPixels: { width: 4189, height: 3350 },
     alt:
       "Landscape watercolour in loose coloured strokes of a rocky island with buildings and sailboats on wavy blue and green water, with a small signature; white border.",
     tr: {
-      title: "Entrance of the River",
+      title: "Morlaix, Entrance of the River",
       description:
-        "Paul Signac'ın bir liman girişini gösteren geç dönem suluboyası (1927): kayalık bir adacık ve birkaç tekne, beyaz kâğıt üzerinde hızlı, kırık mavi, yeşil ve mercan fırça darbelerinden oluşan suyun içinde.",
+        "Paul Signac'ın 1927 tarihli Morlaix suluboyası: Bretanya'da nehir ağzında kayalık bir adacık ve birkaç tekne, beyaz kâğıt üzerinde hızlı, kırık mavi, yeşil ve mercan fırça darbelerinden oluşan suyun içinde.",
       tileCaption: "Paul Signac · 1927",
       alt:
         "Dalgalı mavi ve yeşil suyun üzerinde yapıları olan kayalık bir adayı ve yelkenlileri gevşek renkli fırça darbeleriyle gösteren yatay suluboya; küçük bir imza; beyaz kenarlık.",
@@ -2853,17 +2861,17 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "european-architecture-1894",
-    title: "European Architecture, 1894",
+    title: "Eisenbau II",
     description:
-      "An 1894 encyclopedia plate of European architecture: engravings of a railway hall, the Eiffel Tower, domed and Gothic facades and iron columns arranged in a neat grid on warm paper.",
+      "An 1894 German encyclopedia plate titled Eisenbau II (iron construction): engravings of a railway hall, the Eiffel Tower, domed and Gothic facades and iron columns arranged in a neat grid on warm paper.",
     tileCaption: "Encyclopedia plate · 1894",
     digitalPixels: { width: 8466, height: 6048 },
     alt:
       "Landscape sheet of black-and-white engravings including a train station interior, the Eiffel Tower, a domed building, ornate facades and columns, with small captions, on cream paper.",
     tr: {
-      title: "European Architecture, 1894",
+      title: "Eisenbau II",
       description:
-        "1894 tarihli bir ansiklopedi levhası: bir tren garı salonu, Eyfel Kulesi, kubbeli ve Gotik cepheler ile demir sütunların gravürleri, sıcak tonlu kâğıt üzerinde düzenli bir ızgaraya yerleştirilmiş.",
+        "1894 tarihli Almanca bir ansiklopedi levhası, Eisenbau II (Demir Yapılar): bir tren garı salonu, Eyfel Kulesi, kubbeli ve Gotik cepheler ile demir sütunların gravürleri, sıcak tonlu kâğıt üzerinde düzenli bir ızgaraya yerleştirilmiş.",
       tileCaption: "Ansiklopedi levhası · 1894",
       alt:
         "Krem kâğıt üzerinde bir tren garı içi, Eyfel Kulesi, kubbeli bir bina, süslü cepheler ve sütunlardan oluşan siyah-beyaz gravürler ve küçük açıklamalar içeren yatay levha.",
@@ -3017,16 +3025,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "grace-kelly-warhol",
     title: "Grace Kelly by Andy Warhol",
     description:
-      "An exhibition poster from Kunsthalle Düsseldorf, 1985, built on Andy Warhol's Grace Kelly: four repeated portraits with golden hair and pale blue backgrounds on a bright yellow sheet.",
-    tileCaption: "Andy Warhol · Düsseldorf 1985",
+      "Andy Warhol's 1984 screenprint Grace Kelly repeated four times in an exhibition-poster layout: golden hair and pale blue backgrounds on a bright yellow sheet.",
+    tileCaption: "Andy Warhol · 1984 screenprint",
     digitalPixels: { width: 6332, height: 7916 },
     alt:
       "Yellow poster with a two-by-two grid of the same woman's portrait with blonde hair and black outlines on light blue, and ANDY WARHOL, exhibition dates and KUNSTHALLE DÜSSELDORF at the bottom.",
     tr: {
       title: "Grace Kelly by Andy Warhol",
       description:
-        "Kunsthalle Düsseldorf'un 1985 tarihli, Andy Warhol'un Grace Kelly çalışması üzerine kurulu sergi afişi: parlak sarı bir sayfa üzerinde altın saçlı ve açık mavi arka planlı dört tekrar eden portre.",
-      tileCaption: "Andy Warhol · Düsseldorf 1985",
+        "Andy Warhol'un 1984 tarihli Grace Kelly serigrafisinden bir poster: sergi afişi düzeninde, parlak sarı bir sayfa üzerinde altın saçlı ve açık mavi arka planlı, dört kez tekrarlanan portre.",
+      tileCaption: "Andy Warhol · 1984 serigrafisi",
       alt:
         "Açık mavi üzerinde sarı saçlı ve siyah konturlu aynı kadın portresinin ikiye iki ızgarada tekrarlandığı sarı poster; altta ANDY WARHOL, sergi tarihleri ve KUNSTHALLE DÜSSELDORF.",
     },
@@ -3069,18 +3077,18 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "gustav-klimt-basel-1926",
-    title: "Gustav Klimt, Basel 1926",
+    title: "Gustav Klimt, Baby (Cradle)",
     description:
-      "An exhibition poster for Gustav Klimt at the Kunsthalle Basel, June–August 1926, built around his late painting Baby: a child bundled in a tower of patterned, jewel-coloured blankets above red lettering.",
-    tileCaption: "Gustav Klimt · Kunsthalle Basel",
+      "A poster in exhibition-poster layout built around Gustav Klimt's late painting Baby (Cradle), 1917–18: a child bundled in a tower of patterned, jewel-coloured blankets above red lettering. The lettering names Kunsthalle Basel and 1926; no such exhibition is on record.",
+    tileCaption: "Gustav Klimt · Baby (Cradle), 1917–18",
     digitalPixels: { width: 4722, height: 6294 },
     alt:
       "Poster with a painting of a baby's face peeking from a pile of colourful patterned blankets, and GUSTAV KLIMT, 150 WERKE DER SAMMLUNG KRÖLLER, KUNSTHALLE BASEL, JUNI - AUGUST 1926 in red letters below.",
     tr: {
-      title: "Gustav Klimt, Basel 1926",
+      title: "Gustav Klimt, Baby (Cradle)",
       description:
-        "Kunsthalle Basel'deki Haziran–Ağustos 1926 Gustav Klimt sergisi için, geç dönem Baby tablosu üzerine kurulu bir afiş: desenli, mücevher renkli battaniyelerden bir kulenin içine sarılmış bir çocuk; altında kırmızı yazılar.",
-      tileCaption: "Gustav Klimt · Kunsthalle Basel",
+        "Gustav Klimt'in 1917–18 tarihli Baby (Cradle) tablosundan bir poster: sergi afişi düzeninde, desenli, mücevher renkli battaniyelerden bir kulenin içine sarılmış bir çocuk; altında kırmızı yazılar. Yazılar Kunsthalle Basel'i ve 1926 yılını anıyor; böyle bir serginin kaydı yok.",
+      tileCaption: "Gustav Klimt · Baby (Cradle), 1917–18",
       alt:
         "Renkli desenli battaniye yığınından görünen bir bebek yüzü tablosu ve altında kırmızı harflerle GUSTAV KLIMT, 150 WERKE DER SAMMLUNG KRÖLLER, KUNSTHALLE BASEL, JUNI - AUGUST 1926 yazan poster.",
     },
@@ -3105,18 +3113,18 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "matisse-nu-se-reposant",
-    title: "Matisse, Nu se reposant",
+    title: "Matisse, Vingt dessins",
     description:
-      "A Berggruen & Cie poster after a Matisse line drawing of a reclining nude on a patterned couch, printed in fine black line on a beige panel inside a vivid orange frame with MATISSE at the top.",
-    tileCaption: "Henri Matisse · Berggruen & Cie, Paris",
+      "A Matisse line drawing of a woman leaning on patterned cushions, set in the layout of a Berggruen & Cie exhibition poster: printed in fine black line on a beige panel inside a vivid orange frame with MATISSE at the top.",
+    tileCaption: "Henri Matisse · drawing in an exhibition-poster layout",
     digitalPixels: { width: 7087, height: 10630 },
     alt:
       "Orange poster with MATISSE in serif letters at the top, a beige rectangle with a black line drawing of a reclining woman against patterned cushions, and Berggruen & Cie with a Paris address at the bottom.",
     tr: {
-      title: "Matisse, Nu se reposant",
+      title: "Matisse, Vingt dessins",
       description:
-        "Matisse'in desenli bir kanepede uzanan bir nü çizgi çizimine dayanan bir Berggruen & Cie afişi: canlı turuncu bir çerçevenin içindeki bej bir panel üzerinde ince siyah çizgiyle basılmış; üstte MATISSE.",
-      tileCaption: "Henri Matisse · Berggruen & Cie, Paris",
+        "Matisse'in desenli yastıklara yaslanmış bir kadını gösteren çizgi deseni, Berggruen & Cie sergi afişlerinin düzeninde: canlı turuncu bir çerçevenin içindeki bej bir panel üzerinde ince siyah çizgiyle basılmış; üstte MATISSE.",
+      tileCaption: "Henri Matisse · sergi afişi düzeninde desen",
       alt:
         "Üstte serif harflerle MATISSE, ortada desenli yastıklara uzanmış bir kadının siyah çizgi çizimi olan bej bir dikdörtgen ve altta Berggruen & Cie ile bir Paris adresi bulunan turuncu poster.",
     },
@@ -3179,16 +3187,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "ingrid-bergman-the-nun-warhol",
     title: "Ingrid Bergman, The Nun",
     description:
-      "A Kunsthalle Düsseldorf poster from 1985 featuring Andy Warhol's Ingrid Bergman as the nun from The Bells of St. Mary's: her face framed by a black habit and cut across with blocks of yellow, pink and pale blue.",
-    tileCaption: "Andy Warhol · Düsseldorf 1985",
+      "Andy Warhol's 1983 screenprint of Ingrid Bergman as the nun from The Bells of St. Mary's, set in an exhibition-poster layout: her face framed by a black habit and cut across with blocks of yellow, pink and pale blue.",
+    tileCaption: "Andy Warhol · 1983 screenprint",
     digitalPixels: { width: 6160, height: 7700 },
     alt:
       "White poster with a screen-printed portrait of a woman in a nun's habit with overlapping yellow, pink and light blue colour blocks, and ANDY WARHOL in orange letters with exhibition dates below.",
     tr: {
       title: "Ingrid Bergman, The Nun",
       description:
-        "Kunsthalle Düsseldorf'un 1985 tarihli, Andy Warhol'un The Bells of St. Mary's'deki rahibe rolüyle Ingrid Bergman çalışmasını taşıyan afişi: siyah bir rahibe başlığıyla çevrili, sarı, pembe ve açık mavi bloklarla kesilmiş yüz.",
-      tileCaption: "Andy Warhol · Düsseldorf 1985",
+        "Andy Warhol'un 1983 tarihli Ingrid Bergman (The Nun) serigrafisi: sergi afişi düzeninde, The Bells of St. Mary's'deki rahibe rolüyle oyuncu; siyah bir rahibe başlığıyla çevrili, sarı, pembe ve açık mavi bloklarla kesilmiş yüz.",
+      tileCaption: "Andy Warhol · 1983 serigrafisi",
       alt:
         "Üst üste binen sarı, pembe ve açık mavi renk blokları olan, rahibe kıyafetli bir kadının serigrafi portresi ve altında turuncu harflerle ANDY WARHOL ve sergi tarihleri bulunan beyaz poster.",
     },
@@ -3197,16 +3205,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "ingrid-bergman-herself-warhol",
     title: "Ingrid Bergman, Herself",
     description:
-      "Andy Warhol's Ingrid Bergman (Herself) on a 1985 Kunsthalle Düsseldorf poster: the actress in profile with a cloud of dark hair, drawn over blocks of turquoise, lilac and orange.",
-    tileCaption: "Andy Warhol · Düsseldorf 1985",
+      "Andy Warhol's 1983 screenprint Ingrid Bergman (Herself), set in an exhibition-poster layout: the actress in profile with a cloud of dark hair, drawn over blocks of turquoise, lilac and orange.",
+    tileCaption: "Andy Warhol · 1983 screenprint",
     digitalPixels: { width: 6368, height: 7960 },
     alt:
       "White poster with a profile portrait of a woman with dark curly hair over turquoise, lavender and orange colour blocks, and ANDY WARHOL in orange letters with exhibition dates below.",
     tr: {
       title: "Ingrid Bergman, Herself",
       description:
-        "Andy Warhol'un Ingrid Bergman (Herself) çalışması, 1985 tarihli bir Kunsthalle Düsseldorf afişinde: turkuaz, leylak ve turuncu blokların üzerine çizilmiş, koyu saçlarıyla profilden oyuncu.",
-      tileCaption: "Andy Warhol · Düsseldorf 1985",
+        "Andy Warhol'un 1983 tarihli Ingrid Bergman (Herself) serigrafisi: sergi afişi düzeninde, turkuaz, leylak ve turuncu blokların üzerine çizilmiş, koyu saçlarıyla profilden oyuncu.",
+      tileCaption: "Andy Warhol · 1983 serigrafisi",
       alt:
         "Turkuaz, lavanta ve turuncu renk bloklarının üzerinde koyu kıvırcık saçlı bir kadının profil portresi ve altında turuncu harflerle ANDY WARHOL ve sergi tarihleri bulunan beyaz poster.",
     },
@@ -3215,16 +3223,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "ingrid-bergman-with-hat-warhol",
     title: "Ingrid Bergman, With Hat",
     description:
-      "Andy Warhol's Ingrid Bergman (With Hat) on a 1985 Kunsthalle Düsseldorf poster: the Casablanca-era star in a wide pink hat and red lips against a strong cobalt-blue background.",
-    tileCaption: "Andy Warhol · Düsseldorf 1985",
+      "Andy Warhol's 1983 screenprint Ingrid Bergman (With Hat), set in an exhibition-poster layout: the Casablanca-era star in a wide pink hat and red lips against a strong cobalt-blue background.",
+    tileCaption: "Andy Warhol · 1983 screenprint",
     digitalPixels: { width: 6160, height: 7700 },
     alt:
       "White poster with a pop-art portrait of a blonde woman in a pink wide-brimmed hat with red lipstick on a blue background, and ANDY WARHOL in blue letters with exhibition dates below.",
     tr: {
       title: "Ingrid Bergman, With Hat",
       description:
-        "Andy Warhol'un Ingrid Bergman (With Hat) çalışması, 1985 tarihli bir Kunsthalle Düsseldorf afişinde: güçlü kobalt mavisi bir arka planın önünde geniş pembe şapkası ve kırmızı dudaklarıyla Casablanca dönemi yıldızı.",
-      tileCaption: "Andy Warhol · Düsseldorf 1985",
+        "Andy Warhol'un 1983 tarihli Ingrid Bergman (With Hat) serigrafisi: sergi afişi düzeninde, güçlü kobalt mavisi bir arka planın önünde geniş pembe şapkası ve kırmızı dudaklarıyla Casablanca dönemi yıldızı.",
+      tileCaption: "Andy Warhol · 1983 serigrafisi",
       alt:
         "Mavi arka plan üzerinde pembe geniş kenarlı şapkalı, kırmızı rujlu sarışın bir kadının pop-art portresi ve altında mavi harflerle ANDY WARHOL ve sergi tarihleri bulunan beyaz poster.",
     },
@@ -3537,17 +3545,17 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "lovemaking-schiele",
-    title: "Lovemaking",
+    title: "Liebesakt",
     description:
-      "Egon Schiele's Lovemaking (1915): two figures wrapped tightly around each other, drawn in his nervous, angular line and washed in rust, olive and pale green on a bare paper ground.",
+      "Egon Schiele's Liebesakt (1915): two figures wrapped tightly around each other, drawn in his nervous, angular line and washed in rust, olive and pale green on a bare paper ground.",
     tileCaption: "Egon Schiele · 1915",
     digitalPixels: { width: 7266, height: 10174 },
     alt:
       "Drawing of an embracing couple, a woman with red hair and a man with dark hair, their limbs intertwined, rendered in thin lines with orange, brown and green washes on cream paper.",
     tr: {
-      title: "Lovemaking",
+      title: "Liebesakt",
       description:
-        "Egon Schiele'nin Lovemaking (1915) eseri: birbirine sıkıca sarılmış iki figür, onun gergin, köşeli çizgisiyle çizilmiş ve çıplak bir kâğıt zemin üzerinde pas, zeytin ve soluk yeşil tonlarla boyanmış.",
+        "Egon Schiele'nin 1915 tarihli Liebesakt çizimi: birbirine sıkıca sarılmış iki figür, onun gergin, köşeli çizgisiyle çizilmiş ve çıplak bir kâğıt zemin üzerinde pas, zeytin ve soluk yeşil tonlarla boyanmış.",
       tileCaption: "Egon Schiele · 1915",
       alt:
         "Kızıl saçlı bir kadın ile koyu saçlı bir adamın kolları birbirine dolanmış şekilde sarıldığı, krem kâğıt üzerinde ince çizgiler ve turuncu, kahverengi ve yeşil sulu boyalarla yapılmış çizim.",
@@ -3591,35 +3599,35 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "man-and-woman-sending-letter",
-    title: "Man and Woman Sending a Letter",
+    title: "Harper's February",
     description:
-      "Edward Penfield's 1890s illustration of a couple at a postbox: a man in a yellow coat and bowler hat posts a letter beside a woman in a dark cape and a green bonnet, on a deep blue ground.",
-    tileCaption: "Edward Penfield · 1890s",
+      "Edward Penfield's poster for the February 1895 issue of Harper's, a couple at a postbox: a man in a yellow coat and bowler hat posts a letter beside a woman in a dark cape and a green bonnet, on a deep blue ground.",
+    tileCaption: "Edward Penfield · 1895",
     digitalPixels: { width: 6089, height: 8118 },
     alt:
       "Illustration of a man in a mustard-yellow overcoat and brown hat holding a letter at an orange mailbox, a woman in a dark blue cape and hat beside him, against a strong blue background.",
     tr: {
-      title: "Man and Woman Sending a Letter",
+      title: "Harper's February",
       description:
-        "Edward Penfield'in 1890'lardan bir posta kutusundaki çift illüstrasyonu: sarı paltolu ve melon şapkalı bir adam, koyu pelerinli ve yeşil başlıklı bir kadının yanında koyu mavi bir zemin üzerinde mektup atıyor.",
-      tileCaption: "Edward Penfield · 1890'lar",
+        "Edward Penfield'in Harper's dergisinin Şubat 1895 sayısı için yaptığı afiş: sarı paltolu ve melon şapkalı bir adam, koyu pelerinli ve yeşil başlıklı bir kadının yanında koyu mavi bir zemin üzerinde mektup atıyor.",
+      tileCaption: "Edward Penfield · 1895",
       alt:
         "Güçlü mavi bir arka plan önünde, turuncu bir posta kutusunda elinde mektup tutan hardal sarısı paltolu ve kahverengi şapkalı bir adam ile yanında koyu mavi pelerinli ve şapkalı bir kadının illüstrasyonu.",
     },
   },
   {
     slug: "man-riding-bicycle-penfield",
-    title: "Man Riding a Bicycle",
+    title: "Harper's October",
     description:
-      "Edward Penfield's 1894 illustration of a cyclist: a man in a long yellow coat and cap pedals along a country road under an autumn tree in orange leaf.",
+      "Edward Penfield's poster for the October 1894 issue of Harper's: a man in a long yellow coat and cap pedals along a country road under an autumn tree in orange leaf.",
     tileCaption: "Edward Penfield · 1894",
     digitalPixels: { width: 5478, height: 7825 },
     alt:
       "Illustration of a man in a yellow overcoat riding a black bicycle on a grey-green road, with an orange-leaved tree and dark trunks at the right and a pale sky.",
     tr: {
-      title: "Man Riding a Bicycle",
+      title: "Harper's October",
       description:
-        "Edward Penfield'in 1894 tarihli bir bisikletli illüstrasyonu: uzun sarı paltolu ve kasketli bir adam, turuncu yapraklı bir sonbahar ağacının altında kır yolunda pedal çeviriyor.",
+        "Edward Penfield'in Harper's dergisinin Ekim 1894 sayısı için yaptığı afiş: uzun sarı paltolu ve kasketli bir adam, turuncu yapraklı bir sonbahar ağacının altında kır yolunda pedal çeviriyor.",
       tileCaption: "Edward Penfield · 1894",
       alt:
         "Gri-yeşil bir yolda siyah bir bisiklet süren sarı paltolu bir adamın, sağda turuncu yapraklı bir ağaç ve koyu gövdeler ile soluk bir gökyüzü olan illüstrasyonu.",
@@ -3735,18 +3743,18 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "miro-paris-1958",
-    title: "Miró, Paris 1958",
+    title: "Miró, À toute épreuve",
     description:
-      "A Miró poster for the Atelier La Courrière et Frélaut in Paris, 1958: concentric rings of red, blue, black and white swirl like a target or an eye, above MIRÓ in wide-spaced black serif capitals.",
-    tileCaption: "Joan Miró · Paris 1958",
+      "A contemporary design that refers to Joan Miró's illustrated book À toute épreuve, published in 1958: concentric rings of red, blue, black and white swirl like a target or an eye, above MIRÓ in wide-spaced black serif capitals.",
+    tileCaption: "Contemporary design · after Miró's 1958 book",
     digitalPixels: { width: 3360, height: 4200 },
     alt:
       "White poster with a large abstract shape of concentric red, blue, black and white rings with pointed edges, and MIRÓ in spaced black letters with ATELIER LA COURRIÈRE ET FRELAUT and PARIS, 1958 below.",
     tr: {
-      title: "Miró, Paris 1958",
+      title: "Miró, À toute épreuve",
       description:
-        "Paris'teki Atelier La Courrière et Frélaut için 1958 tarihli bir Miró afişi: kırmızı, mavi, siyah ve beyaz iç içe halkalar bir hedef ya da göz gibi dönüyor; altında aralıklı siyah serif büyük harflerle MIRÓ.",
-      tileCaption: "Joan Miró · Paris 1958",
+        "Miró'nun 1958 tarihli kitabı À toute épreuve'e gönderme yapan bir tasarım: kırmızı, mavi, siyah ve beyaz iç içe halkalar bir hedef ya da göz gibi dönüyor; altında aralıklı siyah serif büyük harflerle MIRÓ.",
+      tileCaption: "Çağdaş tasarım · Miró'nun 1958 kitabına gönderme",
       alt:
         "Sivri kenarlı, iç içe kırmızı, mavi, siyah ve beyaz halkalardan büyük soyut bir şekil ve altında aralıklı siyah harflerle MIRÓ, ATELIER LA COURRIÈRE ET FRELAUT ve PARIS, 1958 olan beyaz poster.",
     },
@@ -3755,16 +3763,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "miro-tokyo-1966",
     title: "Miró, Tokyo 1966",
     description:
-      "A poster for the 1966 Joan Miró exhibition at the National Museum of Modern Art in Tokyo: a red starburst, a pink loop, an orange crescent and blue dots on soft beige, under MIRÓ in black and Japanese text in red.",
-    tileCaption: "Joan Miró · Tokyo 1966",
+      "A contemporary design dedicated to the 1966 Joan Miró exhibition at the National Museum of Modern Art in Tokyo: a red starburst, a pink loop, an orange crescent and blue dots on soft beige, under MIRÓ in black and Japanese text in red.",
+    tileCaption: "Contemporary design · Miró in Tokyo, 1966",
     digitalPixels: { width: 3360, height: 4200 },
     alt:
       "Beige poster with MIRÓ in large black serif letters, an abstract red star shape, a pink curving line, an orange crescent and blue dotted lines, red Japanese characters at the right, and the exhibition dates and venue at the bottom.",
     tr: {
       title: "Miró, Tokyo 1966",
       description:
-        "Tokyo Ulusal Modern Sanat Müzesi'ndeki 1966 Joan Miró sergisi için bir afiş: yumuşak bej üzerinde kırmızı bir yıldız patlaması, pembe bir halka, turuncu bir hilal ve mavi noktalar; üstte siyah MIRÓ ve kırmızı Japonca yazı.",
-      tileCaption: "Joan Miró · Tokyo 1966",
+        "Joan Miró'nun 1966 Tokyo sergisine adanmış çağdaş bir tasarım: yumuşak bej üzerinde kırmızı bir yıldız patlaması, pembe bir halka, turuncu bir hilal ve mavi noktalar; üstte siyah MIRÓ ve kırmızı Japonca yazı.",
+      tileCaption: "Çağdaş tasarım · Tokyo 1966 sergisinin anısına",
       alt:
         "Büyük siyah serif harflerle MIRÓ, soyut kırmızı bir yıldız şekli, pembe kıvrımlı bir çizgi, turuncu bir hilal ve mavi noktalı çizgiler, sağda kırmızı Japonca karakterler ve altta sergi tarihleri ile mekân olan bej poster.",
     },
@@ -4149,18 +4157,18 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "round-yellow-fruit",
-    title: "Round Yellow Fruit",
+    title: "Lansium domesticum",
     description:
-      "A botanical illustration of a fruiting branch: long clusters of round yellow fruit hang beneath glossy green leaves, painted in fine detail on a pale grey-green ground.",
-    tileCaption: "Botanical study · yellow fruit",
+      "A botanical illustration of a fruiting langsat branch (Lansium domesticum), painted around 1824: long clusters of round yellow fruit hang beneath glossy green leaves, painted in fine detail on a pale grey-green ground.",
+    tileCaption: "Raffles album · c. 1824",
     digitalPixels: { width: 5906, height: 8268 },
     alt:
       "Botanical illustration of a brown branch with large green leaves and two long bunches of small round yellow fruit, on a light sage background.",
     tr: {
-      title: "Round Yellow Fruit",
+      title: "Lansium domesticum",
       description:
-        "Meyve veren bir dalın botanik illüstrasyonu: parlak yeşil yaprakların altında uzun salkımlar halinde sarkan yuvarlak sarı meyveler, soluk gri-yeşil bir zemin üzerine ince ayrıntılarla boyanmış.",
-      tileCaption: "Botanik çalışma · sarı meyve",
+        "Meyve veren bir langsat dalının 1824 dolaylarında yapılmış botanik illüstrasyonu: parlak yeşil yaprakların altında uzun salkımlar halinde sarkan yuvarlak sarı meyveler, soluk gri-yeşil bir zemin üzerine ince ayrıntılarla boyanmış.",
+      tileCaption: "Raffles albümü · y. 1824",
       alt:
         "Açık adaçayı rengi zemin üzerinde büyük yeşil yapraklı kahverengi bir dal ve küçük yuvarlak sarı meyvelerden iki uzun salkımı gösteren botanik illüstrasyon.",
     },
@@ -4221,7 +4229,7 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "sehzade-mosque-laleli",
-    title: "Şehzade Mosque, Laleli",
+    title: "Şehzade Mosque",
     description:
       "Ludwig Hans Fischer's 1915 watercolour of the Şehzade Mosque in Istanbul: domes and slender minarets rise above a busy square with a fountain, people and horses, in soft, pale light.",
     tileCaption: "Ludwig Hans Fischer · 1915",
@@ -4229,7 +4237,7 @@ const POSTER_DEFS: PosterDef[] = [
     alt:
       "Landscape watercolour of a large domed mosque with minarets behind a small domed fountain, with crowds and horses in a dusty square under a pale sky; caption below; white border.",
     tr: {
-      title: "Şehzade Mosque, Laleli",
+      title: "Şehzade Mosque",
       description:
         "Ludwig Hans Fischer'ın İstanbul'daki Şehzade Camii'ni gösteren 1915 tarihli suluboyası: kubbeler ve ince minareler, çeşmesi, insanları ve atlarıyla kalabalık bir meydanın üzerinde yumuşak, soluk bir ışıkta yükseliyor.",
       tileCaption: "Ludwig Hans Fischer · 1915",
@@ -4547,16 +4555,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "to-new-orleans-braniff",
     title: "To New Orleans, Braniff",
     description:
-      "A 1950s airline poster for flights to New Orleans: a black equestrian statue, wrought-iron balconies and a cathedral spire sit between bright blue shutters and a splash of pink sky, with a small plane overhead.",
-    tileCaption: "Airline travel poster · 1950s",
+      "A 1960s airline poster for flights to New Orleans: a black equestrian statue, wrought-iron balconies and a cathedral spire sit between bright blue shutters and a splash of pink sky, with a small plane overhead.",
+    tileCaption: "Airline travel poster · 1960s",
     digitalPixels: { width: 6000, height: 8401 },
     alt:
       "Vintage travel poster with to NEW ORLEANS in black western-style letters, a small plane, blue painted shutters framing a pink sky, a black horse-and-rider statue and iron balconies, and BRANIFF AIRWAYS in red at the bottom.",
     tr: {
       title: "To New Orleans, Braniff",
       description:
-        "New Orleans uçuşları için 1950'lerden bir havayolu afişi: parlak mavi panjurlar ve pembe bir gökyüzü lekesi arasında siyah bir atlı heykel, ferforje balkonlar ve bir katedral kulesi; tepede küçük bir uçak.",
-      tileCaption: "Havayolu seyahat afişi · 1950'ler",
+        "New Orleans uçuşları için 1960'lardan bir havayolu afişi: parlak mavi panjurlar ve pembe bir gökyüzü lekesi arasında siyah bir atlı heykel, ferforje balkonlar ve bir katedral kulesi; tepede küçük bir uçak.",
+      tileCaption: "Havayolu seyahat afişi · 1960'lar",
       alt:
         "Siyah western tarzı harflerle to NEW ORLEANS, küçük bir uçak, pembe bir göğü çerçeveleyen mavi boyalı panjurlar, siyah atlı bir heykel ve demir balkonlar, altta kırmızı BRANIFF AIRWAYS yazan eski seyahat posteri.",
     },
@@ -4673,7 +4681,7 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "two-women-embracing-schiele",
     title: "Two Women Embracing",
     description:
-      "Egon Schiele's Two Women Embracing (1915), shown at the Albertina: two women, one with dark curls and one in a ruffled orange dress, hold each other close, drawn in his sharp line with warm washes.",
+      "Egon Schiele's Two Women Embracing (1915), held by the Museum of Fine Arts in Budapest: two women, one with dark curls and one in a ruffled orange dress, hold each other close, drawn in his sharp line with warm washes.",
     tileCaption: "Egon Schiele · 1915",
     digitalPixels: { width: 5922, height: 7402 },
     alt:
@@ -4681,7 +4689,7 @@ const POSTER_DEFS: PosterDef[] = [
     tr: {
       title: "Two Women Embracing",
       description:
-        "Egon Schiele'nin Albertina'da sergilenen Two Women Embracing (1915) eseri: biri koyu bukleli, diğeri fırfırlı turuncu elbiseli iki kadın birbirine sıkıca sarılıyor; keskin çizgisi ve sıcak sulu boyalarla.",
+        "Egon Schiele'nin Budapeşte'deki Güzel Sanatlar Müzesi'nde bulunan Two Women Embracing (1915) eseri: biri koyu bukleli, diğeri fırfırlı turuncu elbiseli iki kadın birbirine sıkıca sarılıyor; keskin çizgisi ve sıcak sulu boyalarla.",
       tileCaption: "Egon Schiele · 1915",
       alt:
         "Krem kâğıt üzerinde, biri koyu kıvırcık saçlı, diğeri fırfırlı kırmızı-turuncu giysili ve yeşil çoraplı iki kadının sıkıca sarıldığı çizim; altta büyük harflerle EGON SCHIELE.",
@@ -4689,18 +4697,18 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "valley-with-fir-cross",
-    title: "Valley with Fir, Shade on the Road",
+    title: "Valley with Fir (Shade on the Mountain)",
     description:
-      "Henri-Edmond Cross's Valley with Fir (Shade on the Road), c. 1909: a tall pine stands over a sunlit valley painted in mosaic dabs of yellow, violet, blue and green.",
-    tileCaption: "Henri-Edmond Cross · c. 1909",
+      "Henri-Edmond Cross's Valley with Fir (Shade on the Mountain), 1909: a tall pine stands over a sunlit valley painted in mosaic dabs of yellow, violet, blue and green.",
+    tileCaption: "Henri-Edmond Cross · 1909",
     digitalPixels: { width: 4686, height: 3750 },
     alt:
       "Landscape Neo-Impressionist painting in small square strokes of a tall tree with a dark trunk on the left, a bright yellow and blue valley, purple hills and a sea-like blue band; white border.",
     tr: {
-      title: "Valley with Fir, Shade on the Road",
+      title: "Valley with Fir (Shade on the Mountain)",
       description:
-        "Henri-Edmond Cross'un Valley with Fir (Shade on the Road) tablosu (y. 1909): güneşli bir vadinin üzerinde yükselen uzun bir çam; sarı, mor, mavi ve yeşil mozaik vuruşlarla boyanmış.",
-      tileCaption: "Henri-Edmond Cross · y. 1909",
+        "Henri-Edmond Cross'un Valley with Fir (Shade on the Mountain) tablosu (1909): güneşli bir vadinin üzerinde yükselen uzun bir çam; sarı, mor, mavi ve yeşil mozaik vuruşlarla boyanmış.",
+      tileCaption: "Henri-Edmond Cross · 1909",
       alt:
         "Küçük kare fırça vuruşlarıyla solda koyu gövdeli uzun bir ağacı, parlak sarı-mavi bir vadiyi, mor tepeleri ve deniz gibi mavi bir bandı gösteren yatay Yeni-Empresyonist tablo; beyaz kenarlık.",
     },
@@ -4745,16 +4753,16 @@ const POSTER_DEFS: PosterDef[] = [
     slug: "vase-with-twelve-sunflowers",
     title: "Vase with Twelve Sunflowers",
     description:
-      "Vincent van Gogh's Vase with Twelve Sunflowers (1888): golden sunflowers in every stage of bloom crowd a yellow earthenware vase against a turquoise background.",
-    tileCaption: "Vincent van Gogh · 1888",
+      "Vincent van Gogh's Vase with Twelve Sunflowers (1889): golden sunflowers in every stage of bloom crowd a yellow earthenware vase against a turquoise background.",
+    tileCaption: "Vincent van Gogh · 1889",
     digitalPixels: { width: 4800, height: 6720 },
     alt:
       "Painting of a yellow vase filled with large sunflowers in yellow, orange and brown, on an ochre table against a turquoise blue background.",
     tr: {
       title: "Vase with Twelve Sunflowers",
       description:
-        "Vincent van Gogh'un Vase with Twelve Sunflowers (1888) tablosu: açmanın her evresindeki altın sarısı ayçiçekleri, turkuaz bir arka planın önünde sarı bir toprak vazoyu dolduruyor.",
-      tileCaption: "Vincent van Gogh · 1888",
+        "Vincent van Gogh'un Vase with Twelve Sunflowers (1889) tablosu: açmanın her evresindeki altın sarısı ayçiçekleri, turkuaz bir arka planın önünde sarı bir toprak vazoyu dolduruyor.",
+      tileCaption: "Vincent van Gogh · 1889",
       alt:
         "Turkuaz mavi bir arka plan önünde toprak sarısı bir masada sarı, turuncu ve kahverengi büyük ayçiçekleriyle dolu sarı bir vazoyu gösteren tablo.",
     },
@@ -4959,17 +4967,17 @@ const POSTER_DEFS: PosterDef[] = [
   },
   {
     slug: "moses-and-aaron-breenbergh",
-    title: "Zuidelijk landschap met Aaron die het water van de Nijl in bloed verandert",
+    title: "Moses and Aaron Changing the Rivers of Egypt to Blood",
     description:
-      "Zuidelijk landschap met Aaron die het water van de Nijl in bloed verandert (Moses and Aaron Changing the Rivers of Egypt to Blood) is a painting of 1631 by Bartholomeus Breenbergh that sets the first plague of Egypt in a wide, luminous Italian countryside. At the centre Moses points to Aaron, who stretches out his rod and turns the waters to blood, while the pharaoh looks on in astonishment. Breenbergh raises classical ruins he had studied in Rome against the sky and gives the landscape as much weight as the story; Dutch painters rarely chose this episode.",
+      "Moses and Aaron Changing the Rivers of Egypt to Blood is a painting of 1631 by Bartholomeus Breenbergh that sets the first plague of Egypt in a wide, luminous Italian countryside. At the centre Moses points to Aaron, who stretches out his rod and turns the waters to blood, while the pharaoh looks on in astonishment. Breenbergh raises classical ruins he had studied in Rome against the sky and gives the landscape as much weight as the story; Dutch painters rarely chose this episode.",
     tileCaption: "Bartholomeus Breenbergh · 1631",
     digitalPixels: { width: 5016, height: 3583 },
     alt:
       "Landscape painting of ancient arched ruins on a hill above a river, a crowd of small figures in the foreground, a distant town and a cloudy blue-grey sky; white border.",
     tr: {
-      title: "Zuidelijk landschap met Aaron die het water van de Nijl in bloed verandert",
+      title: "Moses and Aaron Changing the Rivers of Egypt to Blood",
       description:
-        "Zuidelijk landschap met Aaron die het water van de Nijl in bloed verandert (Moses and Aaron Changing the Rivers of Egypt to Blood), Bartholomeus Breenbergh'in 1631'de yaptığı ve Mısır'a gönderilen ilk belayı geniş, ışıklı bir İtalyan kırında anlatan tablo. Ortada Musa, asasını uzatıp Mısır'ın sularını kana çeviren Harun'u gösteriyor; Roma tuniği, Doğu sarığı ve kakım kürklü bir pelerin giymiş firavun mucizeyi şaşkınlıkla izliyor. Breenbergh Roma'da incelediği antik kalıntıları gökyüzüne karşı yükseltiyor ve manzarayı hikâye kadar önemli kılıyor; Hollandalı ressamlar bu sahneyi nadiren resmederdi.",
+        "Bartholomeus Breenbergh'in 1631 tarihli tablosu: Moses and Aaron Changing the Rivers of Egypt to Blood, Mısır'a gönderilen ilk belayı geniş, ışıklı bir İtalyan kırında anlatıyor. Ortada Musa, asasını uzatıp Mısır'ın sularını kana çeviren Harun'u gösteriyor; Roma tuniği, Doğu sarığı ve kakım kürklü bir pelerin giymiş firavun mucizeyi şaşkınlıkla izliyor. Breenbergh Roma'da incelediği antik kalıntıları gökyüzüne karşı yükseltiyor ve manzarayı hikâye kadar önemli kılıyor; Hollandalı ressamlar bu sahneyi nadiren resmederdi.",
       tileCaption: "Bartholomeus Breenbergh · 1631",
       alt:
         "Bir nehrin üstündeki tepede kemerli antik yıkıntıları, ön planda küçük figürlerden oluşan bir kalabalığı, uzakta bir kasabayı ve bulutlu mavi gri bir gökyüzünü gösteren yatay tablo; beyaz kenarlık.",
@@ -5300,7 +5308,7 @@ const POSTER_COLORS: Record<string, PosterColor[]> = {
   "joan-miro-granollers": ["neutral", "red"],
   "jules-and-jim": ["green", "black", "orange"],
   lavventura: ["blue", "white"],
-  londeners: ["white", "blue"],
+  "london-is-the-place-for-me": ["white", "blue"],
   "london-olympics": ["orange", "white"],
   "madrid-1982": ["yellow", "black"],
   "max-bill": ["white", "yellow"],
@@ -5348,7 +5356,7 @@ const POSTER_COLORS: Record<string, PosterColor[]> = {
   "food-and-wine": ["neutral", "blue", "red"],
   "girl-with-a-pearl-earring": ["black", "blue", "yellow"],
   "ground-swell": ["blue", "white"],
-  "herman-miller-chair": ["red", "yellow", "blue"],
+  "portrait-of-a-chair": ["red", "yellow", "blue"],
   "basquiat-street-art": ["pink", "black", "neutral"],
   "white-rabbit": ["pink", "red", "white"],
   "joan-miro-1949": ["neutral", "black", "orange", "yellow"],
@@ -5592,7 +5600,7 @@ const POSTER_CATEGORY: Record<string, PosterCategory> = {
   "joan-miro-granollers": "abstract-art",
   "jules-and-jim": "film-posters",
   lavventura: "film-posters",
-  londeners: "culture",
+  "london-is-the-place-for-me": "culture",
   "london-olympics": "sports",
   "madrid-1982": "sports",
   "max-bill": "abstract-art",
@@ -5640,7 +5648,7 @@ const POSTER_CATEGORY: Record<string, PosterCategory> = {
   "food-and-wine": "food-drink",
   "girl-with-a-pearl-earring": "famous-paintings",
   "ground-swell": "famous-paintings",
-  "herman-miller-chair": "abstract-art",
+  "portrait-of-a-chair": "abstract-art",
   "basquiat-street-art": "pop-art",
   "white-rabbit": "illustration",
   "joan-miro-1949": "abstract-art",
@@ -5969,13 +5977,31 @@ export function postersInCategory(category: PosterCategory): Poster[] {
 // reads the top-level fields; Turkish reads the `tr` block, falling back to
 // the English value for any field a translation happens to omit. Proper nouns
 // (film/festival/artist names, years, places) are kept as-is inside `tr`.
+/** Alt text of a poster's image by slug (Turkish); "" for an unknown slug. */
+export function posterAlt(slug: string): string {
+  const poster = getPoster(slug);
+  return poster ? localizedPoster(poster, "tr").alt : "";
+}
+
+/** Alt text for a poster image path (/posters/{slug}/hero.jpg …); "" for any other file. */
+export function posterAltOfPath(file: string): string {
+  const slug = /^\/posters\/([^/]+)\//.exec(file)?.[1];
+  return slug ? posterAlt(slug) : "";
+}
+
 export function localizedPoster(poster: Poster, locale: Locale): PosterText {
   if (locale === "tr") {
+    const title = poster.tr.title || poster.title;
+    const description = poster.tr.description || poster.description;
+    const alt = poster.tr.alt || poster.alt;
+    const knownAs = POSTER_TR_NAME[poster.slug];
     return {
-      title: poster.tr.title || poster.title,
-      description: poster.tr.description || poster.description,
+      title,
+      description: knownAs ? describeWithName(description, title, knownAs) : description,
       tileCaption: poster.tr.tileCaption || poster.tileCaption,
-      alt: poster.tr.alt || poster.alt,
+      // "Yıldızlı Gece (De sterrennacht). …" so image search has both names.
+      alt: knownAs ? `${knownAs} (${title}). ${alt}` : alt,
+      knownAs,
     };
   }
   return {

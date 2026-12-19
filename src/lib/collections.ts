@@ -76,6 +76,33 @@ export const CATEGORY_DESC_KEY: Record<PosterCategory, TranslationKey> = {
   typography: "postersCatTypographyDesc",
 };
 
+// Three edits (lib/curated.ts) shown among the category cards on the home
+// page, each after the category named in `after`, in this order. The cover
+// differs from every category's, so no poster shows twice in the row.
+export const HOME_EDIT_CARDS: { slug: string; after: PosterCategory; name: string; desc: string; cover: string }[] = [
+  {
+    slug: "cerceveli",
+    after: "film-posters",
+    name: "Çerçeveli posterler",
+    desc: "Her poster meşe, ceviz, huş ya da siyah ahşap çerçeveyle, duvara asılmaya hazır.",
+    cover: "great-wave-off-kanagawa",
+  },
+  {
+    slug: "festival-afisleri",
+    after: "film-posters",
+    name: "Festival afişleri",
+    desc: "Film ve caz festivallerinin resmi afişleri: Cannes, Tokyo ve Montreux Jazz.",
+    cover: "cannes-2017",
+  },
+  {
+    slug: "vintage",
+    after: "vintage-ads",
+    name: "Vintage posterler",
+    desc: "1890'ların reklamlarından Londra metrosu ve havayolu afişlerine retro seçki.",
+    cover: "brightest-london",
+  },
+];
+
 export const COLLECTION_COVER: Record<PosterCategory, string> = {
   "film-posters": "parasite",
   music: "montreux-jazz-1983",

@@ -132,7 +132,7 @@ const tr = {
   navGifts: "Hediye",
   navTheme: "Tema",
   navColor: "Renk",
-  navCustom: "Özel Üretim",
+  navCustom: "Özel İstek",
   navBusiness: "İşletmeler",
   navPhotoPrint: "Fotoğraf Baskı",
   searchOpen: "Ara",
@@ -190,7 +190,7 @@ const tr = {
   landingPhotoCta: "Fotoğrafını yükle",
 
   // Landing — custom request
-  landingCustomTitle: "Özel üretim",
+  landingCustomTitle: "Özel istek",
   landingCustomSubtitle: "Fotoğrafını, çizimini ya da tasarımını gönder; 21 × 30'dan 60 × 90 cm'ye poster ya da çerçeveli tablo olarak basalım.",
   landingCustomEyebrow: "Kişiye özel",
   landingCustomCardTitle: "İsteğin ne olursa olsun",
@@ -198,7 +198,7 @@ const tr = {
   landingCustomPoint1: "Fotoğraf, illüstrasyon, logo, tipografi ya da yepyeni bir tasarım",
   landingCustomPoint2: "Tek bir parçadan bütün bir duvara",
   landingCustomPoint3: "Teklifini WhatsApp üzerinden iletiriz",
-  landingCustomCta: "Özel üretim iste",
+  landingCustomCta: "Özel istek gönder",
 
   // Landing — how it works
   landingHowHeading: "Nasıl çalışır?",
@@ -270,7 +270,7 @@ const tr = {
   // Footer — band
   footerHeadline: "Asmadan önce duvarında gör.",
   footerBandTitle: "Duvarını birlikte tasarlayalım.",
-  footerBandBody: "Kanepe ya da yatağının ölçüsünü gir, posterleri gerçek ölçüde yerleştir; kararsız kalırsan WhatsApp'tan sor, birlikte seçelim.",
+  footerBandBody: "Duvarının ölçüsünü gir, posterleri gerçek ölçüde yerleştir; kararsız kalırsan WhatsApp'tan sor, birlikte seçelim.",
   footerBandRating: "Google'da {score} puan · {count} değerlendirme",
   footerBandCtaDesigner: "Duvar tasarlayıcıyı dene",
   footerBandCtaPosters: "Posterleri keşfet",
@@ -286,7 +286,6 @@ const tr = {
 
   // Posters hub (Phase 1 surface)
   postersHubEyebrow: "Posterler",
-  postersHubTitle: "Poster ve çerçeveli tablolar",
   postersHubIntro: "Film afişlerinden ünlü tablolara bütün posterler burada; baskı ya da çerçeveli tablo olarak duvarına uyanı bul.",
   postersHubCta: "Posterleri keşfet",
   postersHubCategoriesSubtitle: "Film afişi, ünlü tablo, soyut sanat, tipografi: 13 kategori.",

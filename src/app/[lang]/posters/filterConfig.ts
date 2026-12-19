@@ -2,6 +2,7 @@ import { CATEGORY_NAME_KEY, COLOR_NAME_KEY } from "@/lib/collections";
 import { PRINT_PRICES, type PrintSizeCode } from "@/lib/printPrices";
 import {
   localizedPoster,
+  posterCaption,
   POSTER_CATEGORY_ORDER,
   POSTER_COLOR_ORDER,
   POSTER_COLOR_SWATCH,
@@ -21,7 +22,7 @@ export function toFilterItems(posters: Poster[], locale: Locale): FilterItem[] {
       slug: p.slug,
       href: localePath(locale, `/posters/${p.slug}`),
       title: text.title,
-      tileCaption: text.tileCaption,
+      tileCaption: posterCaption(text),
       alt: text.alt,
       colors: p.colors,
       category: p.category,

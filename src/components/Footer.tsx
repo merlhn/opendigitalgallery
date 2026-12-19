@@ -10,9 +10,10 @@ import { POSTER_CATEGORY_ORDER } from "@/lib/posters";
 import { CONTACT_EMAIL, WHATSAPP_NUMBER } from "@/lib/contact";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { ARTISTS, FORMATS, ROOMS } from "@/lib/curated";
-import { GUIDES } from "@/lib/guides";
+import { CORE_GUIDES } from "@/lib/guides";
 import { WhatsAppIcon } from "@/components/icons";
 import { openConsentPreferences } from "@/lib/consent";
+import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
 
 // Only Turkish is live; the rest are shown greyed out under a "soon" tag.
 // Phones show the short code so the row stays on one line.
@@ -30,7 +31,7 @@ const PRODUCT_LINKS = [
   { href: "/set-olustur", label: "Poster seti" },
   { href: "/cerceveler", label: "Çerçeve" },
   { href: "/fotografini-bastir", label: "Fotoğraf baskı" },
-  { href: "/ozel-istek", label: "Özel üretim" },
+  { href: "/ozel-istek", label: "Özel istek" },
   { href: "/hediye", label: "Hediye" },
   { href: "/app", label: "Duvar tasarlayıcı" },
 ];
@@ -128,12 +129,7 @@ function ClosingBand({ image }: { image: string }) {
           <span className="text-[#F5B400]" aria-hidden="true">★★★★★</span>
           {t("footerBandRating").replace("{score}", score).replace("{count}", String(GOOGLE_RATING.count))}
         </a>
-        <div className="mt-8 hidden md:block">
-          <Link href="/app" className="btn-pill btn-accent h-12 px-10 text-[16px]">
-            {t("footerBandCtaDesigner")}
-          </Link>
-        </div>
-        <div className="mt-8 md:hidden">
+        <div className="mt-8">
           <Link href="/posters" className="btn-pill btn-accent h-12 px-10 text-[16px]">
             {t("footerBandCtaPosters")}
           </Link>
@@ -143,10 +139,10 @@ function ClosingBand({ image }: { image: string }) {
   );
 }
 
-// Site footer: the closing band, then a deep-red band with a large headline
-// + posters CTA, link columns (collections, products, business, legal) and the
-// oversized wordmark, then a white bar with contact/social icons and the
-// copyright.
+// Site footer: the closing band, then a deep-red band with the wordmark and
+// the newsletter sign-up, link columns (collections, products, business,
+// legal) and the language row, then a white bar with contact/social icons
+// and the copyright.
 export default function Footer() {
   const t = useT();
 
@@ -155,17 +151,13 @@ export default function Footer() {
     <ClosingBand image="summer-people" />
     <footer className="bg-brand-red text-white">
       <div className="site-container py-12">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-          <h2 className="display font-[350] text-[40px] md:text-[56px]">
-            {t("footerHeadline")}
-          </h2>
-          <div className="flex items-center justify-between gap-4 rounded-full bg-white/10 pl-6 md:pl-10 pr-2 py-2 min-h-16 w-full lg:w-[48%]">
-            <span className="text-[15px] md:text-[18px] text-white/85">
-              {t("footerCtaNote")}
-            </span>
-            <Link href="/posters" className="btn-pill btn-accent h-[42px] px-6 md:px-10 text-[15px] font-normal">
-              {t("footerCtaButton")}
-            </Link>
+        {/* The wordmark, and the newsletter sign-up beside it. */}
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+          <p className="font-logo font-bold leading-[0.9] tracking-[-0.05em] text-[length:clamp(2.3rem,10.4vw,4.5rem)] lg:text-[length:clamp(2.75rem,4.6vw,4.5rem)]">
+            opendigitalgallery
+          </p>
+          <div className="w-full lg:w-[48%]">
+            <NewsletterSignup />
           </div>
         </div>
 
@@ -187,11 +179,6 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-              <li className="col-span-2">
-                <Link href="/kategoriler" className="font-medium underline underline-offset-4 hover:text-white/75 transition-colors">
-                  Tüm kategoriler
-                </Link>
-              </li>
             </ul>
           </div>
           {/* Artist and room pages: every page links to them, so Google
@@ -199,7 +186,8 @@ export default function Footer() {
           <div>
             <h3 className="text-[14px] text-white/60">Sanatçılar</h3>
             <ul className="mt-5 space-y-4 text-[15px]">
-              {ARTISTS.map((a) => (
+              {/* Bauhaus is a school, not an artist: its page stays, off this list. */}
+              {ARTISTS.filter((a) => a.slug !== "bauhaus").map((a) => (
                 <li key={a.slug}>
                   <Link href={`/posters/a/${a.slug}`} className="hover:text-white/75 transition-colors">
                     {a.name}
@@ -243,7 +231,7 @@ export default function Footer() {
           <div>
             <h3 className="text-[14px] text-white/60">Rehber</h3>
             <ul className="mt-5 space-y-4 text-[15px]">
-              {GUIDES.map((g) => (
+              {CORE_GUIDES.map((g) => (
                 <li key={g.slug}>
                   <Link href={`/rehber/${g.slug}`} className="hover:text-white/75 transition-colors">
                     {g.name}
@@ -251,8 +239,8 @@ export default function Footer() {
                 </li>
               ))}
               <li>
-                <Link href="/rehber" className="font-medium underline underline-offset-4 hover:text-white/75 transition-colors">
-                  Tüm rehberler
+                <Link href="/app/sablon" className="hover:text-white/75 transition-colors">
+                  Hazır duvar düzenleri
                 </Link>
               </li>
             </ul>
@@ -271,9 +259,9 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Legal pages: one row under the columns. */}
+        {/* About, the questions page, then the legal pages: one row under the columns. */}
         <ul className="mt-12 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/70">
-          {LEGAL_PAGES.map((link) => (
+          {[{ href: "/hakkimizda", label: "Hakkımızda" }, { href: "/sikca-sorulan-sorular", label: "Sıkça Sorulan Sorular" }, ...LEGAL_PAGES].map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="hover:text-white transition-colors">
                 {link.label}
@@ -304,13 +292,6 @@ export default function Footer() {
             </span>
           ))}
         </div>
-
-        <p
-          className="mt-8 md:mt-12 font-logo font-bold leading-[0.85] tracking-[-0.05em]"
-          style={{ fontSize: "clamp(2.6rem, 7.4vw, 6.4rem)" }}
-        >
-          opendigitalgallery
-        </p>
       </div>
 
       {/* White bottom bar: contact and social icons left, copyright right. */}

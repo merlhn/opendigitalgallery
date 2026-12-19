@@ -1,40 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER, HOME_FEATURED_SLUGS } from "@/lib/collections";
+import { CATEGORY_NAME_KEY, CATEGORY_DESC_KEY, COLLECTION_COVER, HOME_EDIT_CARDS, HOME_FEATURED_SLUGS } from "@/lib/collections";
 import { useRouter } from "next/navigation";
-import { useT, useLocale, type TranslationKey } from "@/lib/settings";
+import { useT, useLocale } from "@/lib/settings";
 import { localePath } from "@/lib/i18n";
 import { WallProvider } from "@/lib/store";
-import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster } from "@/lib/posters";
+import { POSTERS, POSTER_CATEGORY_ORDER, localizedPoster, posterCaption } from "@/lib/posters";
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEWS_URL } from "@/lib/reviews";
 import SiteHeader from "@/components/SiteHeader";
-import { posterTile, posterHero, SectionHeading, Carousel } from "@/components/marketing";
+import { posterTile, SectionHeading, Carousel } from "@/components/marketing";
+import { FRAME_PRICE_FROM, priceLabel } from "@/lib/frames";
 import Footer from "@/components/Footer";
 import BoxFrame3D from "@/components/custom/BoxFrame3D";
 import FramedPoster from "@/components/FramedPoster";
 import DayNightImage from "@/components/DayNightImage";
 import type { LifestyleSrcs } from "@/lib/lifestyle.server";
 
-// Editor (Sidebar + CanvasWall + PropertiesPanel) is the largest chunk on
-// landing — keep it out of the initial bundle and mount only when the user
-// scrolls within ~400px of the embed section. Small viewports render a
-// static fallback instead, so the chunk never loads on phones.
-const EmbeddedApp = dynamic(() => import("./EmbeddedApp"), {
-  ssr: false,
-  loading: () => null,
-});
-
 // `hero`: the lifestyle photo pair for the hero when it exists (page.tsx
-// checks the files; this is a client component).
-export default function Landing({ hero }: { hero?: LifestyleSrcs | null }) {
-  // WallProvider is hoisted above SiteHeader so the top-nav "Wall Designer"
-  // link can read the in-progress wall state and serialize it into
-  // sessionStorage before navigating to /app. The same provider feeds the
-  // EmbeddedApp tool below — both share state on this page.
+// checks the files; this is a client component). `artists` and `guides`:
+// two blocks rendered on the server (./HomeExplore).
+export default function Landing({
+  hero,
+  artists,
+  guides,
+}: {
+  hero?: LifestyleSrcs | null;
+  artists?: React.ReactNode;
+  guides?: React.ReactNode;
+}) {
+  // WallProvider wraps SiteHeader, which reads the wall state for its
+  // "Wall Designer" link. The designer itself is on /app only; the home
+  // page no longer embeds it.
   return (
     <>
       <ShareHashRedirect />
@@ -45,13 +44,12 @@ export default function Landing({ hero }: { hero?: LifestyleSrcs | null }) {
             <Hero photo={hero ?? undefined} />
             <FeaturedPosters />
             <Collections />
-            <PostersBanner />
+            {artists}
             <PhotoPrintSection />
             <CustomRequestSection />
-            <ToolSection />
-            <ValueBand />
+            <FramesBand />
             <Reviews />
-            <Faq />
+            {guides}
           </main>
           <Footer />
         </div>
@@ -109,7 +107,7 @@ function Hero({ photo }: { photo?: LifestyleSrcs }) {
         ) : (
           <Image
             src="/hero/mockup-bauhaus.jpg"
-            alt=""
+            alt={t("landingHeroTitle")}
             fill
             priority
             sizes="(min-width: 768px) 50vw, 100vw"
@@ -138,13 +136,13 @@ function CheckItem({ children }: { children: React.ReactNode }) {
 }
 
 // Limited custom product: fixed frame options, ordered from its own page.
+// The section heading sits inside the card, above the text on the right.
 function PhotoPrintSection() {
   const t = useT();
   const locale = useLocale();
   return (
     <section className="pt-section">
-      <SectionHeading title={t("landingPhotoTitle")} subtitle={t("landingPhotoSubtitle")} />
-      <div className="mt-head site-container">
+      <div className="site-container">
         <div className="rounded-[20px] bg-card p-3 md:p-4 grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-center">
           <div aria-hidden="true" className="relative aspect-[4/3] rounded-[16px] bg-white overflow-hidden">
             <BoxFrame3D
@@ -166,8 +164,9 @@ function PhotoPrintSection() {
             />
           </div>
           <div className="px-3 pb-6 md:px-0 md:pb-0 md:pr-10">
-            <p className="text-[14px] text-text/60">{t("landingPhotoEyebrow")}</p>
-            <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
+            <h2 className="display text-balance text-[32px] md:text-[56px]">{t("landingPhotoTitle")}</h2>
+            <p className="mt-3 md:mt-4 text-[16px] md:text-[20px] leading-[1.4] tracking-[-0.02em]">{t("landingPhotoSubtitle")}</p>
+            <h3 className="mt-8 md:mt-10 text-[22px] md:text-[26px] font-medium tracking-[-0.02em] leading-tight">
               {t("landingPhotoCardTitle")}
             </h3>
             <p className="mt-3 text-[16px] leading-relaxed text-text/75">{t("landingPhotoCardBody")}</p>
@@ -187,15 +186,19 @@ function PhotoPrintSection() {
 }
 
 // Open-ended custom work: no limits, every request is scoped as a project.
+// The section heading sits inside the card on the left, the details on the right.
 function CustomRequestSection() {
   const t = useT();
   const locale = useLocale();
   return (
     <section className="pt-section">
-      <SectionHeading title={t("landingCustomTitle")} subtitle={t("landingCustomSubtitle")} />
-      <div className="mt-head site-container">
-        <div className="rounded-[20px] bg-card px-6 py-12 md:py-16">
-          <div className="max-w-[520px] mx-auto">
+      <div className="site-container">
+        <div className="rounded-[20px] bg-card px-6 py-10 md:px-14 md:py-16 grid md:grid-cols-2 gap-10 md:gap-16 items-start">
+          <div>
+            <h2 className="display text-balance text-[32px] md:text-[56px]">{t("landingCustomTitle")}</h2>
+            <p className="mt-3 md:mt-4 text-[16px] md:text-[20px] leading-[1.4] tracking-[-0.02em]">{t("landingCustomSubtitle")}</p>
+          </div>
+          <div>
             <p className="text-[14px] text-text/60">{t("landingCustomEyebrow")}</p>
             <h3 className="mt-2 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-tight">
               {t("landingCustomCardTitle")}
@@ -218,119 +221,28 @@ function CustomRequestSection() {
 
 /* ---------------------------------- tool ----------------------------------- */
 
-function ToolSection() {
-  const t = useT();
+/* ------------------------------- frames band ------------------------------- */
+
+// The frames, shown the way the frames page opens: brand red on the left
+// with the heading, one line and the button, the oak frame's corner on the
+// right. Edge to edge, so it takes its space outside (mt-section).
+function FramesBand() {
+  const locale = useLocale();
   return (
-    <section id="tool" className="scroll-mt-32 pt-section">
-      <SectionHeading title={t("landingToolTitle")} subtitle={t("landingHeroTagline")} />
-      <EmbedSection />
-    </section>
-  );
-}
-
-function EmbedSection() {
-  const t = useT();
-  const slotRef = useRef<HTMLDivElement | null>(null);
-  const [mountEditor, setMountEditor] = useState(false);
-  // Same 768 × 600 viewport gate as /app — Wall Designer's three-column
-  // shell + safe area can't fit comfortably below that, so smaller
-  // viewports get the requirement card instead of the live tool. Defaults
-  // to true so SSR + hydration on desktops doesn't flash the fallback.
-  const [viewportOk, setViewportOk] = useState(true);
-  useEffect(() => {
-    const mql = window.matchMedia(
-      "(min-width: 768px) and (min-height: 600px)"
-    );
-    setViewportOk(mql.matches);
-    const onChange = (e: MediaQueryListEvent) => setViewportOk(e.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  // Observe the desktop slot; when it's near the viewport, mount the lazy
-  // editor chunk. Skipped while the viewport doesn't meet the requirement.
-  useEffect(() => {
-    if (!viewportOk) return;
-    const el = slotRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setMountEditor(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "400px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [viewportOk]);
-
-  return (
-    <div className="mt-head site-container">
-      {!viewportOk && (
-        <div className="rounded-[16px] bg-card p-8 flex flex-col items-center text-center gap-5">
-          <div className="h-14 w-14 rounded-2xl bg-white grid place-items-center text-text/70">
-            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="12" rx="2" />
-              <path d="M8 20h8M12 16v4" />
-            </svg>
-          </div>
-          <h3 className="text-[20px] font-medium leading-snug max-w-xs">
-            {t("mobileBlockTitle")}
-          </h3>
-          <p className="text-[15px] text-text/75 leading-relaxed max-w-sm">
-            {t("mobileBlockBody")}
-          </p>
+    <section className="mt-section grid md:grid-cols-2 md:h-[600px]">
+      <div className="order-2 md:order-1 bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 py-8 md:py-16">
+        <h2 className="display text-balance leading-[1] text-[38px] md:text-[54px] lg:text-[70px]">Ahşap poster çerçeveleri</h2>
+        <p className="mt-3 md:mt-4 max-w-[480px] text-[14px] md:text-[16px] leading-[1.5] md:leading-[1.6] text-white/95">
+          Meşe, ceviz, huş ve siyah. Her çerçeve sana özel, seçtiğin boyutta yapılır; {priceLabel(FRAME_PRICE_FROM)}&apos;den başlayan fiyatlarla.
+        </p>
+        <div className="mt-6 md:mt-8">
+          <Link href={localePath(locale, "/cerceveler")} className="btn-pill btn-light h-12 px-10 text-[14px]">
+            Çerçeveleri gör
+          </Link>
         </div>
-      )}
-      {viewportOk && (
-        // Desktop slot — reserves vertical space (≈ canvas card aspect)
-        // so the page doesn't shift when the lazy editor chunk mounts.
-        <div ref={slotRef} className="min-h-[632px]">
-          {mountEditor && <EmbeddedApp />}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* -------------------------------- value band ------------------------------- */
-
-// Photographic band with frosted cards: why buy here, in plain words.
-function ValueBand() {
-  const t = useT();
-  const values: { titleKey: TranslationKey; descKey: TranslationKey }[] = [
-    { titleKey: "landingValueCuratedTitle", descKey: "landingValueCuratedDesc" },
-    { titleKey: "landingValueTryTitle", descKey: "landingValueTryDesc" },
-    { titleKey: "landingValueOrderTitle", descKey: "landingValueOrderDesc" },
-  ];
-  return (
-    <section className="pt-section">
-      <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
-        <Image
-          src={posterHero("winter-people")}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-black/35" />
-        <div className="relative px-6 pt-40 pb-6 md:px-8 md:pt-64 md:pb-8">
-          <h2 className="display text-balance text-white text-[36px] md:text-[56px] max-w-[860px]">
-            {t("landingStatsTitle")}
-          </h2>
-          <ul className="mt-head grid sm:grid-cols-3 gap-4">
-            {values.map((v) => (
-              <li key={v.titleKey} className="glass rounded-[20px] p-6 md:p-8 flex flex-col gap-3">
-                <span className="text-white text-[26px] md:text-[28px] font-medium tracking-[-0.02em] leading-tight">
-                  {t(v.titleKey)}
-                </span>
-                <span className="text-white/90 text-[16px] leading-relaxed">{t(v.descKey)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      </div>
+      <div className="relative order-1 md:order-2 h-[260px] md:h-auto overflow-hidden bg-[#f2f2f2]">
+        <Image src="/frames/mese/3.webp" alt="Meşe ahşap çerçevenin köşe detayı" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
       </div>
     </section>
   );
@@ -342,29 +254,34 @@ function ValueBand() {
 function Collections() {
   const t = useT();
   const locale = useLocale();
+  // The thirteen categories, with the three edits slotted in after theirs.
+  const cards = POSTER_CATEGORY_ORDER.flatMap((c) => [
+    { slug: c as string, name: t(CATEGORY_NAME_KEY[c]), desc: t(CATEGORY_DESC_KEY[c]), cover: COLLECTION_COVER[c] },
+    ...HOME_EDIT_CARDS.filter((e) => e.after === c),
+  ]);
   return (
     <section className="pt-section">
       <SectionHeading align="left" title={t("landingCollectionsTitle")} subtitle={t("landingCollectionsSubtitle")} />
       <div className="mt-head">
         <Carousel prevLabel={t("carouselPrev")} nextLabel={t("carouselNext")}>
-          {POSTER_CATEGORY_ORDER.map((c) => (
+          {cards.map((c) => (
             <Link
-              key={c}
-              href={localePath(locale, `/posters/c/${c}`)}
+              key={c.slug}
+              href={localePath(locale, `/posters/c/${c.slug}`)}
               // White card with a soft shadow; my: room for the shadow and
               // the hover lift inside the scrolling row.
               className="group shrink-0 w-[72vw] sm:w-[346px] md:w-[384px] rounded-[16px] bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06),0_12px_32px_-12px_rgba(0,0,0,0.22)] transition-shadow duration-300 hover:shadow-[0_1px_3px_rgba(0,0,0,0.06),0_18px_40px_-12px_rgba(0,0,0,0.3)]"
             >
               {/* Whole poster, uncropped, centred in a tall picture area. */}
               <div className="aspect-[8/9] flex items-center justify-center">
-                <FramedPoster slug={COLLECTION_COVER[c]} sizes="(max-width: 640px) 55vw, 320px" className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1" />
+                <FramedPoster slug={c.cover} sizes="(max-width: 640px) 55vw, 320px" className="shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-translate-y-1" />
               </div>
               <div className="px-5 pb-5 md:px-6 md:pb-6">
               <h3 className="text-[20px] font-medium tracking-[-0.015em]">
-                {t(CATEGORY_NAME_KEY[c])}
+                {c.name}
               </h3>
               <p className="mt-1 text-[15px] text-text/70 line-clamp-2">
-                {t(CATEGORY_DESC_KEY[c])}
+                {c.desc}
               </p>
               <span className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent">
                 {t("landingCollectionsCta")}
@@ -376,42 +293,6 @@ function Collections() {
             </Link>
           ))}
         </Carousel>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------ posters banner ----------------------------- */
-
-// Full-bleed promotional band: a strip of poster art under a dark gradient,
-// with an editorial headline and a white pill CTA.
-function PostersBanner() {
-  const t = useT();
-  const locale = useLocale();
-  const strip = ["killing-of-a-sacred-deer", "equality", "montreux-jazz-festival-10th", "melancholia", "colorful-energy", "anatomy-of-a-fall", "womens-day-march-1975"];
-  return (
-    <section className="relative mt-section site-band rounded-[24px] md:rounded-[40px] h-[480px] md:h-[460px] overflow-hidden bg-[#141414]">
-      <div className="absolute inset-y-0 left-[18%] md:left-[30%] right-0 flex gap-3 rotate-[-4deg] scale-[1.15] origin-left">
-        {strip.map((s) => (
-          <div key={s} className="relative h-full aspect-[2/3] shrink-0">
-            <Image src={posterTile(s)} alt="" fill sizes="280px" className="object-cover" />
-          </div>
-        ))}
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/80 to-transparent" />
-      <div className="relative h-full px-6 md:px-8 flex flex-col justify-center items-start">
-        <p className="display text-white text-[44px] md:text-[72px] max-w-[680px]">
-          {t("landingBannerTitle")}
-        </p>
-        <p className="mt-4 text-white/95 text-[16px] md:text-[18px] leading-[1.6] max-w-[480px]">
-          {t("landingBannerBody")}
-        </p>
-        <Link
-          href={localePath(locale, "/posters")}
-          className="mt-8 btn-pill btn-light h-12 px-10 text-[16px]"
-        >
-          {t("heroCtaCollection")}
-        </Link>
       </div>
     </section>
   );
@@ -454,7 +335,7 @@ function FeaturedPosters() {
                 />
               </div>
               <h3 className="mt-4 text-[17px] md:text-[20px] leading-snug font-medium tracking-[-0.015em] line-clamp-2">{text.title}</h3>
-              <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-1">{text.tileCaption}</p>
+              <p className="mt-1 text-[14px] md:text-[15px] text-text/70 line-clamp-1">{posterCaption(text)}</p>
             </Link>
           );
         })}
@@ -502,7 +383,7 @@ function GoogleMark() {
 function Reviews() {
   const t = useT();
   return (
-    <section className="pt-section pb-section">
+    <section className="pt-section">
       <SectionHeading
         align="left"
         title={t("landingReviewsTitle")}
@@ -562,37 +443,3 @@ function Reviews() {
   );
 }
 
-/* ----------------------------------- faq ----------------------------------- */
-
-const FAQ_KEYS: { q: TranslationKey; a: TranslationKey }[] = [
-  { q: "faqOrderQ", a: "faqOrderA" },
-  { q: "faqDeliveryQ", a: "faqDeliveryA" },
-  { q: "faqPrintQ", a: "faqPrintA" },
-  { q: "faqSizeQ", a: "faqSizeA" },
-  { q: "faqFreeQ", a: "faqFreeA" },
-  { q: "faqImagesQ", a: "faqImagesA" },
-];
-
-function Faq() {
-  const t = useT();
-  return (
-    <section className="bg-card py-section">
-      <h2 className="display text-center text-[32px] md:text-[56px]">{t("faqTitle")}</h2>
-      <div className="mt-head max-w-[896px] mx-auto px-4 flex flex-col gap-4">
-        {FAQ_KEYS.map(({ q, a }) => (
-          <details key={q} className="faq group rounded-[24px] bg-white">
-            <summary className="flex items-center justify-between gap-6 cursor-pointer px-6 py-[26px] text-[16px] md:text-[18px] font-semibold tracking-[-0.01em]">
-              {t(q)}
-              <svg viewBox="0 0 16 16" className="faq-chevron h-4 w-4 shrink-0 text-accent transition-transform" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3.5 6l4.5 4.5L12.5 6" />
-              </svg>
-            </summary>
-            <p className="px-6 pb-6 -mt-1 text-[16px] leading-relaxed text-text/80 max-w-[760px]">
-              {t(a)}
-            </p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}

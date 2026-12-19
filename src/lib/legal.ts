@@ -29,4 +29,4 @@ export const LEGAL_PAGES: { href: string; label: string }[] = [
   { href: "/terms", label: "Kullanım Koşulları" },
 ];
 
-export const LEGAL_LAST_UPDATED = "Son güncelleme: 16 Aralık 2026";
+export const LEGAL_LAST_UPDATED = "Son güncelleme: 19 Aralık 2026";

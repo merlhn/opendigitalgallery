@@ -1,6 +1,9 @@
 import { SplitHero } from "@/components/marketing";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
+import LinkLine from "@/components/seo/LinkLine";
+import { TOOL_LINKS, guideLink, listingLink } from "@/lib/pageLinks";
+import { ARTISTS, COLLECTIONS } from "@/lib/curated";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
@@ -62,7 +65,7 @@ export default function PostersHub({ locale, page = 1 }: { locale: Locale; page?
         <main className="flex-1 w-full">
           <SplitHero
             eyebrow={t("postersHubEyebrow")}
-            title={t("postersHubTitle")}
+            title={HUB_META[locale].h1}
             body={t("postersHubIntro")}
             cta={{ href: "#tum-posterler", label: t("postersHubCta") }}
             image={posterImage("city-on-the-move", "hero")}
@@ -84,6 +87,20 @@ export default function PostersHub({ locale, page = 1 }: { locale: Locale; page?
                 basePath={basePath}
                 page={page}
               />
+              {/* The rest of the shop from the full list: every category,
+                  artist, room and size page, then the guides and tools. */}
+              <nav aria-label="Posterleri keşfet" className="mt-section border-t border-text/10 pt-8 md:pt-10">
+                <h2 className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">Posterleri keşfet</h2>
+                <LinkLine label="Kategoriler" links={POSTER_CATEGORY_ORDER.map((c) => listingLink(c))} locale={locale} className="mt-3 md:mt-4" />
+                <LinkLine label="Sanatçılar" links={ARTISTS.map((a) => ({ href: `/posters/a/${a.slug}`, label: a.name }))} locale={locale} className="mt-2" />
+                <LinkLine label="Odalar, boyutlar ve seçkiler" links={COLLECTIONS.map((c) => ({ href: `/posters/c/${c.slug}`, label: c.name }))} locale={locale} className="mt-2" />
+                <LinkLine
+                  label="Rehber ve araçlar"
+                  links={[guideLink("poster-boyutu"), guideLink("galeri-duvari"), TOOL_LINKS.designer, TOOL_LINKS.frames, TOOL_LINKS.set, TOOL_LINKS.categories]}
+                  locale={locale}
+                  className="mt-2"
+                />
+              </nav>
             </div>
           </section>
         </main>

@@ -4,6 +4,9 @@
 // surname initial. Rating-only reviews (no text) count toward the total
 // but aren't listed. The owner's own review is excluded.
 
+/** The listing itself (Organization schema). */
+export const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/dYvwuZxAdVjMYyfKA";
+
 export const GOOGLE_REVIEWS_URL =
   "https://www.google.com/maps/place/Open+Digital+Gallery/@39.9372101,32.8908439,17z/data=!4m8!3m7!1s0x2de6e4e41992f597:0x41cbd97a503a1a0c!8m2!3d39.9372101!4d32.8908439!9m1!1b1!16s%2Fg%2F11py9zhbzv";
 

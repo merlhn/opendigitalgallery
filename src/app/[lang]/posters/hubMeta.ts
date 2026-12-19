@@ -4,9 +4,10 @@ import { localePath, type Locale } from "@/lib/i18n";
 import { POSTERS } from "@/lib/posters";
 import { pageCount, pagedDescription, pagedTitle, pagePath } from "./paging";
 
-export const HUB_META: Record<Locale, { title: string; description: string }> = {
+export const HUB_META: Record<Locale, { title: string; h1: string; description: string }> = {
   tr: {
-    title: "Tüm posterler · poster baskı ve çerçeveli tablo modelleri",
+    title: "Duvar posterleri · poster baskı ve çerçeveli tablo modelleri",
+    h1: "Duvar posterleri ve çerçeveli tablolar",
     description:
       "Film afişleri, ünlü tablolar, soyut sanat, caz ve Bauhaus afişleri tek sayfada. Renge, boyuta ve yöne göre filtrele; baskı, çerçeveli tablo ya da dijital dosya.",
   },

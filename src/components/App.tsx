@@ -205,7 +205,7 @@ function AppShell() {
         )}
         {!viewportOk && <MobileBlock shareUrl={handoffUrl} />}
         {viewportOk && (
-        <main className="flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
+        <div className="flex flex-1 min-h-0 px-3 pt-2.5 pb-3 md:px-6 md:pb-3 flex-col md:flex-row gap-3 md:gap-4">
           {/* Visually-hidden page heading — the desktop /app shell is
               entirely tool-chrome (Sidebar / canvas / Wall Editor) with
               no visible H1 anywhere, so crawlers and screen readers
@@ -314,7 +314,7 @@ function AppShell() {
             collapsed={editorCollapsed}
             onToggleCollapsed={() => setEditorCollapsed((c) => !c)}
           />
-        </main>
+        </div>
         )}
       </div>
       {importToast && (

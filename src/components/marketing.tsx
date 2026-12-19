@@ -6,7 +6,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { posterImage } from "@/lib/posters";
+import { posterAlt, posterAltOfPath, posterImage } from "@/lib/posters";
 
 export function posterTile(slug: string) {
   return posterImage(slug, "tile");
@@ -25,6 +25,7 @@ export function SplitHero({
   body,
   cta,
   image,
+  imageAlt,
   focus = "50% 50%",
   zoom,
   band,
@@ -36,6 +37,8 @@ export function SplitHero({
   body?: string;
   cta?: { href: string; label: string };
   image: string;
+  // Alt text of the artwork; a poster image falls back to the poster's own.
+  imageAlt?: string;
   focus?: string;
   // Enlarge the cover crop around `focus` (pushes paper margins out).
   zoom?: number;
@@ -47,6 +50,8 @@ export function SplitHero({
   titleClassName?: string;
 }) {
   const bandH = band ? band[1] - band[0] : 1;
+  // A poster's hero image carries the poster's own alt text.
+  const alt = imageAlt ?? posterAltOfPath(image);
   return (
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
       {/* Phones: tighter copy and an art panel sized to the screen, so the
@@ -71,7 +76,7 @@ export function SplitHero({
           {band ? (
             <Image
               src={image}
-              alt=""
+              alt={alt}
               width={1920}
               height={2880}
               priority
@@ -89,7 +94,7 @@ export function SplitHero({
           ) : (
             <Image
               src={image}
-              alt=""
+              alt={alt}
               fill
               priority
               sizes="(min-width: 768px) 50vw, 100vw"
@@ -174,7 +179,7 @@ export function FramedPrint({
         <div className="relative aspect-[2/3] overflow-hidden">
           <Image
             src={posterTile(slug)}
-            alt=""
+            alt={posterAlt(slug)}
             fill
             sizes="200px"
             className="object-cover"

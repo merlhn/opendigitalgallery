@@ -5,6 +5,7 @@ import Image from "next/image";
 import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
 import SiteHeader from "@/components/SiteHeader";
+import RelatedPages from "@/components/seo/RelatedPages";
 import Footer from "@/components/Footer";
 import { SectionHeading, posterHero } from "@/components/marketing";
 import { Field, FaqSection, inputClass } from "@/components/custom/formParts";
@@ -130,6 +131,16 @@ export default function PhotoPrint() {
           <ProductDetails />
           <UsesBand />
           <FaqSection items={FAQ} />
+          <RelatedPages
+            links={[
+              { href: "/ozel-istek", label: "Kendi tasarımını bastır" },
+              { href: "/hediye", label: "Hediye rehberi" },
+              { href: "/cerceveler", label: "Poster çerçeveleri" },
+              { href: "/rehber/cerceveleme", label: "Poster nasıl çerçevelenir" },
+              { href: "/rehber/poster-asma", label: "Poster nasıl asılır ve korunur" },
+              { href: "/posters/c/cerceveli", label: "Çerçeveli posterler" },
+            ]}
+          />
         </main>
         <Footer />
       </div>
@@ -216,10 +227,10 @@ function Hero() {
     <section className="relative grid md:grid-cols-2 md:h-[600px]">
       <div className="relative bg-brand-red text-white flex flex-col justify-end pl-[var(--gutter)] pr-6 md:pr-10 py-8 md:py-16">
         <h1 className="display text-balance text-[42px] sm:text-[54px] md:text-[46px] lg:text-[62px] xl:text-[70px] leading-[1]">
-          Fotoğrafın, paspartulu derin çerçevede.
+          Fotoğraftan çerçeveli tablo
         </h1>
         <p className="mt-3 md:mt-4 max-w-[480px] text-[14px] md:text-[16px] leading-[1.6] text-white/95">
-          Telefonundaki fotoğrafı yükle, 25 × 25 ya da 21 × 30 cm çerçevede nasıl duracağını gör, kadrajı kendin ayarla. Çerçeve siyah ya da beyaz, beyaz paspartu dahil; fiyatı ve teslimi WhatsApp'tan iletiriz.
+          Fotoğrafın, paspartulu derin çerçevede. Telefonundaki fotoğrafı yükle, 25 × 25 ya da 21 × 30 cm çerçevede nasıl duracağını gör, kadrajı kendin ayarla. Çerçeve siyah ya da beyaz, beyaz paspartu dahil; fiyatı ve teslimat bilgisini WhatsApp'tan iletiriz.
         </p>
         <div className="mt-6 md:mt-8">
           <a href="#baski" className="btn-pill btn-light h-12 px-10 text-[14px]">
@@ -241,7 +252,7 @@ function UsesBand() {
       <div className="relative site-band rounded-[24px] md:rounded-[40px] overflow-hidden">
         <Image
           src={posterHero("tennis-match-by-the-sea")}
-          alt=""
+          alt="Deniz kıyısındaki toprak kortta bir tenis maçı, dolu tribünler ve yamaçta evler, illüstrasyon"
           fill
           sizes="100vw"
           className="object-cover object-[50%_35%]"

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { VARIANT_PARAM } from "@/lib/merchantSchema";
 import Image from "next/image";
 import Link from "next/link";
 import EstimatedDelivery from "@/components/EstimatedDelivery";
@@ -44,13 +45,12 @@ export function FrameGallery({ frame }: { frame: FrameProduct }) {
             <button
               type="button"
               onClick={() => setActive(i)}
-              aria-label={p.alt}
               aria-pressed={i === active}
               className={`relative block h-16 w-16 md:h-20 md:w-20 rounded-[10px] bg-card overflow-hidden ring-2 ring-offset-2 transition ${
                 i === active ? "ring-text" : "ring-transparent hover:ring-black/15"
               }`}
             >
-              <Image src={p.file} alt="" fill sizes="80px" className={p.cutout ? "object-contain mix-blend-multiply p-1.5" : "object-cover"} />
+              <Image src={p.file} alt={p.alt} fill sizes="80px" className={p.cutout ? "object-contain mix-blend-multiply p-1.5" : "object-cover"} />
             </button>
           </li>
         ))}
@@ -63,6 +63,12 @@ export function FrameGallery({ frame }: { frame: FrameProduct }) {
 // takes orders there; the message carries colour, size, price and link).
 export function FrameOptions({ frame }: { frame: FrameProduct }) {
   const [sizeIndex, setSizeIndex] = useState(3); // 50 × 70, the common poster size
+  // A link from a shopping listing names its size (?boyut=30x40): open with it picked.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get(VARIANT_PARAM.size);
+    const at = FRAME_SIZES.findIndex((s) => `${s.w}x${s.h}` === wanted);
+    if (at >= 0) setSizeIndex(at);
+  }, []);
   const size = FRAME_SIZES[sizeIndex];
   const message = [
     "Merhaba,",

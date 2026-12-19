@@ -9,6 +9,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import ProductDetails from "@/components/ProductDetails";
 import { DELIVERY_DETAIL, SAFE_SHIPPING_DETAIL, customDetail, frontDetail, type Detail } from "@/lib/productInfo";
 import { FRAMES, FRAME_PRICE_FROM, FRAME_SIZES, getFrame, priceLabel, sizeLabel } from "@/lib/frames";
+import { RETURN_POLICY, SHIPPING_DETAILS, frameVariantQuery } from "@/lib/merchantSchema";
 import SizesAndMaterials from "./SizesAndMaterials";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { FrameGallery, FrameOptions } from "./FrameBuy";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const locale: Locale = isLocale(lang) ? lang : "tr";
   const frame = getFrame(renk);
   if (!frame) return {};
-  const title = brandTitle(`${frame.name} ahşap çerçeve`);
+  const title = brandTitle(`${frame.name} ahşap poster çerçevesi · 21 × 30'dan 60 × 90 cm'ye`);
   const description = `${frame.lead} ${FRAME_SIZES.map(sizeLabel).join(", ")} boyutlarında, seçtiğin boyutta yapılır.`;
   const path = localePath(locale, `/cerceveler/${frame.slug}`);
   return {
@@ -74,13 +75,18 @@ export default async function FramePage({ params }: Params) {
   ];
   const others = FRAMES.filter((f) => f.slug !== frame.slug);
 
+  const frameUrl = `${SITE_URL}${localePath(locale, `/cerceveler/${frame.slug}`)}`;
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${frame.name} ahşap çerçeve`,
     description: frame.lead,
     image: frame.photos.map((p) => `${SITE_URL}${p.file}`),
+    sku: `cerceve-${frame.slug}`,
+    url: frameUrl,
     brand: { "@type": "Brand", name: "opendigitalgallery" },
+    category: "Çerçeve",
+    material: "Ahşap",
     color: frame.name,
     offers: {
       "@type": "AggregateOffer",
@@ -88,6 +94,21 @@ export default async function FramePage({ params }: Params) {
       lowPrice: Math.min(...FRAME_SIZES.map((s) => s.price)),
       highPrice: Math.max(...FRAME_SIZES.map((s) => s.price)),
       offerCount: FRAME_SIZES.length,
+      availability: "https://schema.org/InStock",
+      // One offer per size, each with its own price and code.
+      offers: FRAME_SIZES.map((s) => ({
+        "@type": "Offer",
+        name: `${frame.name} ahşap çerçeve ${sizeLabel(s)}`,
+        sku: `cerceve-${frame.slug}-${s.w}x${s.h}`,
+        price: s.price,
+        priceCurrency: "TRY",
+        availability: "https://schema.org/InStock",
+        itemCondition: "https://schema.org/NewCondition",
+        url: `${frameUrl}${frameVariantQuery(s.w, s.h)}`,
+        seller: { "@type": "Organization", name: "opendigitalgallery" },
+        shippingDetails: SHIPPING_DETAILS,
+        hasMerchantReturnPolicy: RETURN_POLICY,
+      })),
     },
   };
 

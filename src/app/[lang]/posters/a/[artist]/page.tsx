@@ -4,6 +4,7 @@ import { ARTISTS, getArtist } from "@/lib/curated";
 import { posterImage } from "@/lib/posters";
 import { SHARE_IMAGE } from "@/lib/shareImage";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
+import { artistRelated, listingHelpers } from "@/lib/pageLinks";
 import CuratedPage from "../../CuratedPage";
 import { brandTitle } from "@/lib/seoTitle";
 
@@ -56,6 +57,8 @@ export default async function ArtistPage({ params }: Params) {
         posters: a.posters,
         hero: { kind: "none" },
         tabs: ARTISTS.map((x) => ({ href: `/posters/a/${x.slug}`, label: x.name, active: x.slug === a.slug })),
+        related: artistRelated(a.slug),
+        helpers: listingHelpers(`a/${a.slug}`),
         about: {
           "@type": a.slug === "bauhaus" ? "Organization" : "Person",
           name: a.name,

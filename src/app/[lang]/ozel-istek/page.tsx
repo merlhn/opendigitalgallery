@@ -4,9 +4,9 @@ import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { brandTitle } from "@/lib/seoTitle";
 import PageJsonLd from "@/components/seo/PageJsonLd";
 
-const TITLE = "Poster baskı · kendi tasarımını istediğin boyutta bastır";
+const TITLE = "Poster baskı · kişiye özel poster, istediğin boyutta";
 const DESCRIPTION =
-  "Poster baskı ve afiş basımı: fotoğrafını, çizimini ya da tasarımını gönder; 21 × 30'dan 60 × 90 cm'ye kadar poster ya da çerçeveli tablo olarak basalım.";
+  "Poster baskı ve afiş basımı: fotoğrafını, çizimini ya da tasarımını gönder; istediğin ölçüde poster ya da çerçeveli tablo olarak basalım.";
 
 export async function generateMetadata({
   params,

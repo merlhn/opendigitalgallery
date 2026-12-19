@@ -44,9 +44,11 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
         description={META[locale].description}
         kind={{ type: "WebApplication" }}
       />
-      <App />
       <WallProvider>
-        <AppGuide locale={locale} />
+        <main>
+          <App />
+          <AppGuide locale={locale} />
+        </main>
         <Footer />
       </WallProvider>
     </>

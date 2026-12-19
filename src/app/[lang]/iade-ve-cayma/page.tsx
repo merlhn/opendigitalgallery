@@ -16,7 +16,7 @@ export async function generateMetadata({
     locale,
     PATH,
     "İade ve Cayma",
-    "opendigitalgallery siparişlerinde cayma hakkı, iade koşulları ve hasarlı ürün süreci.",
+    "opendigitalgallery'de iade yok: ürünler siparişinin üzerine üretilir. Kargoda kırılan ya da kaybolan siparişin yenisini nasıl gönderdiğimizi buradan oku.",
   );
 }
 
@@ -37,66 +37,55 @@ export default async function ReturnsPage({
       title="İade ve Cayma"
       lastUpdated={LEGAL_LAST_UPDATED}
     >
-      <LegalSection title="Cayma hakkı">
+      <LegalSection title="İade yok">
         <p>
-          Fiziksel ürünlerde, ürünü teslim aldığın günden itibaren 14 gün içinde
-          herhangi bir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden
-          cayabilirsin.
+          opendigitalgallery&apos;de iade yoktur. Posterler, çerçeveler ve
+          çerçeveli tablolar stokta tutulmaz; her biri seçtiğin görsel, boyut ve
+          çerçeveyle, siparişinin üzerine senin için üretilir. Bu yüzden teslim
+          edilen ürün geri alınmaz ve ücret iadesi yapılmaz.
         </p>
       </LegalSection>
 
-      <LegalSection title="Cayma hakkının kullanılamadığı ürünler">
-        <p>Mesafeli Sözleşmeler Yönetmeliği uyarınca şu ürünlerde cayma hakkı kullanılamaz:</p>
+      <LegalSection title="Cayma hakkı">
+        <p>
+          Mesafeli Sözleşmeler Yönetmeliği&apos;nin 15. maddesi uyarınca şu
+          ürünlerde cayma hakkı kullanılamaz:
+        </p>
         <ul>
           <li>
             Senin isteğin ya da kişisel ihtiyaçların doğrultusunda hazırlanan
-            ürünler: &ldquo;Fotoğraf Baskı&rdquo; ürünleri, özel üretim talebiyle
-            hazırlanan tasarımlar ve standart seçenekler dışında istediğin
-            ölçü, çerçeve ya da paspartuyla üretilen ürünler.
+            ürünler. Sipariş üzerine üretilen poster baskıları, çerçeveler ve
+            çerçeveli tablolar, &ldquo;Fotoğraf Baskı&rdquo; ürünleri ve özel
+            istekle hazırlanan tasarımlar bu kapsamdadır.
           </li>
           <li>
             Onayınla elektronik ortamda anında teslim edilen dijital dosyalar.
           </li>
         </ul>
+        <p>
+          Satışını yaptığımız bütün ürünler bu iki gruptan birine girdiği için
+          siparişlerde cayma hakkı yoktur.
+        </p>
       </LegalSection>
 
-      <LegalSection title="Cayma hakkını nasıl kullanırsın?">
-        <ol>
-          <li>
-            14 günlük süre içinde{" "}
-            <a href={SELLER.whatsapp} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              WhatsApp
-            </a>{" "}
-            ({SELLER.phone}) ya da{" "}
-            <a href={`mailto:${SELLER.email}`} className={linkClass}>
-              {SELLER.email}
-            </a>{" "}
-            üzerinden cayma bildirimini ilet. Bildiriminde adını ve siparişini
-            belirtmen yeterli.
-          </li>
-          <li>
-            Bildirimine yanıt olarak iade gönderimi için kullanacağın kargo
-            bilgisini iletiriz.
-          </li>
-          <li>
-            Ürünü, bildiriminden itibaren 10 gün içinde, mümkünse orijinal
-            ambalajıyla ve hasar görmeyecek şekilde paketleyerek gönder.
-          </li>
-          <li>
-            Cayma bildirimini aldığımız tarihten itibaren 14 gün içinde ödediğin
-            tutarı, teslimat masrafları dahil, ödemede kullandığın yöntemle iade
-            ederiz.
-          </li>
-        </ol>
-      </LegalSection>
-
-      <LegalSection title="Hasarlı ya da hatalı ürün">
+      <LegalSection title="Kargoda hasar ya da kayıp">
         <p>
           Kargoyu teslim alırken paketi kontrol et. Paket hasarlıysa teslim
-          almadan kargo görevlisine tutanak tutturmanı öneririz. Ürün hasarlı,
-          hatalı ya da siparişinden farklı geldiyse fotoğrafıyla birlikte en kısa
-          sürede bize bildir; ürünü yenisiyle değiştiririz ya da ücretini iade
-          ederiz. Yasal haklarına ilişkin ayrıntılar Mesafeli Satış
+          almadan kargo görevlisine tutanak tutturmanı öneririz. Ürün kargoda
+          kırılır, zarar görür ya da kaybolursa{" "}
+          <a href={SELLER.whatsapp} target="_blank" rel="noopener noreferrer" className={linkClass}>
+            WhatsApp
+          </a>{" "}
+          ({SELLER.phone}) ya da{" "}
+          <a href={`mailto:${SELLER.email}`} className={linkClass}>
+            {SELLER.email}
+          </a>{" "}
+          üzerinden bize bildir; hasarlı ürünün fotoğrafını eklemen yeterli.
+          Aynı ürünün yenisini ücretsiz göndeririz. Ürün hatalı ya da
+          siparişinden farklı geldiyse de yenisini göndeririz.
+        </p>
+        <p>
+          Ayıplı ürüne ilişkin yasal hakların Mesafeli Satış
           Sözleşmesi&apos;ndedir.
         </p>
       </LegalSection>

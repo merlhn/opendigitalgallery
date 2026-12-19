@@ -45,6 +45,11 @@ export function woodTextureUrl(finish: FrameFinish): string {
   return `/textures/wood-${finish.hex.slice(1).toLowerCase()}.webp`;
 }
 
+/** The small cut of the tile drawn on a colour button (scripts/wood-swatches.mjs). */
+export function woodSwatchUrl(finish: FrameFinish): string {
+  return `/textures/swatch-${finish.hex.slice(1).toLowerCase()}.webp`;
+}
+
 const imageCache = new Map<string, Promise<HTMLImageElement | undefined>>();
 
 /** The wood tile image of a finish (loaded once), for a WebGL texture. */
@@ -66,7 +71,7 @@ export function woodImage(finish: FrameFinish): Promise<HTMLImageElement | undef
   return hit;
 }
 
-/** Start loading every wood tile, so picking a finish is instant. */
+/** Start loading every wood tile (when the visitor reaches for the colour buttons), so picking a finish is instant. */
 export function preloadWoodImages(): void {
   for (const f of FRAME_FINISHES) void woodImage(f);
 }

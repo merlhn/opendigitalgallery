@@ -17,7 +17,7 @@ export async function generateMetadata({
     locale,
     PATH,
     "Gizlilik Politikası",
-    "opendigitalgallery verilerinizi nasıl ele alıyor: görselleriniz tarayıcınızda kalır, site kullanımı anonim olarak ölçülür, sipariş bilgileriniz yalnızca siparişiniz için kullanılır.",
+    "opendigitalgallery verilerini nasıl ele alır: görsellerin tarayıcında kalır, kullanım anonim ölçülür, sipariş bilgilerin yalnızca siparişin için kullanılır.",
   );
 }
 
@@ -42,7 +42,7 @@ export default async function PrivacyPage({
         <p>
           Duvar tasarlayıcıya ve fotoğraf baskısı editörüne yüklediğin görseller
           tarayıcından çıkmaz. Hesap açmanı istemiyoruz. Sitenin genel kullanımını
-          izin verirsen Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel üretim talebi
+          izin verirsen Google Analytics ile anonim olarak ölçüyoruz. Sipariş ya da özel istek
           için bize WhatsApp veya e-postayla yazdığında paylaştığın bilgileri
           yalnızca o talep için kullanıyoruz.
         </p>
@@ -85,7 +85,7 @@ export default async function PrivacyPage({
 
       <LegalSection title="Sipariş ve talepler">
         <p>
-          Site üzerinden ödeme alınmaz. Sipariş vermek, özel üretim talebi göndermek ya
+          Site üzerinden ödeme alınmaz. Sipariş vermek, özel istek göndermek ya
           da fotoğraf baskısı için bize WhatsApp veya e-postayla yazdığında adın,
           telefon numaran, e-posta adresin, teslimat adresin ve gönderdiğin
           görseller gibi bilgileri bizimle kendin paylaşırsın. Bu bilgileri

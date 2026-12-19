@@ -17,7 +17,7 @@ export async function generateMetadata({
     locale,
     PATH,
     "Ön Bilgilendirme Formu",
-    "opendigitalgallery siparişlerinden önce tüketiciye sunulan ön bilgilendirme formu.",
+    "opendigitalgallery siparişlerinden önce sunulan ön bilgilendirme formu: satıcı bilgileri, ürünün nitelikleri, fiyat, ödeme, teslimat ve iade koşulları.",
   );
 }
 
@@ -62,7 +62,7 @@ export default async function PreInformationPage({
       <LegalSection title="Fiyat ve ödeme">
         <ul>
           <li>Vergiler dahil toplam fiyat sipariş onayında yazılı olarak bildirilir.</li>
-          <li>Kargo ve teslimat masrafları varsa ayrıca belirtilir.</li>
+          <li>Kargo ücretsizdir; kargo ya da teslimat bedeli alınmaz.</li>
           <li>Ödeme yöntemi sipariş onayında bildirilir; site üzerinden ödeme alınmaz.</li>
         </ul>
       </LegalSection>
@@ -77,13 +77,19 @@ export default async function PreInformationPage({
         </ul>
       </LegalSection>
 
-      <LegalSection title="Cayma hakkı">
+      <LegalSection title="Cayma hakkı ve iade">
         <p>
-          Fiziksel ürünlerde, ürünü teslim aldığın günden itibaren 14 gün içinde
-          gerekçe göstermeden cayma hakkın vardır. Kişisel isteğine göre
-          hazırlanan ürünlerde ve elektronik ortamda anında teslim edilen dijital
-          dosyalarda cayma hakkı kullanılamaz. Ayrıntılar ve cayma bildiriminin
-          nasıl yapılacağı{" "}
+          Ürünler stokta tutulmaz; seçtiğin görsel, boyut ve çerçeveyle,
+          siparişinin üzerine senin için üretilir. Mesafeli Sözleşmeler
+          Yönetmeliği&apos;nin 15. maddesi uyarınca isteğine göre hazırlanan
+          ürünlerde ve elektronik ortamda anında teslim edilen dijital
+          dosyalarda cayma hakkı kullanılamaz. Bu yüzden siparişlerde cayma
+          hakkın yoktur; teslim edilen ürün iade alınmaz ve ücret iadesi
+          yapılmaz.
+        </p>
+        <p>
+          Ürün kargoda kırılır, zarar görür ya da kaybolursa yenisini ücretsiz
+          göndeririz. Ayrıntılar{" "}
           <Link href={localePath(locale, "/iade-ve-cayma")} className={linkClass}>
             İade ve Cayma
           </Link>{" "}

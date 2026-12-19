@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
     // versioned (?v=N); any other image must get a new file name when its
     // content changes, or browsers may show the old one for up to a month.
     minimumCacheTTL: 2678400,
+    // The quality values the pages ask for (quality={60|70} on small tiles).
+    // Next 16 serves only the values listed here; anything else falls back
+    // to the nearest one.
+    qualities: [60, 70, 75],
     // Local images may be optimized only without a query string, except
     // poster files carrying a cache-busting version (see posterImage() in
     // src/lib/posters.ts). Add a "?v=N" entry for each version in use.
@@ -38,6 +42,17 @@ const nextConfig: NextConfig = {
       { source: "/en-us/:path*", destination: "/:path*", permanent: true },
       { source: "/en-au", destination: "/", permanent: true },
       { source: "/en-au/:path*", destination: "/", permanent: true },
+      // Renamed product pages.
+      {
+        source: "/posters/londeners",
+        destination: "/posters/london-is-the-place-for-me",
+        permanent: true,
+      },
+      {
+        source: "/posters/herman-miller-chair",
+        destination: "/posters/portrait-of-a-chair",
+        permanent: true,
+      },
     ];
   },
 };

@@ -106,7 +106,7 @@ export function useMegaMenus(): Record<string, Menu> {
       note: "Fotoğrafın tarayıcından çıkmaz; siparişini WhatsApp üzerinden iletirsin.",
     },
     "/ozel-istek": {
-      title: "Özel üretim",
+      title: "Özel istek",
       cards: [
         { href: "/ozel-istek", title: "Kendi fotoğrafın", desc: "Bir anı, bir manzara ya da sevdiğin bir kare.", art: { kind: "icon", Icon: CameraIcon } },
         { href: "/ozel-istek", title: "Çizim ve illüstrasyon", desc: "Dijital ya da elle yapılmış çizimlerin.", art: { kind: "icon", Icon: PenIcon } },
@@ -190,6 +190,7 @@ function CardPoster({ slug }: { slug: string }) {
   return (
     <FramedPoster
       slug={slug}
+      alt=""
       sizes="140px"
       portrait="h-[82%]"
       landscape="w-[82%]"

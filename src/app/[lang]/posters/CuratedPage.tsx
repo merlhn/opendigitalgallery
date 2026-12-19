@@ -1,9 +1,9 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import { SplitHero } from "@/components/marketing";
 import { WallProvider } from "@/lib/store";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
+import LinkLine, { type PageLink } from "@/components/seo/LinkLine";
 import Breadcrumb from "@/components/seo/Breadcrumb";
 import ImageSaveGuard from "@/components/ImageSaveGuard";
 import PostersFilter from "./PostersFilter";
@@ -22,7 +22,6 @@ export type CuratedHero =
   | { kind: "image"; image: string; focus?: string; zoom?: number; band?: [number, number]; imageBg?: string }
   | { kind: "none" };
 
-type PageLink = { href: string; label: string };
 
 export type CuratedView = {
   /** Route under the site root, e.g. /posters/c/salon. */
@@ -42,6 +41,8 @@ export type CuratedView = {
   subnav?: { label: string; links: PageLink[] };
   /** Neighbouring pages, linked in a line under the "hakkında" copy. */
   related?: PageLink[];
+  /** Guides and tools that go with this listing (lib/pageLinks). */
+  helpers?: PageLink[];
   /** Theme order for the default sort; a one-category listing leaves it out. */
   themeOrder?: readonly string[];
   /** Extra JSON-LD, e.g. a Person for an artist page. */
@@ -185,30 +186,27 @@ export default function CuratedPage({ locale, view, page = 1 }: { locale: Locale
               <h2 id="hakkinda" className="text-[17px] md:text-[18px] font-medium tracking-[-0.01em]">
                 {view.h1} hakkında
               </h2>
-              <div className="mt-3 md:mt-4 md:columns-2 gap-x-12 text-[14px] leading-[1.65] text-text/65">
-                {view.intro.map((paragraph) => (
-                  <p key={paragraph.slice(0, 40)} className="mb-4 break-inside-avoid">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-              {view.related && (
-                <p className="text-[14px] leading-[1.65] text-text/65">
-                  Benzer sayfalar:{" "}
-                  {view.related.map((l, idx) => (
-                    <Fragment key={l.href}>
-                      {idx > 0 && ", "}
-                      <Link
-                        href={localePath(locale, l.href)}
-                        className="text-text underline decoration-text/30 underline-offset-4 hover:decoration-text"
-                      >
-                        {l.label}
-                      </Link>
-                    </Fragment>
+              {/* The copy is on the first page only; later pages point back
+                  to it, so the same text is not repeated on each of them. */}
+              {page <= 1 ? (
+                <div className="mt-3 md:mt-4 md:columns-2 gap-x-12 text-[14px] leading-[1.65] text-text/65">
+                  {view.intro.map((paragraph) => (
+                    <p key={paragraph.slice(0, 40)} className="mb-4 break-inside-avoid">
+                      {paragraph}
+                    </p>
                   ))}
+                </div>
+              ) : (
+                <p className="mt-3 md:mt-4 mb-4 text-[14px] leading-[1.65] text-text/65">
+                  {view.heroBody}{" "}
+                  <Link href={basePath} className="underline underline-offset-2 hover:text-text">
+                    Seçkinin tanıtımı ilk sayfada
+                  </Link>
                   .
                 </p>
               )}
+              <LinkLine label="Benzer sayfalar" links={view.related ?? []} locale={locale} />
+              <LinkLine label="Rehber ve araçlar" links={view.helpers ?? []} locale={locale} className="mt-2" />
             </section>
           </section>
         </main>

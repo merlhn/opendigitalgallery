@@ -65,7 +65,7 @@ export default async function DistanceSalesPage({
         <p>
           Site üzerinden ödeme alınmaz. Alıcı siparişini WhatsApp ya da e-posta
           ile iletir. Satıcı; ürünü, temel niteliklerini, vergiler dahil toplam
-          fiyatı, varsa kargo bedelini, ödeme yöntemini ve teslim süresini
+          fiyatı, ödeme yöntemini ve teslim süresini
           Alıcıya yazılı olarak bildirir. Alıcı{" "}
           <Link href={localePath(locale, "/on-bilgilendirme-formu")} className={linkClass}>
             Ön Bilgilendirme Formu
@@ -97,8 +97,7 @@ export default async function DistanceSalesPage({
             olarak gönderilir.
           </li>
           <li>
-            Kargo bedeli ve teslimatla ilgili diğer masraflar sipariş onayında
-            belirtilir.
+            Kargo ücretsizdir; Alıcıdan kargo ya da teslimat bedeli alınmaz.
           </li>
           <li>
             Alıcı, kargoyu teslim alırken paketi kontrol etmeli; hasarlı
@@ -108,19 +107,24 @@ export default async function DistanceSalesPage({
         </ul>
       </LegalSection>
 
-      <LegalSection title="6. Cayma hakkı">
+      <LegalSection title="6. Cayma hakkı ve iade">
         <p>
-          Alıcı, fiziksel ürünlerde ürünü teslim aldığı günden itibaren 14 gün
-          içinde herhangi bir gerekçe göstermeden ve cezai şart ödemeden
-          sözleşmeden cayabilir. Cayma hakkının kullanılamadığı durumlar ve
-          kullanım şekli{" "}
+          Sözleşme konusu fiziksel ürünler stokta tutulmaz; Alıcının seçtiği
+          görsel, boyut ve çerçeveyle, sipariş üzerine Alıcı için üretilir.
+          Mesafeli Sözleşmeler Yönetmeliği&apos;nin 15. maddesi uyarınca
+          Alıcının istekleri ya da kişisel ihtiyaçları doğrultusunda hazırlanan
+          ürünlerde ve elektronik ortamda anında ifa edilen dijital içeriklerde
+          cayma hakkı kullanılamaz. Bu nedenle Alıcının bu sözleşmede cayma
+          hakkı yoktur; teslim edilen ürün iade alınmaz ve bedel iadesi
+          yapılmaz.
+        </p>
+        <p>
+          Kargoda kırılan, zarar gören ya da kaybolan ürünün yenisi Satıcı
+          tarafından ücretsiz gönderilir. Uygulamanın ayrıntıları{" "}
           <Link href={localePath(locale, "/iade-ve-cayma")} className={linkClass}>
             İade ve Cayma
           </Link>{" "}
-          sayfasında açıklanmıştır. Mesafeli Sözleşmeler Yönetmeliği uyarınca
-          Alıcının istekleri ya da kişisel ihtiyaçları doğrultusunda hazırlanan
-          ürünlerde ve elektronik ortamda anında ifa edilen dijital içeriklerde
-          cayma hakkı kullanılamaz.
+          sayfasında açıklanmıştır.
         </p>
       </LegalSection>
 

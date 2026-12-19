@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { WallProvider } from "@/lib/store";
 import { whatsappLink } from "@/lib/contact";
 import { FRAMES } from "@/lib/frames";
+import { PREP_DAYS, SHIPPING_DAYS } from "@/lib/productInfo";
 import SiteHeader from "@/components/SiteHeader";
+import RelatedPages from "@/components/seo/RelatedPages";
 import Footer from "@/components/Footer";
 import { SectionHeading, SplitHero, posterHero } from "@/components/marketing";
 import { Chips, Field, FaqSection, inputClass } from "@/components/custom/formParts";
@@ -50,7 +52,8 @@ const KINDS = [
   { Icon: CalendarIcon, title: "Özel gün tasarımı", desc: "İsim, tarih ya da harita içeren tasarımlar." },
 ];
 
-// Standard sizes (cm) offered across the catalog, smallest first.
+// Example sizes (cm) for the resolution table and the file check, smallest first.
+// The customer can ask for any size; these are not a list to pick from.
 const SIZES = [
   { w: 20, h: 30 },
   { w: 30, h: 42 },
@@ -61,8 +64,8 @@ const SIZES = [
 const PRINT_DPI = 150;
 const cmToPx = (cm: number) => Math.round((cm / 2.54) * PRINT_DPI);
 
-// Earliest selectable "needed by" date: production needs at least a week.
-const MIN_LEAD_DAYS = 7;
+// Earliest selectable "needed by" date: making the order plus the slowest delivery in Turkey.
+const MIN_LEAD_DAYS = PREP_DAYS + SHIPPING_DAYS.tr[1];
 
 // Local calendar date `days` from today as YYYY-MM-DD (the <input type="date">
 // value format). Built from local parts, not toISOString(), so the date
@@ -75,7 +78,6 @@ function isoDateFromToday(days: number): string {
 }
 
 const KIND_OPTIONS = ["Fotoğraf", "Çizim / illüstrasyon", "Logo / tipografi", "Diğer"];
-const SIZE_OPTIONS = [...SIZES.map((s) => `${s.w} × ${s.h} cm`), "Emin değilim"];
 // Frames are wood only; colour is asked separately, once a frame is chosen.
 const FRAME_WOOD = "Ahşap";
 const FRAME_OPTIONS = [FRAME_WOOD, "Çerçevesiz", "Emin değilim"];
@@ -85,7 +87,7 @@ const FRAME_COLOR_OPTIONS = [...Object.keys(FRAME_COLOR_SWATCH), "Emin değilim"
 
 const FAQ = [
   {
-    q: "Özel üretimin fiyatı ne kadar?",
+    q: "Özel isteğin fiyatı ne kadar?",
     a: "Fiyat tasarıma, boyuta ve çerçeveye göre değişir. İsteğini aldıktan sonra fiyat teklifimizi WhatsApp üzerinden iletiriz.",
   },
   {
@@ -113,6 +115,16 @@ export default function CustomRequest() {
           <Steps />
           <RequestForm />
           <FaqSection items={FAQ} />
+          <RelatedPages
+            links={[
+              { href: "/fotografini-bastir", label: "Fotoğrafını çerçeveli bastır" },
+              { href: "/cerceveler", label: "Poster çerçeveleri" },
+              { href: "/rehber/poster-boyutu", label: "Hangi odaya hangi boy poster" },
+              { href: "/hediye", label: "Hediye rehberi" },
+              { href: "/isletmeler", label: "İşletmeler için poster ve tablo" },
+              { href: "/posters", label: "Tüm posterler" },
+            ]}
+          />
         </main>
         <Footer />
       </div>
@@ -125,9 +137,10 @@ export default function CustomRequest() {
 function Intro() {
   return (
     <SplitHero
-      eyebrow="Özel üretim"
-      title="Tasarımını gönder, senin için üretelim."
-      body="Kendi fotoğrafını, çizimini ya da aklındaki tasarımı bize ilet; baskıya hazırlayıp istediğin boyutta poster olarak üretelim."
+      eyebrow="Özel istek"
+      title="Poster baskı: tasarımını istediğin boyutta bastır"
+      titleClassName="text-[38px] md:text-[44px] lg:text-[56px] xl:text-[70px]"
+      body="Tasarımını gönder, senin için üretelim. Kendi fotoğrafını, çizimini ya da aklındaki tasarımı bize ilet; baskıya hazırlayıp poster olarak basalım."
       cta={{ href: "#istek-formu", label: "İsteğini gönder" }}
       image={posterHero("sketch-of-manhattan")}
     />
@@ -177,7 +190,10 @@ function Steps() {
 function Kinds() {
   return (
     <section className="pt-section">
-      <SectionHeading title="Neler üretebiliriz?" subtitle="Duvarına asmak istediğin her tasarım için." />
+      <SectionHeading
+        title="Neler üretebiliriz?"
+        subtitle="Kişiye özel poster için kendi tasarımını, fotoğrafını ya da çizimini gönderirsin. İstediğin ölçüde basılır, istersen ahşap çerçeveyle hazırlanır. Fiyatı onayından önce WhatsApp'tan iletiriz."
+      />
       <ul className="mt-head site-container grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {KINDS.map(({ Icon, ...k }) => (
           <li key={k.title} className="rounded-[16px] ring-1 ring-black/[0.07] p-6">
@@ -202,7 +218,7 @@ function Kinds() {
               Dosyan için öneriler
             </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-text/70">
-              JPG, PNG ya da PDF gönderebilirsin. Net bir baskı için önerilen en düşük çözünürlükler ({PRINT_DPI} DPI):
+              JPG, PNG ya da PDF gönderebilirsin. Baskın istediğin ölçüde yapılır. Net bir sonuç için örnek ölçülerde önerilen en düşük çözünürlükler ({PRINT_DPI} DPI):
             </p>
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
@@ -299,7 +315,7 @@ function RequestForm() {
       "",
       `- Ad soyad: ${name.trim()}`,
       `- Tasarım türü: ${kind}`,
-      `- Boyut: ${size || "Emin değilim"}`,
+      `- Boyut: ${size.trim() || "Emin değilim"}`,
       `- Çerçeve: ${frame || "Emin değilim"}`,
       ...(frame === FRAME_WOOD ? [`- Çerçeve rengi: ${frameColor || "Emin değilim"}`] : []),
       `- Adet: ${quantity}`,
@@ -377,8 +393,13 @@ function RequestForm() {
               <Chips name="Tasarım türü" options={KIND_OPTIONS} value={kind} onChange={setKind} />
             </Field>
 
-            <Field label="Boyut" hint="İsteğe bağlı">
-              <Chips name="Boyut" options={SIZE_OPTIONS} value={size} onChange={setSize} />
+            <Field label="Boyut" hint="İstediğin ölçüyü yaz">
+              <input
+                className={inputClass}
+                value={size}
+                onChange={(e) => setSize(e.target.value)}
+                placeholder="Örneğin 45 × 65 cm; emin değilsen boş bırak"
+              />
             </Field>
 
             <Field label="Çerçeve malzemesi" hint="İsteğe bağlı">

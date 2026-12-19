@@ -5,8 +5,7 @@ import { POSTERS, POSTER_CATEGORY_ORDER, posterImage } from "@/lib/posters";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { FRAMES } from "@/lib/frames";
 import { ARTISTS, COLLECTIONS } from "@/lib/curated";
-import { pageCount } from "@/app/[lang]/posters/paging";
-import { GUIDES } from "@/lib/guides";
+import { CORE_GUIDES, GUIDES } from "@/lib/guides";
 import { WALL_TEMPLATES } from "@/lib/wallTemplates";
 
 const SITE_URL = "https://opendigitalgallery.com";
@@ -52,12 +51,9 @@ function entry(
   ];
 }
 
-// Pages 2… of a listing of `count` posters.
-function pages(base: string, count: number, lastModified: Date): MetadataRoute.Sitemap {
-  return Array.from({ length: Math.max(0, pageCount(count) - 1) }, (_, i) =>
-    entry(`${base}/${i + 2}`, lastModified, { changeFrequency: "weekly", priority: 0.5 }),
-  ).flat();
-}
+// Pages 2… of a listing (/posters/2, /posters/c/salon/2 …) are left out of
+// the sitemap on purpose: they repeat page 1's subject, and search engines
+// reach them through the pagination links.
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Each poster's last-modified comes from its own asset folder
@@ -87,9 +83,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     }),
-    // Pages 2… of the hub, the categories and the collections (20 posters
-    // a page): /posters/2, /posters/c/salon/2 …
-    ...pages("/posters", POSTERS.length, postersHubLastMod),
     ...entry("/kategoriler", mtimeOf("src/app/[lang]/kategoriler/page.tsx"), {
       changeFrequency: "monthly",
       priority: 0.7,
@@ -129,12 +122,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...WALL_TEMPLATES.flatMap((t) =>
       entry(`/app/sablon/${t.slug}`, mtimeOf("src/lib/wallTemplates.ts"), { changeFrequency: "monthly", priority: 0.6 }),
     ),
+    ...entry("/hakkimizda", mtimeOf("src/app/[lang]/hakkimizda/page.tsx"), { changeFrequency: "monthly", priority: 0.4 }),
+    ...entry("/sikca-sorulan-sorular", mtimeOf("src/app/[lang]/sikca-sorulan-sorular/page.tsx"), { changeFrequency: "monthly", priority: 0.4 }),
     ...entry("/rehber", mtimeOf("src/lib/guides.ts"), {
       changeFrequency: "monthly",
       priority: 0.7,
     }),
     ...GUIDES.flatMap((g) =>
-      entry(`/rehber/${g.slug}`, mtimeOf("src/lib/guides.ts"), {
+      entry(`/rehber/${g.slug}`, mtimeOf(CORE_GUIDES.includes(g) ? "src/lib/guides.ts" : `src/lib/guides/${g.slug}.ts`), {
         changeFrequency: "monthly",
         priority: 0.7,
         images: [`${SITE_URL}${posterImage(g.cover, "og")}`],
@@ -153,9 +148,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { changeFrequency: "weekly", priority: 0.7 },
       ),
     ),
-    ...POSTER_CATEGORY_ORDER.flatMap((c) =>
-      pages(`/posters/c/${c}`, POSTERS.filter((p) => p.category === c).length, categoryTemplateLastMod),
-    ),
     // Curated listings (artists, rooms, formats) change with their copy or
     // with the newest poster they list.
     ...COLLECTIONS.flatMap((c) =>
@@ -165,7 +157,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { changeFrequency: "weekly", priority: 0.7 },
       ),
     ),
-    ...COLLECTIONS.flatMap((c) => pages(`/posters/c/${c.slug}`, c.posters.length, curatedLastMod)),
     ...ARTISTS.flatMap((a) =>
       entry(
         `/posters/a/${a.slug}`,
