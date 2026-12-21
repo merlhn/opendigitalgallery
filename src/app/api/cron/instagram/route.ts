@@ -1,8 +1,9 @@
 import { REEL_ORDER, nextReel, reelCaption, reelHead, renderReel } from "@/lib/social";
 
-// Daily Instagram job (vercel.json "crons"): posts the next poster in
+// Instagram job, twice a day at 07:00 and 19:00 Istanbul (vercel.json
+// "crons"; Hobby allows each cron once a day, so there are two): posts the next poster in
 // lib/social's order not yet on the account, as a Reel that also shows in the feed, then the same video
-// as a story. Music can't be added through the API; the video is silent.
+// as a story. Music can't be added through the API; the video has no audio track.
 //
 // Env:
 //   CRON_SECRET         Vercel sends it as "Authorization: Bearer …"; any
@@ -114,10 +115,10 @@ export async function GET(req: Request) {
       return Response.json({ dry: true, slug, videoUrl, caption, upcoming });
     }
 
-    // One Reel a day: a retried or doubled run must not post again.
+    // Two Reels a day, 12 hours apart: a retried or doubled run must not post again.
     const known = new Set(REEL_ORDER.map(reelHead));
-    if (latest && Date.now() - latest < 20 * 3600 * 1000 && heads[0] && known.has(heads[0])) {
-      return Response.json({ skipped: "posted in the last 20 hours", last: heads[0] });
+    if (latest && Date.now() - latest < 6 * 3600 * 1000 && heads[0] && known.has(heads[0])) {
+      return Response.json({ skipped: "posted in the last 6 hours", last: heads[0] });
     }
 
     const video = await renderReel(slug);

@@ -253,8 +253,9 @@ async function reelFrame(slug: string): Promise<Buffer> {
 
 /**
  * 9-second 1080 × 1920 MP4 of the poster: the whole sheet centred in the
- * Reels safe area, framed on a white wall, standing still, with a silent audio track
- * (Instagram's Reels spec expects AAC audio).
+ * Reels safe area, framed on a white wall, standing still, with no audio track.
+ * A silent AAC track played back as a crackle in the Instagram app; a video
+ * without one is accepted for Reels and stories.
  */
 export async function renderReel(slug: string): Promise<Buffer> {
   const dir = await mkdtemp(path.join(tmpdir(), "reel-"));
@@ -265,13 +266,11 @@ export async function renderReel(slug: string): Promise<Buffer> {
     await run(ffmpegPath, [
       "-y",
       "-loop", "1", "-framerate", "30", "-i", src,
-      "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
       "-t", String(SECONDS),
       "-vf", "format=yuv420p",
       "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "stillimage",
-      "-c:a", "aac", "-b:a", "128k",
+      "-an",
       "-movflags", "+faststart",
-      "-shortest",
       out,
     ]);
     return await readFile(out);
