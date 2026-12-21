@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // The Reels video route (lib/social) reads the poster files and runs
+  // ffmpeg; neither is traced into the function on its own.
+  outputFileTracingIncludes: {
+    "/api/social/reel/*": ["./public/posters/*/hero.jpg", "./node_modules/ffmpeg-static/ffmpeg"],
+  },
   images: {
     // Posters don't come through here: they have pre-built files
     // (components/PosterPicture). This covers the remaining photos.
