@@ -60,3 +60,8 @@ next-env.d.ts
 
 # local backlog — kept on this machine, never committed
 /BACKLOG.md
+
+# Cloudflare (OpenNext / wrangler)
+.open-next
+.wrangler
+.dev.vars*

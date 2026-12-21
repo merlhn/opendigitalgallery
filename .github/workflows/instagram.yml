@@ -1,0 +1,36 @@
+# Posts the next poster to Instagram as a Reel and a story (scripts/instagram-post.ts).
+# 04:00 and 16:00 UTC = 07:00 and 19:00 Istanbul. GitHub may start a scheduled
+# run some minutes late; the script skips a run that comes within 6 hours of
+# the last post.
+name: Instagram
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Dry run: only report what would be posted"
+        type: boolean
+        default: true
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Post
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: npx tsx scripts/instagram-post.ts ${{ github.event_name == 'workflow_dispatch' && inputs.dry && '--dry' || '' }}

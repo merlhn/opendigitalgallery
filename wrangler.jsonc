@@ -1,0 +1,29 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "opendigitalgallery",
+	"account_id": "bf2c5e0a6cb00d2d97e4b7326f8de7fc",
+	// The apex serves the site; www is caught by src/proxy.ts and 301s to the apex.
+	"workers_dev": true,
+	"routes": [
+		{ "pattern": "opendigitalgallery.com", "custom_domain": true },
+		{ "pattern": "www.opendigitalgallery.com", "custom_domain": true }
+	],
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference service binding; the name must match the worker name.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "opendigitalgallery"
+		}
+	],
+	"images": {
+		// next/image optimization (photos; posters have pre-built files).
+		"binding": "IMAGES"
+	}
+}

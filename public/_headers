@@ -1,0 +1,14 @@
+# Cloudflare static asset headers. The Cache-Control rules in next.config.ts
+# headers() only reach responses rendered by the worker, not files served
+# straight from the assets, so the same rules live here as well.
+
+# Poster image files (hero*, tile, og), versioned with ?v=N.
+/posters/:slug/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# The home page's photo, pre-built in the same way.
+/hero/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/textures/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -1,22 +1,31 @@
-import { REEL_ORDER, nextReel, reelCaption, reelHead, renderReel } from "@/lib/social";
-
-// Instagram job, twice a day at 07:00 and 19:00 Istanbul (vercel.json
-// "crons"; Hobby allows each cron once a day, so there are two): posts the next poster in
-// lib/social's order not yet on the account, as a Reel that also shows in the feed, then the same video
-// as a story. Music can't be added through the API; the video has no audio track.
+// Instagram job, run by GitHub Actions (.github/workflows/instagram.yml)
+// twice a day at 07:00 and 19:00 Istanbul: posts the next poster in
+// lib/social's order not yet on the account, as a Reel that also shows in
+// the feed, then the same video as a story. Music can't be added through
+// the API; the video has no audio track.
+//
+// It used to be a Vercel cron route. It runs as a script because the site
+// is served by Cloudflare Workers, where ffmpeg and sharp can't run.
+//
+//   npx tsx scripts/instagram-post.ts          posts
+//   npx tsx scripts/instagram-post.ts --dry    only reports what it would post
 //
 // Env:
-//   CRON_SECRET         Vercel sends it as "Authorization: Bearer …"; any
-//                       other caller is refused.
-//   META_ACCESS_TOKEN   system-user token with instagram_content_publish.
-//   INSTAGRAM_AUTOPOST  must be "on" to publish. Otherwise the job only
-//                       reports what it would post (a dry run).
-// ?dry=1 forces a dry run even when autopost is on.
+//   META_ACCESS_TOKEN   system-user token with instagram_content_publish
+//                       (a GitHub Actions secret; .env.local when run by hand).
 
-export const maxDuration = 300;
+import { readFileSync, existsSync } from "node:fs";
+import { REEL_ORDER, nextReel, reelCaption, reelHead, renderReel } from "@/lib/social";
 
-const SITE = "https://opendigitalgallery.com";
 const GRAPH = "https://graph.facebook.com/v27.0";
+
+// By hand, read the token from .env.local; in Actions it comes from the env.
+if (!process.env.META_ACCESS_TOKEN && existsSync(".env.local")) {
+  for (const line of readFileSync(".env.local", "utf8").split("\n")) {
+    const i = line.indexOf("=");
+    if (i > 0 && line.slice(0, i) === "META_ACCESS_TOKEN") process.env.META_ACCESS_TOKEN = line.slice(i + 1);
+  }
+}
 
 type Json = Record<string, unknown>;
 
@@ -25,7 +34,6 @@ async function graph(path: string, body?: Record<string, string>): Promise<Json>
     method: body ? "POST" : "GET",
     headers: { Authorization: `OAuth ${process.env.META_ACCESS_TOKEN}` },
     body: body ? new URLSearchParams(body) : undefined,
-    cache: "no-store",
   });
   const json = (await res.json()) as Json;
   if (!res.ok || json.error) throw new Error(`Graph ${path}: ${JSON.stringify(json.error ?? json)}`);
@@ -45,7 +53,7 @@ async function instagramId(): Promise<string> {
 /**
  * Creates a media container, uploads the video bytes to it, waits until
  * Instagram has processed the video, publishes it. The bytes go up directly
- * (resumable upload): when Instagram fetched the same file from our URL it
+ * (resumable upload): when Instagram fetched the same file from a URL it
  * failed with error 2207077, while a direct upload of it is processed.
  */
 async function publish(ig: string, video: Buffer, params: Record<string, string>): Promise<string> {
@@ -58,7 +66,6 @@ async function publish(ig: string, video: Buffer, params: Record<string, string>
       file_size: String(video.length),
     },
     body: new Uint8Array(video),
-    cache: "no-store",
   });
   if (!up.ok) throw new Error(`Upload ${id}: ${up.status} ${await up.text()}`);
   for (let i = 0; i < 40; i++) {
@@ -95,38 +102,34 @@ async function postedHeads(ig: string): Promise<{ heads: string[]; latest?: numb
   return { heads, latest };
 }
 
-export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
-    return new Response("Unauthorized", { status: 401 });
+async function main() {
+  if (!process.env.META_ACCESS_TOKEN) throw new Error("META_ACCESS_TOKEN is not set");
+  const dry = process.argv.includes("--dry");
+
+  const ig = await instagramId();
+  const { heads, latest } = await postedHeads(ig);
+  const slug = nextReel(heads);
+  if (dry) {
+    const posted = new Set(heads);
+    const upcoming = REEL_ORDER.filter((s) => !posted.has(reelHead(s))).slice(0, 10);
+    console.log(JSON.stringify({ dry: true, slug, caption: reelCaption(slug), upcoming }, null, 2));
+    return;
   }
-  const dry = process.env.INSTAGRAM_AUTOPOST !== "on" || new URL(req.url).searchParams.has("dry");
 
-  let slug = "";
-  try {
-    const ig = await instagramId();
-    const { heads, latest } = await postedHeads(ig);
-    slug = nextReel(heads);
-    const caption = reelCaption(slug);
-    const videoUrl = `${SITE}/api/social/reel/${slug}`;
-    if (dry) {
-      const posted = new Set(heads);
-      const upcoming = REEL_ORDER.filter((s) => !posted.has(reelHead(s))).slice(0, 30);
-      return Response.json({ dry: true, slug, videoUrl, caption, upcoming });
-    }
-
-    // Two Reels a day, 12 hours apart: a retried or doubled run must not post again.
-    const known = new Set(REEL_ORDER.map(reelHead));
-    if (latest && Date.now() - latest < 6 * 3600 * 1000 && heads[0] && known.has(heads[0])) {
-      return Response.json({ skipped: "posted in the last 6 hours", last: heads[0] });
-    }
-
-    const video = await renderReel(slug);
-    const reel = await publish(ig, video, { media_type: "REELS", caption, share_to_feed: "true" });
-    const story = await publish(ig, video, { media_type: "STORIES" });
-    return Response.json({ slug, reel, story });
-  } catch (e) {
-    console.error("instagram cron", slug, e);
-    return Response.json({ slug, error: String(e) }, { status: 500 });
+  // Two Reels a day, 12 hours apart: a retried or doubled run must not post again.
+  const known = new Set(REEL_ORDER.map(reelHead));
+  if (latest && Date.now() - latest < 6 * 3600 * 1000 && heads[0] && known.has(heads[0])) {
+    console.log(JSON.stringify({ skipped: "posted in the last 6 hours", last: heads[0] }));
+    return;
   }
+
+  const video = await renderReel(slug);
+  const reel = await publish(ig, video, { media_type: "REELS", caption: reelCaption(slug), share_to_feed: "true" });
+  const story = await publish(ig, video, { media_type: "STORIES" });
+  console.log(JSON.stringify({ slug, reel, story }));
 }
+
+main().catch((e) => {
+  console.error("instagram job", e);
+  process.exit(1);
+});

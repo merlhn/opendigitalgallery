@@ -1,7 +1,7 @@
 // Daily Instagram Reels: which poster goes out next, its caption,
-// and its video. Server only (sharp and ffmpeg). Used by
-// /api/social/reel/[slug] (the video Instagram fetches) and
-// /api/cron/instagram (the daily job).
+// and its video. Node only (sharp and ffmpeg): used by
+// scripts/instagram-post.ts, which GitHub Actions runs twice a day. No page
+// or route imports it, so it stays out of the Cloudflare worker.
 
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";

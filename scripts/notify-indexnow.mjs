@@ -20,8 +20,12 @@ async function extractUrls() {
 
 async function main() {
   const isPostbuild = process.env.npm_lifecycle_event === "postbuild";
-  if (isPostbuild && process.env.VERCEL_ENV !== "production") {
-    log(`skip postbuild outside Vercel production (VERCEL_ENV=${process.env.VERCEL_ENV ?? "unset"})`);
+  // Production builds only: Cloudflare Workers Builds on main (the host),
+  // or a Vercel production build (the previous host).
+  const production =
+    process.env.WORKERS_CI_BRANCH === "main" || process.env.VERCEL_ENV === "production";
+  if (isPostbuild && !production) {
+    log(`skip postbuild outside a production build (WORKERS_CI_BRANCH=${process.env.WORKERS_CI_BRANCH ?? "unset"})`);
     return;
   }
 
