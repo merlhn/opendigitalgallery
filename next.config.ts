@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   // ffmpeg; neither is traced into the function on its own.
   outputFileTracingIncludes: {
     "/api/social/reel/*": ["./public/posters/*/hero.jpg", "./node_modules/ffmpeg-static/ffmpeg"],
+    // The daily job renders the video itself and uploads the bytes.
+    "/api/cron/instagram": [
+      "./public/posters/*/hero.jpg",
+      "./public/textures/wood-292929.webp",
+      "./node_modules/ffmpeg-static/ffmpeg",
+    ],
   },
   images: {
     // Posters don't come through here: they have pre-built files

@@ -1,4 +1,4 @@
-import { REEL_ORDER, nextReel, reelCaption, reelHead } from "@/lib/social";
+import { REEL_ORDER, nextReel, reelCaption, reelHead, renderReel } from "@/lib/social";
 
 // Daily Instagram job (vercel.json "crons"): posts the next poster in
 // lib/social's order not yet on the account, as a Reel that also shows in the feed, then the same video
@@ -41,9 +41,25 @@ async function instagramId(): Promise<string> {
   return id;
 }
 
-/** Creates a media container, waits until Instagram has processed the video, publishes it. */
-async function publish(ig: string, params: Record<string, string>): Promise<string> {
-  const { id } = (await graph(`${ig}/media`, params)) as { id: string };
+/**
+ * Creates a media container, uploads the video bytes to it, waits until
+ * Instagram has processed the video, publishes it. The bytes go up directly
+ * (resumable upload): when Instagram fetched the same file from our URL it
+ * failed with error 2207077, while a direct upload of it is processed.
+ */
+async function publish(ig: string, video: Buffer, params: Record<string, string>): Promise<string> {
+  const { id } = (await graph(`${ig}/media`, { ...params, upload_type: "resumable" })) as { id: string };
+  const up = await fetch(`https://rupload.facebook.com/ig-api-upload/v27.0/${id}`, {
+    method: "POST",
+    headers: {
+      Authorization: `OAuth ${process.env.META_ACCESS_TOKEN}`,
+      offset: "0",
+      file_size: String(video.length),
+    },
+    body: new Uint8Array(video),
+    cache: "no-store",
+  });
+  if (!up.ok) throw new Error(`Upload ${id}: ${up.status} ${await up.text()}`);
   for (let i = 0; i < 40; i++) {
     const { status_code, status } = (await graph(`${id}?fields=status_code,status`)) as {
       status_code?: string;
@@ -104,13 +120,9 @@ export async function GET(req: Request) {
       return Response.json({ skipped: "posted in the last 20 hours", last: heads[0] });
     }
 
-    const reel = await publish(ig, {
-      media_type: "REELS",
-      video_url: videoUrl,
-      caption,
-      share_to_feed: "true",
-    });
-    const story = await publish(ig, { media_type: "STORIES", video_url: videoUrl });
+    const video = await renderReel(slug);
+    const reel = await publish(ig, video, { media_type: "REELS", caption, share_to_feed: "true" });
+    const story = await publish(ig, video, { media_type: "STORIES" });
     return Response.json({ slug, reel, story });
   } catch (e) {
     console.error("instagram cron", slug, e);
