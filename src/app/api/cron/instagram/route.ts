@@ -1,7 +1,7 @@
-import { posterOfDay, reelCaption } from "@/lib/social";
+import { REEL_ORDER, nextReel, reelCaption, reelHead } from "@/lib/social";
 
-// Daily Instagram job (vercel.json "crons"): posts the day's poster
-// (lib/social) as a Reel that also shows in the feed, then the same video
+// Daily Instagram job (vercel.json "crons"): posts the next poster in
+// lib/social's order not yet on the account, as a Reel that also shows in the feed, then the same video
 // as a story. Music can't be added through the API; the video is silent.
 //
 // Env:
@@ -58,29 +58,50 @@ async function publish(ig: string, params: Record<string, string>): Promise<stri
   return res.id;
 }
 
+/** First caption lines of the account's posts, newest first, with the latest post's time. */
+async function postedHeads(ig: string): Promise<{ heads: string[]; latest?: number }> {
+  const heads: string[] = [];
+  let latest: number | undefined;
+  let url: string | undefined = `${ig}/media?fields=caption,timestamp&limit=100`;
+  for (let page = 0; url && page < 10; page++) {
+    const res = (await graph(url)) as {
+      data?: { caption?: string; timestamp: string }[];
+      paging?: { cursors?: { after?: string }; next?: string };
+    };
+    for (const m of res.data ?? []) {
+      latest ??= Date.parse(m.timestamp);
+      if (m.caption) heads.push(m.caption.split("\n")[0]);
+    }
+    const after = res.paging?.next ? res.paging.cursors?.after : undefined;
+    url = after ? `${ig}/media?fields=caption,timestamp&limit=100&after=${after}` : undefined;
+  }
+  return { heads, latest };
+}
+
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("Unauthorized", { status: 401 });
   }
-
-  const slug = posterOfDay(new Date());
-  const caption = reelCaption(slug);
-  const videoUrl = `${SITE}/api/social/reel/${slug}`;
   const dry = process.env.INSTAGRAM_AUTOPOST !== "on" || new URL(req.url).searchParams.has("dry");
-  if (dry) return Response.json({ dry: true, slug, videoUrl, caption });
 
+  let slug = "";
   try {
     const ig = await instagramId();
+    const { heads, latest } = await postedHeads(ig);
+    slug = nextReel(heads);
+    const caption = reelCaption(slug);
+    const videoUrl = `${SITE}/api/social/reel/${slug}`;
+    if (dry) {
+      const posted = new Set(heads);
+      const upcoming = REEL_ORDER.filter((s) => !posted.has(reelHead(s))).slice(0, 30);
+      return Response.json({ dry: true, slug, videoUrl, caption, upcoming });
+    }
 
-    // A retried run must not post the same poster twice: skip when one of
-    // the last few posts already starts with today's first caption line.
-    const firstLine = caption.split("\n")[0];
-    const recent = (await graph(`${ig}/media?fields=caption,timestamp&limit=5`)) as {
-      data?: { caption?: string; timestamp: string }[];
-    };
-    if (recent.data?.some((m) => m.caption?.startsWith(firstLine))) {
-      return Response.json({ skipped: "already posted", slug });
+    // One Reel a day: a retried or doubled run must not post again.
+    const known = new Set(REEL_ORDER.map(reelHead));
+    if (latest && Date.now() - latest < 20 * 3600 * 1000 && heads[0] && known.has(heads[0])) {
+      return Response.json({ skipped: "posted in the last 20 hours", last: heads[0] });
     }
 
     const reel = await publish(ig, {

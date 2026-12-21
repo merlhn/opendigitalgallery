@@ -1,4 +1,4 @@
-// Daily Instagram Reels: which poster goes out on a given day, its caption,
+// Daily Instagram Reels: which poster goes out next, its caption,
 // and its video. Server only (sharp and ffmpeg). Used by
 // /api/social/reel/[slug] (the video Instagram fetches) and
 // /api/cron/instagram (the daily job).
@@ -22,8 +22,12 @@ const ffmpegPath = path.join(process.cwd(), "node_modules/ffmpeg-static/ffmpeg")
 
 // ---------------------------------------------------------------- schedule
 
-/** First day of the schedule (Istanbul date). Day 0 posts ORDER[0]. */
-const START = Date.UTC(2026, 11, 22);
+/** The first Reel. */
+const FIRST = "now-is-now";
+/** Posters never posted to Instagram. */
+const NOT_POSTED = new Set(["how-long-is-now"]);
+/** After FIRST, these categories go out first, in this order; then the rest. */
+const CATEGORY_FIRST: PosterCategory[] = ["film-posters", "abstract-art"];
 
 /** Small seeded PRNG, so the order is shuffled but the same on every run. */
 function mulberry32(seed: number) {
@@ -35,30 +39,48 @@ function mulberry32(seed: number) {
   };
 }
 
-/** Every poster with a story, in a fixed shuffled order: one per day. */
+/**
+ * Every poster with a story: FIRST, then the CATEGORY_FIRST categories one
+ * after another, then the rest; shuffled within each group, in a fixed order.
+ * The daily job posts the first one not yet on the account, so a missed day
+ * skips no poster and the order starts with FIRST whenever posting begins.
+ */
 export const REEL_ORDER: string[] = (() => {
   const slugs = POSTERS.map((p) => p.slug)
-    .filter((s) => POSTER_STORIES[s])
+    .filter((s) => POSTER_STORIES[s] && !NOT_POSTED.has(s) && s !== FIRST)
     .sort();
   const rand = mulberry32(20261222);
   for (let i = slugs.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [slugs[i], slugs[j]] = [slugs[j], slugs[i]];
   }
-  return slugs;
+  const rank = (slug: string) => {
+    const i = CATEGORY_FIRST.indexOf(getPoster(slug)!.category);
+    return i < 0 ? CATEGORY_FIRST.length : i;
+  };
+  return [FIRST, ...slugs.sort((a, b) => rank(a) - rank(b))];
 })();
 
-/** The Istanbul calendar day of a moment, as days since START. */
-function dayIndex(now: Date): number {
-  const ist = new Date(now.getTime() + 3 * 3600 * 1000); // Turkey is UTC+3 all year
-  const day = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate());
-  return Math.floor((day - START) / 86400000);
+/**
+ * The next poster to post, given the first caption lines already on the
+ * account: the first in REEL_ORDER not among them. Once every poster has
+ * gone out, the order starts again from the one posted longest ago.
+ */
+export function nextReel(postedHeads: string[]): string {
+  const posted = new Set(postedHeads);
+  const fresh = REEL_ORDER.find((s) => !posted.has(reelHead(s)));
+  if (fresh) return fresh;
+  // postedHeads is newest first: the last match is the oldest post.
+  const ages = new Map(postedHeads.map((h, i) => [h, i]));
+  return REEL_ORDER.reduce((a, b) => ((ages.get(reelHead(b)) ?? 0) > (ages.get(reelHead(a)) ?? 0) ? b : a));
 }
 
-/** The poster for the day `now` falls on; the order repeats after the last one. */
-export function posterOfDay(now: Date): string {
-  const n = REEL_ORDER.length;
-  return REEL_ORDER[((dayIndex(now) % n) + n) % n];
+/** First caption line: "Türkçe ad (Original)", or the title alone. */
+export function reelHead(slug: string): string {
+  const poster = getPoster(slug);
+  if (!poster) throw new Error(`No poster ${slug}`);
+  const text = localizedPoster(poster, "tr");
+  return text.knownAs ? `${text.knownAs} (${text.title})` : text.title;
 }
 
 // ----------------------------------------------------------------- caption
@@ -106,7 +128,7 @@ export function reelCaption(slug: string): string {
   if (!poster || !story) throw new Error(`No poster or story for ${slug}`);
   const text = localizedPoster(poster, "tr");
 
-  const head = text.knownAs ? `${text.knownAs} (${text.title})` : text.title;
+  const head = reelHead(slug);
   const person = story.kunye.find(([label]) => PERSON_LABELS.includes(label))?.[1];
   const tags = [
     ...new Set([person && hashtag(person), ...CATEGORY_TAGS[poster.category], "#duvardekorasyonu", "#opendigitalgallery"]),
