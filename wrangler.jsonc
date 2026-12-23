@@ -22,6 +22,14 @@
 			"service": "opendigitalgallery"
 		}
 	],
+	"d1_databases": [
+		{
+			// Newsletter sign-ups (src/app/api/newsletter/route.ts). Schema in migrations/.
+			"binding": "NEWSLETTER_DB",
+			"database_name": "odg-newsletter",
+			"database_id": "cadf46eb-e55c-4f93-951b-ca3b91522b56"
+		}
+	],
 	"images": {
 		// next/image optimization (photos; posters have pre-built files).
 		"binding": "IMAGES"

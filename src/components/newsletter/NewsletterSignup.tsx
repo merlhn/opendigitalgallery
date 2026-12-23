@@ -3,11 +3,12 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 
-type Status = "idle" | "soon";
+type Status = "idle" | "sending" | "done";
 
 const ERRORS = {
   invalid: "E-posta adresini kontrol eder misin? Örnek: ad@ornek.com",
   consent: "Kaydolmak için e-posta iznini işaretlemen gerekiyor.",
+  failed: "Kaydın tamamlanamadı. Birazdan yeniden dener misin?",
 } as const;
 
 // One @, a dot in the domain, no spaces.
@@ -17,10 +18,9 @@ function isEmail(value: string): boolean {
 
 // The footer's newsletter sign-up, on the red band: one line, the address
 // field with its button in a pill, and the e-mail permission under it.
-// Interface only for now: no mailing service is connected, so nothing is
-// sent or stored, and a checked form answers that sign-up opens soon
-// rather than claiming the address was saved. Connecting a service means
-// posting the address in submit() and showing a confirmation instead.
+// Sign-ups go to /api/newsletter, which stores them in the odg-newsletter
+// D1 database; the confirmation shows only after it answers that the
+// address is saved.
 export default function NewsletterSignup() {
   const id = useId();
   const [email, setEmail] = useState("");
@@ -28,18 +28,30 @@ export default function NewsletterSignup() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<keyof typeof ERRORS | null>(null);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!isEmail(email.trim())) return setError("invalid");
     if (!consent) return setError("consent");
     setError(null);
-    setStatus("soon");
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), consent: true }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus("done");
+    } catch {
+      setStatus("idle");
+      setError("failed");
+    }
   }
 
-  if (status === "soon") {
+  if (status === "done") {
     return (
       <div role="status" className="text-[16px] md:text-[18px] leading-[1.5]">
-        <p>Bülten kaydı yakında açılıyor. Adresin şu an kaydedilmedi.</p>
+        <p>Kaydın yapıldı. Teşekkürler!</p>
       </div>
     );
   }
@@ -65,6 +77,7 @@ export default function NewsletterSignup() {
         />
         <button
           type="submit"
+          disabled={status === "sending"}
           className="btn-pill btn-accent h-[42px] px-6 md:px-10 text-[15px] font-normal shrink-0"
         >
           Kaydol
