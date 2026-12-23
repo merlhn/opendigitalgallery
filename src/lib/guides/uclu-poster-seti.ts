@@ -86,13 +86,13 @@ export const guide: Guide = {
     {
       heading: "Üçlü sette indirim nasıl hesaplanır?",
       paragraphs: [
-        "Set oluşturma sayfasında üç poster seçtiğinde baskı ve dijital dosya fiyatına %15 indirim uygulanır. Çerçeve fiyatı aynı kalır. Üç 50 × 70 cm baskının liste fiyatı 5.985 TL'dir, sette 5.088 TL olur. Çerçeveli alırsan bu tutara üç çerçevenin 7.500 TL'si eklenir ve toplam 12.588 TL eder.",
+        "Set oluşturma sayfasında üç poster seçtiğinde baskı ve dijital dosya fiyatına %15 indirim uygulanır. Çerçeve fiyatı aynı kalır. Üç 50 × 70 cm baskının liste fiyatı 5.985 TL'dir, sette 5.088 TL olur. Çerçeveli alırsan bu tutara üç çerçevenin 8.250 TL'si eklenir ve toplam 13.338 TL eder.",
         "Her posterin boyutunu ve çerçevesini ayrı seçebilirsin; bir büyük iki küçük düzeni de aynı sette sipariş edilir. Dördüncü bir poster eklersen indirim %20'ye çıkar. Kargo ücretsiz.",
       ],
       points: [
-        "Üç 30 × 40 baskı: 2.835 TL yerine 2.409 TL · çerçeveli 6.909 TL",
-        "Üç 40 × 50 baskı: 4.050 TL yerine 3.444 TL · çerçeveli 9.444 TL",
-        "Üç 50 × 70 baskı: 5.985 TL yerine 5.088 TL · çerçeveli 12.588 TL",
+        "Üç 30 × 40 baskı: 2.835 TL yerine 2.409 TL · çerçeveli 7.659 TL",
+        "Üç 40 × 50 baskı: 4.050 TL yerine 3.444 TL · çerçeveli 10.194 TL",
+        "Üç 50 × 70 baskı: 5.985 TL yerine 5.088 TL · çerçeveli 13.338 TL",
         "Üç dijital dosya: 1.050 TL yerine 894 TL",
       ],
     },

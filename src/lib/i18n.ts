@@ -212,7 +212,7 @@ const tr = {
   // Landing — stats band
   landingStatsTitle: "Beş boyut, dört ahşap çerçeve, 300 gram mat kâğıt.",
   landingValueCuratedTitle: "Fiyat boyutun yanında",
-  landingValueCuratedDesc: "Her posterin sayfasında hangi boylarda basıldığı ve her boyun fiyatı yazar; baskı 790 TL'den, çerçeveli tablo 1.790 TL'den başlar. Bir boy yalnızca o boyda net basılıyorsa listededir.",
+  landingValueCuratedDesc: "Her posterin sayfasında hangi boylarda basıldığı ve her boyun fiyatı yazar; baskı 790 TL'den, çerçeveli tablo 2.040 TL'den başlar. Bir boy yalnızca o boyda net basılıyorsa listededir.",
   landingValueTryTitle: "Parlamayan baskı, kırılmayan panel",
   landingValueTryDesc: "Baskı 300\u00a0gram mat kuşe kâğıda; pencere karşısındaki duvarda bile ışığı yansıtmaz. Çerçeveli tabloda cam yerine kırılmayan koruma paneli ve arkada askı aparatı var.",
   landingValueOrderTitle: "Sipariş WhatsApp'tan",

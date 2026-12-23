@@ -63,16 +63,16 @@ export const guide: Guide = {
     {
       heading: "Çerçeveli mi almalı, çerçevesiz mi?",
       paragraphs: [
-        "Posteri uzun süre aynı yerde tutacaksan ya da hediye edeceksen çerçeveli al; kutudan çıkar, tek kancayla asılır. Evde uygun bir çerçeven varsa ya da duvarını sık değiştiriyorsan yalnızca baskıyı al. Çerçeveli fiyat, baskının fiyatına aynı boydaki çerçevenin fiyatı eklenerek bulunur ve boya göre 1.000 ile 3.000 TL arasında fark eder.",
+        "Posteri uzun süre aynı yerde tutacaksan ya da hediye edeceksen çerçeveli al; kutudan çıkar, tek kancayla asılır. Evde uygun bir çerçeven varsa ya da duvarını sık değiştiriyorsan yalnızca baskıyı al. Çerçeveli fiyat, baskının fiyatına aynı boydaki çerçevenin fiyatı eklenerek bulunur ve boya göre 1.250 ile 3.200 TL arasında fark eder.",
         "Çerçeve kâğıdı düz tutar, önündeki şeffaf panel tozu ve parmak izini baskıdan uzaklaştırır. Çerçevesiz baskının avantajı başlangıç maliyetidir: önce posteri alıp çerçeveyi sonra ekleyebilirsin. İki seçeneği hediye, taşınma ve bütçe açısından karşılaştırdığımız çerçeveli mi çerçevesiz mi rehberine göz atabilirsin.",
         "Kanvas arıyorsan onu bizde bulamazsın, baskılarımızın hepsi kâğıttır. Poster, çerçeveli tablo ve kanvasın neye basıldığını ve duvarda nasıl durduğunu merak ediyorsan bu konuda da ayrı bir rehberimiz var.",
       ],
       points: [
-        "21 × 30 cm: baskı 790 TL, çerçeveli 1.790 TL",
-        "30 × 40 cm: baskı 945 TL, çerçeveli 2.445 TL",
-        "40 × 50 cm: baskı 1.350 TL, çerçeveli 3.350 TL",
-        "50 × 70 cm: baskı 1.995 TL, çerçeveli 4.495 TL",
-        "60 × 90 cm: baskı 3.900 TL, çerçeveli 6.900 TL",
+        "21 × 30 cm: baskı 790 TL, çerçeveli 2.040 TL",
+        "30 × 40 cm: baskı 945 TL, çerçeveli 2.695 TL",
+        "40 × 50 cm: baskı 1.350 TL, çerçeveli 3.600 TL",
+        "50 × 70 cm: baskı 1.995 TL, çerçeveli 4.745 TL",
+        "60 × 90 cm: baskı 3.900 TL, çerçeveli 7.100 TL",
       ],
     },
     {

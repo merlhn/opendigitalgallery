@@ -321,14 +321,14 @@ export const CORE_GUIDES: readonly Guide[] = [
       {
         heading: "Boyutlar, dış ölçüler ve fiyat",
         paragraphs: [
-          "Çerçeveler beş poster boyutunda, siparişin üzerine yapılır. Fiyat renge değil boyuta göre değişir: 21 × 30 için 1.000 TL'den başlar, 60 × 90'da 3.000 TL'dir; çerçeveli tablonun fiyatı baskı ile çerçevenin toplamıdır ve ürün sayfasında boyutu seçtiğin anda görünür. Dış ölçü, pervaz 1 cm olduğu için, baskı ölçüsünden her yönde 1 cm geniştir.",
+          "Çerçeveler beş poster boyutunda, siparişin üzerine yapılır. Fiyat renge değil boyuta göre değişir: 21 × 30 için 1.250 TL'den başlar, 60 × 90'da 3.200 TL'dir; çerçeveli tablonun fiyatı baskı ile çerçevenin toplamıdır ve ürün sayfasında boyutu seçtiğin anda görünür. Dış ölçü, pervaz 1 cm olduğu için, baskı ölçüsünden her yönde 1 cm geniştir.",
         ],
         points: [
-          "21 × 30 cm baskı → 23 × 32 cm dış ölçü · 1.000 TL",
-          "30 × 40 cm baskı → 32 × 42 cm dış ölçü · 1.500 TL",
-          "40 × 50 cm baskı → 42 × 52 cm dış ölçü · 2.000 TL",
-          "50 × 70 cm baskı → 52 × 72 cm dış ölçü · 2.500 TL",
-          "60 × 90 cm baskı → 62 × 92 cm dış ölçü · 3.000 TL",
+          "21 × 30 cm baskı → 23 × 32 cm dış ölçü · 1.250 TL",
+          "30 × 40 cm baskı → 32 × 42 cm dış ölçü · 1.750 TL",
+          "40 × 50 cm baskı → 42 × 52 cm dış ölçü · 2.250 TL",
+          "50 × 70 cm baskı → 52 × 72 cm dış ölçü · 2.750 TL",
+          "60 × 90 cm baskı → 62 × 92 cm dış ölçü · 3.200 TL",
         ],
       },
       {
@@ -392,10 +392,10 @@ export const CORE_GUIDES: readonly Guide[] = [
           "Tek büyük parça en sakin çözümdür ama 60 × 90 cm dikey asıldığında üçlü kanepede dar kalır; yatay bir posteri 60 × 90 basıp yatay asarsan 90 cm genişlik iki kişilik kanepeyi taşır. İkili, üçlü kanepenin klasik çözümüdür. Üçleme ritim verir ve bir seriyi (aynı sanatçı, aynı festival) göstermenin en iyi yoludur. Altılı ızgara en çok poster gösteren ve en düzenli duran seçenektir.",
         ],
         points: [
-          "Tek parça, 60 × 90 cm yatay: 92 cm genişlik · baskı 3.900 TL, çerçeveli 6.900 TL",
-          "İkili, iki 60 × 90 cm, 10 cm aralık: 134 cm genişlik · baskı 7.800 TL, çerçeveli 13.800 TL",
-          "Üçleme, üç 40 × 50 cm, 7 cm aralık: 140 cm genişlik · baskı 4.050 TL, çerçeveli 10.050 TL",
-          "Altılı ızgara, altı 30 × 40 cm, 6 cm aralık: 108 × 90 cm · baskı 5.670 TL, çerçeveli 14.670 TL",
+          "Tek parça, 60 × 90 cm yatay: 92 cm genişlik · baskı 3.900 TL, çerçeveli 7.100 TL",
+          "İkili, iki 60 × 90 cm, 10 cm aralık: 134 cm genişlik · baskı 7.800 TL, çerçeveli 14.200 TL",
+          "Üçleme, üç 40 × 50 cm, 7 cm aralık: 140 cm genişlik · baskı 4.050 TL, çerçeveli 10.800 TL",
+          "Altılı ızgara, altı 30 × 40 cm, 6 cm aralık: 108 × 90 cm · baskı 5.670 TL, çerçeveli 16.170 TL",
         ],
         photo: LIFESTYLE.rehberGaleriDuvariAsimetrik,
       },

@@ -24,11 +24,11 @@ export const FRAME_DEPTH_CM = 3;
  * takes the mat of the supplier's 61 × 91 frame.
  */
 export const FRAME_SIZES: readonly FrameSize[] = [
-  { w: 21, h: 30, mat: { w: 13, h: 18 }, price: 1000 },
-  { w: 30, h: 40, mat: { w: 21, h: 30 }, price: 1500 },
-  { w: 40, h: 50, mat: { w: 30, h: 40 }, price: 2000 },
-  { w: 50, h: 70, mat: { w: 40, h: 50 }, price: 2500 },
-  { w: 60, h: 90, mat: { w: 50, h: 70 }, price: 3000 },
+  { w: 21, h: 30, mat: { w: 13, h: 18 }, price: 1250 },
+  { w: 30, h: 40, mat: { w: 21, h: 30 }, price: 1750 },
+  { w: 40, h: 50, mat: { w: 30, h: 40 }, price: 2250 },
+  { w: 50, h: 70, mat: { w: 40, h: 50 }, price: 2750 },
+  { w: 60, h: 90, mat: { w: 50, h: 70 }, price: 3200 },
 ];
 
 export type FramePhoto = {
@@ -117,7 +117,7 @@ export function getFrame(slug: string): FrameProduct | undefined {
 /** "21 × 30 cm" */
 export const sizeLabel = (s: FrameSize) => `${s.w} × ${s.h} cm`;
 
-/** "1.000 TL" */
+/** "1.250 TL" */
 export const priceLabel = (tl: number) => `${tl.toLocaleString("tr-TR")} TL`;
 
 /** The lowest price, for "… TL'den başlayan". */

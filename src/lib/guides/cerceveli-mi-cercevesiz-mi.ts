@@ -31,7 +31,7 @@ export const guide: Guide = {
     {
       heading: "Çerçevesiz poster ne zaman yeterli?",
       paragraphs: [
-        "Evde uygun ölçüde bir çerçeven varsa, duvarını sık değiştiriyorsan ya da bütçeni önce posterlere ayırmak istiyorsan çerçevesiz baskı yeterli. Aynı bütçeyle daha çok poster alırsın: çerçeveli bir 50 × 70 cm posterin parasına iki tane 50 × 70 cm baskı alınır, üstüne 505 TL kalır.",
+        "Evde uygun ölçüde bir çerçeven varsa, duvarını sık değiştiriyorsan ya da bütçeni önce posterlere ayırmak istiyorsan çerçevesiz baskı yeterli. Aynı bütçeyle daha çok poster alırsın: çerçeveli bir 50 × 70 cm posterin parasına iki tane 50 × 70 cm baskı alınır, üstüne 755 TL kalır.",
         "Öğrenci evi, atölye köşesi ve kısa süreli düzenler için çerçevesiz poster pratiktir. Ahşap çıtalı askı ya da maskeleme bandı kullanabilirsin; bant kâğıdı sökerken yıpratabileceği için saklamak istediğin posterde çıtayı tercih et. Duvarı delmeden asma yollarını ayrı bir rehberde topladık.",
         "Çerçevesiz asacağın posteri çok geçilen dar bir yerden uzak tut. Koridorda omuz ve çanta değen köşeler çabuk kıvrılır; kapı arkası, çalışma masasının üstü ve kitaplık yanı daha güvenlidir.",
       ],
@@ -44,16 +44,16 @@ export const guide: Guide = {
     {
       heading: "Çerçeveli poster ile çerçevesiz arasındaki fiyat farkı ne kadar?",
       paragraphs: [
-        "Fark, çerçevenin fiyatı kadardır ve boya göre 1.000 TL ile 3.000 TL arasında değişir. En küçük boy olan 21 × 30 cm çerçevesiz 790 TL, çerçeveli 1.790 TL'dir. En büyük boy olan 60 × 90 cm çerçevesiz 3.900 TL, çerçeveli 6.900 TL'dir. Çerçeve rengi fiyatı değiştirmez, kargo her iki seçenekte de ücretsizdir.",
+        "Fark, çerçevenin fiyatı kadardır ve boya göre 1.250 TL ile 3.200 TL arasında değişir. En küçük boy olan 21 × 30 cm çerçevesiz 790 TL, çerçeveli 2.040 TL'dir. En büyük boy olan 60 × 90 cm çerçevesiz 3.900 TL, çerçeveli 7.100 TL'dir. Çerçeve rengi fiyatı değiştirmez, kargo her iki seçenekte de ücretsizdir.",
         "Birkaç poster birden alıyorsan set indirimini hesaba kat. İki posterde yüzde 10 ile başlayan indirim beş posterde yüzde 25'e çıkar ve yalnızca baskının fiyatına uygulanır; çerçeve tutarı aynı kalır.",
-        "Bütçen sınırlıysa ana duvardaki büyük posteri çerçeveli, raf ve çalışma masası çevresindeki küçük boyları çerçevesiz al. Örneğin çerçeveli bir 50 × 70 cm ile çerçevesiz iki 21 × 30 cm toplam 6.075 TL tutar; üçünü de çerçeveli alırsan 8.075 TL olur.",
+        "Bütçen sınırlıysa ana duvardaki büyük posteri çerçeveli, raf ve çalışma masası çevresindeki küçük boyları çerçevesiz al. Örneğin çerçeveli bir 50 × 70 cm ile çerçevesiz iki 21 × 30 cm toplam 6.325 TL tutar; üçünü de çerçeveli alırsan 8.825 TL olur.",
       ],
       points: [
-        "21 × 30 cm: 790 TL · çerçeveli 1.790 TL",
-        "30 × 40 cm: 945 TL · çerçeveli 2.445 TL",
-        "40 × 50 cm: 1.350 TL · çerçeveli 3.350 TL",
-        "50 × 70 cm: 1.995 TL · çerçeveli 4.495 TL",
-        "60 × 90 cm: 3.900 TL · çerçeveli 6.900 TL",
+        "21 × 30 cm: 790 TL · çerçeveli 2.040 TL",
+        "30 × 40 cm: 945 TL · çerçeveli 2.695 TL",
+        "40 × 50 cm: 1.350 TL · çerçeveli 3.600 TL",
+        "50 × 70 cm: 1.995 TL · çerçeveli 4.745 TL",
+        "60 × 90 cm: 3.900 TL · çerçeveli 7.100 TL",
       ],
     },
     {

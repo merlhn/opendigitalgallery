@@ -37,7 +37,7 @@ export const guide: Guide = {
       ],
       points: [
         "Ön yüz genişliği 1 cm, derinlik 3 cm",
-        "50 × 70 cm çerçeveli poster: 4.495 TL",
+        "50 × 70 cm çerçeveli poster: 4.745 TL",
         "Duvarda kapladığı alan: 52 × 72 cm",
       ],
     },
