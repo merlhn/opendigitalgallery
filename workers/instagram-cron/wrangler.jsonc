@@ -1,0 +1,14 @@
+// Starts the Instagram GitHub Actions workflow on a schedule. GitHub's own
+// cron never fired for this repo, so Cloudflare's Cron Triggers do the timing.
+// Deploy: npx wrangler deploy (from this folder).
+// Secret: npx wrangler secret put GITHUB_TOKEN (fine-grained, Actions: write on this repo only).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "odg-instagram-cron",
+  "account_id": "bf2c5e0a6cb00d2d97e4b7326f8de7fc",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // 04:17 and 16:17 UTC = 07:17 and 19:17 Istanbul.
+  "triggers": { "crons": ["17 4 * * *", "17 16 * * *"] }
+}

@@ -37,7 +37,7 @@ After a production build, `scripts/notify-indexnow.mjs` pings IndexNow with the 
 
 ## Instagram
 
-`.github/workflows/instagram.yml` posts the next poster as a Reel and a Story every 12 hours (07:00 and 19:00 Istanbul time) by running `scripts/instagram-post.ts`. It needs the `META_ACCESS_TOKEN` repository secret. Run the workflow by hand from the Actions tab; the `dry` input prints what would be posted without posting.
+`.github/workflows/instagram.yml` posts the next poster as a Reel and a Story by running `scripts/instagram-post.ts`. The Cloudflare Worker in `workers/instagram-cron` starts it every 12 hours (07:17 and 19:17 Istanbul time); it needs a `GITHUB_TOKEN` secret with Actions write access to this repo. It needs the `META_ACCESS_TOKEN` repository secret. Run the workflow by hand from the Actions tab; the `dry` input prints what would be posted without posting.
 
 ## Routes
 
