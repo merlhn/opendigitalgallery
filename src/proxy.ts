@@ -83,6 +83,7 @@ const REMOVED_TARGETS: [RegExp, string][] = [
   [/^\/guides\/.*size/, "/rehber/poster-boyutu"],
   [/^\/guides/, "/rehber"],
   [/^\/templates/, "/app/sablon"],
+  [/^\/services\/gallery-wall-design/, "/app"],
   [/^\/ideas\/.*(couch|sofa|living-room)/, "/rehber/salon-duvari"],
   [/^\/ideas\/.*(stair|hallway|entryway)/, "/rehber/poster-boyutu"],
   [/^\/ideas\/.*bedroom/, "/posters/c/yatak-odasi"],

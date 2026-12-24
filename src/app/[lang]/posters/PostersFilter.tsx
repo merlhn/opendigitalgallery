@@ -252,6 +252,7 @@ export default function PostersFilter({
   galleryToggle = false,
   basePath,
   page = 1,
+  seeAll,
   eagerTiles = 0,
 }: {
   items: FilterItem[];
@@ -267,6 +268,9 @@ export default function PostersFilter({
   basePath: string;
   /** The page this route renders in the default (unfiltered) view. */
   page?: number;
+  /** A one-page listing: the default view shows its first page and this
+   *  link (already localized) instead of page numbers. */
+  seeAll?: { href: string; label: string };
   /** Posters on the first screen, loaded at once (pages with no photo on top). */
   eagerTiles?: number;
 }) {
@@ -324,8 +328,8 @@ export default function PostersFilter({
   // The default view is paged on its own routes; a filtered or re-sorted
   // list shows every match on this one.
   const paged = facetCount(applied) === 0 && sort === (sortOptions[0]?.key ?? "featured");
-  const pages = paged ? pageCount(visible.length) : 1;
-  const shown = paged ? pageSlice(visible, page) : visible;
+  const pages = paged && !seeAll ? pageCount(visible.length) : 1;
+  const shown = paged ? pageSlice(visible, seeAll ? 1 : page) : visible;
   // One grid in list order: landscape and portrait posters sit side by
   // side, each centred in the same 4:5 box so the rows stay level.
   const grid = `grid grid-cols-2 ${GRID_COLS[columns]} gap-x-4 gap-y-8 md:gap-y-12 items-start`;
@@ -433,6 +437,13 @@ export default function PostersFilter({
           <ul className={grid}>{shown.map(tile)}</ul>
           {pages > 1 && (
             <Pagination page={page} pages={pages} basePath={basePath} labels={labels} />
+          )}
+          {paged && seeAll && visible.length > shown.length && (
+            <div className="mt-10 md:mt-12 flex justify-center">
+              <Link href={seeAll.href} className="btn-pill btn-outline h-[42px] px-9 text-[12px] md:h-16 md:px-14 md:text-[18px] font-normal">
+                {seeAll.label}
+              </Link>
+            </div>
           )}
         </div>
       )}

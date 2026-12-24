@@ -41,6 +41,8 @@ export type CuratedView = {
   subnav?: { label: string; links: PageLink[] };
   /** Neighbouring pages, linked in a line under the "hakkında" copy. */
   related?: PageLink[];
+  /** One page only: the first page's tiles, then this link instead of page numbers. */
+  seeAll?: PageLink;
   /** Guides and tools that go with this listing (lib/pageLinks). */
   helpers?: PageLink[];
   /** Theme order for the default sort; a one-category listing leaves it out. */
@@ -178,6 +180,7 @@ export default function CuratedPage({ locale, view, page = 1 }: { locale: Locale
               galleryToggle={Boolean(view.tabs)}
               basePath={basePath}
               page={page}
+              seeAll={view.seeAll && { href: localePath(locale, view.seeAll.href), label: view.seeAll.label }}
               eagerTiles={view.hero.kind === "image" ? 0 : 4}
             />
 

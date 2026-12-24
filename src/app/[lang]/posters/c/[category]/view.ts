@@ -17,6 +17,13 @@ import { collectionRelated, listingHelpers, listingLink } from "@/lib/pageLinks"
 
 export const LISTING_SLUGS = [...POSTER_CATEGORY_ORDER, ...COLLECTIONS.map((c) => c.slug)];
 
+// Listings that hold (nearly) the whole catalogue: every poster comes
+// framed, and most come in 30 × 40 and 50 × 70. Paged, they repeated
+// /posters page by page and queued ~38 copies ahead of the poster pages
+// in Google's crawl, so they keep one page and send the rest to /posters.
+// Their old /2, /3… URLs 301 to the first page (next.config.ts).
+const SINGLE_PAGE_LISTINGS = new Set(["cerceveli", "30x40-poster", "50x70-poster"]);
+
 // Neighbours of each category, linked under its copy: other categories,
 // collections ("c/…" is implied) and artist pages ("a/…").
 const RELATED: Record<PosterCategory, string[]> = {
@@ -100,6 +107,7 @@ export function viewFor(slug: string, locale: Locale): CuratedView | null {
     posters: c.posters,
     hero: { kind: "none" },
     tabs: tabsFor(c),
+    ...(SINGLE_PAGE_LISTINGS.has(c.slug) ? { seeAll: { href: "/posters", label: "Tüm posterleri gör" } } : {}),
     related: collectionRelated(c.slug),
     helpers: listingHelpers(c.slug),
   };
@@ -124,7 +132,8 @@ function titleFor(slug: string): string | null {
 /** Pages a listing has (1 when it fits on one). */
 export function pagesOf(slug: string, locale: Locale): number {
   const view = viewFor(slug, locale);
-  return view ? pageCount(view.posters.length) : 0;
+  if (!view) return 0;
+  return view.seeAll ? 1 : pageCount(view.posters.length);
 }
 
 export function metadataFor(slug: string, locale: Locale, page = 1): Metadata {
