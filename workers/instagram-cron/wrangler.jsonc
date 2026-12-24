@@ -1,4 +1,4 @@
-// Starts the Instagram GitHub Actions workflow on a schedule. GitHub's own
+// Starts the Instagram and Search Console GitHub Actions workflows on a schedule. GitHub's own
 // cron never fired for this repo, so Cloudflare's Cron Triggers do the timing.
 // Deploy: npx wrangler deploy (from this folder).
 // Secret: npx wrangler secret put GITHUB_TOKEN (fine-grained, Actions: write on this repo only).
@@ -9,6 +9,7 @@
   "main": "index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
-  // 04:17 and 16:17 UTC = 07:17 and 19:17 Istanbul.
-  "triggers": { "crons": ["17 4 * * *", "17 16 * * *"] }
+  // Instagram: 04:17 and 16:17 UTC = 07:17 and 19:17 Istanbul.
+  // Search Console: 05:00 UTC = 08:00 Istanbul (SEARCH_CONSOLE_CRON in index.ts).
+  "triggers": { "crons": ["17 4 * * *", "17 16 * * *", "0 5 * * *"] }
 }

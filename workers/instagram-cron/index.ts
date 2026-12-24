@@ -2,12 +2,18 @@ interface Env {
   GITHUB_TOKEN: string;
 }
 
-const DISPATCH_URL =
-  "https://api.github.com/repos/merlhn/opendigitalgallery/actions/workflows/instagram.yml/dispatches";
+const WORKFLOWS = "https://api.github.com/repos/merlhn/opendigitalgallery/actions/workflows";
+
+// Which workflow each cron in wrangler.jsonc starts.
+const SEARCH_CONSOLE_CRON = "0 5 * * *";
 
 export default {
-  async scheduled(_event: ScheduledController, env: Env): Promise<void> {
-    const res = await fetch(DISPATCH_URL, {
+  async scheduled(event: ScheduledController, env: Env): Promise<void> {
+    const job =
+      event.cron === SEARCH_CONSOLE_CRON
+        ? { file: "search-console.yml", inputs: {} }
+        : { file: "instagram.yml", inputs: { dry: "false" } };
+    const res = await fetch(`${WORKFLOWS}/${job.file}/dispatches`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -15,11 +21,11 @@ export default {
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "generic-client",
       },
-      body: JSON.stringify({ ref: "main", inputs: { dry: "false" } }),
+      body: JSON.stringify({ ref: "main", inputs: job.inputs }),
     });
     // GitHub answers 204 on success; anything else fails the invocation so it shows in the logs.
     if (res.status !== 204) {
-      throw new Error(`workflow dispatch failed: ${res.status} ${await res.text()}`);
+      throw new Error(`${job.file} dispatch failed: ${res.status} ${await res.text()}`);
     }
   },
 };

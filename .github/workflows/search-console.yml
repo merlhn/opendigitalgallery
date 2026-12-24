@@ -1,0 +1,44 @@
+# Daily Search Console check (scripts/search-console.mjs): resubmits the
+# sitemap, inspects every sitemap URL and opens an issue with the counts and
+# today's 10 URLs to request indexing for. The Cloudflare Worker in
+# workers/instagram-cron starts it at 08:00 Istanbul (GitHub's own schedule
+# never fired for this repo). Needs the GSC_OAUTH secret (scripts/gsc-auth.mjs).
+name: Search Console
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: search-console
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          GSC_OAUTH: ${{ secrets.GSC_OAUTH }}
+          REPORT_FILE: report.md
+        run: node scripts/search-console.mjs
+      - name: Open today's issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create search-console --color 1a73e8 --description "Daily Search Console report" --force
+          for n in $(gh issue list --label search-console --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --reason completed
+          done
+          gh issue create --label search-console \
+            --title "İndeksleme listesi · $(TZ=Europe/Istanbul date +%Y-%m-%d)" \
+            --body-file report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
