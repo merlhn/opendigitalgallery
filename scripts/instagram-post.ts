@@ -51,12 +51,12 @@ async function instagramId(): Promise<string> {
 }
 
 /**
- * Creates a media container, uploads the video bytes to it, waits until
- * Instagram has processed the video, publishes it. The bytes go up directly
+ * Creates a media container, uploads the video bytes to it and waits until
+ * Instagram has processed the video. The bytes go up directly
  * (resumable upload): when Instagram fetched the same file from a URL it
  * failed with error 2207077, while a direct upload of it is processed.
  */
-async function publish(ig: string, video: Buffer, params: Record<string, string>): Promise<string> {
+async function prepare(ig: string, video: Buffer, params: Record<string, string>): Promise<string> {
   const { id } = (await graph(`${ig}/media`, { ...params, upload_type: "resumable" })) as { id: string };
   const up = await fetch(`https://rupload.facebook.com/ig-api-upload/v27.0/${id}`, {
     method: "POST",
@@ -73,10 +73,28 @@ async function publish(ig: string, video: Buffer, params: Record<string, string>
       status_code?: string;
       status?: string;
     };
-    if (status_code === "FINISHED") break;
+    if (status_code === "FINISHED") return id;
     if (status_code === "ERROR" || status_code === "EXPIRED") throw new Error(`Container ${id}: ${status}`);
-    if (i === 39) throw new Error(`Container ${id} still ${status_code}`);
     await new Promise((r) => setTimeout(r, 5000));
+  }
+  throw new Error(`Container ${id} still not processed`);
+}
+
+/**
+ * Publishes the video. Instagram now and then turns down an upload it accepts
+ * a moment later, so preparing it gets three tries, each in a new container.
+ * Publishing itself is never repeated: it could put the same post up twice.
+ */
+async function publish(ig: string, video: Buffer, params: Record<string, string>): Promise<string> {
+  let id: string | undefined;
+  for (let attempt = 1; !id; attempt++) {
+    try {
+      id = await prepare(ig, video, params);
+    } catch (e) {
+      if (attempt === 3) throw e;
+      console.warn(`${params.media_type} attempt ${attempt} failed, trying again:`, e);
+      await new Promise((r) => setTimeout(r, attempt * 30_000));
+    }
   }
   const res = (await graph(`${ig}/media_publish`, { creation_id: id })) as { id: string };
   return res.id;
