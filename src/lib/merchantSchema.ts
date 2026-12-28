@@ -31,10 +31,9 @@ export const SHIPPING_DETAILS = {
 /* ------------------------------ variant links ----------------------------- */
 
 // A product page sells several variants (print or framed, five sizes). The
-// feed and the Offer schema give each its own address, the page's URL plus
-// these parameters, and the page opens with that variant picked, so the
-// price a shopper lands on is the price in the listing. The canonical URL
-// stays the bare page.
+// feed gives each its own address, the page's URL plus these parameters, and
+// the page opens with that variant picked, so the price a shopper lands on is
+// the price in the listing. The canonical URL stays the bare page.
 export const VARIANT_PARAM = { kind: "urun", size: "boyut" } as const;
 export const VARIANT_KIND = { print: "baski", framed: "cerceveli" } as const;
 

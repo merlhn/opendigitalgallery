@@ -9,7 +9,7 @@ import Breadcrumb from "@/components/seo/Breadcrumb";
 import ProductDetails from "@/components/ProductDetails";
 import { DELIVERY_DETAIL, SAFE_SHIPPING_DETAIL, customDetail, frontDetail, type Detail } from "@/lib/productInfo";
 import { FRAMES, FRAME_PRICE_FROM, FRAME_SIZES, getFrame, priceLabel, sizeLabel } from "@/lib/frames";
-import { RETURN_POLICY, SHIPPING_DETAILS, frameVariantQuery } from "@/lib/merchantSchema";
+import { RETURN_POLICY, SHIPPING_DETAILS } from "@/lib/merchantSchema";
 import SizesAndMaterials from "./SizesAndMaterials";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { FrameGallery, FrameOptions } from "./FrameBuy";
@@ -95,7 +95,8 @@ export default async function FramePage({ params }: Params) {
       highPrice: Math.max(...FRAME_SIZES.map((s) => s.price)),
       offerCount: FRAME_SIZES.length,
       availability: "https://schema.org/InStock",
-      // One offer per size, each with its own price and code.
+      // One offer per size, each with its own price and code, all at the
+      // page's address (see the note in the poster page).
       offers: FRAME_SIZES.map((s) => ({
         "@type": "Offer",
         name: `${frame.name} ahşap çerçeve ${sizeLabel(s)}`,
@@ -104,7 +105,7 @@ export default async function FramePage({ params }: Params) {
         priceCurrency: "TRY",
         availability: "https://schema.org/InStock",
         itemCondition: "https://schema.org/NewCondition",
-        url: `${frameUrl}${frameVariantQuery(s.w, s.h)}`,
+        url: frameUrl,
         seller: { "@type": "Organization", name: "opendigitalgallery" },
         shippingDetails: SHIPPING_DETAILS,
         hasMerchantReturnPolicy: RETURN_POLICY,

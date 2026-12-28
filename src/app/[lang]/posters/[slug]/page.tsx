@@ -32,7 +32,7 @@ import OrderSteps from "./OrderSteps";
 import FramedPoster from "@/components/FramedPoster";
 import { POSTER_STORIES } from "@/lib/posterStories";
 import PosterStory from "./PosterStory";
-import { RETURN_POLICY, SHIPPING_DETAILS, posterVariantQuery } from "@/lib/merchantSchema";
+import { RETURN_POLICY, SHIPPING_DETAILS } from "@/lib/merchantSchema";
 import QuickAddButton from "@/components/cart/QuickAddButton";
 import PostersHub from "../PostersHub";
 import { hubMetadata, hubPages } from "../hubMeta";
@@ -137,8 +137,10 @@ export default async function PosterDetailPage({ params }: Params) {
   const story = POSTER_STORIES[poster.slug];
   const productUrl = `${SITE_URL}${localePath(locale, `/posters/${poster.slug}`)}`;
   // `shipped`: prints and framed prints travel by courier; the digital
-  // file is e-mailed and carries no shipping details.
-  const offer = (name: string, price: number, sku: string, shipped = true, query = "") => ({
+  // file is e-mailed and carries no shipping details. Every offer has the
+  // page's own address: with one per variant, Google crawled those instead
+  // of the pages it had not seen yet. The feed still has the variant links.
+  const offer = (name: string, price: number, sku: string, shipped = true) => ({
     "@type": "Offer",
     name,
     sku,
@@ -146,7 +148,7 @@ export default async function PosterDetailPage({ params }: Params) {
     priceCurrency: "TRY",
     availability: "https://schema.org/InStock",
     itemCondition: "https://schema.org/NewCondition",
-    url: `${productUrl}${query}`,
+    url: productUrl,
     seller: { "@type": "Organization", name: "opendigitalgallery" },
     ...(shipped ? { shippingDetails: SHIPPING_DETAILS } : {}),
     hasMerchantReturnPolicy: RETURN_POLICY,
@@ -155,8 +157,8 @@ export default async function PosterDetailPage({ params }: Params) {
   // real price list: the digital file, each print size, each framed size.
   const offers = [
     offer("Dijital dosya", DIGITAL_PRICE, `${poster.slug}-digital`, false),
-    ...poster.sizes.map((s) => offer(`Poster baskı ${s.label}`, s.price, `${poster.slug}-print-${s.code}`, true, posterVariantQuery("print", s.code))),
-    ...poster.sizes.map((s) => offer(`Çerçeveli baskı ${s.label}`, s.framedPrice, `${poster.slug}-framed-${s.code}`, true, posterVariantQuery("framed", s.code))),
+    ...poster.sizes.map((s) => offer(`Poster baskı ${s.label}`, s.price, `${poster.slug}-print-${s.code}`)),
+    ...poster.sizes.map((s) => offer(`Çerçeveli baskı ${s.label}`, s.framedPrice, `${poster.slug}-framed-${s.code}`)),
   ];
   const productJsonLd = {
     "@context": "https://schema.org",
