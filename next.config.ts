@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
       // These listings are one page now (SINGLE_PAGE_LISTINGS in
       // src/app/[lang]/posters/c/[category]/view.ts); old page URLs go to the first.
       {
-        source: "/posters/c/:slug(cerceveli|30x40-poster|50x70-poster)/:page(\\d+)",
+        source: "/posters/c/:slug(cerceveli|dijital|30x40-poster|50x70-poster)/:page(\\d+)",
         destination: "/posters/c/:slug",
         permanent: true,
       },

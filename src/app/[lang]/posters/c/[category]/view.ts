@@ -18,11 +18,12 @@ import { collectionRelated, listingHelpers, listingLink } from "@/lib/pageLinks"
 export const LISTING_SLUGS = [...POSTER_CATEGORY_ORDER, ...COLLECTIONS.map((c) => c.slug)];
 
 // Listings that hold (nearly) the whole catalogue: every poster comes
-// framed, and most come in 30 × 40 and 50 × 70. Paged, they repeated
-// /posters page by page and queued ~38 copies ahead of the poster pages
-// in Google's crawl, so they keep one page and send the rest to /posters.
+// framed and as a digital file, and most come in 30 × 40 and 50 × 70.
+// Paged, they repeated /posters page by page and queued ~50 copies ahead of
+// the poster pages in Google's crawl, so they keep one page and send the
+// rest to /posters.
 // Their old /2, /3… URLs 301 to the first page (next.config.ts).
-const SINGLE_PAGE_LISTINGS = new Set(["cerceveli", "30x40-poster", "50x70-poster"]);
+const SINGLE_PAGE_LISTINGS = new Set(["cerceveli", "dijital", "30x40-poster", "50x70-poster"]);
 
 // Neighbours of each category, linked under its copy: other categories,
 // collections ("c/…" is implied) and artist pages ("a/…").
